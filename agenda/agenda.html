@@ -253,8 +253,9 @@ function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const d=new
   <button class="btn sec" onclick="calcTraj()">Calcular trajeto</button><div id="tjRes"></div></div>
   ${fs.length?`<div class="sec">Contatos do show</div><div class="card" style="padding:0">${fs.map(f=>`<div class="pc"><div class="nm">${esc(f.nome)}</div><div class="sub">${esc(f.txt)}</div>${botoes(f.num)}</div>`).join('')}</div>`:''}
   
-  <div class="sec">Informações</div><div class="card" id="shInfo"><div class="txi">${esc(s.info)||'<span class="sub">Sem informações ainda.</span>'}</div><button class="mini" onclick="editar('${esc(s.id)}')">✏️ Editar</button>${s.atualizado_por?`<span class="sub" style="margin-left:8px;font-size:12px">por ${esc(s.atualizado_por)}</span>`:''}</div>`;
+  <div class="sec">Informações</div><div class="card" id="shInfo"><div class="txi">${esc(s.info)||'<span class="sub">Sem informações ainda.</span>'}</div><button class="mini" onclick="editar('${esc(s.id)}')">✏️ Editar</button>${s.atualizado_por?`<span class="sub" style="margin-left:8px;font-size:12px">por ${esc(s.atualizado_por)}</span>`:''}</div>${EU&&EU.papel==='admin'?`<button class="btn sec" style="margin-top:18px;color:var(--warn);border-color:var(--warn)" onclick="excluirShow('${esc(s.id)}')">🗑️ Excluir show</button>`:''}`;
   aba('show');legShow(s)}
+async function excluirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;if(!confirm('Excluir o show "'+s.titulo+'" ('+s.data.split('-').reverse().join('/')+')? Ele some da agenda de toda a equipe.'))return;try{await api('excluir_show',{id});SHOWS=SHOWS.filter(x=>x.id!==id);ls('bzd_cache',JSON.stringify(SHOWS));aba('agenda');render()}catch(e){alert(e instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':e.message)}}
 async function zapShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const d=new Date(s.data+'T12:00:00');
   const dia=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
   const loc=(s.local&&!/indefinid/i.test(s.local))?s.local:'';const c=cidadeShow(s);let dist='';
