@@ -285,6 +285,8 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}
 .rseg button.on{background:var(--gold);color:#111}
 .tiles{grid-template-columns:1fr!important}
 .tile{flex-direction:row!important;gap:18px!important;font-size:30px!important}
+.tile:not(#proxShow):not(#instHome){justify-content:flex-start!important;padding-left:calc(50% - 92px)!important}
+.tile svg{flex-shrink:0}
 
 .vol{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .vol.ok{border-color:rgba(76,195,138,.6)} .vol.bad{border-color:var(--bad);background:rgba(229,87,90,.08)}
