@@ -75,7 +75,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
     <section id="t-lancar" class="hide">
       <div class="card">
         <div class="tt">Lançar mensagem</div>
-        <div class="sub">No WhatsApp, segure a mensagem (ou várias) e toque em <b>Copiar</b>. Depois toque no botão abaixo: a IA descobre o show e prepara o registro.</div>
+        <div class="sub">No WhatsApp, segure a mensagem (ou várias) e toque em <b>Copiar</b>. Depois toque no botão abaixo: a IA descobre o show e prepara o registro.<br><b>Conversa inteira:</b> no WhatsApp abra a conversa → ⋮ → Mais → <b>Exportar conversa</b> → <b>Sem mídia</b> → escolha <b>BZD</b>. A IA separa por show.</div>
         <textarea id="txt" placeholder="[21/11, 01:30] Jaja Som 21-11: Dm7 monitor&#10;Pá mix rack"></textarea>
         <button class="btn" onclick="colar()">📋 Colar do WhatsApp e analisar</button>
         <button class="btn sec" id="bAn" onclick="analisar()">Analisar</button>
@@ -88,6 +88,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
         <button class="btn" onclick="aplicar()">✅ Lançar no show</button>
         <button class="btn sec" onclick="limpar()">Descartar</button>
       </div>
+      <div id="sugMulti" class="hide"></div>
       <div id="amsg"></div>
     </section>
     <section id="t-show" class="hide shd"></section>
@@ -134,7 +135,7 @@ async function entrar(c){COD=c||$('cod').value.trim();try{EU=await api('login');
 function sair(){ls('bzd_cod',null);location.reload()}
 function iniciar(){$('login').classList.add('hide');$('app').classList.remove('hide');$('quem').textContent=EU.nome;if(EU.papel==='admin'){$('eq').classList.remove('hide');$('navMais').classList.remove('hide');equipe()}
   const p=new URLSearchParams(location.search);carregar().then(()=>{const sid=p.get('show');if(sid&&SHOWS.find(x=>x.id===sid)){history.replaceState(null,'',location.pathname);abrirShow(sid)}});let t=[p.get('title'),p.get('text'),p.get('url')].filter(Boolean).join('\n');
-  if(p.get('shared')){(async()=>{let x='';try{const c=await caches.open('bzd-share');const r=await c.match('share.txt');if(r)x=await r.text();await c.delete('share.txt')}catch(e){}if(x.length>30000)x=x.slice(0,2000)+'\n[...]\n'+x.slice(-28000);history.replaceState(null,'',location.pathname);aba('lancar');$('txt').value=x;if(x.trim())analisar();else alert('Não consegui ler o arquivo compartilhado.')})();return}
+  if(p.get('shared')){(async()=>{let x='';try{const c=await caches.open('bzd-share');const r=await c.match('share.txt');if(r)x=await r.text();await c.delete('share.txt')}catch(e){}x=limparConversa(x);history.replaceState(null,'',location.pathname);aba('lancar');$('txt').value=x;if(x.trim())analisar();else alert('Não consegui ler o arquivo compartilhado.')})();return}
   if(t){history.replaceState(null,'',location.pathname);aba('lancar');$('txt').value=t;analisar()}else if(location.hash==='#mais'&&EU.papel==='admin')aba('mais');else if(location.hash==='#mapa')aba('contatos');else if(location.hash==='#lancar')aba('lancar');}
 function aba(t){if(ABA0==='agenda'&&!$('t-agenda').classList.contains('hide'))AGY=scrollY;const ab0=ABA0;ABA0=t;document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['agenda','lancar','contatos','mais','show','rota'].forEach(x=>$('t-'+x).classList.toggle('hide',x!==t));$('hTit').textContent={agenda:'Agenda',lancar:'Lançar',contatos:'Contatos',mais:'Mais',show:'Show',rota:'Mapa'}[t];if(t==='contatos')contatos();if(t==='rota')mapaRota();if(t==='agenda'){if(ab0==='show'&&AGY!=null)setTimeout(()=>scrollTo(0,AGY),30);else irHoje()}else scrollTo(0,0)}
 document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>aba(b.dataset.t));
@@ -194,14 +195,32 @@ function horaNoTitulo(t,ini,fim){t=String(t||'');const H='\\d{1,2}(?:[:hH]\\d{0,
   const r1=new RegExp('(^|[\\s(])(\\d{1,2}[hH]\\d{0,2}|\\d{1,2}:\\d{2})(?![\\d/])');if(r1.test(t))return nova?t.replace(r1,(m,p)=>p+nova):t;return t}
 async function salvar(id){const s={...SHOWS.find(x=>x.id===id)};s.inicio=$('ei').value;s.fim=$('ef').value;s.status=(EU&&EU.papel==='admin'&&$('es'))?$('es').value:(SHOWS.find(x=>x.id===id)||{}).status;s.local=$('el').value;s.hotel=$('eh').value;s.transporte=$('et').value;{const k=EQN.filter(n=>EQS[n]);const ms=EQS['Mesa de som'];const L=(ms?['Mesa de som: '+ms]:[]).concat(k.map(n=>n+': '+EQS[n]));s.info=(L.length?'Equipamentos do contratante:\n'+L.join('\n')+'\n\n':'')+eqTirar($('ex').value).trim()};normTit(s);{const b=$('bSalvar');if(b){b.disabled=true;b.innerHTML='<span class="spin"></span> Salvando…'}}const o0=SHOWS.find(x=>x.id===id)||{};if((s.inicio||'')!==(o0.inicio||'')||(s.fim||'')!==(o0.fim||''))s.titulo=s.titulo;try{await api('salvar_show',{show:s});await carregar();abrirShow(id)}catch(e){const b=$('bSalvar');if(b){b.disabled=false;b.textContent='Salvar'}alert(e instanceof TypeError?'Sem internet agora. Tente salvar quando o sinal voltar.':e.message)}}
 
+function limparConversa(x){x=String(x||'').replace(/\r/g,'').replace(/[\u200e\u200f\u202a-\u202e]/g,'');const L=x.split('\n');if(L.length<15)return x;
+  const re=/^\[?(\d{1,2})\/(\d{1,2})\/(\d{2,4})[ ,]/;const lim=new Date(Date.now()-60*864e5);let keep=true;const out=[];
+  for(const l of L){const m=l.match(re);if(m){const y=+m[3]<100?2000+ +m[3]:+m[3];keep=new Date(y,+m[2]-1,+m[1])>=lim}
+    if(!keep)continue;if(/<(m[íi]dia oculta|media omitted|arquivo de m[íi]dia oculto)>|mensagem (foi )?apagada|this message was deleted|criptografia de ponta a ponta|end-to-end encrypted|^null$|: null$|\(arquivo anexado\)\s*$|figurinha omitida|sticker omitted|imagem ocultada|v[íi]deo omitido|[áa]udio omitido|GIF omitido/i.test(l))continue;out.push(l)}
+  let r=out.join('\n');if(r.length>150000)r=r.slice(0,5000)+'\n[...]\n'+r.slice(-145000);return r}
 async function colar(){try{const c=await navigator.clipboard.readText();if(!c.trim())return aviso('amsg','A área de transferência está vazia. No WhatsApp, segure a mensagem e toque em Copiar.','er');$('txt').value=c;analisar()}catch(e){$('txt').focus();aviso('amsg','Não consegui ler a cópia. Toque e segure na caixa e escolha Colar.','q')}}
-async function analisar(){const t=$('txt').value.trim();if(!t)return;$('bAn').innerHTML='<span class="spin"></span> Analisando…';aviso('amsg','');
-  try{ULT=await api('analisar',{texto:t});$('sShow').innerHTML='<option value="">— escolha o show —</option>'+ULT.opcoes.map(o=>`<option value="${esc(o.id)}">${o.data.split('-').reverse().slice(0,2).join('/')} · ${esc(o.titulo)}</option>`).join('');
+async function analisar(){let t=$('txt').value.trim();if(!t)return;t=limparConversa(t);const longa=t.split('\n').length>15;$('bAn').innerHTML='<span class="spin"></span> '+(longa?'Analisando a conversa (pode levar até 1 min)…':'Analisando…');aviso('amsg','');$('sugMulti').classList.add('hide');$('sug').classList.add('hide');
+  try{ULT=await api('analisar',{texto:t});if(ULT.itens&&ULT.itens.length>1){multi(ULT);$('bAn').textContent='Analisar';return}if(ULT.itens&&ULT.itens.length===0){aviso('amsg','A IA não achou informação técnica de show nessa conversa.'+(ULT.pergunta?' '+ULT.pergunta:''),'q');$('bAn').textContent='Analisar';return}$('sShow').innerHTML='<option value="">— escolha o show —</option>'+ULT.opcoes.map(o=>`<option value="${esc(o.id)}">${o.data.split('-').reverse().slice(0,2).join('/')} · ${esc(o.titulo)}</option>`).join('');
     if(!ULT.show_id&&ULT.data_show&&/^\d{4}-\d{2}-\d{2}$/.test(ULT.data_show)){$('sShow').insertAdjacentHTML('afterbegin',`<option value="__novo">➕ Criar show ${ULT.data_show.split('-').reverse().join('/')}${ULT.titulo_sugerido?' · '+esc(ULT.titulo_sugerido):''}</option>`);ULT.show_id='__novo'}$('sShow').value=ULT.show_id||'';$('sReg').value=ULT.registro||'';$('motivo').textContent=(ULT.confianca?'Confiança '+ULT.confianca+'. ':'')+(ULT.motivo||'');
     $('perg').innerHTML=ULT.pergunta?`<div class="msg q">❓ ${esc(ULT.pergunta)}</div>`:'';$('sug').classList.remove('hide')}
   catch(e){aviso('amsg',e.message,'er')}$('bAn').textContent='Analisar'}
 async function aplicar(){let id=$('sShow').value;if(!id)return aviso('amsg','Escolha o show.','er');try{if(id==='__novo'){const data=ULT.data_show,titulo=ULT.titulo_sugerido||'Show';id=data+'-'+titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);await api('salvar_show',{show:{id,data,titulo,local:titulo,status:data<new Date().toISOString().slice(0,10)?'REALIZADO':(EU&&EU.papel==='admin'?'CONFIRMADO':'')}})}await api('aplicar',{show_id:id,registro:$('sReg').value,entrada_id:ULT&&ULT.entrada_id});limpar();aviso('amsg','Lançado! A equipe já vê na agenda.','ok');carregar()}catch(e){aviso('amsg',e.message,'er')}}
-function limpar(){$('txt').value='';$('sug').classList.add('hide');ULT=null}
+function limpar(){$('txt').value='';$('sug').classList.add('hide');$('sugMulti').classList.add('hide');$('sugMulti').innerHTML='';ULT=null}
+function multi(r){const op=r.opcoes||[];const dt=d=>String(d||'').split('-').reverse().slice(0,2).join('/');
+  $('sugMulti').innerHTML=`<div class="card"><div class="tt">${r.itens.length} shows encontrados na conversa</div><div class="sub">Confira cada um, desmarque o que não quiser e toque em Lançar.</div>${r.pergunta?`<div class="msg q">❓ ${esc(r.pergunta)}</div>`:''}</div>`+r.itens.map((it,i)=>{const novo=!it.show_id&&/^\d{4}-\d{2}-\d{2}$/.test(it.data_show||'');
+    return `<div class="card" id="mi${i}"><label style="display:flex;gap:8px;align-items:center;margin:0 0 6px;color:var(--tx);font-size:15px"><input type="checkbox" checked style="width:22px;height:22px;margin:0"> Lançar este</label>
+    <select>${novo?`<option value="__novo">➕ Criar show ${esc(dt(it.data_show))}${it.titulo_sugerido?' · '+esc(it.titulo_sugerido):''}</option>`:''}<option value="">— escolha o show —</option>${op.map(o=>`<option value="${esc(o.id)}" ${o.id===it.show_id?'selected':''}>${esc(dt(o.data))} · ${esc(o.titulo)}</option>`).join('')}</select>
+    <div class="sub" style="margin-top:6px">${it.confianca?'Confiança '+esc(it.confianca)+'. ':''}${esc(it.motivo||'')}</div>
+    <textarea style="min-height:120px">${esc(it.registro||'')}</textarea></div>`}).join('')+
+  `<div class="card"><button class="btn" id="bMulti" onclick="aplicarVarios()">✅ Lançar selecionados</button><button class="btn sec" onclick="limpar()">Descartar</button></div>`;
+  $('sugMulti').classList.remove('hide');$('sugMulti').scrollIntoView({behavior:'smooth'})}
+async function aplicarVarios(){const r=ULT;if(!r)return;const b=$('bMulti');b.disabled=true;b.innerHTML='<span class="spin"></span> Lançando…';let ok=0,er=[];
+  for(let i=0;i<r.itens.length;i++){const c=$('mi'+i);if(!c||!c.querySelector('input').checked)continue;let id=c.querySelector('select').value;const reg=c.querySelector('textarea').value.trim();if(!id||!reg){er.push('item '+(i+1)+': escolha o show');continue}
+    try{if(id==='__novo'){const it=r.itens[i];const data=it.data_show,titulo=it.titulo_sugerido||'Show';id=data+'-'+titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);await api('salvar_show',{show:{id,data,titulo,local:titulo,status:data<new Date().toISOString().slice(0,10)?'REALIZADO':(EU&&EU.papel==='admin'?'CONFIRMADO':'')}})}
+      await api('aplicar',{show_id:id,registro:reg,entrada_id:r.entrada_id});ok++}catch(e){er.push('item '+(i+1)+': '+e.message)}}
+  b.disabled=false;b.textContent='✅ Lançar selecionados';if(ok){limpar();carregar()}aviso('amsg',(ok?ok+' show(s) atualizado(s). A equipe já vê na agenda.':'Nada lançado.')+(er.length?' Problemas: '+er.join('; '):''),er.length&&!ok?'er':'ok')}
 
 let CONT=null,AREA='';
 const UFS='AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
@@ -279,7 +298,7 @@ function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const d=new
   const cc=(CONT||JSON.parse(ls('bzd_cont')||'[]')).filter(c=>cid&&nrm(c.cidade).startsWith(cid)&&!fs.some(f=>f.num===telBR(c.telefone))).slice(0,12);
   $('t-show').innerHTML=`<div class="shTop"><button class="bk" onclick="aba('agenda')">‹ Voltar à agenda</button>
   <h2>${esc(s.titulo)}</h2><div class="shDt">${esc(dia)}${s.inicio?` · ${esc(s.inicio)}${s.fim?' – '+esc(s.fim):''}`:''}</div></div><div class="kv"><span>Local</span><b>${esc(s.local||'—')}</b><span>Status</span><b><span class="chip ${esc(s.status)}" data-id="${esc(s.id)}" style="margin:0">${esc(s.status||'A CONFIRMAR')}</span></b>${s.hotel?`<span>Hotel</span><b>${esc(s.hotel)}</b>`:''}${s.transporte?`<span>Transporte</span><b>${esc(s.transporte)}</b>`:''}</div>
-  <div class="acts"><a class="mp" href="https://www.google.com/maps/search/?api=1&query=${qy}" target="_blank">📍 Maps</a><a class="wz" href="https://waze.com/ul?q=${qy}&navigate=yes" target="_blank">🚗 Waze</a><a class="wa2" href="#" onclick="zapShow('${esc(s.id)}');return false">💬 WhatsApp</a></div>
+  <div class="acts"><a class="wz" href="https://waze.com/ul?q=${qy}&navigate=yes" target="_blank">🚗 Waze</a><a class="wa2" href="#" onclick="zapShow('${esc(s.id)}');return false">💬 WhatsApp</a></div>
   ${eqVer(s)}<div class="sec">Deslocamento</div><div class="card" id="shLeg"><span class="sub">Calculando distância…</span></div>
   <div class="sec">Trajetos</div><div class="card" id="shTraj"><div class="chips" style="flex-wrap:wrap;margin-top:0">${trajChips(s)}</div>
   <label>De</label><input id="tjDe" placeholder="Ex.: Aeroporto de Salvador, Minha localização…"><label>Para</label><input id="tjPara" placeholder="Ex.: hotel, local do show, endereço…">
@@ -295,7 +314,7 @@ async function zapShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const d
   if(c){try{const o=origemDe(s);const r=await rota(o.c,c);if(r)dist=fmtR(r)+' (saindo de '+o.c+')'}catch(e){}}
   const q=encodeURIComponent(lugarShow(s));
   let t='*BENZADEUS · '+String(s.titulo).toUpperCase()+'*\n📅 '+dia+(s.inicio?' · '+s.inicio+(s.fim?' – '+s.fim:''):'');
-  t+='\n📍 '+(loc||c||'Local a confirmar')+'\nhttps://www.google.com/maps/search/?api=1&query='+q;
+  t+='\n📍 '+(loc||c||'Local a confirmar')+'\nhttps://waze.com/ul?q='+q+'&navigate=yes';
   if(dist)t+='\n🚗 '+dist;if(s.hotel)t+='\n🏨 '+s.hotel;if(s.transporte)t+='\n🚐 '+s.transporte;if(s.status)t+='\n✅ '+s.status;
   const eqo=eqLer(s.info);const eqS=EQN.filter(n=>eqo[n]==='SIM'),eqN=EQN.filter(n=>eqo[n]==='NÃO');let eqt='';if(eqo['Mesa de som'])eqt+='\n🎛️ Mesa: '+eqo['Mesa de som'];if(eqS.length)eqt+='\n✅ Tem: '+eqS.join(', ');if(eqN.length)eqt+='\n❌ Não tem: '+eqN.join(', ');if(eqt)t+='\n\n*Equipamentos do contratante*'+eqt;
   const tec=String(eqTirar(s.info)||'').split('\n').map(l=>l.replace(/^\s*\[[^\]]*\]\s*/,'').trimEnd()).filter(l=>!/^\s*(status|cidade|local|contato|contatos|obs|observa|telefone|fone|whats|produ[cç][aã]o|produtor|produtora|contratante|respons|hotel|transporte|data|hor[aá]rio|cach[eê]|pagamento|valor|grupo|fornecedor)\b[^:]*:/i.test(l)&&!/^\s*\(?\s*lan[cç]ad[oa]\b/i.test(l)&&!/^\s*[-•]?\s*[A-ZÀ-Ý][a-zà-ÿ]+(\s+(d[aeo]s?|e|[A-ZÀ-Ý][a-zà-ÿ]+)){1,4}\s*$/.test(l)&&!/https?:\/\/|wa\.me|\+?\d{2}\s?\(?\d{2}\)?\s?9?\d{4}[-\s.]?\d{4}|@/i.test(l)).filter(function(l){const k=l.trim().toLowerCase();if(!k)return true;this[k]=(this[k]||0)+1;return this[k]===1},{}).join('\n').replace(/\n{3,}/g,'\n\n').trim();
@@ -316,7 +335,7 @@ function fmtR(r){if(!r)return 'distância indisponível agora';if(r.mesma)return
 function origemDe(s){const ant=SHOWS.filter(x=>x.data<s.data&&cidadeShow(x)).sort((a,b)=>a.data<b.data?-1:1).pop();if(ant&&(new Date(s.data)-new Date(ant.data))/864e5<=2)return {c:cidadeShow(ant),s:ant};return {c:'Brasília/DF',s:null}}
 function dirUrl(a,b){return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(a)+'&destination='+encodeURIComponent(b)}
 async function legShow(s){const el=$('shLeg');const c=cidadeShow(s);if(!c){el.innerHTML='<span class="sub">Cidade do show não identificada.</span>';return}const o=origemDe(s);const r=await rota(o.c,c);if(!$('shLeg'))return;
-  $('shLeg').innerHTML=`<div class="sub">Saindo de <b style="color:var(--tx)">${esc(o.c)}</b>${o.s?' (show de '+o.s.data.split('-').reverse().slice(0,2).join('/')+')':' (base)'}</div><div style="font-size:18px;font-weight:700;margin-top:4px">${esc(fmtR(r))}</div>${r&&!r.mesma?`<div class="acts"><a class="mp" href="${dirUrl(o.c,c)}" target="_blank">🧭 Rota no Maps</a></div>`:''}`}
+  $('shLeg').innerHTML=`<div class="sub">Saindo de <b style="color:var(--tx)">${esc(o.c)}</b>${o.s?' (show de '+o.s.data.split('-').reverse().slice(0,2).join('/')+')':' (base)'}</div><div style="font-size:18px;font-weight:700;margin-top:4px">${esc(fmtR(r))}</div>${r&&!r.mesma?`<div class="acts"><a class="wz" href="https://waze.com/ul?q=${encodeURIComponent(c)}&navigate=yes" target="_blank">🚗 Waze</a></div>`:''}`}
 const MINHA='Minha localização';let SHT=null;
 function lugarShow(s){const c=cidadeShow(s);const l=String(s.local||'').trim();return l&&!/indefinid/i.test(l)&&nrm(l)!==nrm(c)?l+(c&&!nrm(l).includes(nrm(c.split('/')[0]))?', '+c:''):c||s.titulo}
 function aeroDe(s){const c=cidadeShow(s);return c?'Aeroporto de '+c.split('/')[0]+', '+c.split('/')[1]:''}
@@ -332,8 +351,8 @@ async function rotaPts(A,B){const d=hav(A,B);if(d<0.15)return {km:0,h:0,perto:tr
 function fmtT(r){if(r.perto)return 'você já está no local';const h=r.h==null?'':r.h<1?Math.max(1,Math.round(r.h*60))+' min':Math.floor(r.h)+'h'+String(Math.round(r.h%1*60)).padStart(2,'0');return (r.km<10?String(r.km).replace('.',','):Math.round(r.km).toLocaleString('pt-BR'))+' km'+(h?' · '+h+' de carro':'')+(r.est?' (aprox.)':'')}
 function mapsDir(de,para,A){const o=de===MINHA?'':'&origin='+encodeURIComponent(A&&de===MINHA?A.join(','):de);return 'https://www.google.com/maps/dir/?api=1&travelmode=driving'+o+'&destination='+encodeURIComponent(para)}
 async function trajeto(de,para){let A,B,err='';try{A=de===MINHA?await posAtual():await geoQ(de);B=para===MINHA?await posAtual():await geoQ(para)}catch(e){err=e.message}
-  const link=`<a class="mp" href="${mapsDir(de,para)}" target="_blank">🧭 Abrir no Maps</a><a class="wz" href="https://waze.com/ul?q=${encodeURIComponent(para)}&navigate=yes" target="_blank">🚗 Waze</a>`;
-  if(err||!A||!B)return `<div class="pc"><div class="nm">${esc(de)} → ${esc(para)}</div><div class="sub">${esc(err||'Não achei um dos endereços no mapa, mas o Maps resolve:')}</div><div class="acts">${link}</div></div>`;
+  const link=`<a class="wz" href="https://waze.com/ul?q=${encodeURIComponent(para)}&navigate=yes" target="_blank">🚗 Waze</a>`;
+  if(err||!A||!B)return `<div class="pc"><div class="nm">${esc(de)} → ${esc(para)}</div><div class="sub">${esc(err||'Não achei um dos endereços no mapa, mas o Waze resolve:')}</div><div class="acts">${link}</div></div>`;
   const r=await rotaPts(A,B);return `<div class="pc"><div class="nm">${esc(de)} → ${esc(para)}</div><div style="font-size:18px;font-weight:700;margin-top:2px">${esc(fmtT(r))}</div><div class="acts">${link}</div></div>`}
 async function calcTraj(de,para){if(de!==undefined){$('tjDe').value=de;$('tjPara').value=para}de=$('tjDe').value.trim();para=$('tjPara').value.trim();if(!de||!para)return;
   if(SHT){const c=cidadeShow(SHT);const fix=t=>/^(hotel|show|local|aeroporto)$/i.test(t)?({hotel:SHT.hotel||'',show:lugarShow(SHT),local:lugarShow(SHT),aeroporto:aeroDe(SHT)})[t.toLowerCase()]:(t!==MINHA&&c&&!/,|\//.test(t)?t+', '+c:t);de=fix(de)||de;para=fix(para)||para}
