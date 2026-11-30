@@ -332,9 +332,26 @@ function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const d=new
   ${eqVer(s)}
   ${fs.length?`<div class="sec">Contatos do show</div><div class="card" style="padding:0">${fs.map(f=>`<div class="pc"><div class="nm">${esc(f.nome)}</div><div class="sub">${esc(f.txt)}</div>${botoes(f.num)}</div>`).join('')}</div>`:''}
   
+  <div class="sec">Mural</div><div class="card" id="shMural"><textarea id="muTx" placeholder="Escreva algo para a equipe…" style="min-height:70px"></textarea><input type="file" id="muArq" accept="image/*,video/*" multiple style="display:none" onchange="muSel(this.files);this.value=''"><div id="muPrev"></div><button class="btn sec" onclick="$('muArq').click()">📎 Foto / vídeo</button><button class="btn" id="muBt" onclick="muPostar('${esc(s.id)}')">Enviar</button><div id="muLista" style="margin-top:10px"><span class="sub">Carregando…</span></div></div>
   <div class="sec">Informações</div><div class="card" id="shInfo"><div class="txi">${esc(eqTirar(s.info))||'<span class="sub">Sem informações ainda.</span>'}</div><button class="mini" onclick="editar('${esc(s.id)}')">✏️ Editar</button>${s.atualizado_por?`<span class="sub" style="margin-left:8px;font-size:12px">por ${esc(s.atualizado_por)}</span>`:''}</div>${EU&&EU.papel==='admin'?`<button class="btn sec" style="margin-top:18px;color:var(--warn);border-color:var(--warn)" onclick="excluirShow('${esc(s.id)}')">🗑️ Excluir show</button>`:''}`;
-  aba('show');legShow(s)}
+  aba('show');legShow(s);MUARQ=[];muCarregar(s.id)}
 function locTog(){const b=$('locBox');if(!b)return;const ab=b.classList.toggle('hide');const t=$('locSeta');if(t)t.textContent=(ab?'▾':'▴')+' deslocamento e trajetos'}
+let MUARQ=[];
+function muSel(fs){for(const f of [...fs]){if(MUARQ.length>=6)break;if(/^video/.test(f.type)&&f.size>50*1024*1024){alert('O vídeo "'+f.name+'" passa de 50 MB. Mande um mais curto.');continue}MUARQ.push(f)}muPrevR()}
+function muPrevR(){const d=$('muPrev');if(d)d.innerHTML=MUARQ.map((f,i)=>'<span class="chip" style="margin:6px 6px 0 0;cursor:pointer" onclick="MUARQ.splice('+i+',1);muPrevR()">'+(/^video/.test(f.type)?'🎬 ':'🖼️ ')+esc(f.name.slice(0,24))+' ✕</span>').join('')}
+async function muPostar(id){const tx=$('muTx').value.trim();if(!tx&&!MUARQ.length)return;const b=$('muBt');b.disabled=true;b.innerHTML='<span class="spin"></span> Enviando…';
+  try{if(MUARQ.length){for(let i=0;i<MUARQ.length;i++){const f=MUARQ[i];let blob=f,tipo=/^video/.test(f.type)?'video':'imagem',ext=(f.name.split('.').pop()||'bin').toLowerCase().slice(0,5);
+      if(tipo==='imagem'){try{const r=await reduz(f);blob=await (await fetch('data:image/jpeg;base64,'+r.b64)).blob();ext='jpg'}catch(e){}}
+      b.innerHTML='<span class="spin"></span> Enviando '+(i+1)+' de '+MUARQ.length+'…';
+      const u=await api('mural_upload_url',{show_id:id,ext});const up=await fetch(u.signedUrl,{method:'PUT',headers:{'Content-Type':blob.type||'application/octet-stream'},body:blob});if(!up.ok)throw new Error('Falha ao enviar o arquivo ('+up.status+')');
+      await api('mural_postar',{show_id:id,texto:i===0?tx:'',arquivo:u.path,tipo})}}
+    else await api('mural_postar',{show_id:id,texto:tx,tipo:'texto'});
+    $('muTx').value='';MUARQ=[];muPrevR();muCarregar(id)}catch(e){alert(e instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':e.message)}
+  b.disabled=false;b.textContent='Enviar'}
+async function muCarregar(id){const el=$('muLista');if(!el)return;try{const r=await api('mural_listar',{show_id:id});const it=r.itens||[];
+  el.innerHTML=it.length?it.map(m=>'<div style="border-top:1px solid var(--line);padding:10px 0"><div class="sub" style="font-size:12px">'+esc(m.autor||'')+' · '+esc(new Date(m.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))+((EU&&(EU.papel==='admin'||EU.nome===m.autor))?' · <a href="#" style="color:var(--warn)" onclick="muApagar('+Number(m.id)+',\''+esc(id)+'\');return false">apagar</a>':'')+'</div>'+(m.texto?'<div class="txi" style="margin-top:4px">'+esc(m.texto)+'</div>':'')+(m.url?(m.tipo==='video'?'<video src="'+esc(m.url)+'" controls playsinline preload="metadata" style="width:100%;max-height:360px;border-radius:8px;margin-top:6px"></video>':'<a href="'+esc(m.url)+'" target="_blank"><img src="'+esc(m.url)+'" loading="lazy" style="width:100%;border-radius:8px;margin-top:6px"></a>'):'')+'</div>').join(''):'<span class="sub">Nada no mural ainda.</span>'}
+  catch(e){el.innerHTML='<span class="sub">Não consegui carregar o mural.</span>'}}
+async function muApagar(mid,id){if(!confirm('Apagar esta mensagem do mural?'))return;try{await api('mural_apagar',{id:mid});muCarregar(id)}catch(e){alert(e.message)}}
 async function excluirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;if(!confirm('Excluir o show "'+s.titulo+'" ('+s.data.split('-').reverse().join('/')+')? Ele some da agenda de toda a equipe.'))return;try{await api('excluir_show',{id});SHOWS=SHOWS.filter(x=>x.id!==id);ls('bzd_cache',JSON.stringify(SHOWS));aba('agenda');render()}catch(e){alert(e instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':e.message)}}
 async function zapShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const d=new Date(s.data+'T12:00:00');
   const dia=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
