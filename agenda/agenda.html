@@ -114,6 +114,11 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
       <div id="eq" class="card hide"><div class="tt">Equipe (códigos de acesso)</div><div id="leq" class="sub"></div>
         <label>Nome</label><input id="eNome"><label>Código (4 dígitos)</label><input id="eCod" inputmode="numeric" maxlength="6">
         <button class="btn" onclick="addEq()">Adicionar / atualizar</button></div>
+      <div class="card"><div class="tt">Relatório de equipamentos</div><div class="sub">Corpo de bateria e multicabo por show.</div>
+        <div style="display:flex;gap:8px"><div style="flex:1"><label>De</label><input id="rDe" type="date"></div><div style="flex:1"><label>Até</label><input id="rAte" type="date"></div></div>
+        <button class="btn" onclick="relEq()">📋 Ver relatório</button>
+        <button class="btn sec" onclick="autoEq()">🤖 Ler anotações e marcar botões</button>
+        <div id="rOut"></div></div>
       <div class="card"><div class="tt">Novo show</div>
         <label>Data</label><input id="nData" type="date"><label>Título</label><input id="nTit" placeholder="Ordinário – Brasília/DF">
         <label>Local</label><input id="nLoc"><label>Status</label><select id="nSt"><option>CONFIRMADO</option><option>ON</option><option>NEGOCIANDO</option><option>RESERVADO</option><option>PARTICIPAÇÃO</option><option>A CONFIRMAR</option></select>
@@ -144,7 +149,7 @@ function iniciar(){$('login').classList.add('hide');$('app').classList.remove('h
   const p=new URLSearchParams(location.search);carregar().then(()=>{const sid=p.get('show');if(sid&&SHOWS.find(x=>x.id===sid)){history.replaceState(null,'',location.pathname);abrirShow(sid)}});let t=[p.get('title'),p.get('text'),p.get('url')].filter(Boolean).join('\n');
   if(p.get('shared')){(async()=>{let x='';try{const c=await caches.open('bzd-share');const r=await c.match('share.txt');if(r)x=await r.text();await c.delete('share.txt');for(let i=0;i<4;i++){const ri=await c.match('img'+i);if(ri){await addFotos([await ri.blob()]);await c.delete('img'+i)}}}catch(e){}x=limparConversa(x);history.replaceState(null,'',location.pathname);aba('lancar');$('txt').value=x;if(x.trim()||FOTOS.length)analisar();else alert('Não consegui ler o arquivo compartilhado.')})();return}
   if(t){history.replaceState(null,'',location.pathname);aba('lancar');$('txt').value=t;analisar()}else if(location.hash==='#mais'&&EU.papel==='admin')aba('mais');else if(location.hash==='#mapa')aba('contatos');else if(location.hash==='#lancar')aba('lancar');}
-function aba(t){document.body.classList.remove('editando');if(ABA0==='agenda'&&!$('t-agenda').classList.contains('hide'))AGY=scrollY;const ab0=ABA0;ABA0=t;document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['agenda','lancar','contatos','mais','show','rota'].forEach(x=>$('t-'+x).classList.toggle('hide',x!==t));$('hTit').textContent={agenda:'Agenda',lancar:'Lançar',contatos:'Contatos',mais:'Mais',show:'Show',rota:'Mapa'}[t];if(t==='contatos')contatos();if(t==='rota')mapaRota();if(t==='agenda'){if(ab0==='show'&&AGY!=null)setTimeout(()=>scrollTo(0,AGY),30);else irHoje()}else scrollTo(0,0)}
+function aba(t){document.body.classList.remove('editando');if(ABA0==='agenda'&&!$('t-agenda').classList.contains('hide'))AGY=scrollY;const ab0=ABA0;ABA0=t;document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['agenda','lancar','contatos','mais','show','rota'].forEach(x=>$('t-'+x).classList.toggle('hide',x!==t));$('hTit').textContent={agenda:'Agenda',lancar:'Lançar',contatos:'Contatos',mais:'Mais',show:'Show',rota:'Mapa'}[t];if(t==='contatos')contatos();if(t==='rota')mapaRota();if(t==='mais')rIni();if(t==='agenda'){if(ab0==='show'&&AGY!=null)setTimeout(()=>scrollTo(0,AGY),30);else irHoje()}else scrollTo(0,0)}
 document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>aba(b.dataset.t));
 
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],DS=['dom','seg','ter','qua','qui','sex','sáb'];
@@ -428,6 +433,33 @@ async function novoShow(){const data=$('nData').value,titulo=limpaTitulo($('nTit
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 const c0=ls('bzd_cod');if(c0){COD=c0;EU={nome:'',papel:''};entrar(c0)}else $('login').classList.remove('hide');
+
+// ===== Relatório de equipamentos + leitura automática das anotações =====
+function rIni(){const d=new Date(),w=(d.getDay()+6)%7,a=new Date(d);a.setDate(d.getDate()-w);const b=new Date(a);b.setDate(a.getDate()+6);const f=x=>x.toLocaleDateString('sv-SE');if(!$('rDe').value)$('rDe').value=f(a);if(!$('rAte').value)$('rAte').value=f(b)}
+function rShows(){rIni();const de=$('rDe').value,ate=$('rAte').value;return SHOWS.filter(s=>s.data>=de&&s.data<=ate&&!/ENSAIO|LEMBRETE|GRAVA|MEDIA|R[ÁA]DIO/i.test((s.status||'')+' '+(s.titulo||''))).sort((a,b)=>a.data<b.data?-1:1)}
+const rDt=d=>d.slice(8,10)+'/'+d.slice(5,7);
+const rV=v=>v==='SIM'?'<b style="color:var(--ok)">SIM</b>':v==='NÃO'?'<b style="color:var(--warn)">NÃO</b>':'<span style="color:var(--mut)">—</span>';
+function relEq(){const L=rShows();if(!L.length)return $('rOut').innerHTML='<div class="sub" style="margin-top:10px">Nenhum show no período.</div>';let cb=0,mc=0,nm=0,txt='Relatório BZD '+rDt($('rDe').value)+' a '+rDt($('rAte').value)+'\n';
+  const rows=L.map(s=>{const o=eqLer(s.info),c=o['Corpo de bateria']||'',m=o['Multicabo']||'';if(c==='SIM')cb++;if(m==='SIM')mc++;if(!c||!m)nm++;txt+=`\n${rDt(s.data)} ${s.titulo}: corpo ${c||'?'} · multicabo ${m||'?'}`;
+    return `<tr onclick="abrirShow('${esc(s.id)}')"><td>${rDt(s.data)}</td><td>${esc(s.titulo)}<div class="sub" style="font-size:11px">${esc(s.status||'A CONFIRMAR')}</div></td><td>${rV(c)}</td><td>${rV(m)}</td></tr>`}).join('');
+  txt+=`\n\nCom corpo: ${cb} · Com multicabo: ${mc} · Falta marcar: ${nm}`;window.__rTxt=txt;
+  $('rOut').innerHTML=`<table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:13px"><tr style="color:var(--mut);text-align:left"><th>Data</th><th>Show</th><th>Corpo bat.</th><th>Multicabo</th></tr>${rows}</table><style>#rOut td{border-top:1px solid var(--line);padding:7px 4px;vertical-align:top}</style>
+  <div class="sub" style="margin-top:8px">Com corpo: <b>${cb}</b> · Com multicabo: <b>${mc}</b> · Falta marcar: <b>${nm}</b></div>
+  <button class="btn sec" onclick="navigator.clipboard.writeText(window.__rTxt).then(()=>aviso('rMsg','Copiado. É só colar no WhatsApp.','ok'))">📄 Copiar para o WhatsApp</button><div id="rMsg"></div>`}
+// Lê o texto do show e sugere SIM/NÃO só para o que ainda não está marcado
+function eqSugere(info){const sug={},t=eqTirar(info).split('\n');
+  for(const l0 of t){const l=l0.toLowerCase();
+    if(/multi ?-?cabo|multipar|snake/.test(l)){sug['Multicabo']=/(banda|benza)[^.]*\bleva\b|n[ãa]o (tem|h[áa])|sem multi/.test(l)?'NÃO':'SIM'}
+    if(/bateria/.test(l)&&!/sub de bateria|pilha|carregador|bateria (aa|9 ?v)|bateria extra/.test(l)){
+      const nao=/(banda|benza)[^.]*\bleva[rm]?\b[^.]*bateria/.test(l)&&!/n[ãa]o leva/.test(l)||/sem bateria|n[ãa]o (tem|h[áa]) bateria/.test(l);
+      const sim=!nao&&(/n[ãa]o leva[^.]*bateria/.test(l)||/(fornece|fornecid|disponibiliz|dispon[íi]vel|da casa|deixa a bateria|confirmad|tem bateria|com bateria)/.test(l));
+      if(nao||sim){const v=nao?'NÃO':'SIM';if(!/ferragens d[ae] bateria/.test(l)||/corpo/.test(l))sug['Corpo de bateria']=v;if(/ferragens/.test(l))sug['Ferragens de bateria']=v}}}
+  return sug}
+let AUTO=[];
+function autoEq(){AUTO=[];for(const s of rShows()){const o=eqLer(s.info),g=eqSugere(s.info),novo={};for(const k in g)if(!o[k])novo[k]=g[k];if(Object.keys(novo).length)AUTO.push({s,novo})}
+  if(!AUTO.length)return $('rOut').innerHTML='<div class="sub" style="margin-top:10px">Nada novo para marcar: os shows do período já estão marcados ou não têm essa informação nas anotações.</div>';
+  $('rOut').innerHTML='<div class="sec">Vou marcar</div>'+AUTO.map(a=>`<div class="card" style="background:var(--card2)"><b>${rDt(a.s.data)} ${esc(a.s.titulo)}</b><div class="sub">${Object.entries(a.novo).map(([k,v])=>esc(k)+': '+rV(v)).join(' · ')}</div></div>`).join('')+'<button class="btn" id="bAuto" onclick="autoSalvar()">✅ Confirmar e marcar</button><div id="rMsg"></div>'}
+async function autoSalvar(){const b=$('bAuto');b.disabled=true;b.textContent='Salvando…';let n=0;try{for(const a of AUTO){const s={...a.s},o={...eqLer(s.info),...a.novo};const ms=o['Mesa de som'];const L=(ms?['Mesa de som: '+ms]:[]).concat(EQN.filter(k=>o[k]).map(k=>k+': '+o[k]));s.info='Equipamentos do contratante:\n'+L.join('\n')+'\n\n'+eqTirar(s.info).trim();await api('salvar_show',{show:s});n++}await carregar();relEq();aviso('rMsg',n+' show(s) marcados.','ok')}catch(e){b.disabled=false;b.textContent='✅ Confirmar e marcar';aviso('rMsg',e.message,'er')}}
 </script>
 <script>(function(){function f(){var h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.getBoundingClientRect().height+'px')}addEventListener('resize',f);addEventListener('load',f);setInterval(f,1500);f()})();</script>
 <script>(function(){const ST=['CONFIRMADO','ON','NEGOCIANDO','RESERVADO','PARTICIPAÇÃO','A CONFIRMAR'];
