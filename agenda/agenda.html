@@ -169,9 +169,19 @@ function render(){SHOWS.forEach(normTit);SHOWS.sort((a,b)=>ordKey(a).localeCompa
     </div>`}
   $('t-agenda').innerHTML=(PAS.length?`<div id="agPas" style="padding-top:4px">${hp}</div>`:'')+`<div id="agHoje"></div><button class="btn sec" style="margin:6px 0 4px" onclick="aba('rota')">🗺️ Mapa e distâncias da agenda</button>`+(h||'<div class="sub">Nenhum show futuro.</div>')+'<div style="height:70vh"></div>';
   if(!$('t-agenda').classList.contains('hide')&&!window._agPos){window._agPos=1;irHoje()}}
-function eqResumo(s){const o=eqLer(s.info);const mi=mesaInf(o['Mesa de som']);const sim=EQN.filter(n=>o[n]==='SIM').length+(mi.sn==='SIM'&&!mi.mod?1:0),ms=mi.mod;
+// ===== Casa repetida: herda informações do último show no mesmo local =====
+const casaKey=s=>String(s.titulo||'').replace(/\[[^\]]*\]/g,'').split(/\s[–—-]\s/)[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function ultimoNaCasa(s){const k=casaKey(s);if(!k||k.length<2)return null;return SHOWS.filter(x=>x.id!==s.id&&x.data<s.data&&casaKey(x)===k&&String(x.info||'').trim()).sort((a,b)=>a.data<b.data?1:-1)[0]||null}
+const temEq=o=>Object.keys(o).length>0;
+function eqEf(s){const o=eqLer(s.info);if(temEq(o))return{o,de:null};const u=ultimoNaCasa(s);const ou=u?eqLer(u.info):{};return temEq(ou)?{o:ou,de:u}:{o,de:null}}
+async function usarUltimo(id){const s={...SHOWS.find(x=>x.id===id)},u=ultimoNaCasa(s);if(!u)return;const o={...eqLer(u.info),...eqLer(s.info)};const ms=o['Mesa de som'];const L=(ms?['Mesa de som: '+ms]:[]).concat(EQN.filter(n=>o[n]).map(n=>n+': '+o[n]));const nt=eqTirar(u.info).trim(),mt=eqTirar(s.info).trim();
+  s.info=(L.length?'Equipamentos do contratante:\n'+L.join('\n')+'\n\n':'')+(mt?mt+'\n\n':'')+(nt&&!mt.includes(nt)?'— Do último show aqui ('+rDt(u.data)+') —\n'+nt:'');
+  try{await api('salvar_show',{show:s});await carregar();abrirShow(id)}catch(e){alert(e.message)}}
+function ultimoCard(s){const u=ultimoNaCasa(s);if(!u)return '';const nt=eqTirar(u.info).trim();const mt=eqTirar(s.info);if(nt&&mt.includes(nt.slice(0,80)))return '';
+  return `<div class="sec">↺ Último show neste local · ${rDt(u.data)}/${u.data.slice(2,4)}</div><div class="card"><div class="sub" style="margin-bottom:6px">${esc(u.titulo)} (${esc(u.status||'')})</div>${nt?`<div class="txi">${esc(nt)}</div>`:''}<button class="mini" onclick="usarUltimo('${esc(s.id)}')">📥 Copiar para este show</button> <button class="mini" onclick="abrirShow('${esc(u.id)}')">Abrir</button></div>`}
+function eqResumo(s){const E=eqEf(s),o=E.o;const mi=mesaInf(o['Mesa de som']);const sim=EQN.filter(n=>o[n]==='SIM').length+(mi.sn==='SIM'&&!mi.mod?1:0),ms=mi.mod;
   if(!sim&&!ms)return /^(CONFIRMADO|ON)$/.test(s.status||'')?'<div class="eqs"><span class="w">⚠ Equipamentos do contratante a marcar</span></div>':'';
-  return `<div class="eqs">${ms?`<span>🎛️ ${esc(ms)}</span>`:''}${sim?`<span class="ok">✓ ${sim} ${sim>1?'itens':'item'}</span>`:''}</div>`}
+  return `<div class="eqs">${E.de?`<span class="w">↺ do último show (${rDt(E.de.data)})</span>`:''}${ms?`<span>🎛️ ${esc(ms)}</span>`:''}${sim?`<span class="ok">✓ ${sim} ${sim>1?'itens':'item'}</span>`:''}</div>`}
 function irHoje(){const a=$('agHoje'),hd=document.querySelector('header');if(!a)return;setTimeout(()=>scrollTo(0,Math.max(0,a.getBoundingClientRect().top+scrollY-(hd?hd.getBoundingClientRect().height:0)-2)),30)}
 let AGY=null,ABA0='agenda';
 const EQ=[['Áudio',['Multicabo','Monitores','Side fill']],['Bateria',['Corpo de bateria','Ferragens de bateria','Pratos','Banco de bateria','Tapete para bateria']],['Percussão',['Kit de percussão','Estantes de percussão']],['Palco e luz',['Praticáveis','Luz','Gerador','Camarim']]];
@@ -197,9 +207,9 @@ function gTg(b,g){const n=b.dataset.gi;EQS[n]=EQS[n]==='SIM'?'':'SIM';GSN[g]='SI
 function eqTg(b){const n=b.dataset.n,v=b.dataset.v;EQS[n]=EQS[n]===v?'':v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',EQS[n]===x.dataset.v))}
 const eqCurto=n=>n.replace(/ (de|para) (bateria|percussão)$/,'');
 function eqGrupos(o){return EQ.map(([g,l])=>[g,l.filter(n=>o[n]==='SIM').map(eqCurto)]).filter(x=>x[1].length)}
-function eqVer(s){const o=eqLer(s.info);const sim=EQN.filter(n=>o[n]==='SIM'),nao=EQN.filter(n=>o[n]==='NÃO'),ms=o['Mesa de som'];const mi=mesaInf(ms);const tem=(mi.sn==='SIM'?[`✓ Mesa de som${mi.mod?': '+esc(mi.mod):''}`]:[]).concat(eqGrupos(o).map(([g,l])=>`✓ ${esc(g)}: ${esc(l.join(', '))}`));const vazio=!tem.length;
-  return `<div class="sec">Equipamentos do contratante</div><div class="card">${vazio?'<div class="sub">Nada marcado ainda.</div>':''}${tem.length?`<div class="eqv">${tem.map(x=>`<span class="s">${x}</span>`).join('')}</div>`:''}<button class="mini" onclick="editar('${esc(s.id)}',1)">✏️ ${vazio?'Marcar equipamentos':'Editar equipamentos'}</button></div>`}
-function editar(id,eq){const s=SHOWS.find(x=>x.id===id);document.body.classList.add('editando');EQS=eqLer(s.info);const adm=EU&&EU.papel==='admin';const STL=['CONFIRMADO','ON','NEGOCIANDO','RESERVADO','PARTICIPAÇÃO','A CONFIRMAR','REALIZADO'];const sts=STL.includes(s.status||'')||!s.status?STL:[s.status,...STL];
+function eqVer(s){const E=eqEf(s),o=E.o;const sim=EQN.filter(n=>o[n]==='SIM'),nao=EQN.filter(n=>o[n]==='NÃO'),ms=o['Mesa de som'];const mi=mesaInf(ms);const tem=(mi.sn==='SIM'?[`✓ Mesa de som${mi.mod?': '+esc(mi.mod):''}`]:[]).concat(eqGrupos(o).map(([g,l])=>`✓ ${esc(g)}: ${esc(l.join(', '))}`));const vazio=!tem.length;
+  return `<div class="sec">Equipamentos do contratante</div><div class="card">${E.de?`<div class="sub" style="color:var(--ac);margin-bottom:6px">↺ Do último show neste local (${rDt(E.de.data)}). Confira e salve.</div>`:''}${vazio?'<div class="sub">Nada marcado ainda.</div>':''}${tem.length?`<div class="eqv">${tem.map(x=>`<span class="s">${x}</span>`).join('')}</div>`:''}<button class="mini" onclick="editar('${esc(s.id)}',1)">✏️ ${vazio?'Marcar equipamentos':'Editar equipamentos'}</button></div>`}
+function editar(id,eq){const s=SHOWS.find(x=>x.id===id);document.body.classList.add('editando');EQS={...eqEf(s).o};const adm=EU&&EU.papel==='admin';const STL=['CONFIRMADO','ON','NEGOCIANDO','RESERVADO','PARTICIPAÇÃO','A CONFIRMAR','REALIZADO'];const sts=STL.includes(s.status||'')||!s.status?STL:[s.status,...STL];
   $('shInfo').innerHTML=`<div class="tt" style="font-family:'Barlow Condensed';font-weight:800;font-size:20px;text-transform:uppercase">Editar show</div>
   <div style="display:flex;gap:8px"><div style="flex:1"><label>Início</label><input id="ei" placeholder="21h" value="${esc(s.inicio)}"></div><div style="flex:1"><label>Fim</label><input id="ef" placeholder="23h" value="${esc(s.fim)}"></div></div>
   ${adm?`<label>Status</label><select id="es">${sts.map(x=>`<option ${x===(s.status||'A CONFIRMAR')?'selected':''}>${esc(x)}</option>`).join('')}</select>`:''}
@@ -335,6 +345,7 @@ function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const d=new
   <button class="btn sec" onclick="calcTraj()">Calcular trajeto</button><div id="tjRes"></div></div></div>
   <div class="acts"><a class="wz" href="https://waze.com/ul?q=${qy}&navigate=yes" target="_blank">🚗 Waze</a><a class="wa2" href="#" onclick="zapShow('${esc(s.id)}');return false">💬 WhatsApp</a></div>
   ${eqVer(s)}
+  ${ultimoCard(s)}
   ${fs.length?`<div class="sec">Contatos do show</div><div class="card" style="padding:0">${fs.map(f=>`<div class="pc"><div class="nm">${esc(f.nome)}</div><div class="sub">${esc(f.txt)}</div>${botoes(f.num)}</div>`).join('')}</div>`:''}
   
   <div class="sec">Mural</div><div class="card" id="shMural"><textarea id="muTx" placeholder="Escreva algo para a equipe…" style="min-height:70px"></textarea><input type="file" id="muArq" accept="image/*,video/*" multiple style="display:none" onchange="muSel(this.files);this.value=''"><div id="muPrev"></div><button class="btn sec" onclick="$('muArq').click()">📎 Foto / vídeo</button><button class="btn" id="muBt" onclick="muPostar('${esc(s.id)}')">Enviar</button><div id="muLista" style="margin-top:10px"><span class="sub">Carregando…</span></div></div>
@@ -437,11 +448,11 @@ const c0=ls('bzd_cod');if(c0){COD=c0;EU={nome:'',papel:''};entrar(c0)}else $('lo
 // ===== Relatório de equipamentos + leitura automática das anotações =====
 function rIni(){const d=new Date(),w=(d.getDay()+6)%7,a=new Date(d);a.setDate(d.getDate()-w);const b=new Date(a);b.setDate(a.getDate()+6);const f=x=>x.toLocaleDateString('sv-SE');if(!$('rDe').value)$('rDe').value=f(a);if(!$('rAte').value)$('rAte').value=f(b)}
 function rShows(){rIni();const de=$('rDe').value,ate=$('rAte').value;return SHOWS.filter(s=>s.data>=de&&s.data<=ate&&!/ENSAIO|LEMBRETE|GRAVA|MEDIA|R[ÁA]DIO/i.test((s.status||'')+' '+(s.titulo||''))).sort((a,b)=>a.data<b.data?-1:1)}
-const rDt=d=>d.slice(8,10)+'/'+d.slice(5,7);
+function rDt(d){return d.slice(8,10)+'/'+d.slice(5,7)}
 const rV=v=>v==='SIM'?'<b style="color:var(--ok)">SIM</b>':v==='NÃO'?'<b style="color:var(--warn)">NÃO</b>':'<span style="color:var(--mut)">—</span>';
 function relEq(){const L=rShows();if(!L.length)return $('rOut').innerHTML='<div class="sub" style="margin-top:10px">Nenhum show no período.</div>';let cb=0,mc=0,nm=0,txt='Relatório BZD '+rDt($('rDe').value)+' a '+rDt($('rAte').value)+'\n';
-  const rows=L.map(s=>{const o=eqLer(s.info),c=o['Corpo de bateria']||'',m=o['Multicabo']||'';if(c==='SIM')cb++;if(m==='SIM')mc++;if(!c||!m)nm++;txt+=`\n${rDt(s.data)} ${s.titulo}: corpo ${c||'?'} · multicabo ${m||'?'}`;
-    return `<tr onclick="abrirShow('${esc(s.id)}')"><td>${rDt(s.data)}</td><td>${esc(s.titulo)}<div class="sub" style="font-size:11px">${esc(s.status||'A CONFIRMAR')}</div></td><td>${rV(c)}</td><td>${rV(m)}</td></tr>`}).join('');
+  const rows=L.map(s=>{const E=eqEf(s),o=E.o,c=o['Corpo de bateria']||'',m=o['Multicabo']||'';if(c==='SIM')cb++;if(m==='SIM')mc++;if(!c||!m)nm++;txt+=`\n${rDt(s.data)} ${s.titulo}: corpo ${c||'?'} · multicabo ${m||'?'}${E.de?' (do show de '+rDt(E.de.data)+')':''}`;
+    return `<tr onclick="abrirShow('${esc(s.id)}')"><td>${rDt(s.data)}</td><td>${esc(s.titulo)}<div class="sub" style="font-size:11px">${esc(s.status||'A CONFIRMAR')}${E.de?' · ↺ do show de '+rDt(E.de.data):''}</div></td><td>${rV(c)}</td><td>${rV(m)}</td></tr>`}).join('');
   txt+=`\n\nCom corpo: ${cb} · Com multicabo: ${mc} · Falta marcar: ${nm}`;window.__rTxt=txt;
   $('rOut').innerHTML=`<table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:13px"><tr style="color:var(--mut);text-align:left"><th>Data</th><th>Show</th><th>Corpo bat.</th><th>Multicabo</th></tr>${rows}</table><style>#rOut td{border-top:1px solid var(--line);padding:7px 4px;vertical-align:top}</style>
   <div class="sub" style="margin-top:8px">Com corpo: <b>${cb}</b> · Com multicabo: <b>${mc}</b> · Falta marcar: <b>${nm}</b></div>
