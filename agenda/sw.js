@@ -1,5 +1,5 @@
-const C='bzd-v16',SH='bzd-share';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','agenda.html','../manifest.webmanifest','icon-192.png'])));self.skipWaiting()});
+const C='bzd-v17',SH='bzd-share';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','agenda.html','../manifest.webmanifest','icon-192.png','tema.css','tema.js','logo.png'])));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==SH).map(x=>caches.delete(x)))));self.clients.claim()});
 async function inflate(u8,m){if(m===0)return new TextDecoder().decode(u8);return await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
 async function unzip(buf){const dv=new DataView(buf),u=new Uint8Array(buf);let e=buf.byteLength-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)return '';

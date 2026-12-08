@@ -64,6 +64,7 @@ details.ci{border-top:1px solid var(--line)}details.ci summary{list-style:none;c
 body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm .chip[data-id]::after{content:" ▾";opacity:.7}
 #stMenu{position:fixed;z-index:500;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.7);min-width:170px}#stMenu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx);font:600 14px Inter,system-ui;padding:10px 12px;border-radius:8px}#stMenu button.on{background:var(--card2);color:var(--ac)}#stMenu button.cf{background:#12291e;color:#9fe3bb;margin-bottom:4px}
 </style>
+<link rel="stylesheet" href="tema.css?v=2">
 </head>
 <body>
 <div id="login" class="login hide">
@@ -485,5 +486,6 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
+<script src="tema.js?v=2"></script>
 </body>
 </html>
