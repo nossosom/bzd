@@ -381,6 +381,9 @@ async function zapShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const d
   const eqo=eqLer(s.info);const eqS=EQN.filter(n=>eqo[n]==='SIM'),eqN=EQN.filter(n=>eqo[n]==='NÃO');const emi=mesaInf(eqo['Mesa de som']);let eqt='';if(emi.sn==='SIM')eqt+='\n✅ Mesa de som'+(emi.mod?': '+emi.mod:'');eqGrupos(eqo).forEach(([g,l])=>{eqt+='\n✅ '+g+': '+l.join(', ')});if(eqt)t+='\n\n*Equipamentos do contratante*'+eqt;
   const tec=String(eqTirar(s.info)||'').split('\n').map(l=>l.replace(/^\s*\[[^\]]*\]\s*/,'').trimEnd()).filter(l=>!/^\s*(status|cidade|local|contato|contatos|obs|observa|telefone|fone|whats|produ[cç][aã]o|produtor|produtora|contratante|respons|hotel|transporte|data|hor[aá]rio|cach[eê]|pagamento|valor|grupo|fornecedor)\b[^:]*:/i.test(l)&&!/^\s*\(?\s*lan[cç]ad[oa]\b/i.test(l)&&!/^\s*[-•]?\s*[A-ZÀ-Ý][a-zà-ÿ]+(\s+(d[aeo]s?|e|[A-ZÀ-Ý][a-zà-ÿ]+)){1,4}\s*$/.test(l)&&!/https?:\/\/|wa\.me|\+?\d{2}\s?\(?\d{2}\)?\s?9?\d{4}[-\s.]?\d{4}|@/i.test(l)).filter(function(l){const k=l.trim().toLowerCase();if(!k)return true;this[k]=(this[k]||0)+1;return this[k]===1},{}).join('\n').replace(/\n{3,}/g,'\n\n').trim();
   if(tec)t+='\n\n*Informações técnicas*\n'+tec;
+  const eqI=[];if(emi.sn==='SIM')eqI.push('Mesa de som'+(emi.mod?': '+emi.mod:''));eqGrupos(eqo).forEach(([g,l])=>eqI.push(g+': '+l.join(', ')));
+  const wz='https://waze.com/ul?q='+q+'&navigate=yes';
+  if(typeof bzEnviarShow==='function')return bzEnviarShow({s,dia,loc:loc||c||'Local a confirmar',dist,eq:eqI,tec},'*BENZADEUS · '+String(s.titulo).toUpperCase()+'*\n📍 Waze: '+wz,t);
   location.href='https://wa.me/?text='+encodeURIComponent(t)}
 function cidadeShow(s){const t=[s.titulo,s.local].join(' | ');const m=[...t.matchAll(/([A-Za-zÀ-ÿ'. \-]{2,40})\/\s?([A-Z]{2})\b/g)];if(!m.length)return '';const x=m[0];return x[1].split(/[-|,]/).pop().trim()+'/'+x[2]}
 const GEO=JSON.parse(ls('bzd_geo')||'{}'),ROT=JSON.parse(ls('bzd_rot')||'{}');let _gq=Promise.resolve();
@@ -454,10 +457,10 @@ const rV=v=>v==='SIM'?'<b style="color:var(--ok)">SIM</b>':v==='NÃO'?'<b style=
 function relEq(){const L=rShows();if(!L.length)return $('rOut').innerHTML='<div class="sub" style="margin-top:10px">Nenhum show no período.</div>';let cb=0,mc=0,nm=0,txt='Relatório BZD '+rDt($('rDe').value)+' a '+rDt($('rAte').value)+'\n';
   const rows=L.map(s=>{const E=eqEf(s),o=E.o,c=o['Corpo de bateria']||'',m=o['Multicabo']||'';if(c==='SIM')cb++;if(m==='SIM')mc++;if(!c||!m)nm++;txt+=`\n${rDt(s.data)} ${s.titulo}: corpo ${c||'?'} · multicabo ${m||'?'}${E.de?' (do show de '+rDt(E.de.data)+')':''}`;
     return `<tr onclick="abrirShow('${esc(s.id)}')"><td>${rDt(s.data)}</td><td>${esc(s.titulo)}<div class="sub" style="font-size:11px">${esc(s.status||'A CONFIRMAR')}${E.de?' · ↺ do show de '+rDt(E.de.data):''}</div></td><td>${rV(c)}</td><td>${rV(m)}</td></tr>`}).join('');
-  txt+=`\n\nCom corpo: ${cb} · Com multicabo: ${mc} · Falta marcar: ${nm}`;window.__rTxt=txt;
+  txt+=`\n\nCom corpo: ${cb} · Com multicabo: ${mc} · Falta marcar: ${nm}`;window.__rTxt=txt;window.__rDados={periodo:rDt($('rDe').value)+' a '+rDt($('rAte').value),cb,mc,nm,L:L.map(s=>{const o=eqEf(s).o;return{data:s.data,titulo:s.titulo,c:o['Corpo de bateria']||'',m:o['Multicabo']||''}})};
   $('rOut').innerHTML=`<table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:13px"><tr style="color:var(--mut);text-align:left"><th>Data</th><th>Show</th><th>Corpo bat.</th><th>Multicabo</th></tr>${rows}</table><style>#rOut td{border-top:1px solid var(--line);padding:7px 4px;vertical-align:top}</style>
   <div class="sub" style="margin-top:8px">Com corpo: <b>${cb}</b> · Com multicabo: <b>${mc}</b> · Falta marcar: <b>${nm}</b></div>
-  <button class="btn sec" onclick="navigator.clipboard.writeText(window.__rTxt).then(()=>aviso('rMsg','Copiado. É só colar no WhatsApp.','ok'))">📄 Copiar para o WhatsApp</button><div id="rMsg"></div>`}
+  <button class="btn" onclick="bzEnviarRel()">📤 Enviar no WhatsApp</button><button class="btn sec" onclick="navigator.clipboard.writeText(window.__rTxt).then(()=>aviso('rMsg','Copiado. É só colar no WhatsApp.','ok'))">📄 Copiar texto</button><div id="rMsg"></div>`}
 // Lê o texto do show e sugere SIM/NÃO só para o que ainda não está marcado
 function eqSugere(info){const sug={},t=eqTirar(info).split('\n');
   for(const l0 of t){const l=l0.toLowerCase();
@@ -487,5 +490,6 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
 <script src="tema.js?v=4"></script>
+<script src="extras.js?v=1"></script>
 </body>
 </html>
