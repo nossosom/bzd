@@ -9,10 +9,9 @@
   --card:var(--case); --card2:var(--case2); --tx:var(--giz); --mut:var(--poeira); --ac:var(--gaffer);
   --ok:var(--verde); --warn:var(--laranja); --bad:var(--vermelho); --blue:var(--azul);
 }
-html body{background:var(--asfalto)!important;color:var(--giz)}
+html,html body{background:radial-gradient(90% 45% at 85% -8%,rgba(253,190,0,.14),transparent 65%) fixed,radial-gradient(70% 40% at -10% 105%,rgba(255,159,67,.07),transparent 60%) fixed,var(--asfalto)!important;color:var(--giz)}
 /* luz ambiente: brilho amarelo de palco no alto da tela */
-html body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(90% 45% at 85% -8%,rgba(253,190,0,.13),transparent 65%),radial-gradient(70% 40% at -10% 105%,rgba(255,159,67,.06),transparent 60%)}
+
 /* vidro fosco: cabeçalho, menu de baixo e topo do show */
 html body header,html body #appNav,html body nav:not(#nav),html body .shd .shTop.bz{
   background:rgba(20,19,17,.58)!important;-webkit-backdrop-filter:blur(18px) saturate(170%)!important;backdrop-filter:blur(18px) saturate(170%)!important}
