@@ -147,3 +147,17 @@ html body .shd .eqv .s{color:var(--verde);border-color:rgba(99,210,151,.45)}
 .prox .fita.grande,.shd .shTop.bz>.fita{animation:colar .55s cubic-bezier(.2,.9,.3,1.2) both .1s;box-shadow:0 6px 18px -6px rgba(253,190,0,.45)}
 html body .card.sh.bz:active{transform:scale(.99)}
 @media (prefers-reduced-motion:reduce){.fita{transform:none}.prox .fita.grande,.shd .shTop.bz>.fita{animation:none}html body #v-home .tile:active{transform:none}}
+
+/* ---------- Cores de status iguais às da Mídia Sonora ---------- */
+html body .st.CONFIRMADO,html body .chip.CONFIRMADO,html body .card.sh.bz .chip.CONFIRMADO{color:#BAE5A7!important;border-color:#BAE5A7!important}html body .st.CONFIRMADO::before,html body .card.sh.bz .chip.CONFIRMADO::before{background:#BAE5A7!important}
+html body .st.ON,html body .chip.ON,html body .card.sh.bz .chip.ON{color:#F3FB05!important;border-color:#F3FB05!important}html body .st.ON::before,html body .card.sh.bz .chip.ON::before{background:#F3FB05!important}
+html body .st.NEGOCIANDO,html body .chip.NEGOCIANDO,html body .card.sh.bz .chip.NEGOCIANDO{color:#F4973A!important;border-color:#F4973A!important}html body .st.NEGOCIANDO::before,html body .card.sh.bz .chip.NEGOCIANDO::before{background:#F4973A!important}
+html body .st.RESERVADO,html body .chip.RESERVADO,html body .card.sh.bz .chip.RESERVADO{color:#E85959!important;border-color:#E85959!important}html body .st.RESERVADO::before,html body .card.sh.bz .chip.RESERVADO::before{background:#E85959!important}
+html body .st.PARTICIPAÇÃO,html body .chip.PARTICIPAÇÃO,html body .card.sh.bz .chip.PARTICIPAÇÃO{color:#E2FE72!important;border-color:#E2FE72!important}html body .st.PARTICIPAÇÃO::before,html body .card.sh.bz .chip.PARTICIPAÇÃO::before{background:#E2FE72!important}
+html body .st.ENSAIO,html body .chip.ENSAIO,html body .card.sh.bz .chip.ENSAIO{color:#F96AE1!important;border-color:#F96AE1!important}html body .st.ENSAIO::before,html body .card.sh.bz .chip.ENSAIO::before{background:#F96AE1!important}
+html body .st.GRAVAÇÃO,html body .chip.GRAVAÇÃO,html body .card.sh.bz .chip.GRAVAÇÃO{color:#9FA90C!important;border-color:#9FA90C!important}html body .st.GRAVAÇÃO::before,html body .card.sh.bz .chip.GRAVAÇÃO::before{background:#9FA90C!important}
+html body .st.LANÇAMENTOS,html body .chip.LANÇAMENTOS,html body .card.sh.bz .chip.LANÇAMENTOS{color:#CB9619!important;border-color:#CB9619!important}html body .st.LANÇAMENTOS::before,html body .card.sh.bz .chip.LANÇAMENTOS::before{background:#CB9619!important}
+html body .st.MEDIA.DAY,html body .chip.MEDIA.DAY,html body .card.sh.bz .chip.MEDIA.DAY{color:#27C7C2!important;border-color:#27C7C2!important}html body .st.MEDIA.DAY::before,html body .card.sh.bz .chip.MEDIA.DAY::before{background:#27C7C2!important}
+html body .st.OUTROS,html body .chip.OUTROS,html body .card.sh.bz .chip.OUTROS{color:#D2D2D2!important;border-color:#D2D2D2!important}html body .st.OUTROS::before,html body .card.sh.bz .chip.OUTROS::before{background:#D2D2D2!important}
+html body .st.RÁDIO\/TV,html body .chip.RÁDIO\/TV,html body .card.sh.bz .chip.RÁDIO\/TV{color:#2D6AD2!important;border-color:#2D6AD2!important}html body .st.RÁDIO\/TV::before,html body .card.sh.bz .chip.RÁDIO\/TV::before{background:#2D6AD2!important}
+html body .st.LEMBRETES,html body .chip.LEMBRETES,html body .card.sh.bz .chip.LEMBRETES{color:#ADAFEA!important;border-color:#ADAFEA!important}html body .st.LEMBRETES::before,html body .card.sh.bz .chip.LEMBRETES::before{background:#ADAFEA!important}
