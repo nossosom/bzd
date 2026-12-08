@@ -61,11 +61,11 @@
   function topo(){
     var t=document.querySelector('.shd .shTop:not(.bz)');if(!t)return;
     var h=t.querySelector('h2'),d=t.querySelector('.shDt');if(!h||!d)return;
-    var m=d.textContent.match(/^(\S{3})\S*,\s*(\d{1,2})\s+de\s+(.+)$/i);if(!m)return;
+    var m=d.textContent.match(/^(\S{3})\S*,\s*(\d{1,2})\s+de\s+([^·]+?)\s*(·.*)?$/i);if(!m)return;
     var f=document.createElement('span');f.className='fita grande';f.innerHTML='<b>'+m[2]+'</b><i>'+m[1].toLowerCase()+'</i>';
     var p=partir(h.textContent);h.textContent=p.nome;
     if(p.cid){var c=document.createElement('div');c.className='ct';c.textContent=p.cid;h.after(c);}
-    d.textContent=m[3].charAt(0).toUpperCase()+m[3].slice(1)+(d.textContent.match(/·.*$/)||[''])[0];
+    d.textContent=m[3].charAt(0).toUpperCase()+m[3].slice(1)+(m[4]?' '+m[4]:'');
     t.insertBefore(f,h);t.classList.add('bz');
   }
   function logo(){document.querySelectorAll('header img.lg, .brand img').forEach(function(i){if(!i.dataset.tm){i.src='logo.png';i.dataset.tm=1;}});}
