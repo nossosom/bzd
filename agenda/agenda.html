@@ -363,7 +363,7 @@ async function muPostar(id){const tx=$('muTx').value.trim();if(!tx&&!MUARQ.lengt
       const u=await api('mural_upload_url',{show_id:id,ext});const up=await fetch(u.signedUrl,{method:'PUT',headers:{'Content-Type':blob.type||'application/octet-stream'},body:blob});if(!up.ok)throw new Error('Falha ao enviar o arquivo ('+up.status+')');
       await api('mural_postar',{show_id:id,texto:i===0?tx:'',arquivo:u.path,tipo})}}
     else await api('mural_postar',{show_id:id,texto:tx,tipo:'texto'});
-    $('muTx').value='';MUARQ=[];muPrevR();muCarregar(id)}catch(e){alert(e instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':e.message)}
+    $('muTx').value='';MUARQ=[];muPrevR();b.innerHTML='<span class="spin"></span> Lendo…';if(!(tx&&typeof muEq==='function'&&await muEq(id,tx)))muCarregar(id)}catch(e){alert(e instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':e.message)}
   b.disabled=false;b.textContent='Enviar'}
 async function muCarregar(id){const el=$('muLista');if(!el)return;try{const r=await api('mural_listar',{show_id:id});const it=r.itens||[];
   el.innerHTML=it.length?it.map(m=>'<div style="border-top:1px solid var(--line);padding:10px 0"><div class="sub" style="font-size:12px">'+esc(m.autor||'')+' · '+esc(new Date(m.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))+((EU&&(EU.papel==='admin'||EU.nome===m.autor))?' · <a href="#" style="color:var(--warn)" onclick="muApagar('+Number(m.id)+',\''+esc(id)+'\');return false">apagar</a>':'')+'</div>'+(m.texto?'<div class="txi" style="margin-top:4px">'+esc(m.texto)+'</div>':'')+(m.url?(m.tipo==='video'?'<video src="'+esc(m.url)+'" controls playsinline preload="metadata" style="width:100%;max-height:360px;border-radius:8px;margin-top:6px"></video>':'<a href="'+esc(m.url)+'" target="_blank"><img src="'+esc(m.url)+'" loading="lazy" style="width:100%;border-radius:8px;margin-top:6px"></a>'):'')+'</div>').join(''):'<span class="sub">Nada no mural ainda.</span>'}
@@ -462,14 +462,7 @@ function relEq(){const L=rShows();if(!L.length)return $('rOut').innerHTML='<div 
   <div class="sub" style="margin-top:8px">Com corpo: <b>${cb}</b> · Com multicabo: <b>${mc}</b> · Falta marcar: <b>${nm}</b></div>
   <button class="btn" onclick="bzEnviarRel()">📤 Enviar no WhatsApp</button><button class="btn sec" onclick="navigator.clipboard.writeText(window.__rTxt).then(()=>aviso('rMsg','Copiado. É só colar no WhatsApp.','ok'))">📄 Copiar texto</button><div id="rMsg"></div>`}
 // Lê o texto do show e sugere SIM/NÃO só para o que ainda não está marcado
-function eqSugere(info){const sug={},t=eqTirar(info).split('\n');
-  for(const l0 of t){const l=l0.toLowerCase();
-    if(/multi ?-?cabo|multipar|snake/.test(l)){sug['Multicabo']=/(banda|benza)[^.]*\bleva\b|n[ãa]o (tem|h[áa])|sem multi/.test(l)?'NÃO':'SIM'}
-    if(/bateria/.test(l)&&!/sub de bateria|pilha|carregador|bateria (aa|9 ?v)|bateria extra/.test(l)){
-      const nao=/(banda|benza)[^.]*\bleva[rm]?\b[^.]*bateria/.test(l)&&!/n[ãa]o leva/.test(l)||/sem bateria|n[ãa]o (tem|h[áa]) bateria/.test(l);
-      const sim=!nao&&(/n[ãa]o leva[^.]*bateria/.test(l)||/(fornece|fornecid|disponibiliz|dispon[íi]vel|da casa|deixa a bateria|confirmad|tem bateria|com bateria)/.test(l));
-      if(nao||sim){const v=nao?'NÃO':'SIM';if(!/ferragens d[ae] bateria/.test(l)||/corpo/.test(l))sug['Corpo de bateria']=v;if(/ferragens/.test(l))sug['Ferragens de bateria']=v}}}
-  return sug}
+function eqSugere(info){return typeof eqInterp==='function'?eqInterp(eqTirar(info)):{}}
 let AUTO=[];
 function autoEq(){AUTO=[];for(const s of rShows()){const o=eqLer(s.info),g=eqSugere(s.info),novo={};for(const k in g)if(!o[k])novo[k]=g[k];if(Object.keys(novo).length)AUTO.push({s,novo})}
   if(!AUTO.length)return $('rOut').innerHTML='<div class="sub" style="margin-top:10px">Nada novo para marcar: os shows do período já estão marcados ou não têm essa informação nas anotações.</div>';
@@ -491,5 +484,6 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
 addEventListener('scroll',fecha,{passive:true})})();</script>
 <script src="tema.js?v=4"></script>
 <script src="extras.js?v=1"></script>
+<script src="mural-eq.js?v=1"></script>
 </body>
 </html>
