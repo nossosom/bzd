@@ -1,0 +1,120 @@
+import { createClient } from 'jsr:@supabase/supabase-js@2';
+
+const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+const resp = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
+
+// Quais setores cada perfil enxerga (null = tudo). Só o admin cria/edita; o responsável registra a evolução.
+const VE: Record<string, string[] | null> = {
+  producao: null,
+  artistas: null,
+  tecnica: ['Técnica'],
+  banda: ['Direção musical', 'Banda'],
+};
+// Responsável fixo por setor (Capas e Banda: escolhido na ação)
+const RESP_SETOR: Record<string, string> = {
+  'Produção': 'Vaz (Produção geral)',
+  'Técnica': 'Artur Senna',
+  'Direção musical': 'Júnior Alvarenga',
+};
+const isAdmin = (u: any) => u.papel === 'admin' || ((u._p && u._p.acoes) || 0) >= 3;
+const PDEF: Record<string, number> = { agenda: 2, lancar: 1, mural: 2, contatos: 1, checklist: 2, rider: 1, acoes: 1, mais: 0, equipe: 0 };
+async function permDe(u: any) {
+  if (u.papel === 'admin') return { acoes: 3, setores: null };
+  const { data: pf } = await sb.from('perfis').select('perm,setores').eq('chave', u.perfil || '').maybeSingle();
+  const p: any = { ...PDEF, ...((pf && pf.perm) || {}), ...(u.perm || {}) };
+  p.setores = pf ? (pf.setores || []) : (VE[u.perfil || ''] || []);
+  return p;
+}
+const podeVer = (u: any, setor: string) => {
+  if (isAdmin(u)) return true;
+  const n = (u._p && u._p.acoes) || 0;
+  if (n >= 2) return true;
+  if (n < 1) return false;
+  const l = (u._p && u._p.setores) || [];
+  return l.includes(setor);
+};
+
+async function responsavelPara(setor: string, rid: any) {
+  const fixo = RESP_SETOR[setor];
+  if (fixo) {
+    const { data } = await sb.from('equipe').select('id,nome').eq('nome', fixo).maybeSingle();
+    return data ? { responsavel_id: data.id, responsavel: data.nome } : { responsavel_id: null, responsavel: fixo };
+  }
+  if (rid) {
+    const { data } = await sb.from('equipe').select('id,nome,perfil').eq('id', rid).maybeSingle();
+    if (data && (setor !== 'Capas' || data.perfil === 'artistas')) return { responsavel_id: data.id, responsavel: data.nome };
+  }
+  return { responsavel_id: null, responsavel: 'A definir' };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  try {
+    const b = await req.json();
+    const cod = String(b.codigo || '').trim();
+    if (!cod) return resp({ erro: 'Código inválido' });
+    const { data: eu } = await sb.from('equipe').select('id,nome,papel,perfil,ativo,perm').eq('codigo', cod).eq('ativo', true).maybeSingle();
+    if (!eu) return resp({ erro: 'Código inválido' });
+    eu._p = await permDe(eu);
+    const me = { id: eu.id, nome: eu.nome, papel: eu.papel, perfil: eu.perfil || '', editaTudo: isAdmin(eu), veTudo: isAdmin(eu) || (eu._p.acoes || 0) >= 2, nivel: eu._p.acoes || 0 };
+
+    if (b.acao === 'acoes_listar') {
+      const { data, error } = await sb.from('acoes').select('id,ordem,acao,responsavel,responsavel_id,prazo,status,tema,setor,atualizado_em,atualizado_por').order('ordem');
+      if (error) throw error;
+      const acoes = (data || []).filter((a) => podeVer(eu, a.setor) || a.responsavel_id === eu.id);
+      const ids = acoes.map((a) => a.id);
+      const { data: ev } = ids.length ? await sb.from('acao_evolucao').select('id,acao_id,criado_em,autor,status_de,status_para,texto').in('acao_id', ids).order('criado_em', { ascending: false }) : { data: [] };
+      const { data: pessoas } = await sb.from('equipe').select('id,nome,perfil').eq('ativo', true).in('perfil', ['artistas', 'banda']).order('nome');
+      return resp({ eu: me, acoes, evolucoes: ev || [], pessoas: pessoas || [], respSetor: RESP_SETOR });
+    }
+
+    if (b.acao === 'evo_editar') return resp({ erro: 'O histórico de evolução não pode ser editado' });
+    if (b.acao === 'acao_evoluir') {
+      const texto = String(b.texto || '').trim();
+      if (!texto) return resp({ erro: 'Escreva o que foi feito' });
+      const { data: a } = await sb.from('acoes').select('*').eq('id', b.id).maybeSingle();
+      if (!a || !(podeVer(eu, a.setor) || a.responsavel_id === eu.id)) return resp({ erro: 'Sem acesso a esta ação' });
+      if (!isAdmin(eu) && a.responsavel_id !== eu.id) return resp({ erro: 'Só o responsável pela ação (ou o admin) registra a evolução' });
+      const novo = ['A fazer', 'Em andamento', 'Concluído'].includes(b.status) ? b.status : a.status;
+      const { error: e1 } = await sb.from('acao_evolucao').insert({ acao_id: a.id, autor: eu.nome, status_de: a.status, status_para: novo, texto });
+      if (e1) throw e1;
+      const { error: e2 } = await sb.from('acoes').update({ status: novo, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }).eq('id', a.id);
+      if (e2) throw e2;
+      return resp({ ok: true });
+    }
+
+    if (b.acao === 'acao_salvar') {
+      if (!isAdmin(eu)) return resp({ erro: 'Por enquanto só o admin cria e edita ações' });
+      const d = b.dados || {};
+      if (!d.acao) return resp({ erro: 'Escreva a ação' });
+      const r = await responsavelPara(d.setor || '', d.responsavel_id);
+      const campos = { acao: d.acao, prazo: d.prazo || 'A definir', tema: d.tema || '', setor: d.setor || '', ...r, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome };
+      if (b.id) {
+        const { error } = await sb.from('acoes').update(campos).eq('id', b.id);
+        if (error) throw error;
+        return resp({ ok: true });
+      }
+      const { data: mx } = await sb.from('acoes').select('ordem').order('ordem', { ascending: false }).limit(1);
+      const ordem = ((mx && mx[0] && mx[0].ordem) || 0) + 1;
+      const { error } = await sb.from('acoes').insert({ ...campos, ordem, status: 'A fazer' });
+      if (error) throw error;
+      return resp({ ok: true });
+    }
+
+    if (b.acao === 'acao_excluir') {
+      if (!isAdmin(eu)) return resp({ erro: 'Só o admin exclui ações' });
+      const { error } = await sb.from('acoes').delete().eq('id', b.id);
+      if (error) throw error;
+      return resp({ ok: true });
+    }
+
+    return resp({ erro: 'Ação desconhecida' });
+  } catch (e) {
+    return resp({ erro: String((e as any)?.message || e) }, 500);
+  }
+});
