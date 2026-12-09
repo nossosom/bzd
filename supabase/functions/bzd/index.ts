@@ -1,0 +1,548 @@
+// BZD – função servidor (Supabase Edge Function "bzd")
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+const GEMINI = Deno.env.get("GEMINI_API_KEY") || "";
+let MODELO = Deno.env.get("GEMINI_MODEL") || "";
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const out = (o: unknown, s = 200) =>
+  new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
+
+function hojeBR(offsetDias = 0) {
+  const d = new Date(Date.now() - 3 * 3600e3 + offsetDias * 86400e3);
+  return d.toISOString().slice(0, 10);
+}
+function carimbo(autor: string) {
+  const d = new Date(Date.now() - 3 * 3600e3);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `[${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())} · ${autor}]`;
+}
+
+const SEM_PENSAR = new Set<string>();
+const GLOG: string[] = [];
+let IMGS: { mime: string; b64: string }[] = [];
+async function gemini(prompt: string) {
+  if (!GEMINI) throw new Error("Falta a chave GEMINI_API_KEY nos segredos da função.");
+  const G = "https://generativelanguage.googleapis.com/v1beta/models";
+  let cands: string[] = MODELO ? [MODELO] : [];
+  if (!cands.length) {
+    const lm = await (await fetch(G + "?pageSize=200&key=" + GEMINI)).json();
+    const fl = (lm.models || []).filter((x: any) => /flash/.test(x.name) && !/image|tts|live|audio|exp|preview/.test(x.name) && (x.supportedGenerationMethods || []).includes("generateContent"))
+      .map((x: any) => x.name.replace("models/", ""));
+    cands = [...new Set(["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-3.8-flash", ...fl])];
+  }
+  let ultimo = "";
+  const _t0 = Date.now();
+  const REPETIU = new Set<string>();
+  for (const mod of cands) {
+    let r: Response;
+    try {
+    r = await fetch(G + "/" + mod + ":generateContent?key=" + GEMINI, {
+      signal: AbortSignal.timeout(40000),
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }, ...IMGS.map((i) => ({ inline_data: { mime_type: i.mime || "image/jpeg", data: i.b64 } }))] }], generationConfig: { responseMimeType: "application/json", temperature: 0.2, ...(SEM_PENSAR.has(mod) ? {} : { thinkingConfig: { thinkingLevel: "low" } }) } }),
+    });
+    } catch (_e) { ultimo = mod + ": demorou demais"; GLOG.push(mod + ":timeout"); continue; }
+    const j = await r.json();
+    if (r.status === 503 && !REPETIU.has(mod)) { REPETIU.add(mod); await new Promise((ok) => setTimeout(ok, 1500)); cands.splice(cands.indexOf(mod) + 1, 0, mod); continue; }
+    if (r.status === 400 && !SEM_PENSAR.has(mod) && /think/i.test(j.error?.message || "")) { SEM_PENSAR.add(mod); cands.splice(cands.indexOf(mod) + 1, 0, mod); continue; }
+    GLOG.push(mod + ":" + r.status + ":" + Math.round((Date.now() - _t0) / 1000) + "s");
+    if (r.ok) { MODELO = mod; return JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text || "{}"); }
+    ultimo = mod + ": " + (j.error?.message || r.status);
+    if (![400, 404, 429, 500, 503].includes(r.status)) break;
+  }
+  throw new Error("Gemini: " + ultimo.slice(0, 300));
+}
+
+const PMAX: Record<string, number> = { agenda: 3, lancar: 1, mural: 2, contatos: 2, checklist: 2, rider: 2, acoes: 3, mais: 1, equipe: 1 };
+const PDEF: Record<string, number> = { agenda: 2, lancar: 1, mural: 2, contatos: 1, checklist: 2, rider: 1, acoes: 1, mais: 0, equipe: 0 };
+async function permDe(cli: any, u: any) {
+  if (u.papel === "admin") return { ...PMAX, setores: null };
+  const { data: pf } = await cli.from("perfis").select("perm,setores").eq("chave", u.perfil || "").maybeSingle();
+  const p: any = { ...PDEF, ...((pf && pf.perm) || {}), ...(u.perm || {}) };
+  p.setores = (pf && pf.setores) || [];
+  return p;
+}
+
+Deno.serve(async (req) => {
+  const _REQ = Date.now();
+  IMGS = [];
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  try {
+    const b = await req.json();
+    const { data: eu } = await db.from("equipe").select("*").eq("codigo", String(b.codigo || "")).eq("ativo", true).maybeSingle();
+    if (!eu) return out({ erro: "Código inválido" }, 401);
+    const admin = eu.papel === "admin";
+    const P: any = await permDe(db, eu);
+    const NEC: Record<string, [string, number]> = { shows: ["agenda", 1], salvar_show: ["agenda", 2], excluir_show: ["agenda", 3], analisar: ["lancar", 1], aplicar: ["lancar", 1], mural_upload_url: ["mural", 2], mural_postar: ["mural", 2], mural_listar: ["mural", 1], contatos: ["contatos", 1], salvar_contato: ["contatos", 2], equipe: ["equipe", 1], perfis: ["equipe", 1], perfil_salvar: ["equipe", 1], perfil_excluir: ["equipe", 1], rider_get: ["rider", 1], rider_hist: ["rider", 1], rider_ia: ["rider", 2], rider_salvar: ["rider", 2], rider_restaurar: ["rider", 2] };
+    const nec = NEC[b.acao];
+    if (nec && !admin && (P[nec[0]] || 0) < nec[1]) return out({ erro: "Seu perfil não tem acesso a isso" }, 403);
+    if (b.acao === "gs" && !admin) {
+      const w = ["setMark", "setMarksOn", "addPend", "resolvePend"].includes(b.fn);
+      if (w ? (P.checklist || 0) < 2 : ((P.checklist || 0) < 1 && (P.rider || 0) < 1)) return out({ erro: "Seu perfil não tem acesso a isso" }, 403);
+    }
+
+    switch (b.acao) {
+      case "login":
+        return out({ nome: eu.nome, papel: eu.papel, perfil: eu.perfil || "", perm: P });
+
+      case "shows": {
+        const desde = b.todos ? "2000-01-01" : hojeBR(-3);
+        const { data, error } = await db.from("shows").select("*").gte("data", desde).order("data").order("inicio");
+        if (error) throw error;
+        return out({ shows: (data || []).filter((x: any) => x.status !== "EXCLUIDO") });
+      }
+
+      case "salvar_show": {
+        const s = b.show || {};
+        if (!s.id || !s.data || !s.titulo) return out({ erro: "Faltam id, data ou título" }, 400);
+        if (!admin && P.agenda < 3) { const { data: velho } = await db.from("shows").select("status").eq("id", s.id).maybeSingle(); if (velho) s.status = velho.status; }
+        s.atualizado_em = new Date().toISOString();
+        s.atualizado_por = eu.nome;
+        s.cal_pendente = true;
+        const { error } = await db.from("shows").upsert(s);
+        if (error) throw error;
+        return out({ ok: true });
+      }
+
+      case "excluir_show": {
+        if (!admin && P.agenda < 3) return out({ erro: "Só admin" }, 403);
+        if (!b.id) return out({ erro: "Falta o id do show" }, 400);
+        const { error } = await db.from("shows").update({ status: "EXCLUIDO", atualizado_por: eu.nome, atualizado_em: new Date().toISOString() }).eq("id", b.id);
+        if (error) throw error;
+        return out({ ok: true });
+      }
+
+      case "analisar": {
+        GLOG.push("inicio " + (Date.now() - _REQ) + "ms");
+        IMGS = (Array.isArray(b.imagens) ? b.imagens : []).filter((i: any) => i && typeof i.b64 === "string" && i.b64.length < 8000000).slice(0, 4).map((i: any) => ({ mime: String(i.mime || "image/jpeg"), b64: i.b64 }));
+      let _tx = String(b.texto || "");
+      if (IMGS.length) _tx = (_tx.trim() ? _tx + "\n\n" : "") + "[" + IMGS.length + " imagem(ns) anexada(s): leia com atenção todo o conteúdo das imagens (tabelas, listas de equipamentos, horários, contatos, riders) e trate como mensagem recebida sobre o show]";
+        if (!_tx.trim()) return out({ erro: "Mensagem vazia" }, 400);
+        const texto = _tx.length > 150000 ? _tx.slice(0, 5000) + "\n[...]\n" + _tx.slice(-145000) : _tx;
+        const exportada = /\n/.test(texto) && (texto.match(/^\[?\d{1,2}\/\d{1,2}\/\d{2,4}[ ,]/gm) || []).length > 8;
+        const _dm = _tx.slice(0, 400).match(/(\d{1,2})[-\/.](\d{1,2})(?:[-\/.](\d{2,4}))?/);
+        const dica = _dm ? `O cabeçalho/nome da conversa indica a data ${_dm[0]} (dia-mês) — provavelmente a data de um show.` : "";
+        const { data: shows } = await db.from("shows").select("id,data,inicio,status,titulo,local,info")
+          .gte("data", hojeBR(exportada ? -3 : -7)).lte("data", hojeBR(150)).order("data");
+        const vivos = (shows || []).filter((s: any) => s.status !== "EXCLUIDO");
+        const _ta = Date.now(); GLOG.push("shows " + (Date.now() - _REQ) + "ms");
+        // contatos: nomes dos remetentes + palavras da mensagem
+        const rem = [...new Set((texto.match(/^\[?\d{1,2}\/\d{1,2}\/\d{2,4}[^\n]*?(?:-|\])\s*([^:\n]{2,40}):/gm) || [])
+          .map((l: string) => l.replace(/^.*?(?:-|\])\s*/, "").replace(/:$/, "")))].slice(0, 6);
+        const palavras = [...new Set((rem.join(" ") + " " + texto.slice(-3000)).toLowerCase().match(/[a-zà-ú0-9]{4,}/g) || [])].slice(0, 40);
+        let contatos: any[] = [];
+        if (palavras.length) {
+          const filtro = palavras.map((p) => `nome.ilike.%${p}%`).join(",");
+          const { data } = await db.from("contatos").select("nome,funcao,empresa,cidade,datas,telefone").or(filtro).limit(25);
+          contatos = data || [];
+        }
+        GLOG.push("contatos " + Math.round((Date.now() - _ta) / 1000) + "s");
+        const lista = vivos.map((s: any) =>
+          `- id=${s.id} | ${s.data} ${s.inicio || ""} | ${s.status || ""} | ${s.titulo} | ${s.local || ""} | info: ${(s.info || "").slice(0, 300).replace(/\n/g, " ")}`
+        ).join("\n");
+        const EQ_ITENS = ["Multicabo", "Monitores", "Side fill", "Corpo de bateria", "Ferragens de bateria", "Pratos", "Banco de bateria", "Tapete para bateria", "Kit de percussão", "Estantes de percussão", "Praticáveis", "Luz", "Gerador", "Camarim"];
+        const prompt = `Você é o assistente de produção técnica da banda Benzadeus (Brasil). Hoje é ${hojeBR()}. ${dica}
+A equipe compartilhou ${exportada ? "uma CONVERSA EXPORTADA do WhatsApp (várias mensagens, cada uma com data DD/MM/AAAA e remetente)" : "uma mensagem (geralmente do WhatsApp)"}.
+TAREFA: descubra TODOS os shows da agenda de que a conversa trata e, para CADA show, extraia só o que importa para a produção técnica.
+- IMPORTANTE: só interessam shows de ${hojeBR(-3)} em diante. IGNORE tudo o que for sobre shows que já aconteceram (datas anteriores), mesmo que a conversa tenha muita informação sobre eles; equipamento combinado para um show antigo NÃO vale para os próximos, a não ser que a conversa diga isso de novo para o show futuro.
+- PRIORIDADE: o show que importa é o ÚLTIMO de que a conversa trata (o assunto das mensagens mais recentes, do fim da conversa). Devolva esse show como o primeiro (e normalmente único) item. Só inclua outro show futuro se as mensagens recentes também trouxerem informação técnica clara sobre ele. Não se preocupe com os shows antigos.
+- Para achar o show use: data citada, cidade, casa/local, nome do contato ou do grupo (ex.: "Jaja Som 21-11" = show de 21/11), e a data das mensagens (a conversa costuma acontecer dias antes do show). Só escolha um show da AGENDA cuja data bata; se o show não estiver na AGENDA, show_id = null com data_show e titulo_sugerido (casa ou cidade/UF).
+- Quando a mesma coisa for dita várias vezes, vale a ÚLTIMA versão (o combinado final).
+- registro: linhas curtas, uma informação por linha, linguagem técnica correta (ex.: "Dm7" -> "Yamaha DM7", "Pá" -> "PA"). Nada de narrar a conversa, nada de "fulano disse", datas/horas de mensagem ou nomes de grupo. Priorize equipamentos (PA, mesas FOH/monitor, monitoração, microfones, backline, bateria/percussão, luz, LED, estrutura, energia, medidas do palco), depois horários (montagem, passagem, show), pendências técnicas. O endereço do local do show NÃO vai no registro: vai no campo "endereco" (é ele que abre o Waze). NÃO repita o que já está nas informações do show. NÃO coloque no registro os itens que forem para "equipamentos".
+- equipamentos: preencha só o que a conversa deixar claro PARA ESSE show (nunca use o que foi dito sobre outro show). Leia todas as mensagens sobre esse show: cada item citado (ex.: "tem corpo de bateria e ferragens" = Corpo de bateria SIM e Ferragens de bateria SIM; "não tem side fill" = Side fill NÃO). "Mesa de som" = modelo(s) da mesa que o contratante fornece (ex.: "Yamaha CL5", "Midas M32"; vários separados por vírgula); se fornece mas não diz o modelo use "SIM"; se a conversa diz que não tem mesa, "NÃO". Para os itens ${EQ_ITENS.join(", ")} use "SIM" (o contratante fornece/tem) ou "NÃO" (a conversa diz que não tem / a banda leva). Item que a conversa NÃO cita para esse show: deixe "" (vazio) — nunca chute NÃO.
+- contato: "Nome (função/empresa) – telefone" de quem resolve a parte técnica (telefone da conversa ou da lista de contatos), ou vazio.
+
+AGENDA:
+${lista}
+
+CONTATOS QUE PODEM SER O REMETENTE:
+${contatos.map((c) => `- ${c.nome} | ${c.funcao} | ${c.empresa} | ${c.cidade} | ${c.datas} | ${c.telefone || ""}`).join("\n") || "(nenhum)"}
+
+${exportada ? "CONVERSA" : "MENSAGEM"}:
+${texto}
+
+Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA-MM-DD","titulo_sugerido":"casa ou cidade/UF, ou vazio","endereco":"endereço completo do local do show (rua/quadra, número, bairro, cidade/UF) se a conversa ou imagem trouxer; senão vazio","confianca":"alta|media|baixa","motivo":"por que é esse show, 1 frase","registro":"linhas de texto","equipamentos":{"Mesa de som":"","Multicabo":"SIM|NÃO"},"contato":""}],"pergunta":"se faltar algo para decidir, a pergunta; senão vazio"}`;
+        const _tg = Date.now();
+        const r: any = await gemini(prompt);
+        GLOG.push("gemini total " + Math.round((Date.now() - _tg) / 1000) + "s");
+        const _arr = Array.isArray(r) ? r : (r.itens || r.items || r.shows || r.resultado || null);
+        let itens: any[] = Array.isArray(_arr) ? _arr : (r.show_id || r.registro ? [r] : []);
+        itens = itens.map((it: any) => {
+          let show = vivos.find((s: any) => s.id === it.show_id) || null;
+          if (show && it.data_show && /^\d{4}-\d{2}-\d{2}$/.test(it.data_show) && show.data !== it.data_show) {
+            it.motivo = `A conversa é do show de ${it.data_show.split("-").reverse().join("/")}, que não está na agenda. ` + (it.motivo || "");
+            show = null; it.show_id = null; it.confianca = "baixa";
+          }
+          if (!show && /^\d{4}-\d{2}-\d{2}$/.test(it.data_show || "")) { const mesmos = vivos.filter((s: any) => s.data === it.data_show); if (mesmos.length === 1) { show = mesmos[0]; it.show_id = show.id; } }
+          if (!show) it.show_id = null; else it.data_show = show.data;
+          const eq: any = { ...(it.equipamentos || {}) };
+          // se a IA escreveu o item só no texto, marca também o botão
+          const regL = String(it.registro || "").toLowerCase().split("\n");
+          const RX: Record<string, RegExp> = { "Multicabo": /multi ?cabo|multivia|snake|medusa/, "Monitores": /monitor/, "Side fill": /side ?fill/, "Corpo de bateria": /corpo|\bbateria\b|\bbatera\b/, "Ferragens de bateria": /ferrag/, "Pratos": /\bpratos?\b/, "Banco de bateria": /\bbanco\b|banqueta/, "Tapete para bateria": /tapete/, "Kit de percuss\u00e3o": /percuss/, "Estantes de percuss\u00e3o": /estante/, "Pratic\u00e1veis": /pratic/, "Luz": /\bluz\b|ilumina/, "Gerador": /gerador/, "Camarim": /camarim/ };
+          const NEG = /\b(n[\u00e3a]o|sem|nenhum|banda leva|levamos|levar|falta|faltam)\b/;
+          for (const n of EQ_ITENS) {
+            if (String(eq[n] || "").trim()) continue;
+            const l = regL.find((x) => RX[n] && RX[n].test(x) && !/^contato/.test(x) && (n !== "Corpo de bateria" || /corpo/.test(x) || !/ferrag|banco|banqueta|tapete|prato/.test(x)));
+            if (l) eq[n] = NEG.test(l) ? "N\u00c3O" : "SIM";
+          }
+          if (!String(eq["Mesa de som"] || "").trim()) {
+            const lm = String(it.registro || "").split("\n").find((x) => /mesa|console|foh/i.test(x) && /(cl ?5|ql ?[15]|pm5d|m7cl|ls ?9|x ?32|m ?32|sq-? ?[567]|dlive|digico|sd ?\d|sc ?48|venue|vi ?\d|dm ?7|tf ?\d|rivage)/i.test(x));
+            if (lm) eq["Mesa de som"] = lm.replace(/^[^:]*:\s*/, "").replace(/^[-•*]\s*/, "").slice(0, 60);
+          }
+          const linhas: string[] = [];
+          const ms = String(eq["Mesa de som"] || "").trim();
+          if (/^sim$/i.test(ms)) linhas.push("Mesa de som: SIM"); else if (/^n[ãa]o$/i.test(ms)) { if (/mesa|console|foh/.test(texto.toLowerCase())) linhas.push("Mesa de som: NÃO"); } else if (ms && !/^(null|-)$/i.test(ms)) linhas.push("Mesa de som: " + ms);
+          const _low = texto.toLowerCase();
+          const CHAVE: Record<string, RegExp> = { "Multicabo": /multi ?cabo|multivia|snake|medusa/, "Monitores": /monitor/, "Side fill": /side/, "Corpo de bateria": /bateria|batera/, "Ferragens de bateria": /ferrag/, "Pratos": /prato/, "Banco de bateria": /banco|banqueta/, "Tapete para bateria": /tapete/, "Kit de percussão": /percuss/, "Estantes de percussão": /estante|pedestal/, "Praticáveis": /pratic/, "Luz": /\bluz|ilumina/, "Gerador": /gerador/, "Camarim": /camarim/ };
+          for (const n of EQ_ITENS) {
+            if (CHAVE[n] && !CHAVE[n].test(_low)) continue;
+            const v = String(eq[n] || "").trim().toUpperCase();
+            if (v === "SIM") linhas.push(n + ": SIM"); else if (v === "NÃO" || v === "NAO") linhas.push(n + ": NÃO");
+          }
+          const partes: string[] = [];
+          if (linhas.length) partes.push("Equipamentos do contratante:\n" + linhas.join("\n"));
+          if (String(it.registro || "").trim()) partes.push(String(it.registro).trim());
+          if (String(it.contato || "").trim() && !String(it.registro || "").includes(String(it.contato).trim())) partes.push("Contato: " + String(it.contato).trim().replace(/^contato:\s*/i, ""));
+          it.registro = partes.join("\n\n");
+          it.n_equip = linhas.length;
+          return it;
+        }).filter((it: any) => (it.registro || it.show_id || it.data_show) && !(/^\d{4}-\d{2}-\d{2}$/.test(it.data_show || "") && it.data_show < hojeBR(-3)));
+        const p0 = itens[0] || {};
+        const _ti = Date.now();
+        const { data: ent } = await db.from("entradas").insert({ autor: eu.nome, texto: texto.slice(0, 200000), show_id: p0.show_id || null, resumo: itens.map((i: any) => i.registro).join("\n---\n") }).select("id").single();
+        GLOG.push("gravar " + (Date.now() - _ti) + "ms");
+        return out({ ...p0, itens, modelo: MODELO, tentativas: GLOG.splice(0), chaves: Object.keys(r || {}).slice(0, 8), pergunta: (r && r.pergunta) || p0.pergunta || "", entrada_id: ent?.id, opcoes: vivos.map((s: any) => ({ id: s.id, data: s.data, titulo: s.titulo })) });
+      }
+
+      
+case "limpar_info": {
+        if (!admin) return out({ erro: "Só admin" }, 403);
+        const { data: s } = await db.from("shows").select("id,titulo,data,local,info").eq("id", b.show_id).maybeSingle();
+        if (!s) return out({ erro: "Show não encontrado" }, 404);
+        const antigo = String(s.info || "").trim();
+        if (!antigo) return out({ ok: true, vazio: true, info: "" });
+        const prompt = `Você organiza as informações técnicas de um show da banda Benzadeus (Brasil). Show: ${s.data} · ${s.titulo} · ${s.local || ""}.
+Reescreva o TEXTO abaixo deixando SÓ as informações, em linhas curtas (uma informação por linha), sem narrar conversas.
+REMOVA: quem falou/mandou/confirmou, "conversa com", "sobre o show de", marcações tipo "[25/11 13:09 · Nome]", "(Lançado pelo Claude…)", nomes de grupos de WhatsApp, datas/horas de mensagens, histórico de quando algo foi combinado ou enviado, linhas "Status:" e "Cidade:", e tudo que estiver repetido.
+MANTENHA, sem inventar nada: todos os EQUIPAMENTOS (PA, mesas FOH e monitor, monitoração, microfones, RF, multicabo, backline, bateria/percussão, luz, LED, estrutura, energia, medidas do palco) — eles vêm primeiro —, depois local/endereço se houver, horários (montagem, passagem, show), hotel/transporte e pendências técnicas. No fim, os contatos, um por linha: "Contato: Nome (função/empresa) – telefone" (mantenha os telefones exatamente como estão; sem links wa.me). TODA pessoa ou empresa citada como fornecedor, técnico ou produção (ex. "alinhamento com Makarrão (GH&R Som)", "conversa com Frederico Olivieri (Sogni)", um nome solto numa linha) vira uma linha de Contato, mesmo sem telefone — nunca descarte um contato.
+Corrija só a grafia de nomes técnicos (ex. "Dm7" -> "Yamaha DM7"), mas NUNCA acrescente marca, modelo ou detalhe que não esteja escrito no texto (ex. "Wing" continua "Wing"). Se nada útil sobrar, devolva o texto vazio.
+
+TEXTO:
+${antigo}
+
+Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
+        const r = await gemini(prompt);
+        const limpo = String((r && r.info) || "").trim();
+        if (b.aplicar) {
+          if (!limpo) return out({ erro: "A IA não devolveu texto" }, 500);
+          await db.from("entradas").insert({ autor: "backup limpeza", texto: antigo, show_id: s.id, resumo: "info antes da limpeza", aplicado: false });
+          const { error } = await db.from("shows").update({ info: limpo, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }).eq("id", s.id);
+          if (error) throw error;
+        }
+        return out({ ok: true, info: limpo, antes: antigo.length });
+      }
+
+      case "mural_upload_url": {
+      if (!b.show_id) return out({ erro: "Falta o show" }, 400);
+      const ext = String(b.ext || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "bin";
+      const path = String(b.show_id).replace(/[^a-zA-Z0-9_-]/g, "_") + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+      const { data, error } = await db.storage.from("mural").createSignedUploadUrl(path);
+      if (error) throw error;
+      return out({ path, signedUrl: data.signedUrl });
+    }
+
+    case "mural_postar": {
+      if (!b.show_id) return out({ erro: "Falta o show" }, 400);
+      const texto = String(b.texto || "").trim().slice(0, 5000);
+      const arquivo = b.arquivo ? String(b.arquivo) : null;
+      if (!texto && !arquivo) return out({ erro: "Mensagem vazia" }, 400);
+      const tipo = ["texto", "imagem", "video"].includes(b.tipo) ? b.tipo : (arquivo ? "imagem" : "texto");
+      const { error } = await db.from("mural").insert({ show_id: b.show_id, autor: eu.nome, texto, arquivo, tipo });
+      if (error) throw error;
+      return out({ ok: true });
+    }
+
+    case "mural_listar": {
+      const { data, error } = await db.from("mural").select("*").eq("show_id", b.show_id).order("criado_em", { ascending: false }).limit(100);
+      if (error) throw error;
+      const itens: any[] = data || [];
+      const paths = itens.filter((x: any) => x.arquivo).map((x: any) => x.arquivo);
+      if (paths.length) {
+        const { data: su } = await db.storage.from("mural").createSignedUrls(paths, 6 * 3600);
+        const mp: Record<string, string> = {};
+        (su || []).forEach((x: any) => { if (x.signedUrl && x.path) mp[x.path] = x.signedUrl; });
+        itens.forEach((x: any) => { if (x.arquivo) x.url = mp[x.arquivo] || null; });
+      }
+      return out({ itens });
+    }
+
+    case "mural_apagar": {
+      const { data: mm } = await db.from("mural").select("*").eq("id", b.id).maybeSingle();
+      if (!mm) return out({ erro: "Mensagem não encontrada" }, 404);
+      if (!admin && P.agenda < 3 && mm.autor !== eu.nome) return out({ erro: "Só quem postou ou o admin pode apagar" }, 403);
+      if (mm.arquivo) await db.storage.from("mural").remove([mm.arquivo]);
+      const { error } = await db.from("mural").delete().eq("id", b.id);
+      if (error) throw error;
+      return out({ ok: true });
+    }
+
+    case "aplicar": {
+        const { show_id, registro, entrada_id } = b;
+      const _end = String(b.endereco || "").trim().slice(0, 200);
+        const { data: s } = await db.from("shows").select("info").eq("id", show_id).maybeSingle();
+        if (!s) return out({ erro: "Show não encontrado" }, 404);
+        const info = `${String(registro || "").trim()}\n\n${s.info || ""}`.trim();
+        const { error } = await db.from("shows").update({ info, ...(_end ? { local: _end } : {}), atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }).eq("id", show_id);
+        if (error) throw error;
+        if (entrada_id) await db.from("entradas").update({ aplicado: true, show_id, resumo: registro }).eq("id", entrada_id);
+        return out({ ok: true });
+      }
+
+      case "contatos": {
+        const q = String(b.q || "").trim();
+        let qb = db.from("contatos").select("*").order("nome").limit(Math.min(Number(b.limite)||50,3000));
+        if (q) qb = qb.or(`nome.ilike.%${q}%,empresa.ilike.%${q}%,cidade.ilike.%${q}%,funcao.ilike.%${q}%,notas.ilike.%${q}%`);
+        const { data, error } = await qb;
+        if (error) throw error;
+        return out({ contatos: data });
+      }
+
+      case "salvar_contato": {
+        if (!admin && P.contatos < 2) return out({ erro: "Só o Artur pode editar contatos" }, 403);
+        const c = b.contato || {};
+        const nome = String(c.nome || "").trim();
+        if (!nome) return out({ erro: "Informe o nome" }, 400);
+        const reg: any = { nome, tipo: c.tipo || "Técnico/fornecedor", funcao: c.funcao || "", area: c.area || "", empresa: c.empresa || "", cidade: c.cidade || "", datas: c.datas || "", telefone: c.telefone || "", notas: c.notas || "", grupo: "app" };
+        if (c.id) {
+          const { data: ant } = await db.from("contatos").select("fonte,estado").eq("id", c.id).maybeSingle();
+          reg.fonte = (ant && ant.fonte) ? ant.fonte : "App – " + eu.nome;
+          const { data, error } = await db.from("contatos").update(reg).eq("id", c.id).select("*").single();
+          if (error) throw error;
+          return out({ ok: true, contato: data });
+        }
+        reg.fonte = "App – " + eu.nome;
+        const { data, error } = await db.from("contatos").insert(reg).select("*").single();
+        if (error) throw error;
+        return out({ ok: true, contato: data });
+      }
+
+      case "contatos_app": {
+        if (!admin) return out({ erro: "Só admin" }, 403);
+        const { data, error } = await db.from("contatos").select("*").eq("grupo", "app");
+        if (error) throw error;
+        return out({ contatos: data || [] });
+      }
+
+      case "rider_get": {
+        const { data } = await db.from("rider").select("dados,atualizado_em,atualizado_por").eq("id", "bzd").maybeSingle();
+        return out({ rider: data || null });
+      }
+      case "rider_hist": {
+        const { data } = await db.from("rider_hist").select("id,quando,autor,pedido,resumo").order("id", { ascending: false }).limit(30);
+        return out({ hist: data || [] });
+      }
+      case "rider_salvar":
+      case "rider_restaurar": {
+        let dados = b.dados, resumo = String(b.resumo || "").slice(0, 2000), pedido = String(b.pedido || "").slice(0, 4000);
+        if (b.acao === "rider_restaurar") {
+          const { data: h } = await db.from("rider_hist").select("dados,quando").eq("id", b.id).maybeSingle();
+          if (!h) return out({ erro: "Versão não encontrada" }, 404);
+          dados = h.dados; resumo = "Voltou para a versão de " + new Date(h.quando).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }); pedido = "";
+        }
+        if (!dados || !Array.isArray(dados.input) || !Array.isArray(dados.output) || !Array.isArray(dados.bandejas) || typeof dados.resumo !== "object") return out({ erro: "Rider inválido" }, 400);
+        const { error } = await db.from("rider").upsert({ id: "bzd", dados, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome });
+        if (error) throw error;
+        await db.from("rider_hist").insert({ autor: eu.nome, pedido, resumo: resumo || "Rider atualizado", dados });
+        return out({ ok: true });
+      }
+      case "rider_ia": {
+        const pedido = String(b.pedido || "").trim().slice(0, 6000);
+        if (!pedido && !(b.imagens || []).length) return out({ erro: "Escreva o que quer mudar" }, 400);
+        IMGS = (Array.isArray(b.imagens) ? b.imagens : []).filter((i: any) => i && typeof i.b64 === "string" && i.b64.length < 12000000).slice(0, 4).map((i: any) => ({ mime: String(i.mime || "image/jpeg"), b64: i.b64 }));
+        const { data: rd } = await db.from("rider").select("dados").eq("id", "bzd").maybeSingle();
+        const atual = (rd && rd.dados) || b.atual;
+        if (!atual) return out({ erro: "Rider ainda não carregado" }, 400);
+        const prompt = "Você é o assistente de produção técnica da banda de samba/pagode BENZADEUS. Abaixo está o rider técnico atual em JSON e um pedido da equipe técnica (pode vir com imagens ou PDF anexos, como rider/mapa de palco de uma casa de show).\n\n" +
+          "ESQUEMA DO JSON (mantenha exatamente):\n" +
+          "- input: lista de [canal (número), nome (MAIÚSCULAS como os outros), microfone/fonte (ex.: \"Shure SM57\", \"Sem Fio\" para sem fio, \"Linha\", \"Linha / DI\"), fixação (\"Clamp\", \"Pedestal Grande\", \"Pedestal Médio\", \"Direto\", \"Linha\"), grupo (um de: BATERIA, PERCUSSÃO, HARMONIA, TECLADO/VS, VOZES, COMUNICAÇÃO, CLICK/TIME)]. Ordenada pelo canal, sem canal repetido.\n" +
+          "- output: lista de [via (número), descrição, tipo (\"IN EAR\", \"POWER PLAY\" ou variação como \"IN EAR (3 bodypacks)\")].\n" +
+          "- bandejas: lista de {nome: \"Bandeja N · Descrição (X vias)\", ch: [[rótulo curto, canal do input]]}. Canais sem fio não entram nas bandejas. Se mudar canais no input, atualize as bandejas para continuarem batendo (rótulo e número), e o (X vias) do nome.\n" +
+          "- resumo: {pa_texto, pa: [[rótulo, valor]], palco: [[rótulo, valor]], backline: [[qtd com 2 dígitos, descrição]], luz_texto (trecho entre *asteriscos* aparece em destaque), luz: [[qtd, descrição]], diretrizes: [texto], contatos: [[nome · função, telefone]]}.\n\n" +
+          "REGRAS:\n- Faça SOMENTE o que foi pedido; não invente nem altere outros itens.\n- Se o pedido for só uma pergunta ou análise (ex.: comparar com o rider de uma casa, ver o que falta), NÃO altere: devolva \"dados\": null e responda em \"resposta\".\n- Se algo for ambíguo, faça a interpretação mais provável e diga em \"resposta\".\n- Português do Brasil.\n\n" +
+          "RESPONDA SÓ com JSON: {\"dados\": <rider completo já alterado, ou null>, \"mudancas\": [\"frase curta de cada mudança\"], \"resposta\": \"explicação curta para o técnico\"}\n\n" +
+          "RIDER ATUAL:\n" + JSON.stringify(atual) + "\n\nPEDIDO:\n" + (pedido || "(veja os anexos)");
+        const r: any = await gemini(prompt);
+        let dados = r && r.dados;
+        if (dados && (!Array.isArray(dados.input) || !Array.isArray(dados.output) || !Array.isArray(dados.bandejas) || typeof dados.resumo !== "object")) dados = null;
+        return out({ dados: dados || null, mudancas: Array.isArray(r && r.mudancas) ? r.mudancas : [], resposta: String((r && r.resposta) || ""), modelo: MODELO });
+      }
+
+
+      case "perfis": {
+        const { data } = await db.from("perfis").select("*").order("ordem");
+        return out({ perfis: data || [] });
+      }
+      case "perfil_salvar": {
+        const p = b.perfil || {};
+        const chave = String(p.chave || p.nome || "").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+        if (!chave || !String(p.nome || "").trim()) return out({ erro: "Coloque o nome do perfil" }, 400);
+        const { error } = await db.from("perfis").upsert({ chave, nome: String(p.nome).trim(), perm: p.perm || {}, setores: p.setores || [], ordem: p.ordem ?? 99 });
+        if (error) throw error;
+        const { data } = await db.from("perfis").select("*").order("ordem");
+        return out({ perfis: data || [], chave });
+      }
+      case "perfil_excluir": {
+        const { count } = await db.from("equipe").select("id", { count: "exact", head: true }).eq("perfil", b.chave);
+        if (count) return out({ erro: "Tem " + count + " pessoa(s) nesse perfil. Mude o perfil delas antes." }, 400);
+        await db.from("perfis").delete().eq("chave", b.chave);
+        const { data } = await db.from("perfis").select("*").order("ordem");
+        return out({ perfis: data || [] });
+      }
+
+
+      case "equipe": {
+        if (!admin && P.equipe < 1) return out({ erro: "Sem acesso" }, 403);
+        if (b.editar && b.editar.id) {
+          const e = b.editar, up = {};
+          if (!admin) { const { data: alvo } = await db.from("equipe").select("papel").eq("id", e.id).maybeSingle(); if (alvo && alvo.papel === "admin") return out({ erro: "Só o admin edita o admin" }, 403); }
+          for (const k of ["nome", "cargo", "perfil", "codigo", "ativo", "perm"]) if (k in e) up[k] = typeof e[k] === "string" ? e[k].trim() || null : e[k];
+          if ("codigo" in up && !up.codigo) delete up.codigo;
+          if ("nome" in up && !up.nome) delete up.nome;
+          const { error } = await db.from("equipe").update(up).eq("id", e.id);
+          if (error) throw error;
+        }
+        if (b.novo) {
+          if (!admin) b.novo.papel = "equipe";
+          const { error } = await db.from("equipe").upsert(b.novo, { onConflict: "codigo" });
+          if (error) throw error;
+        }
+        const { data } = await db.from("equipe").select("*").order("nome");
+        return out({ equipe: data });
+      }
+
+      case "sync_pendentes": {
+        if (!admin) return out({ erro: "Só admin" }, 403);
+        const { data: ents } = await db.from("entradas").select("id,criado_em,autor,resumo,show_id").eq("aplicado", true).eq("enviado_cal", false);
+        const ids = [...new Set((ents || []).map((e) => e.show_id).filter(Boolean))];
+        const { data: sh1 } = ids.length ? await db.from("shows").select("id,cal_id").in("id", ids) : { data: [] };
+        const cal = Object.fromEntries((sh1 || []).map((s) => [s.id, s.cal_id]));
+        const { data: shows } = await db.from("shows").select("*").eq("cal_pendente", true).gte("data", hojeBR(-7));
+        return out({ entradas: (ents || []).map((e) => ({ ...e, cal_id: cal[e.show_id] || null })), shows: shows || [] });
+      }
+
+      case "sync_confirmar": {
+        if (!admin) return out({ erro: "Só admin" }, 403);
+        if ((b.entradas || []).length) await db.from("entradas").update({ enviado_cal: true }).in("id", b.entradas);
+        for (const s of b.shows || []) await db.from("shows").update({ cal_id: s.cal_id, cal_pendente: false }).eq("id", s.id);
+        return out({ ok: true });
+      }
+
+      case "sync_calendario": {
+        if (!admin) return out({ erro: "Só admin" }, 403);
+        const evs = b.eventos || [];
+        const { data: todos } = await db.from("shows").select("id,data,titulo,cal_id,cal_pendente,status");
+        const norm = (t: string) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+        let novos = 0, atual = 0;
+        for (const e of evs) {
+          let s = (todos || []).find((x) => x.cal_id === e.cal_id) ||
+            (todos || []).find((x) => !x.cal_id && x.data === e.data && (norm(x.titulo).includes(norm(e.titulo)) || norm(e.titulo).includes(norm(x.titulo))));
+          if (s && s.status === "EXCLUIDO") continue;
+        if (s && s.cal_pendente) { if (!s.cal_id) { await db.from("shows").update({ cal_id: e.cal_id }).eq("id", s.id); s.cal_id = e.cal_id; } continue; }
+          const reg: any = { data: e.data, inicio: e.inicio, fim: e.fim, status: e.status, titulo: e.titulo, local: e.local, info: e.info, cal_id: e.cal_id, atualizado_em: new Date().toISOString() };
+          if (s) { await db.from("shows").update(reg).eq("id", s.id); s.cal_id = e.cal_id; atual++; }
+          else {
+            reg.id = e.data + "-" + norm(e.titulo).replace(/ /g, "-").slice(0, 30);
+            if ((todos || []).some((x) => x.id === reg.id)) reg.id += "-" + e.cal_id.slice(0, 5);
+            await db.from("shows").insert(reg); novos++;
+          }
+        }
+        return out({ ok: true, novos, atual });
+      }
+
+      case "gs": {
+        const a = b.args || [];
+        const agora = () => { const d = new Date(Date.now() - 3 * 3600e3); const p = (n: number) => String(n).padStart(2, "0"); return `${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`; };
+        const et = (e: string) => { e = String(e || "").trim(); return !e || e === "ida" ? "ida-origem" : e === "volta" ? "volta-origem" : e; };
+        const marks = async () => {
+          const o: any = {};
+          let de = 0;
+          while (true) {
+            const { data } = await db.from("marcacoes").select("*").range(de, de + 999);
+            (data || []).forEach((m: any) => o[m.show_id + "__" + m.etapa + "__" + m.item_id] = { checked: m.checked, quem: m.quem, quando: m.quando });
+            if (!data || data.length < 1000) break; de += 1000;
+          }
+          return o;
+        };
+        const pends = async () => {
+          const { data } = await db.from("pendencias").select("*").order("id");
+          return (data || []).map((p: any) => ({ row: p.id, quando: p.quando, show: p.show_id, etapa: p.etapa, item: p.item_id, tipo: p.tipo, obs: p.obs, quem: p.quem, status: p.status }));
+        };
+        switch (b.fn) {
+          case "getData": {
+            const { data: it } = await db.from("itens").select("*").order("ordem");
+            const { data: sh } = await db.from("shows").select("id,data,titulo").order("data");
+            return out({ r: { items: (it || []).map((i: any) => ({ cat: i.cat, name: i.nome, id: i.id, fixo: i.fixo })), shows: (sh || []).map((s: any) => ({ id: s.id, date: s.data, name: s.titulo })), marks: await marks(), user: { email: eu.nome, nome: eu.nome, canEdit: true }, pends: await pends() } });
+          }
+          case "getMarks": return out({ r: await marks() });
+          case "setMark": {
+            const [show_id, item_id] = a; const etapa = et(a[2]);
+            const { data: cur } = await db.from("marcacoes").select("checked").match({ show_id, item_id, etapa }).maybeSingle();
+            const checked = !(cur && cur.checked);
+            const reg = { show_id, item_id, etapa, checked, quem: checked ? eu.nome : "", quando: checked ? agora() : "" };
+            await db.from("marcacoes").upsert(reg);
+            return out({ r: { checked, quem: reg.quem, quando: reg.quando } });
+          }
+          case "setMarksOn": {
+            const [show_id, ids] = a; const etapa = et(a[2]); const q = agora(); const r: any = {};
+            const regs = (ids || []).map((item_id: string) => { r[item_id] = { checked: true, quem: eu.nome, quando: q }; return { show_id, item_id, etapa, checked: true, quem: eu.nome, quando: q }; });
+            if (regs.length) await db.from("marcacoes").upsert(regs);
+            return out({ r });
+          }
+          case "addPend": {
+            await db.from("pendencias").insert({ quando: agora(), show_id: a[0], item_id: a[1], etapa: et(a[2]), tipo: a[3] || "Problema", obs: a[4] || "", quem: eu.nome, status: "aberta" });
+            return out({ r: await pends() });
+          }
+          case "resolvePend": {
+            await db.from("pendencias").update({ status: "resolvida", resolvido_por: eu.nome, resolvido_em: agora() }).eq("id", Number(a[0]));
+            return out({ r: await pends() });
+          }
+          case "getAgenda": {
+            const { data } = await db.from("shows").select("*").order("data");
+            return out({ r: (data || []).map((s: any) => ({ date: s.data, ini: s.inicio, fim: s.fim, status: s.status, title: s.titulo, local: s.local, det: s.info, showId: s.id })) });
+          }
+        }
+        return out({ erro: "Função desconhecida: " + b.fn }, 400);
+      }
+
+      case "importar": {
+        if (!admin) return out({ erro: "Só admin" }, 403);
+        const linhas = b.linhas || [];
+        if (b.tabela === "shows") {
+          const { error } = await db.from("shows").upsert(linhas);
+          if (error) throw error;
+        } else if (b.tabela === "contatos") {
+          await db.from("contatos").delete().gte("id", 0);
+          for (let i = 0; i < linhas.length; i += 200) {
+            const { error } = await db.from("contatos").insert(linhas.slice(i, i + 200));
+            if (error) throw error;
+          }
+        } else if (["itens", "marcacoes", "pendencias"].includes(b.tabela)) {
+          for (let i = 0; i < linhas.length; i += 500) {
+            const { error } = await db.from(b.tabela).upsert(linhas.slice(i, i + 500));
+            if (error) throw error;
+          }
+        } else return out({ erro: "tabela?" }, 400);
+        return out({ ok: true, n: linhas.length });
+      }
+    }
+    return out({ erro: "Ação desconhecida" }, 400);
+  } catch (e) {
+    return out({ erro: String((e as Error).message || e) }, 500);
+  }
+});
