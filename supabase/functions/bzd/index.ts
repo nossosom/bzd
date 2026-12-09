@@ -170,7 +170,7 @@ Deno.serve(async (req) => {
           `- id=${s.id} | ${s.data} ${s.inicio || ""} | ${s.status || ""} | ${s.titulo} | ${s.local || ""} | info: ${(s.info || "").slice(0, 300).replace(/\n/g, " ")}`
         ).join("\n");
         const EQ_ITENS = ["Multicabo", "Monitores", "Side fill", "Corpo de bateria", "Ferragens de bateria", "Pratos", "Banco de bateria", "Tapete para bateria", "Kit de percussão", "Estantes de percussão", "Praticáveis", "Luz", "Gerador", "Camarim"];
-        const prompt = `Você é o assistente de produção técnica da banda Benzadeus (Brasil). Hoje é ${hojeBR()}. ${dica}
+        const prompt = `Escreva com linguagem de gênero neutra e inclusiva, que contemple mulheres (ex.: técnico(a), produtor(a), a equipe técnica, a produção). Você é o assistente de produção técnica da banda Benzadeus (Brasil). Hoje é ${hojeBR()}. ${dica}
 A equipe compartilhou ${exportada ? "uma CONVERSA EXPORTADA do WhatsApp (várias mensagens, cada uma com data DD/MM/AAAA e remetente)" : "uma mensagem (geralmente do WhatsApp)"}.
 TAREFA: descubra TODOS os shows da agenda de que a conversa trata e, para CADA show, extraia só o que importa para a produção técnica.
 - IMPORTANTE: só interessam shows de ${hojeBR(-3)} em diante. IGNORE tudo o que for sobre shows que já aconteceram (datas anteriores), mesmo que a conversa tenha muita informação sobre eles; equipamento combinado para um show antigo NÃO vale para os próximos, a não ser que a conversa diga isso de novo para o show futuro.
@@ -250,7 +250,7 @@ case "limpar_info": {
         if (!s) return out({ erro: "Show não encontrado" }, 404);
         const antigo = String(s.info || "").trim();
         if (!antigo) return out({ ok: true, vazio: true, info: "" });
-        const prompt = `Você organiza as informações técnicas de um show da banda Benzadeus (Brasil). Show: ${s.data} · ${s.titulo} · ${s.local || ""}.
+        const prompt = `Escreva com linguagem de gênero neutra e inclusiva, que contemple mulheres (ex.: técnico(a), produtor(a), a equipe técnica, a produção). Você organiza as informações técnicas de um show da banda Benzadeus (Brasil). Show: ${s.data} · ${s.titulo} · ${s.local || ""}.
 Reescreva o TEXTO abaixo deixando SÓ as informações, em linhas curtas (uma informação por linha), sem narrar conversas.
 REMOVA: quem falou/mandou/confirmou, "conversa com", "sobre o show de", marcações tipo "[25/11 13:09 · Nome]", "(Lançado pelo Claude…)", nomes de grupos de WhatsApp, datas/horas de mensagens, histórico de quando algo foi combinado ou enviado, linhas "Status:" e "Cidade:", e tudo que estiver repetido.
 MANTENHA, sem inventar nada: todos os EQUIPAMENTOS (PA, mesas FOH e monitor, monitoração, microfones, RF, multicabo, backline, bateria/percussão, luz, LED, estrutura, energia, medidas do palco) — eles vêm primeiro —, depois local/endereço se houver, horários (montagem, passagem, show), hotel/transporte e pendências técnicas. No fim, os contatos, um por linha: "Contato: Nome (função/empresa) – telefone" (mantenha os telefones exatamente como estão; sem links wa.me). TODA pessoa ou empresa citada como fornecedor, técnico ou produção (ex. "alinhamento com Makarrão (GH&R Som)", "conversa com Frederico Olivieri (Sogni)", um nome solto numa linha) vira uma linha de Contato, mesmo sem telefone — nunca descarte um contato.
@@ -387,7 +387,7 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
       }
 
       case "show_contatos": {
-        const PAP = ["locadora", "tecnico", "produtor", "mot_banda", "mot_artistas", "mot_tecnica", "mot_equip"];
+        const PAP = ["locadora", "tecnico", "produtor", "prod_camarim", "mot_banda", "mot_artistas", "mot_tecnica", "mot_equip"];
         const c: any = {};
         for (const k of PAP) { const v = (b.contatos || {})[k]; if (v !== undefined && v !== null && v !== "") c[k] = Number(v) || String(v); }
         const { error } = await db.from("shows").update({ contatos_evento: c, atualizado_por: eu.nome, atualizado_em: new Date().toISOString() }).eq("id", b.id);
@@ -423,7 +423,7 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         const { data: rd } = await db.from("rider").select("dados").eq("id", "bzd").maybeSingle();
         const atual = (rd && rd.dados) || b.atual;
         if (!atual) return out({ erro: "Rider ainda não carregado" }, 400);
-        const prompt = "Você é o assistente de produção técnica da banda de samba/pagode BENZADEUS. Abaixo está o rider técnico atual em JSON e um pedido da equipe técnica (pode vir com imagens ou PDF anexos, como rider/mapa de palco de uma casa de show).\n\n" +
+        const prompt = "Escreva com linguagem de gênero neutra e inclusiva, que contemple mulheres (ex.: técnico(a), produtor(a), a equipe técnica, a produção). Você é o assistente de produção técnica da banda de samba/pagode BENZADEUS. Abaixo está o rider técnico atual em JSON e um pedido da equipe técnica (pode vir com imagens ou PDF anexos, como rider/mapa de palco de uma casa de show).\n\n" +
           "ESQUEMA DO JSON (mantenha exatamente):\n" +
           "- input: lista de [canal (número), nome (MAIÚSCULAS como os outros), microfone/fonte (ex.: \"Shure SM57\", \"Sem Fio\" para sem fio, \"Linha\", \"Linha / DI\"), fixação (\"Clamp\", \"Pedestal Grande\", \"Pedestal Médio\", \"Direto\", \"Linha\"), grupo (um de: BATERIA, PERCUSSÃO, HARMONIA, TECLADO/VS, VOZES, COMUNICAÇÃO, CLICK/TIME)]. Ordenada pelo canal, sem canal repetido.\n" +
           "- output: lista de [via (número), descrição, tipo (\"IN EAR\", \"POWER PLAY\" ou variação como \"IN EAR (3 bodypacks)\")].\n" +
