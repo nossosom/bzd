@@ -105,7 +105,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .foot{font-size:11.5px;color:var(--poe);text-align:center}
 .carr{color:var(--poe);text-align:center;padding:40px 0}
 </style>
-<script src="telas.js?v=1"></script>
+<script src="telas.js?v=2"></script>
 </head>
 <body>
 <header>
@@ -384,8 +384,10 @@ async function exportar() {
   const out = document.createElement('canvas'); out.width = cv.width; out.height = Math.round(Math.min(H, y + 70) * K); out.getContext('2d').drawImage(cv, 0, 0);
   const blob = await new Promise((r) => out.toBlob(r, 'image/png')); const nome = 'Acoes BZD ' + new Date().toLocaleDateString('pt-BR').replace(/\//g, '-') + '.png';
   const f = new File([blob], nome, { type: 'image/png' });
-  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'Ações BZD' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  const u = URL.createObjectURL(blob); const ln = document.createElement('a'); ln.href = u; ln.download = nome; document.body.appendChild(ln); ln.click(); ln.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+  // sempre em telas 9:16 (tela cheia no celular), também no download
+  let fs = [f]; try { if (window.bzTelas) fs = await window.bzTelas(f); } catch (e) {}
+  if (navigator.canShare && navigator.canShare({ files: fs })) { try { await navigator.share({ files: fs, title: 'Ações BZD' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  for (const fx of fs) { const u = URL.createObjectURL(fx); const ln = document.createElement('a'); ln.href = u; ln.download = fx.name; document.body.appendChild(ln); ln.click(); ln.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); await new Promise((r) => setTimeout(r, 400)); }
 }
 carregar();
 </script>
