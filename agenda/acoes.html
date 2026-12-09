@@ -87,8 +87,14 @@ main{max-width:1100px;margin:0 auto;padding:16px 14px calc(40px + env(safe-area-
 @media (min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:20px}}
 .sheet label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--poe);font-weight:700}
 .sheet textarea,.sheet input,.sheet select{font:inherit;font-size:15px;color:var(--giz);background:var(--case);border:1px solid var(--reb);border-radius:10px;padding:10px 12px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.sheet label>*{width:100%;min-width:0}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
+.hist{display:flex;flex-direction:column;gap:8px;max-height:38vh;overflow:auto}
+.ev{background:var(--case);border:1px solid var(--reb);border-radius:12px;padding:10px 12px;font-size:13.5px}
+.ev .evm{font-size:11px;color:var(--poe);margin-bottom:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ultimo{font-size:12.5px;color:var(--giz);opacity:.85;margin-top:8px;border-left:3px solid var(--reb);padding-left:8px}
+.rinfo{font-size:13px;color:var(--poe)}
+.rinfo b{color:var(--giz)}
 .foot{font-size:11.5px;color:var(--poe);text-align:center}
 .carr{color:var(--poe);text-align:center;padding:40px 0}
 </style>
@@ -108,12 +114,12 @@ main{max-width:1100px;margin:0 auto;padding:16px 14px calc(40px + env(safe-area-
     <div class="h2" style="margin:0" id="shTit">Editar ação</div>
     <label>Ação<textarea id="fAcao" rows="3"></textarea></label>
     <div class="g2">
-      <label>Status<select id="fStatus"><option>A fazer</option><option>Em andamento</option><option>Concluído</option></select></label>
-      <label>Assunto<select id="fTema"><option>Comunicação</option><option>Horários</option><option>Técnica</option><option>Show</option></select></label>
       <label>Setor<select id="fSetor"><option>Produção</option><option>Capas</option><option>Técnica</option><option>Direção musical</option><option>Banda</option></select></label>
+      <label>Assunto<select id="fTema"><option>Comunicação</option><option>Horários</option><option>Técnica</option><option>Show</option></select></label>
       <label>Prazo<input id="fPrazo" type="text" placeholder="18/12, Próximo ensaio…"></label>
+      <label id="lResp">Responsável<select id="fResp"></select></label>
     </div>
-    <label>Responsável<input id="fResp" type="text"></label>
+    <div class="rinfo" id="rFixo"></div>
     <div class="btns">
       <button class="btn pri" id="bSalvar" type="button">Salvar</button>
       <button class="btn" id="bCancelar" type="button">Cancelar</button>
@@ -121,6 +127,28 @@ main{max-width:1100px;margin:0 auto;padding:16px 14px calc(40px + env(safe-area-
       <button class="btn delok" id="bExcluirOk" type="button" hidden>Confirmar exclusão</button>
     </div>
     <div class="msg" id="shMsg"></div>
+  </div>
+</div>
+
+<div class="sheet" id="evo" hidden>
+  <div class="box">
+    <div class="h2" style="margin:0">Evolução da ação</div>
+    <div class="ct" id="eTit" style="font-size:16px;font-weight:600"></div>
+    <div class="rinfo" id="eInfo"></div>
+    <div id="eForm">
+      <div class="g2" style="margin-bottom:10px">
+        <label>Novo status<select id="eStatus"><option>A fazer</option><option>Em andamento</option><option>Concluído</option></select></label>
+      </div>
+      <label>O que foi feito?<textarea id="eTexto" rows="3" placeholder="Ex.: falei com o Thiago, ele manda a base extra até sexta"></textarea></label>
+    </div>
+    <div class="btns">
+      <button class="btn pri" id="eSalvar" type="button">Registrar evolução</button>
+      <button class="btn" id="eEditar" type="button">Editar ação</button>
+      <button class="btn" id="eFechar" type="button">Fechar</button>
+    </div>
+    <div class="msg" id="eMsg"></div>
+    <div class="h2" style="margin:6px 0 0">Histórico</div>
+    <div class="hist" id="eHist"></div>
   </div>
 </div>
 
@@ -139,7 +167,7 @@ const SETOR = {
 const ST = { 'A fazer': '#ff6161', 'Em andamento': '#ff9f43', 'Concluído': '#63d297' };
 const ORD_ST = ['A fazer', 'Em andamento', 'Concluído'];
 const PERFIL = { tecnica: 'Equipe técnica', producao: 'Produção', artistas: 'Artistas', banda: 'Banda' };
-let EU = null, ACOES = [], F = '', EDIT = null;
+let EU = null, ACOES = [], EVO = [], PESSOAS = [], RESP = {}, F = '', EDIT = null, EVA = null;
 const $ = (id) => document.getElementById(id);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 
@@ -151,10 +179,10 @@ async function api(acao, dados = {}) {
 }
 async function carregar() {
   try {
-    const j = await api('acoes_listar'); EU = j.eu; ACOES = j.acoes || [];
+    const j = await api('acoes_listar'); EU = j.eu; ACOES = j.acoes || []; EVO = j.evolucoes || []; PESSOAS = j.pessoas || []; RESP = j.respSetor || {};
     try { localStorage.setItem('bzd_acoes', JSON.stringify(j)) } catch (e) {}
   } catch (e) {
-    try { const c = JSON.parse(localStorage.getItem('bzd_acoes') || 'null'); if (c) { EU = c.eu; ACOES = c.acoes } } catch (x) {}
+    try { const c = JSON.parse(localStorage.getItem('bzd_acoes') || 'null'); if (c) { EU = c.eu; ACOES = c.acoes; EVO = c.evolucoes || []; PESSOAS = c.pessoas || []; RESP = c.respSetor || {} } } catch (x) {}
     if (!EU) { $('carr').textContent = 'Não foi possível carregar: ' + e.message; return; }
   }
   render();
@@ -189,7 +217,7 @@ function render() {
   // Por setor
   const sec = el('section'); const bar = el('div', 'bar'); const h = el('div', 'h2', 'Ações por setor'); h.style.margin = '0'; bar.appendChild(h);
   if (EU.editaTudo) { const nb = el('button', 'btn pri', '+ Nova ação'); nb.type = 'button'; nb.onclick = () => abrir(null); bar.appendChild(nb); }
-  sec.append(bar, el('p', 'dica', EU.editaTudo ? 'Toque no status para avançar. Toque na ação para editar tudo.' : 'Só para consulta. Mudanças nas ações são feitas pelo Artur.'));
+  sec.append(bar, el('p', 'dica', 'Toque numa ação para ver o histórico. O responsável registra a evolução e muda o status.'));
   const chips = el('div', 'chips'); const ch = (lb, k, cor, q) => { const b = el('button', 'chip' + (F === k ? ' on' : '')); b.type = 'button'; if (cor) { const i = el('i'); i.style.background = cor; b.appendChild(i); } b.append(document.createTextNode(lb), el('small', null, String(q))); b.onclick = () => filtra(k); return b; };
   chips.appendChild(ch('Todos', '', null, total)); temas().forEach((t) => chips.appendChild(ch(t, t, TEMA[t], ACOES.filter((a) => a.tema === t).length))); sec.appendChild(chips);
   const lanes = el('div', 'lanes'); const ordS = { 'Em andamento': 0, 'A fazer': 1, 'Concluído': 2 };
@@ -203,16 +231,18 @@ function render() {
     const mb = el('div', 'mini'); const sp = el('span'); sp.style.width = (all.length ? 100 * fe / all.length : 0) + '%'; mb.appendChild(sp); lane.append(lh, mb);
     if (!rows.length) lane.appendChild(el('div', 'vazio', 'Nenhuma ação deste assunto aqui.'));
     rows.forEach((a) => {
-      const c = el('div', 'card' + (EU.editaTudo ? ' ed' : '')); const d = el('div', 'sdot'); d.style.background = ST[a.status] || '#a59d8e';
-      if (EU.editaTudo) c.onclick = () => abrir(a);
+      const c = el('div', 'card ed'); const d = el('div', 'sdot'); d.style.background = ST[a.status] || '#a59d8e';
+      c.onclick = () => abrirEvo(a);
       const body = el('div'); body.style.flex = '1'; body.appendChild(el('div', 'ct', a.acao));
-      const cm = el('div', 'cm'); const sb = el(EU.editaTudo ? 'button' : 'span', 'stb', a.status || 'A fazer'); sb.style.background = ST[a.status] || '#a59d8e';
-      if (EU.editaTudo) { sb.type = 'button'; sb.onclick = (ev) => { ev.stopPropagation(); avancar(a); }; } else sb.style.cursor = 'default'; cm.appendChild(sb);
+      const cm = el('div', 'cm'); const sb = el('button', 'stb', a.status || 'A fazer'); sb.type = 'button'; sb.style.background = ST[a.status] || '#a59d8e';
+      sb.onclick = (ev) => { ev.stopPropagation(); abrirEvo(a); }; cm.appendChild(sb);
       const tg = el('span', 'tag tm', a.tema || '—'); tg.style.background = TEMA[a.tema] || '#a59d8e'; cm.appendChild(tg);
-      if (a.responsavel) cm.appendChild(el('span', 'tag', a.responsavel));
+      cm.appendChild(el('span', 'tag', a.responsavel || 'A definir'));
       if (a.prazo) cm.appendChild(el('span', 'tag' + (a.prazo !== 'A definir' ? ' hot' : ''), a.prazo));
+      const evs = EVO.filter((e) => e.acao_id === a.id); if (evs.length) cm.appendChild(el('span', 'tag', evs.length + (evs.length === 1 ? ' registro' : ' registros')));
       body.appendChild(cm);
-      if (a.atualizado_por && a.atualizado_em) body.appendChild(el('div', 'quando', `Atualizado por ${a.atualizado_por} em ${new Date(a.atualizado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`));
+      if (evs.length) body.appendChild(el('div', 'ultimo', evs[0].texto));
+      if (a.atualizado_por && a.atualizado_em) body.appendChild(el('div', 'quando', `Atualizado por ${a.atualizado_por} em ${dt(a.atualizado_em)}`));
       c.append(d, body); lane.appendChild(c);
     });
     lanes.appendChild(lane);
@@ -236,17 +266,47 @@ function anel(pct, f, t) {
     (pct ? `<circle cx="60" cy="60" r="50" fill="none" stroke="#fdbe00" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}"/>` : '') +
     `<text x="60" y="62" text-anchor="middle" fill="#f3eee3" font-size="30" font-weight="800" font-family="Barlow Condensed,Inter">${pct}%</text><text x="60" y="82" text-anchor="middle" fill="#a59d8e" font-size="10">${f} de ${t} feitas</text></svg>`;
 }
+const dt = (x) => new Date(x).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const podeEvoluir = (a) => EU.editaTudo || (a.responsavel_id && a.responsavel_id === EU.id);
 function filtra(t) { F = F === t ? '' : t; render(); }
-async function avancar(a) {
-  const nx = ORD_ST[(ORD_ST.indexOf(a.status) + 1) % 3]; const ant = a.status; a.status = nx; render();
-  try { await api('acao_salvar', { id: a.id, dados: { status: nx } }); carregar(); } catch (e) { a.status = ant; render(); alert('Não foi salvo: ' + e.message); }
+function opcoesResp(setor, atual) {
+  const sel = $('fResp'); const fixo = RESP[setor];
+  $('lResp').hidden = !!fixo; $('rFixo').innerHTML = '';
+  if (fixo) { const b = el('b', null, fixo); $('rFixo').append(document.createTextNode('Responsável: '), b); return; }
+  const perf = setor === 'Capas' ? 'artistas' : setor === 'Banda' ? 'banda' : null;
+  const lista = PESSOAS.filter((p) => !perf || p.perfil === perf);
+  sel.replaceChildren(new Option('A definir', ''), ...lista.map((p) => new Option(p.nome, p.id)));
+  sel.value = atual ? String(atual) : '';
 }
 function abrir(a) {
   EDIT = a ? a.id : null; $('shMsg').textContent = ''; $('shTit').textContent = a ? 'Editar ação' : 'Nova ação';
-  $('fAcao').value = a ? a.acao : ''; $('fStatus').value = a ? a.status : 'A fazer'; $('fTema').value = a ? a.tema : (F || 'Técnica');
-  $('fSetor').value = a ? a.setor : 'Produção'; $('fPrazo').value = a ? a.prazo : 'A definir'; $('fResp').value = a ? a.responsavel : '';
+  $('fAcao').value = a ? a.acao : ''; $('fTema').value = a ? a.tema : (F || 'Técnica');
+  $('fSetor').value = a ? a.setor : 'Produção'; $('fPrazo').value = a ? a.prazo : 'A definir';
+  opcoesResp($('fSetor').value, a ? a.responsavel_id : null);
   $('bExcluir').hidden = !a; $('bExcluirOk').hidden = true; $('sheet').hidden = false;
 }
+$('fSetor').onchange = () => opcoesResp($('fSetor').value, null);
+function abrirEvo(a) {
+  EVA = a; $('eMsg').textContent = ''; $('eTit').textContent = a.acao;
+  $('eInfo').replaceChildren(document.createTextNode('Responsável: '), el('b', null, a.responsavel || 'A definir'), document.createTextNode(' · Status: '), el('b', null, a.status));
+  const pode = podeEvoluir(a); $('eForm').hidden = !pode; $('eSalvar').hidden = !pode; $('eEditar').hidden = !EU.editaTudo;
+  $('eStatus').value = a.status === 'A fazer' ? 'Em andamento' : a.status; $('eTexto').value = '';
+  const evs = EVO.filter((e) => e.acao_id === a.id);
+  $('eHist').replaceChildren(...(evs.length ? evs.map((e) => { const x = el('div', 'ev'); const m = el('div', 'evm'); m.append(el('b', null, e.autor || ''), document.createTextNode(' · ' + dt(e.criado_em)));
+    if (e.status_de !== e.status_para) { const t = el('span', 'stb', e.status_para); t.style.background = ST[e.status_para] || '#a59d8e'; t.style.cursor = 'default'; m.appendChild(t); }
+    x.append(m, el('div', null, e.texto)); return x; }) : [el('div', 'vazio', 'Nenhum registro ainda.')]));
+  $('evo').hidden = false;
+}
+$('eFechar').onclick = () => { $('evo').hidden = true; EVA = null; };
+$('evo').onclick = (e) => { if (e.target.id === 'evo') { $('evo').hidden = true; EVA = null; } };
+$('eEditar').onclick = () => { const a = EVA; $('evo').hidden = true; abrir(a); };
+$('eSalvar').onclick = async () => {
+  const texto = $('eTexto').value.trim(); if (!texto) { $('eMsg').textContent = 'Escreva o que foi feito.'; $('eTexto').focus(); return; }
+  $('eSalvar').disabled = true;
+  try { await api('acao_evoluir', { id: EVA.id, status: $('eStatus').value, texto }); $('evo').hidden = true; EVA = null; await carregar(); }
+  catch (e) { $('eMsg').textContent = 'Não foi salvo: ' + e.message; }
+  $('eSalvar').disabled = false;
+};
 function fechar() { $('sheet').hidden = true; EDIT = null; }
 $('bCancelar').onclick = fechar;
 $('sheet').onclick = (e) => { if (e.target.id === 'sheet') fechar(); };
@@ -254,12 +314,12 @@ $('bExcluir').onclick = () => { $('bExcluir').hidden = true; $('bExcluirOk').hid
 $('bExcluirOk').onclick = async () => { try { await api('acao_excluir', { id: EDIT }); fechar(); carregar(); } catch (e) { $('shMsg').textContent = 'Não foi excluído: ' + e.message; } };
 $('bSalvar').onclick = async () => {
   const acao = $('fAcao').value.trim(); if (!acao) { $('fAcao').focus(); return; }
-  const dados = { acao, status: $('fStatus').value, tema: $('fTema').value, setor: $('fSetor').value, prazo: $('fPrazo').value.trim() || 'A definir', responsavel: $('fResp').value.trim() };
+  const dados = { acao, tema: $('fTema').value, setor: $('fSetor').value, prazo: $('fPrazo').value.trim() || 'A definir', responsavel_id: $('fResp').value ? +$('fResp').value : null };
   $('bSalvar').disabled = true;
   try { await api('acao_salvar', EDIT ? { id: EDIT, dados } : { dados }); fechar(); carregar(); } catch (e) { $('shMsg').textContent = 'Não foi salvo: ' + e.message; }
   $('bSalvar').disabled = false;
 };
-addEventListener('popstate', () => { if (!$('sheet').hidden) fechar(); });
+addEventListener('popstate', () => { if (!$('sheet').hidden) fechar(); $('evo').hidden = true; });
 carregar();
 </script>
 </body>
