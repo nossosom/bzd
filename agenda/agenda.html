@@ -250,8 +250,9 @@ function ctEvAbrir(id,k){const s=SHOWS.find(x=>x.id===id);const ce=s.contatos_ev
   let d=$('cevSh');if(!d){d=document.createElement('div');d.id='cevSh';d.onclick=e=>{if(e.target===d)ctEvFechar()};document.body.appendChild(d)}
   d.innerHTML=`<div class="bx"><div class="tt">${esc(rot)}</div>${c?`<div class="card" style="margin:8px 0"><b>${esc(c.nome)}</b><div class="sub">${esc([c.funcao,c.empresa,c.telefone].filter(Boolean).join(' · '))}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn sec" style="flex:1" onclick='ctEvForm(${JSON.stringify(c.id)})'>✏️ Editar contato</button><button class="btn sec" style="flex:1;color:var(--warn);border-color:var(--warn)" onclick="ctEvSet('')">Tirar do evento</button></div></div><div class="sub" style="margin-top:6px">Trocar por outro contato:</div>`:''}
   ${pode('contatos',2)?`<button class="btn" id="cevCel" style="margin:8px 0" onclick="ctEvCelular()">📱 Buscar na agenda do celular</button>`:''}
+  <div id="cevM"></div>
   <input id="cevQ" placeholder="Buscar por nome, empresa, função ou telefone" oninput="ctEvBusca()" autocomplete="off"><div id="cevL"></div>
-  <button class="btn sec" style="margin-top:8px" onclick="ctEvForm(null)">➕ Novo contato</button><div id="cevF"></div><div id="cevM"></div>
+  <button class="btn sec" style="margin-top:8px" onclick="ctEvForm(null)">➕ Novo contato</button><div id="cevF"></div>
   <button class="btn sec" style="margin-top:10px" onclick="ctEvFechar()">Fechar</button></div>`;
   d.style.display='flex';ctEvBusca()}
 function ctEvFechar(){const d=$('cevSh');if(d)d.style.display='none';CEV_ED=null}
@@ -267,12 +268,22 @@ async function agendaCel(el){if(!(navigator.contacts&&navigator.contacts.select)
     const tels=[...new Set((r[0].tel||[]).map(t=>String(t).trim()).filter(Boolean))];return{nome:String((r[0].name||[])[0]||'').trim(),telefone:tels[0]||'',tels}}
   catch(e){aviso(el,'Não deu para abrir a agenda do celular. Tente de novo.','er');return null}}
 function telKey(t){let d=String(t||'').replace(/\D/g,'');if(d.startsWith('55')&&d.length>=12)d=d.slice(2);d=d.replace(/^0+/,'');return d.length>=10?d.slice(0,2)+d.slice(-8):''}
-function outrosTels(c,el,alvo){if(c.tels.length>1){$(el).innerHTML='<div class="sub" style="margin-top:6px">Este contato tem mais de um número:</div><div class="chips" style="flex-wrap:wrap">'+c.tels.map(t=>`<button data-t="${esc(t)}">${esc(t)}</button>`).join('')+'</div>';$(el).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(alvo).value=b.dataset.t})}}
+function outrosTels(c,el,usar){$(el).innerHTML='<div class="sub" style="margin:6px 0">Qual número de '+esc(c.nome)+'?</div><div class="chips" style="flex-wrap:wrap">'+c.tels.map(t=>`<button data-t="${esc(t)}">${esc(t)}</button>`).join('')+'</div>';$(el).querySelectorAll('button').forEach(b=>b.onclick=()=>usar(b.dataset.t))}
+function brinde(t){let d=$('brinde');if(!d){d=document.createElement('div');d.id='brinde';d.style.cssText='position:fixed;left:12px;right:12px;bottom:96px;z-index:10070;background:#63d297;color:#10140f;font-weight:700;padding:14px;border-radius:14px;text-align:center';document.body.appendChild(d)}d.textContent=t;d.style.display='block';clearTimeout(window._br);window._br=setTimeout(()=>d.style.display='none',4000)}
+async function ctEvGravar(nome,telefone){const k=CEV_ED.k;const rot=(CEV.find(x=>x[0]===k)||[])[1];$('cevM').innerHTML='<div class="sub"><span class="spin"></span> Salvando…</div>';
+  try{const r=await api('salvar_contato',{contato:{nome,telefone,funcao:rot,empresa:''}});CONT.push(r.contato);ls('bzd_cont',JSON.stringify(CONT));await ctEvSet(r.contato.id);if(!CEV_ED)brinde('✓ '+nome+' adicionado: '+rot)}
+  catch(e){ctEvForm(null);$('cevN').value=nome;$('cevT').value=telefone;aviso('cevM','Não salvou: '+(e instanceof TypeError?'sem internet.':e.message)+' Toque em Salvar contato para tentar de novo.','er')}}
 async function ctEvCelular(){const c=await agendaCel('cevM');if(!c||!CEV_ED)return;if(!CONT)await carregarContatos();
   const keys=new Set(c.tels.map(telKey).filter(Boolean));const ja=CONT.find(x=>keys.has(telKey(x.telefone)));
-  if(ja)return ctEvSet(ja.id);
-  ctEvForm(null);$('cevL').innerHTML='';$('cevN').value=c.nome;$('cevT').value=c.telefone;outrosTels(c,'cevM','cevT');$('cevF').scrollIntoView({block:'nearest'})}
-async function ctCelular(){const c=await agendaCel('cfM');if(!c)return;$('cfN').value=c.nome;$('cfT').value=c.telefone;outrosTels(c,'cfM','cfT')}
+  if(ja){const rot=(CEV.find(x=>x[0]===CEV_ED.k)||[])[1];await ctEvSet(ja.id);if(!CEV_ED)brinde('✓ '+ja.nome+' adicionado: '+rot);return}
+  if(!c.nome){ctEvForm(null);$('cevT').value=c.telefone;return aviso('cevM','Digite o nome e toque em Salvar contato.','er')}
+  if(c.tels.length>1){outrosTels(c,'cevM',n=>ctEvGravar(c.nome,n));return}
+  await ctEvGravar(c.nome,c.telefone)}
+async function ctCelular(){const c=await agendaCel('cfM');if(!c)return;if(!CONT)await carregarContatos();
+  const keys=new Set(c.tels.map(telKey).filter(Boolean));const ja=CONT.find(x=>keys.has(telKey(x.telefone)));
+  if(ja){$('ctForm').classList.add('hide');$('busca').value=ja.nome;rMapa();return brinde(ja.nome+' já está no app')}
+  const gravar=async n=>{$('cfN').value=c.nome;$('cfT').value=n;if(!c.nome)return aviso('cfM','Digite o nome e toque em Salvar.','er');await salvarCt(0);if($('ctForm').classList.contains('hide'))brinde('✓ '+c.nome+' salvo no app')};
+  if(c.tels.length>1)return outrosTels(c,'cfM',gravar);await gravar(c.telefone)}
 function ctEvForm(cid){const c=cid!=null?(CONT||[]).find(x=>String(x.id)===String(cid))||{}:{};const k=CEV_ED.k;const rot=(CEV.find(x=>x[0]===k)||[])[1];
   $('cevF').innerHTML=`<div class="card" style="margin-top:8px"><div class="tt" style="font-size:15px">${cid!=null?'Editar contato':'Novo contato'}</div>
   <label>Nome *</label><input id="cevN" value="${esc(c.nome||'')}"><label>Telefone</label><input id="cevT" inputmode="tel" placeholder="(61) 99999-9999" value="${esc(c.telefone||'')}">
