@@ -69,6 +69,12 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .sem-lancar1 nav button[data-t="lancar"],.sem-contatos1 nav button[data-t="contatos"],.sem-agenda1 nav button[data-t="agenda"]{display:none!important}
 .sem-mais1 #t-mais>.card:not(#eq):not(#pfCard):not(#sdCard){display:none!important}
 .pfa{display:flex;flex-direction:column;gap:3px;margin-top:8px}.pfa select{margin:0}.pfx{font-size:12px;color:#fdbe00}
+.cev{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)}.cev:last-child{border-bottom:0}
+.cev .cr{width:40%;font-size:12px;color:#a59d8e;text-transform:uppercase;letter-spacing:.04em}.cev .cn{flex:1;min-width:0;font-weight:600}.cev .mini{margin-top:0}
+.cev .cb{display:flex;gap:6px}.cev .cb a,.cev .cb button{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);text-decoration:none;font-size:16px;color:inherit}
+#cevSh{position:fixed;inset:0;z-index:10060;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+#cevSh .bx{width:100%;max-width:620px;max-height:92vh;overflow:auto;background:#1b1916;border:1px solid rgba(253,190,0,.45);border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+.cevo{padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}
 </style>
 <link rel="stylesheet" href="tema.css?v=4">
 <script src="telas.js?v=3"></script>
@@ -226,6 +232,41 @@ const eqCurto=n=>n.replace(/ (de|para) (bateria|percussão)$/,'');
 function eqGrupos(o){return EQ.map(([g,l])=>[g,l.filter(n=>o[n]==='SIM').map(eqCurto)]).filter(x=>x[1].length)}
 function eqVer(s){const E=eqEf(s),o=E.o;const sim=EQN.filter(n=>o[n]==='SIM'),nao=EQN.filter(n=>o[n]==='NÃO'),ms=o['Mesa de som'];const mi=mesaInf(ms);const tem=(mi.sn==='SIM'?[`✓ Mesa de som${mi.mod?': '+esc(mi.mod):''}`]:[]).concat(eqGrupos(o).map(([g,l])=>`✓ ${esc(g)}: ${esc(l.join(', '))}`));const naoL=(mi.sn==='NÃO'?['Mesa de som']:[]).concat(nao.map(eqCurto));const vazio=!tem.length&&!naoL.length;
   return `<div class="sec">Equipamentos do contratante</div><div class="card">${E.de?`<div class="sub" style="color:var(--ac);margin-bottom:6px">↺ Do último show neste local (${rDt(E.de.data)}). Confira e salve.</div>`:''}${vazio?'<div class="sub">Nada marcado ainda.</div>':!tem.length?'<div class="sub">O contratante não fornece nenhum dos itens.</div>':''}${tem.length?`<div class="eqv">${tem.map(x=>`<span class="s">${x}</span>`).join('')}</div>`:''}<button class="mini" onclick="editar('${esc(s.id)}',1)">✏️ ${vazio?'Marcar equipamentos':'Editar equipamentos'}</button></div>`}
+const CEV=[['locadora','Empresa locadora'],['tecnico','Técnico responsável'],['produtor','Produtor do evento'],['mot_banda','Motorista banda'],['mot_artistas','Motorista artistas'],['mot_tecnica','Motorista técnica'],['mot_equip','Motorista equipamentos']];
+let CEV_ED=null;
+function ctTel(t){const d=String(t||'').replace(/\D/g,'');return d.length>=10?(d.startsWith('55')?d:'55'+d):''}
+function ctEvHtml(s){const ce=s.contatos_evento||{};const ed=pode('agenda',2);const tem=CEV.filter(([k])=>ce[k]);
+  if(!CONT){carregarContatos().then(()=>{const el=$('ctEv');const x=SHOWS.find(y=>y.id===s.id);if(el&&x)el.outerHTML=ctEvHtml(x)});}
+  const linha=([k,rot])=>{const c=(CONT||[]).find(x=>String(x.id)===String(ce[k]));if(!ce[k])return ed?`<div class="cev"><div class="cr">${rot}</div><div class="cn"></div><button class="mini" onclick="ctEvAbrir('${esc(s.id)}','${k}')">➕ Definir</button></div>`:'';
+    const w=c&&ctTel(c.telefone);const ref=c?[c.funcao,c.empresa].filter(Boolean).join(' · '):'';
+    return `<div class="cev"><div class="cr">${rot}</div><div class="cn">${c?esc(c.nome):'<span class="sub">Carregando…</span>'}${ref?`<div class="sub">${esc(ref)}</div>`:''}</div><div class="cb">${w?`<a href="tel:+${w}">📞</a><a href="https://wa.me/${w}" target="_blank">💬</a>`:''}${ed?`<button onclick="ctEvAbrir('${esc(s.id)}','${k}')">✏️</button>`:''}</div></div>`};
+  if(!tem.length&&!ed)return '';
+  return `<div id="ctEv"><div class="sec">Contatos do evento</div><div class="card" style="padding:4px 12px">${CEV.map(linha).join('')}</div></div>`}
+function ctEvAbrir(id,k){const s=SHOWS.find(x=>x.id===id);const ce=s.contatos_evento||{};const rot=(CEV.find(x=>x[0]===k)||[])[1];const c=(CONT||[]).find(x=>String(x.id)===String(ce[k]));CEV_ED={id,k};
+  let d=$('cevSh');if(!d){d=document.createElement('div');d.id='cevSh';d.onclick=e=>{if(e.target===d)ctEvFechar()};document.body.appendChild(d)}
+  d.innerHTML=`<div class="bx"><div class="tt">${esc(rot)}</div>${c?`<div class="card" style="margin:8px 0"><b>${esc(c.nome)}</b><div class="sub">${esc([c.funcao,c.empresa,c.telefone].filter(Boolean).join(' · '))}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn sec" style="flex:1" onclick='ctEvForm(${JSON.stringify(c.id)})'>✏️ Editar contato</button><button class="btn sec" style="flex:1;color:var(--warn);border-color:var(--warn)" onclick="ctEvSet('')">Tirar do evento</button></div></div><div class="sub" style="margin-top:6px">Trocar por outro contato:</div>`:''}
+  <input id="cevQ" placeholder="Buscar por nome, empresa, função ou telefone" oninput="ctEvBusca()" autocomplete="off"><div id="cevL"></div>
+  <button class="btn sec" style="margin-top:8px" onclick="ctEvForm(null)">➕ Novo contato</button><div id="cevF"></div><div id="cevM"></div>
+  <button class="btn sec" style="margin-top:10px" onclick="ctEvFechar()">Fechar</button></div>`;
+  d.style.display='flex';ctEvBusca()}
+function ctEvFechar(){const d=$('cevSh');if(d)d.style.display='none';CEV_ED=null}
+function ctEvBusca(){if(!CEV_ED)return;const q=nrm(($('cevQ')||{}).value||'');const k=CEV_ED.k;const pref=k.startsWith('mot_')?'motor':k==='locadora'?'locad':k==='tecnico'?'tecn':'produ';
+  let l=(CONT||[]).filter(c=>c.nome);if(q){const qd=q.replace(/\D/g,'');l=l.filter(c=>nrm([c.nome,c.empresa,c.funcao,c.cidade].join(' ')).includes(q)||(qd.length>=4&&String(c.telefone||'').replace(/\D/g,'').includes(qd)))}
+  else l=l.filter(c=>nrm(c.funcao+' '+c.area+' '+c.empresa).includes(pref));
+  $('cevL').innerHTML=l.slice(0,8).map(c=>`<div class="cevo" onclick='ctEvSet(${JSON.stringify(c.id)})'><b>${esc(c.nome)}</b><div class="sub">${esc([c.funcao,c.empresa,c.cidade].filter(Boolean).join(' · '))}</div></div>`).join('')||(q?'<div class="sub" style="padding:8px 0">Ninguém encontrado. Use “Novo contato”.</div>':'')}
+async function ctEvSet(cid){const {id,k}=CEV_ED;const s=SHOWS.find(x=>x.id===id);const ce={...(s.contatos_evento||{})};if(cid==='')delete ce[k];else ce[k]=cid;
+  $('cevM').innerHTML='<div class="sub"><span class="spin"></span> Salvando…</div>';
+  try{const r=await api('show_contatos',{id,contatos:ce});s.contatos_evento=r.contatos_evento;ls('bzd_cache',JSON.stringify(SHOWS));ctEvFechar();const el=$('ctEv');if(el)el.outerHTML=ctEvHtml(s)}catch(e){aviso('cevM',e.message,'er')}}
+function ctEvForm(cid){const c=cid!=null?(CONT||[]).find(x=>String(x.id)===String(cid))||{}:{};const k=CEV_ED.k;const rot=(CEV.find(x=>x[0]===k)||[])[1];
+  $('cevF').innerHTML=`<div class="card" style="margin-top:8px"><div class="tt" style="font-size:15px">${cid!=null?'Editar contato':'Novo contato'}</div>
+  <label>Nome *</label><input id="cevN" value="${esc(c.nome||'')}"><label>Telefone</label><input id="cevT" inputmode="tel" placeholder="(61) 99999-9999" value="${esc(c.telefone||'')}">
+  <label>Função</label><input id="cevFn" value="${esc(c.funcao||(cid==null?rot:''))}"><label>Empresa / referência</label><input id="cevE" value="${esc(c.empresa||'')}">
+  <div class="sub" style="margin-top:6px">Nome e referência também atualizam o contato no seu celular (pelo telefone) na próxima sincronização.</div>
+  <button class="btn" id="cevS" style="margin-top:8px" onclick='ctEvSalvarCt(${cid!=null?JSON.stringify(c.id):"null"})'>Salvar contato</button></div>`;$('cevN').focus()}
+async function ctEvSalvarCt(cid){const ant=cid!=null?(CONT||[]).find(x=>String(x.id)===String(cid))||{}:{};const c={...ant,id:cid??undefined,nome:$('cevN').value.trim(),telefone:$('cevT').value.trim(),funcao:$('cevFn').value.trim(),empresa:$('cevE').value.trim()};
+  if(!c.nome)return aviso('cevM','Informe o nome.','er');const b=$('cevS');b.disabled=true;b.innerHTML='<span class="spin"></span> Salvando…';
+  try{const r=await api('salvar_contato',{contato:c});CONT=CONT||[];const i=CONT.findIndex(x=>x.id===r.contato.id);if(i>=0)CONT[i]=r.contato;else CONT.push(r.contato);ls('bzd_cont',JSON.stringify(CONT));await ctEvSet(r.contato.id)}
+  catch(e){b.disabled=false;b.textContent='Salvar contato';aviso('cevM',e.message,'er')}}
 function editar(id,eq){const s=SHOWS.find(x=>x.id===id);document.body.classList.add('editando');EQS={...eqEf(s).o};const adm=pode('agenda',3);const STL=['CONFIRMADO','ON','NEGOCIANDO','RESERVADO','PARTICIPAÇÃO','A CONFIRMAR','REALIZADO'];const sts=STL.includes(s.status||'')||!s.status?STL:[s.status,...STL];
   $('shInfo').innerHTML=`<div class="tt" style="font-family:'Barlow Condensed';font-weight:800;font-size:20px;text-transform:uppercase">Editar show</div>
   <div style="display:flex;gap:8px"><div style="flex:1"><label>Início</label><input id="ei" placeholder="21h" value="${esc(s.inicio)}"></div><div style="flex:1"><label>Fim</label><input id="ef" placeholder="23h" value="${esc(s.fim)}"></div></div>
@@ -362,6 +403,7 @@ function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const d=new
   <button class="btn sec" onclick="calcTraj()">Calcular trajeto</button><div id="tjRes"></div></div></div>
   <div class="acts"><a class="wz" href="https://waze.com/ul?q=${qy}&navigate=yes" target="_blank">🚗 Waze</a><a class="wa2" href="#" onclick="zapShow('${esc(s.id)}');return false">💬 WhatsApp</a></div>
   ${eqVer(s)}
+  ${ctEvHtml(s)}
   ${ultimoCard(s)}
   ${fs.length?`<div class="sec">Contatos do show</div><div class="card" style="padding:0">${fs.map(f=>`<div class="pc"><div class="nm">${esc(f.nome)}</div><div class="sub">${esc(f.txt)}</div>${botoes(f.num)}</div>`).join('')}</div>`:''}
   

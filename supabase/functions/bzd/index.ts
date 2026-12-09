@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
     _USU = eu.nome;
     const admin = eu.papel === "admin";
     const P: any = await permDe(db, eu);
-    const NEC: Record<string, [string, number]> = { shows: ["agenda", 1], salvar_show: ["agenda", 2], excluir_show: ["agenda", 3], analisar: ["lancar", 1], aplicar: ["lancar", 1], mural_upload_url: ["mural", 2], mural_postar: ["mural", 2], mural_listar: ["mural", 1], contatos: ["contatos", 1], salvar_contato: ["contatos", 2], equipe: ["equipe", 1], perfis: ["equipe", 1], perfil_salvar: ["equipe", 1], perfil_excluir: ["equipe", 1], rider_get: ["rider", 1], rider_hist: ["rider", 1], rider_ia: ["rider", 2], rider_salvar: ["rider", 2], rider_restaurar: ["rider", 2] };
+    const NEC: Record<string, [string, number]> = { shows: ["agenda", 1], salvar_show: ["agenda", 2], excluir_show: ["agenda", 3], analisar: ["lancar", 1], aplicar: ["lancar", 1], mural_upload_url: ["mural", 2], mural_postar: ["mural", 2], mural_listar: ["mural", 1], contatos: ["contatos", 1], salvar_contato: ["contatos", 2], equipe: ["equipe", 1], perfis: ["equipe", 1], perfil_salvar: ["equipe", 1], perfil_excluir: ["equipe", 1], rider_get: ["rider", 1], rider_hist: ["rider", 1], rider_ia: ["rider", 2], rider_salvar: ["rider", 2], rider_restaurar: ["rider", 2], show_contatos: ["agenda", 2] };
     const nec = NEC[b.acao];
     if (nec && !admin && (P[nec[0]] || 0) < nec[1]) return out({ erro: "Seu perfil não tem acesso a isso" }, 403);
     if (b.acao === "gs" && !admin) {
@@ -347,6 +347,14 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         return out({ contatos: data || [] });
       }
 
+      case "show_contatos": {
+        const PAP = ["locadora", "tecnico", "produtor", "mot_banda", "mot_artistas", "mot_tecnica", "mot_equip"];
+        const c: any = {};
+        for (const k of PAP) { const v = (b.contatos || {})[k]; if (v !== undefined && v !== null && v !== "") c[k] = Number(v) || String(v); }
+        const { error } = await db.from("shows").update({ contatos_evento: c, atualizado_por: eu.nome, atualizado_em: new Date().toISOString() }).eq("id", b.id);
+        if (error) throw error;
+        return out({ ok: true, contatos_evento: c });
+      }
       case "rider_get": {
         const { data } = await db.from("rider").select("dados,atualizado_em,atualizado_por").eq("id", "bzd").maybeSingle();
         return out({ rider: data || null });
