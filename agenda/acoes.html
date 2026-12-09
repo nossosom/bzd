@@ -45,8 +45,8 @@ main{max-width:1100px;margin:0 auto;padding:16px 14px calc(40px + env(safe-area-
 .mapw{padding:14px;overflow:hidden}
 .map{display:grid;gap:6px;min-width:0;width:100%}
 .map>*{min-width:0}
-.mh{overflow-wrap:anywhere;hyphens:auto;line-height:1.15}
-.mr{overflow-wrap:anywhere;line-height:1.15}
+.mh{overflow-wrap:break-word;hyphens:auto;line-height:1.15}
+.mr{overflow-wrap:normal;word-break:normal;line-height:1.15}
 .bub{max-width:92%;max-height:92%;aspect-ratio:1}
 @media (max-width:520px){.mapw{padding:10px 6px}.map{gap:3px}.mh{font-size:9.5px;padding:3px 1px}.mr{font-size:11px;gap:5px}.mc{height:40px;border-radius:9px}.map .bub{font-size:12px}}
 .mh{font-size:11px;color:var(--poe);text-align:center;padding:4px 2px;font-weight:700;cursor:pointer;border-radius:8px}
@@ -220,7 +220,7 @@ function render() {
   if ((EU.editaTudo || EU.veTudo) && total) {
     const sec = el('section'); sec.append(el('div', 'h2', 'Mapa: setor × assunto'));
     const w = el('div', 'glass mapw'), g = el('div', 'map'); const S = setores(), T = temas();
-    g.style.gridTemplateColumns = `minmax(0,1.25fr) repeat(${T.length},minmax(0,1fr))`; g.appendChild(el('div'));
+    g.style.gridTemplateColumns = `minmax(0,1.5fr) repeat(${T.length},minmax(0,1fr))`; g.appendChild(el('div'));
     T.forEach((t) => { const h = el('div', 'mh' + (F === t ? ' on' : ''), t); h.style.borderBottom = '3px solid ' + (TEMA[t] || '#a59d8e'); h.onclick = () => filtra(t); g.appendChild(h); });
     const max = Math.max(1, ...S.flatMap((s) => T.map((t) => ACOES.filter((a) => a.setor === s && a.tema === t).length)));
     S.forEach((s) => { const r = el('div', 'mr'); const d = el('i'); d.style.cssText = `width:10px;height:10px;border-radius:50%;background:${(SETOR[s] || {}).c || '#a59d8e'}`; r.append(d, document.createTextNode(s)); g.appendChild(r);
