@@ -103,11 +103,19 @@ Deno.serve(async (req) => {
         const desde = b.todos ? "2000-01-01" : hojeBR(-3);
         const { data, error } = await db.from("shows").select("*").gte("data", desde).order("data").order("inicio");
         if (error) throw error;
-        return out({ shows: (data || []).filter((x: any) => x.status !== "EXCLUIDO") });
+        const lista = (data || []).filter((x: any) => x.status !== "EXCLUIDO");
+        const ids = [...new Set(lista.flatMap((x: any) => Object.values(x.contatos_evento || {})).map((v: any) => Number(v)).filter((v: number) => v > 0))];
+        if (ids.length) {
+          const { data: cs } = await db.from("contatos").select("id,nome,telefone,funcao,empresa").in("id", ids);
+          const M: any = Object.fromEntries((cs || []).map((c: any) => [String(c.id), c]));
+          for (const x of lista as any[]) { const d: any = {}; for (const [k, v] of Object.entries(x.contatos_evento || {})) if (M[String(v)]) d[k] = M[String(v)]; x.contatos_evento_det = d; }
+        }
+        return out({ shows: lista });
       }
 
       case "salvar_show": {
         const s = b.show || {};
+        delete s.contatos_evento_det;
         if (!s.id || !s.data || !s.titulo) return out({ erro: "Faltam id, data ou título" }, 400);
         if (!admin && P.agenda < 3) { const { data: velho } = await db.from("shows").select("status").eq("id", s.id).maybeSingle(); if (velho) s.status = velho.status; }
         s.atualizado_em = new Date().toISOString();

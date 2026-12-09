@@ -236,8 +236,8 @@ const CEV=[['locadora','Empresa locadora'],['tecnico','Técnico responsável'],[
 let CEV_ED=null;
 function ctTel(t){const d=String(t||'').replace(/\D/g,'');return d.length>=10?(d.startsWith('55')?d:'55'+d):''}
 function ctEvHtml(s){const ce=s.contatos_evento||{};const ed=pode('agenda',2);const tem=CEV.filter(([k])=>ce[k]);
-  if(!CONT){carregarContatos().then(()=>{const el=$('ctEv');const x=SHOWS.find(y=>y.id===s.id);if(el&&x)el.outerHTML=ctEvHtml(x)});}
-  const linha=([k,rot])=>{const c=(CONT||[]).find(x=>String(x.id)===String(ce[k]));if(!ce[k])return ed?`<div class="cev"><div class="cr">${rot}</div><div class="cn"></div><button class="mini" onclick="ctEvAbrir('${esc(s.id)}','${k}')">➕ Definir</button></div>`:'';
+  if(!CONT&&ed){carregarContatos().then(()=>{const el=$('ctEv');const x=SHOWS.find(y=>y.id===s.id);if(el&&x)el.outerHTML=ctEvHtml(x)});}
+  const det=s.contatos_evento_det||{};const linha=([k,rot])=>{const c=(CONT||[]).find(x=>String(x.id)===String(ce[k]))||det[k];if(!ce[k])return ed?`<div class="cev"><div class="cr">${rot}</div><div class="cn"></div><button class="mini" onclick="ctEvAbrir('${esc(s.id)}','${k}')">➕ Definir</button></div>`:'';
     const w=c&&ctTel(c.telefone);const ref=c?[c.funcao,c.empresa].filter(Boolean).join(' · '):'';
     return `<div class="cev"><div class="cr">${rot}</div><div class="cn">${c?esc(c.nome):'<span class="sub">Carregando…</span>'}${ref?`<div class="sub">${esc(ref)}</div>`:''}</div><div class="cb">${w?`<a href="tel:+${w}">📞</a><a href="https://wa.me/${w}" target="_blank">💬</a>`:''}${ed?`<button onclick="ctEvAbrir('${esc(s.id)}','${k}')">✏️</button>`:''}</div></div>`};
   if(!tem.length&&!ed)return '';
@@ -256,7 +256,7 @@ function ctEvBusca(){if(!CEV_ED)return;const q=nrm(($('cevQ')||{}).value||'');co
   $('cevL').innerHTML=l.slice(0,8).map(c=>`<div class="cevo" onclick='ctEvSet(${JSON.stringify(c.id)})'><b>${esc(c.nome)}</b><div class="sub">${esc([c.funcao,c.empresa,c.cidade].filter(Boolean).join(' · '))}</div></div>`).join('')||(q?'<div class="sub" style="padding:8px 0">Ninguém encontrado. Use “Novo contato”.</div>':'')}
 async function ctEvSet(cid){const {id,k}=CEV_ED;const s=SHOWS.find(x=>x.id===id);const ce={...(s.contatos_evento||{})};if(cid==='')delete ce[k];else ce[k]=cid;
   $('cevM').innerHTML='<div class="sub"><span class="spin"></span> Salvando…</div>';
-  try{const r=await api('show_contatos',{id,contatos:ce});s.contatos_evento=r.contatos_evento;ls('bzd_cache',JSON.stringify(SHOWS));ctEvFechar();const el=$('ctEv');if(el)el.outerHTML=ctEvHtml(s)}catch(e){aviso('cevM',e.message,'er')}}
+  try{const r=await api('show_contatos',{id,contatos:ce});s.contatos_evento=r.contatos_evento;s.contatos_evento_det={};Object.entries(r.contatos_evento||{}).forEach(([kk,v])=>{const cc=(CONT||[]).find(x=>String(x.id)===String(v));if(cc)s.contatos_evento_det[kk]=cc});ls('bzd_cache',JSON.stringify(SHOWS));ctEvFechar();const el=$('ctEv');if(el)el.outerHTML=ctEvHtml(s)}catch(e){aviso('cevM',e.message,'er')}}
 function ctEvForm(cid){const c=cid!=null?(CONT||[]).find(x=>String(x.id)===String(cid))||{}:{};const k=CEV_ED.k;const rot=(CEV.find(x=>x[0]===k)||[])[1];
   $('cevF').innerHTML=`<div class="card" style="margin-top:8px"><div class="tt" style="font-size:15px">${cid!=null?'Editar contato':'Novo contato'}</div>
   <label>Nome *</label><input id="cevN" value="${esc(c.nome||'')}"><label>Telefone</label><input id="cevT" inputmode="tel" placeholder="(61) 99999-9999" value="${esc(c.telefone||'')}">
