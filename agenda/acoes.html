@@ -169,13 +169,13 @@ function render() {
 
   // Topo
   const hero = el('section', 'glass hero'); const ring = el('div', 'ring'); ring.innerHTML = anel(pct, feitas, total);
-  const tx = el('div'); tx.append(el('div', 'eyebrow', 'Benzadeus · Plano de ação'), el('div', 'tit', EU.editaTudo ? 'Ações da equipe' : 'Minhas ações'),
+  const tx = el('div'); tx.append(el('div', 'eyebrow', 'Benzadeus · Plano de ação'), el('div', 'tit', EU.veTudo || EU.editaTudo ? 'Ações da equipe' : 'Ações do meu setor'),
     el('p', 'lead', total ? `${total} ações: ${feitas} concluídas, ${n('Em andamento')} em andamento e ${n('A fazer')} a fazer.` : 'Nenhuma ação para o seu perfil ainda.'));
   const pills = el('div', 'pills'); ORD_ST.forEach((s) => { const p = el('div', 'pill'); const d = el('span', null, '●'); d.style.color = ST[s]; p.append(d, document.createTextNode(' ' + (s === 'Concluído' ? 'Concluídas' : s) + ' '), el('b', null, String(n(s)))); pills.appendChild(p); });
   tx.appendChild(pills); hero.append(ring, tx); m.appendChild(hero);
 
   // Mapa
-  if (EU.editaTudo && total) {
+  if ((EU.editaTudo || EU.veTudo) && total) {
     const sec = el('section'); sec.append(el('div', 'h2', 'Mapa: setor × assunto'));
     const w = el('div', 'glass mapw'), g = el('div', 'map'); const S = setores(), T = temas();
     g.style.gridTemplateColumns = `minmax(110px,1.3fr) repeat(${T.length},minmax(60px,1fr))`; g.appendChild(el('div'));
@@ -189,7 +189,7 @@ function render() {
   // Por setor
   const sec = el('section'); const bar = el('div', 'bar'); const h = el('div', 'h2', 'Ações por setor'); h.style.margin = '0'; bar.appendChild(h);
   if (EU.editaTudo) { const nb = el('button', 'btn pri', '+ Nova ação'); nb.type = 'button'; nb.onclick = () => abrir(null); bar.appendChild(nb); }
-  sec.append(bar, el('p', 'dica', EU.editaTudo ? 'Toque no status para avançar. Toque na ação para editar tudo.' : 'Toque no status para avançar: A fazer → Em andamento → Concluído.'));
+  sec.append(bar, el('p', 'dica', EU.editaTudo ? 'Toque no status para avançar. Toque na ação para editar tudo.' : 'Só para consulta. Mudanças nas ações são feitas pelo Artur.'));
   const chips = el('div', 'chips'); const ch = (lb, k, cor, q) => { const b = el('button', 'chip' + (F === k ? ' on' : '')); b.type = 'button'; if (cor) { const i = el('i'); i.style.background = cor; b.appendChild(i); } b.append(document.createTextNode(lb), el('small', null, String(q))); b.onclick = () => filtra(k); return b; };
   chips.appendChild(ch('Todos', '', null, total)); temas().forEach((t) => chips.appendChild(ch(t, t, TEMA[t], ACOES.filter((a) => a.tema === t).length))); sec.appendChild(chips);
   const lanes = el('div', 'lanes'); const ordS = { 'Em andamento': 0, 'A fazer': 1, 'Concluído': 2 };
@@ -206,8 +206,8 @@ function render() {
       const c = el('div', 'card' + (EU.editaTudo ? ' ed' : '')); const d = el('div', 'sdot'); d.style.background = ST[a.status] || '#a59d8e';
       if (EU.editaTudo) c.onclick = () => abrir(a);
       const body = el('div'); body.style.flex = '1'; body.appendChild(el('div', 'ct', a.acao));
-      const cm = el('div', 'cm'); const sb = el('button', 'stb', a.status || 'A fazer'); sb.type = 'button'; sb.style.background = ST[a.status] || '#a59d8e';
-      sb.onclick = (ev) => { ev.stopPropagation(); avancar(a); }; cm.appendChild(sb);
+      const cm = el('div', 'cm'); const sb = el(EU.editaTudo ? 'button' : 'span', 'stb', a.status || 'A fazer'); sb.style.background = ST[a.status] || '#a59d8e';
+      if (EU.editaTudo) { sb.type = 'button'; sb.onclick = (ev) => { ev.stopPropagation(); avancar(a); }; } else sb.style.cursor = 'default'; cm.appendChild(sb);
       const tg = el('span', 'tag tm', a.tema || '—'); tg.style.background = TEMA[a.tema] || '#a59d8e'; cm.appendChild(tg);
       if (a.responsavel) cm.appendChild(el('span', 'tag', a.responsavel));
       if (a.prazo) cm.appendChild(el('span', 'tag' + (a.prazo !== 'A definir' ? ' hot' : ''), a.prazo));
