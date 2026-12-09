@@ -289,7 +289,7 @@ function editar(id,eq){const s=SHOWS.find(x=>x.id===id);document.body.classList.
 function horaNoTitulo(t,ini,fim){t=String(t||'');const H='\\d{1,2}(?:[:hH]\\d{0,2})';const nova=ini?(ini+(fim?'–'+fim:'')):'';
   const rf=new RegExp('('+H+')\\s*[–—-]\\s*('+H+'|\\d{1,2})(?![\\d/])');if(rf.test(t))return nova?t.replace(rf,nova):t.replace(new RegExp('\\s*[,·]?\\s*'+rf.source),'').replace(/\(\s*,\s*/,'(').replace(/\(\s*\)/,'').trim();
   const r1=new RegExp('(^|[\\s(])(\\d{1,2}[hH]\\d{0,2}|\\d{1,2}:\\d{2})(?![\\d/])');if(r1.test(t))return nova?t.replace(r1,(m,p)=>p+nova):t;return t}
-async function salvar(id){const s={...SHOWS.find(x=>x.id===id)};s.inicio=$('ei').value;s.fim=$('ef').value;s.status=(pode('agenda',3)&&$('es'))?$('es').value:(SHOWS.find(x=>x.id===id)||{}).status;s.local=$('el').value;s.hotel=$('eh').value;s.transporte=$('et').value;{const k=EQN.filter(n=>EQS[n]);const ms=EQS['Mesa de som'];const L=(ms?['Mesa de som: '+ms]:[]).concat(k.map(n=>n+': '+EQS[n]));s.info=(L.length?'Equipamentos do contratante:\n'+L.join('\n')+'\n\n':'')+eqTirar($('ex').value).trim()};normTit(s);{const b=$('bSalvar');if(b){b.disabled=true;b.innerHTML='<span class="spin"></span> Salvando…'}}const o0=SHOWS.find(x=>x.id===id)||{};if((s.inicio||'')!==(o0.inicio||'')||(s.fim||'')!==(o0.fim||''))s.titulo=s.titulo;try{await api('salvar_show',{show:s});await carregar();abrirShow(id)}catch(e){const b=$('bSalvar');if(b){b.disabled=false;b.textContent='Salvar'}alert(e instanceof TypeError?'Sem internet agora. Tente salvar quando o sinal voltar.':e.message)}}
+async function salvar(id){const s={...SHOWS.find(x=>x.id===id)};s.inicio=$('ei').value;s.fim=$('ef').value;s.status=(pode('agenda',3)&&$('es'))?$('es').value:(SHOWS.find(x=>x.id===id)||{}).status;s.local=$('el').value;s.hotel=$('eh').value;s.transporte=$('et').value;if(!EQS['Multicabo']&&typeof eqInterp==='function'){const g=eqInterp($('ex').value);if(g['Multicabo'])EQS['Multicabo']=g['Multicabo']}{const k=EQN.filter(n=>EQS[n]);const ms=EQS['Mesa de som'];const L=(ms?['Mesa de som: '+ms]:[]).concat(k.map(n=>n+': '+EQS[n]));s.info=(L.length?'Equipamentos do contratante:\n'+L.join('\n')+'\n\n':'')+eqTirar($('ex').value).trim()};normTit(s);{const b=$('bSalvar');if(b){b.disabled=true;b.innerHTML='<span class="spin"></span> Salvando…'}}const o0=SHOWS.find(x=>x.id===id)||{};if((s.inicio||'')!==(o0.inicio||'')||(s.fim||'')!==(o0.fim||''))s.titulo=s.titulo;try{await api('salvar_show',{show:s});await carregar();abrirShow(id)}catch(e){const b=$('bSalvar');if(b){b.disabled=false;b.textContent='Salvar'}alert(e instanceof TypeError?'Sem internet agora. Tente salvar quando o sinal voltar.':e.message)}}
 
 function limparConversa(x){x=String(x||'').replace(/\r/g,'').replace(/[\u200e\u200f\u202a-\u202e]/g,'');const L=x.split('\n');if(L.length<15)return x;
   const re=/^\[?(\d{1,2})\/(\d{1,2})\/(\d{2,4})[ ,]/;const lim=new Date(Date.now()-60*864e5);let keep=true;const out=[];
@@ -577,6 +577,6 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
 addEventListener('scroll',fecha,{passive:true})})();</script>
 <script src="tema.js?v=4"></script>
 <script src="extras.js?v=1"></script>
-<script src="mural-eq.js?v=5"></script>
+<script src="mural-eq.js?v=6"></script>
 </body>
 </html>

@@ -4,6 +4,8 @@ const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
 // Ordem importa: os mais específicos primeiro (o trecho achado é apagado antes dos próximos)
 const RUIDO=/pilhas?|carregador\w*|bateria (aa|9 ?v|extra|reserva|fraca|acabou)|bateria d[oae]s? (radio|celular|microfone|mic|sem fio|bodypack|transmissor|in ?ear|fone|notebook|carro)/g;
 const GRUPOS=[[/bateria completa|kit completo de bateria|bateria (toda|inteira)|backline completo/,['Corpo de bateria','Ferragens de bateria','Pratos','Banco de bateria']],[/percussao completa|kit completo de percussao/,['Kit de percussão','Estantes de percussão']]];
+// Itens que, só de serem citados (sem negação), já contam como SIM. Ex.: "multicabo splitado"
+const DEF_SIM={'Multicabo':1};
 const ITENS=[
   ['Multicabo',/multi ?-?cabos?|multipar\w*|\bsnakes?\b|\bmedusas?\b/],
   ['Side fill',/side ?-?fills?|\bsides?\b/],
@@ -35,7 +37,7 @@ window.eqInterp=function(texto){const sug={},mesas=[];let mesaSN='';
     const mm=t.match(/\bmesas?( de som)?\b|\bconsoles?\b/);
     for(const [n,re] of ITENS){const g=new RegExp(re.source,'g');let m;while((m=g.exec(t))){achou.push([n,m.index,m[0].length])}t=t.replace(g,x=>' '.repeat(x.length))}
     const v=(i,n)=>{const d=f.slice(i+(n||0),i+(n||0)+10);if(/^\s*[:=-]?\s*(❌|🚫|nao\b)/.test(d))return 'NÃO';if(/^\s*[:=-]?\s*(✅|✔|sim\b|ok\b)/.test(d))return 'SIM';return PERTO_NAO.test(f.slice(Math.max(0,i-30),i))?'NÃO':pol};
-    for(const [n,i,c] of achou){const r=v(i,c);if(r)sug[n]=r}
+    for(const [n,i,c] of achou){const r=v(i,c)||(DEF_SIM[n]?'SIM':'');if(r)sug[n]=r}
     if(mesaMods.length){const r=v(mesaMods[0][1],mesaMods[0][2]);if(r==='NÃO')mesaSN='NÃO';else mesaMods.forEach(x=>{if(!mesas.includes(x[0]))mesas.push(x[0])})}
     else if(mm){const r=v(mm.index,mm[0].length);if(r)mesaSN=r}}
   if(mesas.length)sug['Mesa de som']=mesas.join(', ');else if(mesaSN)sug['Mesa de som']=mesaSN;
