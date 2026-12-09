@@ -22,5 +22,5 @@ jobs:
       - name: Publicar bzd e bzd-acoes
         if: env.SUPABASE_ACCESS_TOKEN != ''
         run: |
-          supabase functions deploy bzd --project-ref "$PROJECT_REF" --no-verify-jwt --use-api
-          supabase functions deploy bzd-acoes --project-ref "$PROJECT_REF" --no-verify-jwt --use-api
+          supabase functions deploy bzd --remote="$PROJECT_REF" --no-verify-jwt --use-api --yes
+          supabase functions deploy bzd-acoes --remote="$PROJECT_REF" --no-verify-jwt --use-api --yes
