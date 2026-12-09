@@ -604,7 +604,7 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
             const k = telKey(l.telefone), n = nomeKey(l.nome);
             let c = (k && porTel[k]) || (n && porNome[n]);
             if (c && usados.has(c.id)) c = null;
-            if (c) { usados.add(c.id); const up = { ...l }; delete up.id; if (!up.grupo && c.grupo) up.grupo = c.grupo === "celular" ? "app" : c.grupo; const { error } = await db.from("contatos").update(up).eq("id", c.id); if (error) throw error; }
+            if (c) { usados.add(c.id); const up = { ...l }; delete up.id; if (!up.grupo && c.grupo) up.grupo = c.grupo === "celular" ? "" : c.grupo; const { error } = await db.from("contatos").update(up).eq("id", c.id); if (error) throw error; }
             else { const nv = { ...l }; delete nv.id; novos.push(nv); }
           }
           for (let i = 0; i < novos.length; i += 200) { const { error } = await db.from("contatos").insert(novos.slice(i, i + 200)); if (error) throw error; }
