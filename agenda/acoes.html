@@ -313,23 +313,10 @@ function abrirEvo(a) {
   $('eHist').replaceChildren(...(evs.length ? evs.map((e, i) => { const x = el('div', 'ev'); const m = el('div', 'evm'); m.append(el('b', null, e.autor || ''), document.createTextNode(' · ' + dt(e.criado_em)));
     if (e.status_de !== e.status_para) { const t = el('span', 'stb', e.status_para); t.style.background = ST[e.status_para] || '#a59d8e'; t.style.cursor = 'default'; m.appendChild(t); }
     const tx = el('div', null, e.texto); x.append(m, tx);
-    if (pode || e.autor === EU.nome) { const ed = el('button', 'evEd', '✏️ Editar'); ed.type = 'button'; ed.onclick = () => editarEvo(e, x, tx, i === 0); m.appendChild(ed); }
     return x; }) : [el('div', 'vazio', 'Nenhum registro ainda.')]));
   $('evo').hidden = false;
 }
 $('eFechar').onclick = () => { $('evo').hidden = true; EVA = null; };
-function editarEvo(e, x, tx, ultimo) {
-  if (x.querySelector('.evf')) return;
-  const f = el('div', 'evf'); const ta = el('textarea'); ta.value = e.texto || ''; ta.rows = 3; f.appendChild(ta);
-  let st = null;
-  if (ultimo) { st = el('select'); ['A fazer', 'Em andamento', 'Concluído'].forEach((s) => st.appendChild(new Option(s, s))); st.value = EVA.status; const lb = el('label', null, 'Status da ação'); f.append(lb, st); }
-  const bar = el('div', 'evb'); const c = el('button', 'btn', 'Cancelar'); c.type = 'button'; const ok = el('button', 'btn pri', 'Salvar'); ok.type = 'button'; const msg = el('div', 'evmsg');
-  c.onclick = () => { f.remove(); tx.hidden = false; };
-  ok.onclick = async () => { const t = ta.value.trim(); if (!t) { msg.textContent = 'Escreva o texto.'; return; } ok.disabled = true; ok.textContent = 'Salvando…';
-    try { await api('evo_editar', { id: e.id, texto: t, status: st ? st.value : undefined }); const id = EVA.id; await carregar(); const a = ACOES.find((z) => z.id === id); if (a) abrirEvo(a); }
-    catch (err) { msg.textContent = 'Não foi salvo: ' + err.message; ok.disabled = false; ok.textContent = 'Salvar'; } };
-  bar.append(c, ok); f.append(bar, msg); tx.hidden = true; x.appendChild(f); ta.focus();
-}
 $('evo').onclick = (e) => { if (e.target.id === 'evo') { $('evo').hidden = true; EVA = null; } };
 $('eEditar').onclick = () => { const a = EVA; $('evo').hidden = true; abrir(a); };
 $('eSalvar').onclick = async () => {
