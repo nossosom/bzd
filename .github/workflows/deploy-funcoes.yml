@@ -15,12 +15,12 @@ jobs:
       - name: Sem token, não publica
         if: env.SUPABASE_ACCESS_TOKEN == ''
         run: echo "Falta o segredo SUPABASE_ACCESS_TOKEN; publique pelo painel." 
-      - uses: supabase/setup-cli@v1
+      - uses: actions/setup-node@v4
         if: env.SUPABASE_ACCESS_TOKEN != ''
         with:
-          version: latest
+          node-version: 20
       - name: Publicar bzd e bzd-acoes
         if: env.SUPABASE_ACCESS_TOKEN != ''
         run: |
-          supabase functions deploy bzd --remote="$PROJECT_REF" --no-verify-jwt --use-api --yes
-          supabase functions deploy bzd-acoes --remote="$PROJECT_REF" --no-verify-jwt --use-api --yes
+          npx -y supabase@latest functions deploy bzd --remote="$PROJECT_REF" --no-verify-jwt --use-api --yes
+          npx -y supabase@latest functions deploy bzd-acoes --remote="$PROJECT_REF" --no-verify-jwt --use-api --yes
