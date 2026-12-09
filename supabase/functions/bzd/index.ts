@@ -69,6 +69,13 @@ async function permDe(cli: any, u: any) {
   return p;
 }
 
+function telKey(t: any) {
+  let d = String(t || "").replace(/\D/g, "");
+  if (d.startsWith("55") && d.length >= 12) d = d.slice(2);
+  if (d.startsWith("0")) d = d.replace(/^0+/, "");
+  return d.length >= 10 ? d.slice(0, 2) + d.slice(-8) : "";
+}
+function nomeKey(t: any) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim(); }
 let _ACAO = "", _USU = "";
 Deno.serve(async (req) => {
   const _REQ = Date.now();
@@ -322,11 +329,18 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
 
       case "contatos": {
         const q = String(b.q || "").trim();
-        let qb = db.from("contatos").select("*").order("nome").limit(Math.min(Number(b.limite)||50,3000));
-        if (q) qb = qb.or(`nome.ilike.%${q}%,empresa.ilike.%${q}%,cidade.ilike.%${q}%,funcao.ilike.%${q}%,notas.ilike.%${q}%`);
-        const { data, error } = await qb;
-        if (error) throw error;
-        return out({ contatos: data });
+        const lim = Math.min(Number(b.limite) || 50, 8000);
+        const todos: any[] = [];
+        for (let de = 0; de < lim; de += 1000) {
+          let qb = db.from("contatos").select("*").order("nome").order("id").range(de, Math.min(de + 999, lim - 1));
+          if (!admin && (P.contatos || 0) < 2) qb = qb.or("grupo.is.null,grupo.neq.celular");
+          if (q) qb = qb.or(`nome.ilike.%${q}%,empresa.ilike.%${q}%,cidade.ilike.%${q}%,funcao.ilike.%${q}%,notas.ilike.%${q}%,telefone.ilike.%${q}%`);
+          const { data, error } = await qb;
+          if (error) throw error;
+          todos.push(...(data || []));
+          if (!data || data.length < 1000) break;
+        }
+        return out({ contatos: todos });
       }
 
       case "salvar_contato": {
@@ -346,6 +360,23 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         const { data, error } = await db.from("contatos").insert(reg).select("*").single();
         if (error) throw error;
         return out({ ok: true, contato: data });
+      }
+
+      case "contatos_celular": {
+        if (!admin) return out({ erro: "Só admin" }, 403);
+        const itens = Array.isArray(b.itens) ? b.itens : [];
+        const ex: any[] = [];
+        for (let de = 0; ; de += 1000) { const { data } = await db.from("contatos").select("id,telefone,grupo").range(de, de + 999); ex.push(...(data || [])); if (!data || data.length < 1000) break; }
+        const tem = new Set(ex.map((c) => telKey(c.telefone)).filter(Boolean));
+        const novos: any[] = [];
+        for (const it of itens) {
+          const nome = String(it.nome || "").trim(), k = telKey(it.telefone);
+          if (!nome || !k || tem.has(k)) continue;
+          tem.add(k);
+          novos.push({ nome, telefone: String(it.telefone || "").trim(), empresa: String(it.empresa || "").slice(0, 200), funcao: String(it.funcao || "").slice(0, 200), notas: String(it.notas || "").slice(0, 500), tipo: "Celular", area: "", cidade: "", datas: "", grupo: "celular", fonte: "Celular (Google)" });
+        }
+        for (let i = 0; i < novos.length; i += 200) { const { error } = await db.from("contatos").insert(novos.slice(i, i + 200)); if (error) throw error; }
+        return out({ ok: true, novos: novos.length, total: itens.length });
       }
 
       case "contatos_app": {
@@ -563,11 +594,22 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
           const { error } = await db.from("shows").upsert(linhas);
           if (error) throw error;
         } else if (b.tabela === "contatos") {
-          await db.from("contatos").delete().gte("id", 0);
-          for (let i = 0; i < linhas.length; i += 200) {
-            const { error } = await db.from("contatos").insert(linhas.slice(i, i + 200));
-            if (error) throw error;
+          // Mescla mantendo os ids (contatos dos eventos apontam para eles). Contatos do celular não são apagados.
+          const ex: any[] = [];
+          for (let de = 0; ; de += 1000) { const { data } = await db.from("contatos").select("id,nome,telefone,grupo").range(de, de + 999); ex.push(...(data || [])); if (!data || data.length < 1000) break; }
+          const porTel: any = {}, porNome: any = {}, usados = new Set<number>();
+          for (const c of ex) { const k = telKey(c.telefone); if (k && !porTel[k]) porTel[k] = c; const n = nomeKey(c.nome); if (n && !porNome[n]) porNome[n] = c; }
+          const novos: any[] = [];
+          for (const l of linhas) {
+            const k = telKey(l.telefone), n = nomeKey(l.nome);
+            let c = (k && porTel[k]) || (n && porNome[n]);
+            if (c && usados.has(c.id)) c = null;
+            if (c) { usados.add(c.id); const up = { ...l }; delete up.id; if (!up.grupo && c.grupo) up.grupo = c.grupo === "celular" ? "app" : c.grupo; const { error } = await db.from("contatos").update(up).eq("id", c.id); if (error) throw error; }
+            else { const nv = { ...l }; delete nv.id; novos.push(nv); }
           }
+          for (let i = 0; i < novos.length; i += 200) { const { error } = await db.from("contatos").insert(novos.slice(i, i + 200)); if (error) throw error; }
+          const apagar = ex.filter((c) => !usados.has(c.id) && c.grupo !== "celular").map((c) => c.id);
+          for (let i = 0; i < apagar.length; i += 200) await db.from("contatos").delete().in("id", apagar.slice(i, i + 200));
         } else if (["itens", "marcacoes", "pendencias"].includes(b.tabela)) {
           for (let i = 0; i < linhas.length; i += 500) {
             const { error } = await db.from(b.tabela).upsert(linhas.slice(i, i + 500));
