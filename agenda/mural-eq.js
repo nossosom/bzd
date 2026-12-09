@@ -62,7 +62,7 @@ window.muInfo=function(texto){const out={};const L=String(texto||'').split(/\n+/
 // Junta o valor da mesa sem perder modelos já marcados
 function mesaJunta(a,b){if(b==='NÃO'||!a||a==='NÃO')return b;if(b==='SIM')return a;const l=String(a).split(/\s*,\s*/).filter(x=>x&&!/^(sim|n[ãa]o)$/i.test(x));String(b).split(/\s*,\s*/).forEach(x=>{if(!l.includes(x))l.push(x)});return l.join(', ')||b}
 const rot=v=>v==='SIM'?'Sim':v==='NÃO'?'Não':v;
-window.muEq=async function(id,tx,inf0){try{const s=SHOWS.find(x=>x.id===id);if(!s||!tx)return false;const sug=eqInterp(tx),inf=inf0||muInfo(tx);
+window.muEq=async function(id,tx,inf0){try{if(typeof pode==='function'&&!pode('agenda',2))return false;const s=SHOWS.find(x=>x.id===id);if(!s||!tx)return false;const sug=eqInterp(tx),inf=inf0||muInfo(tx);
   const base={...eqEf(s).o},o={...base},mud=[];
   for(const k in sug){const v=k==='Mesa de som'?mesaJunta(o[k],sug[k]):sug[k];if(o[k]!==v){o[k]=v;mud.push([k,v])}}
   const novo={...s};const NOM={inicio:'Início',fim:'Fim',local:'Endereço',hotel:'Hotel'};
