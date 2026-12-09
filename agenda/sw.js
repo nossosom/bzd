@@ -1,4 +1,4 @@
-const C='bzd-v28',SH='bzd-share';
+const C='bzd-v29',SH='bzd-share';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','agenda.html','../manifest.webmanifest','icon-192.png','tema.css','tema.js','logo.png','extras.js','mural-eq.js','acoes.html','telas.js'])));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==SH).map(x=>caches.delete(x)))));self.clients.claim()});
 async function inflate(u8,m){if(m===0)return new TextDecoder().decode(u8);return await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
