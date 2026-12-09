@@ -52,14 +52,19 @@ async function responsavelPara(setor: string, rid: any) {
   return { responsavel_id: null, responsavel: 'A definir' };
 }
 
+let _ACAO = '';
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   try {
     const b = await req.json();
     const cod = String(b.codigo || '').trim();
+    _ACAO = String(b.acao || '');
+    const ip = (req.headers.get('x-forwarded-for') || req.headers.get('cf-connecting-ip') || '').split(',')[0].trim() || '?';
+    const { count: falhas } = await sb.from('login_falhas').select('id', { count: 'exact', head: true }).eq('ip', ip).gte('quando', new Date(Date.now() - 15 * 60e3).toISOString());
+    if ((falhas || 0) >= 10) return resp({ erro: 'Muitas tentativas com código errado. Espere 15 minutos.' }, 429);
     if (!cod) return resp({ erro: 'Código inválido' });
     const { data: eu } = await sb.from('equipe').select('id,nome,papel,perfil,ativo,perm').eq('codigo', cod).eq('ativo', true).maybeSingle();
-    if (!eu) return resp({ erro: 'Código inválido' });
+    if (!eu) { await sb.from('login_falhas').insert({ ip, funcao: 'bzd-acoes' }); return resp({ erro: 'Código inválido' }); }
     eu._p = await permDe(eu);
     const me = { id: eu.id, nome: eu.nome, papel: eu.papel, perfil: eu.perfil || '', editaTudo: isAdmin(eu), veTudo: isAdmin(eu) || (eu._p.acoes || 0) >= 2, nivel: eu._p.acoes || 0 };
 
@@ -115,6 +120,8 @@ Deno.serve(async (req) => {
 
     return resp({ erro: 'Ação desconhecida' });
   } catch (e) {
-    return resp({ erro: String((e as any)?.message || e) }, 500);
+    const msg = String((e as any)?.message || e);
+    try { await sb.from('erros').insert({ funcao: 'bzd-acoes', acao: _ACAO, msg: msg.slice(0, 2000) }); } catch (_) { /* sem log */ }
+    return resp({ erro: msg }, 500);
   }
 });

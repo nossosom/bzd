@@ -69,14 +69,22 @@ async function permDe(cli: any, u: any) {
   return p;
 }
 
+let _ACAO = "", _USU = "";
 Deno.serve(async (req) => {
   const _REQ = Date.now();
+  _ACAO = ""; _USU = "";
   IMGS = [];
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const b = await req.json();
+    _ACAO = String(b.acao || "");
+    const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "").split(",")[0].trim() || "?";
+    const desde = new Date(Date.now() - 15 * 60e3).toISOString();
+    const { count: falhas } = await db.from("login_falhas").select("id", { count: "exact", head: true }).eq("ip", ip).gte("quando", desde);
+    if ((falhas || 0) >= 10) return out({ erro: "Muitas tentativas com código errado. Espere 15 minutos." }, 429);
     const { data: eu } = await db.from("equipe").select("*").eq("codigo", String(b.codigo || "")).eq("ativo", true).maybeSingle();
-    if (!eu) return out({ erro: "Código inválido" }, 401);
+    if (!eu) { await db.from("login_falhas").insert({ ip, funcao: "bzd" }); return out({ erro: "Código inválido" }, 401); }
+    _USU = eu.nome;
     const admin = eu.papel === "admin";
     const P: any = await permDe(db, eu);
     const NEC: Record<string, [string, number]> = { shows: ["agenda", 1], salvar_show: ["agenda", 2], excluir_show: ["agenda", 3], analisar: ["lancar", 1], aplicar: ["lancar", 1], mural_upload_url: ["mural", 2], mural_postar: ["mural", 2], mural_listar: ["mural", 1], contatos: ["contatos", 1], salvar_contato: ["contatos", 2], equipe: ["equipe", 1], perfis: ["equipe", 1], perfil_salvar: ["equipe", 1], perfil_excluir: ["equipe", 1], rider_get: ["rider", 1], rider_hist: ["rider", 1], rider_ia: ["rider", 2], rider_salvar: ["rider", 2], rider_restaurar: ["rider", 2] };
@@ -384,6 +392,18 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
       }
 
 
+      case "erros": {
+        if (!admin) return out({ erro: "Só admin" }, 403);
+        const { data } = await db.from("erros").select("*").order("id", { ascending: false }).limit(50);
+        const { data: bk } = await db.from("backups").select("id,quando").order("id", { ascending: false }).limit(30);
+        return out({ erros: data || [], backups: bk || [] });
+      }
+      case "backup_agora": {
+        if (!admin) return out({ erro: "Só admin" }, 403);
+        const { data, error } = await db.rpc("bzd_backup");
+        if (error) throw error;
+        return out({ ok: true, id: data });
+      }
       case "perfis": {
         const { data } = await db.from("perfis").select("*").order("ordem");
         return out({ perfis: data || [] });
@@ -543,6 +563,8 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
     }
     return out({ erro: "Ação desconhecida" }, 400);
   } catch (e) {
-    return out({ erro: String((e as Error).message || e) }, 500);
+    const msg = String((e as Error).message || e);
+    try { await db.from("erros").insert({ funcao: "bzd", acao: _ACAO, usuario: _USU, msg: msg.slice(0, 2000) }); } catch (_) { /* sem log */ }
+    return out({ erro: msg }, 500);
   }
 });
