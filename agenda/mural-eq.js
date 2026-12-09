@@ -4,8 +4,8 @@ const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
 // Ordem importa: os mais específicos primeiro (o trecho achado é apagado antes dos próximos)
 const RUIDO=/pilhas?|carregador\w*|bateria (aa|9 ?v|extra|reserva|fraca|acabou)|bateria d[oae]s? (radio|celular|microfone|mic|sem fio|bodypack|transmissor|in ?ear|fone|notebook|carro)/g;
 const GRUPOS=[[/bateria completa|kit completo de bateria|bateria (toda|inteira)|backline completo/,['Corpo de bateria','Ferragens de bateria','Pratos','Banco de bateria']],[/percussao completa|kit completo de percussao/,['Kit de percussão','Estantes de percussão']]];
-// Itens que, só de serem citados (sem negação), já contam como SIM. Ex.: "multicabo splitado"
-const DEF_SIM={'Multicabo':1};
+// Itens que, só de serem citados (sem negação), já contam como SIM. Ex.: "multicabo splitado", "bateria só corpo"
+const DEF_SIM=new Proxy({},{get:()=>1}); // no mural/informações, item citado sem negação = o contratante tem
 const ITENS=[
   ['Multicabo',/multi ?-?cabos?|multipar\w*|\bsnakes?\b|\bmedusas?\b/],
   ['Side fill',/side ?-?fills?|\bsides?\b/],
@@ -22,7 +22,7 @@ const ITENS=[
   ['Camarim',/\bcamari(m|ns)\b/],
   ['Corpo de bateria',/corpo d[ae] bateria|\bbateria\b|\bbatera\b/]
 ];
-const MOD=[['Yamaha CL5',/\bcl ?5\b/],['Yamaha QL5',/\bql ?5\b/],['Yamaha QL1',/\bql ?1\b/],['Yamaha PM5D',/\bpm ?5 ?d?\b/],['Yamaha M7CL',/\bm7 ?cl\b/],['Yamaha LS9',/\bls ?9\b/],['Behringer X32',/\bx ?32\b/],['Midas M32',/\bm ?32\b/],['Allen & Heath SQ-5',/\bsq ?-?5\b/],['Allen & Heath SQ-6',/\bsq ?-?6\b/],['Allen & Heath dLive',/\bd ?live\b/],['DiGiCo',/\bdigico\b/],['Digidesign SC48',/\bsc ?48\b/],['Digidesign Venue',/\bvenue\b/],['Soundcraft Vi',/\bsoundcraft\b/],['Violet dMix 128',/\bd ?mix\b|\bviolet\b/]];
+const MOD=[['Yamaha CL5',/\bcl ?5\b/],['Yamaha QL5',/\bql ?5\b/],['Yamaha QL1',/\bql ?1\b/],['Yamaha PM5D',/\bpm ?5 ?d?\b/],['Yamaha M7CL',/\bm7 ?cl\b/],['Yamaha LS9',/\bls ?9\b/],['Behringer X32',/\bx ?32\b/],['Midas M32',/\bm ?32\b/],['Allen & Heath SQ-5',/\bsq ?-?5\b/],['Allen & Heath SQ-6',/\bsq ?-?6\b/],['Allen & Heath dLive',/\bd ?live\b/],['DiGiCo',/\bdigico\b/],['Digidesign SC48',/\bsc ?48\b/],['Digidesign Venue',/\bvenue\b/],['Soundcraft Vi',/\bsoundcraft\b/],['Violet dMix 128',/\bd ?mix\b|\bviolet\b/],['Yamaha DM3',/\bdm ?3\b/],['Yamaha DM7',/\bdm ?7\b/],['Yamaha TF',/\btf ?[135]?\b/],['Yamaha Rivage',/\brivage\b/],['Behringer Wing',/\bwing\b/],['Allen & Heath SQ-7',/\bsq ?-?7\b/],['Allen & Heath Avantis',/\bavantis\b/]];
 const NEG=/\bnao (tem|ha|vai ter|tera|teremos|fornece|vai fornecer|disponibiliza|possui|tem como|inclui|esta incluso)|(banda|benza|benzadeus|\bnos\b|a gente|equipe|voces?) (vai |vamos |precisa |precisam |tem que |temos que |deve |devem )?(leva|levar|levamos|levam|trazer|traz|trazemos)\b|\bprecisa(mos|m)? (levar|trazer)|por nossa conta|por conta da banda|\bnegativo\b|❌|🚫/;
 const NLEVA=/\bnao (precisa(mos|m)? )?(leva|levar|trazer)|\bnao vamos levar/;
 const POS=/\btem\b|\btera\b|vai ter|\bha\b|fornec|disponi|da casa|do evento|do local|do contratante|da producao|do festival|inclus|incluid|confirmad|\bok\b|✅|✔|\bsim\b|possui|garantid|\bpronto|montad|\bvai estar\b|\bestara\b/;
@@ -38,6 +38,8 @@ window.eqInterp=function(texto){const sug={},mesas=[];let mesaSN='';
     for(const [n,re] of ITENS){const g=new RegExp(re.source,'g');let m;while((m=g.exec(t))){achou.push([n,m.index,m[0].length])}t=t.replace(g,x=>' '.repeat(x.length))}
     const v=(i,n)=>{const d=f.slice(i+(n||0),i+(n||0)+10);if(/^\s*[:=-]?\s*(❌|🚫|nao\b)/.test(d))return 'NÃO';if(/^\s*[:=-]?\s*(✅|✔|sim\b|ok\b)/.test(d))return 'SIM';return PERTO_NAO.test(f.slice(Math.max(0,i-30),i))?'NÃO':pol};
     for(const [n,i,c] of achou){const r=v(i,c)||(DEF_SIM[n]?'SIM':'');if(r)sug[n]=r}
+    // "bateria só corpo": o resto da bateria que não foi citado fica Não
+    if(/\bso (o )?corpo\b|\bapenas (o )?corpo\b|\bsomente (o )?corpo\b/.test(f))['Ferragens de bateria','Pratos','Banco de bateria','Tapete para bateria'].forEach(n=>{if(!achou.some(x=>x[0]===n))sug[n]='NÃO'})
     if(mesaMods.length){const r=v(mesaMods[0][1],mesaMods[0][2]);if(r==='NÃO')mesaSN='NÃO';else mesaMods.forEach(x=>{if(!mesas.includes(x[0]))mesas.push(x[0])})}
     else if(mm){const r=v(mm.index,mm[0].length);if(r)mesaSN=r}}
   if(mesas.length)sug['Mesa de som']=mesas.join(', ');else if(mesaSN)sug['Mesa de som']=mesaSN;
@@ -70,8 +72,13 @@ window.muEq=async function(id,tx,inf0){try{if(typeof pode==='function'&&!pode('a
   const novo={...s};const NOM={inicio:'Início',fim:'Fim',local:'Endereço',hotel:'Hotel'};
   for(const k of ['inicio','fim','local','hotel'])if(inf[k]&&String(s[k]||'').trim()!==inf[k]){novo[k]=inf[k];mud.push([NOM[k],inf[k]])}
   if(inf.inicio&&!inf.fim&&s.fim&&s.inicio!==inf.inicio){novo.fim='';}
+  // tudo o que veio no mural e ainda não está nas informações entra no fim (o mural alimenta o evento inteiro)
+  const resto=eqTirar(s.info).trim(),jaTem=nrm(resto).replace(/\s+/g,' ');
+  const novas=String(tx).split(/\n+/).map(l=>l.replace(/^\[[^\]]*\]\s*[^:]{1,40}:\s*/,'').trim()).filter(l=>l&&!jaTem.includes(nrm(l).replace(/\s+/g,' ')));
+  const unic=[...new Set(novas)];
+  let extra='';if(unic.length){const d=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});extra='\n\nDo mural ('+d+'):\n'+unic.join('\n');mud.push(['Informações',unic.length+' linha(s)'])}
   if(!mud.length)return false;
-  if(Object.keys(sug).length){const ms=o['Mesa de som'];const L=(ms?['Mesa de som: '+ms]:[]).concat(EQN.filter(k=>o[k]).map(k=>k+': '+o[k]));novo.info='Equipamentos do contratante:\n'+L.join('\n')+'\n\n'+eqTirar(s.info).trim()}
+  if(Object.keys(sug).length||extra){const ms=o['Mesa de som'];const L=(ms?['Mesa de som: '+ms]:[]).concat(EQN.filter(k=>o[k]).map(k=>k+': '+o[k]));novo.info=(L.length?'Equipamentos do contratante:\n'+L.join('\n')+'\n\n':'')+(resto+extra).trim()}
   await api('salvar_show',{show:novo});
   window.__muAnt={id,show:{...s}};await carregar();abrirShow(id);
   const el=$('shMural');if(el){el.insertAdjacentHTML('afterbegin','<div class="msg ok" id="muAuto" style="margin:0 0 10px">🤖 Atualizei pelo mural: '+mud.map(([k,v])=>'<b>'+esc(k)+'</b>: '+esc(rot(v))).join(' · ')+' · <a href="#" style="color:inherit" onclick="muDesfazer();return false">desfazer</a></div>');

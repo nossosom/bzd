@@ -211,7 +211,7 @@ function irHoje(){const a=$('agHoje'),hd=document.querySelector('header');if(!a)
 let AGY=null,ABA0='agenda';
 const EQ=[['Áudio',['Multicabo','Monitores','Side fill']],['Bateria',['Corpo de bateria','Ferragens de bateria','Pratos','Banco de bateria','Tapete para bateria']],['Percussão',['Kit de percussão','Estantes de percussão']],['Palco e luz',['Praticáveis','Luz','Gerador','Camarim']]];
 const EQN=EQ.flatMap(g=>g[1]);const eqRe=n=>new RegExp('^\\s*'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*:\\s*(SIM|N[ÃA]O)\\s*$','m');
-const MESAS=['Yamaha CL5','Yamaha QL5','Yamaha QL1','Yamaha PM5D','Yamaha M7CL','Yamaha LS9','Behringer X32','Midas M32','Allen & Heath SQ-5','Allen & Heath SQ-6','Allen & Heath dLive','DiGiCo','Digidesign SC48','Digidesign Venue','Soundcraft Vi','Violet dMix 128'];const MRE=/^[ \t]*Mesa de som[ \t]*:[ \t]*(.+?)[ \t]*$/m;
+const MESAS=['Yamaha CL5','Yamaha QL5','Yamaha QL1','Yamaha PM5D','Yamaha M7CL','Yamaha LS9','Behringer X32','Midas M32','Allen & Heath SQ-5','Allen & Heath SQ-6','Allen & Heath dLive','DiGiCo','Digidesign SC48','Digidesign Venue','Soundcraft Vi','Violet dMix 128','Yamaha DM3','Yamaha DM7','Yamaha TF','Yamaha Rivage','Behringer Wing','Allen & Heath SQ-7','Allen & Heath Avantis'];const MRE=/^[ \t]*Mesa de som[ \t]*:[ \t]*(.+?)[ \t]*$/m;
 function eqLer(info){const o={};{const m=String(info||'').match(MRE);if(m)o['Mesa de som']=/^s(im)?$/i.test(m[1].trim())?'SIM':/^n[ãa]o$/i.test(m[1].trim())?'NÃO':m[1]}EQN.forEach(n=>{const m=String(info||'').match(eqRe(n));if(m)o[n]=/^s/i.test(m[1])?'SIM':'NÃO'});return o}
 function eqTirar(info){let t=String(info||'').replace(new RegExp(MRE.source+'\\n?','m'),'');EQN.forEach(n=>{t=t.replace(new RegExp(eqRe(n).source+'\\n?','gm'),'')});return t.replace(/^\s*Equipamentos do contratante\s*:?\s*$\n?/im,'').replace(/^\n+/,'')}
 function mesaInf(v){v=String(v||'').trim();if(!v)return{sn:'',mod:''};if(v==='NÃO')return{sn:'NÃO',mod:''};return{sn:'SIM',mod:v==='SIM'?'':v}}
@@ -577,6 +577,6 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
 addEventListener('scroll',fecha,{passive:true})})();</script>
 <script src="tema.js?v=4"></script>
 <script src="extras.js?v=1"></script>
-<script src="mural-eq.js?v=6"></script>
+<script src="mural-eq.js?v=7"></script>
 </body>
 </html>
