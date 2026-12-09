@@ -331,16 +331,16 @@ addEventListener('popstate', () => { if (!$('sheet').hidden) fechar(); $('evo').
 
 async function exportar() {
   try { await document.fonts.ready; } catch (e) {}
-  const W = 1080, P = 56, FS = 'Barlow Condensed, Inter, sans-serif', FI = 'Inter, system-ui, sans-serif';
+  const W = 760, K = 1080 / 760, P = 40, FS = 'Barlow Condensed, Inter, sans-serif', FI = 'Inter, system-ui, sans-serif';
   const meas = document.createElement('canvas').getContext('2d');
   const wrap = (txt, font, maxW) => { meas.font = font; const ws = String(txt || '').split(/\s+/); const ls = []; let l = ''; ws.forEach((w) => { const t = l ? l + ' ' + w : w; if (meas.measureText(t).width > maxW && l) { ls.push(l); l = w; } else l = t; }); if (l) ls.push(l); return ls; };
   const total = ACOES.length, n = (s) => ACOES.filter((a) => a.status === s).length, feitas = n('Concluído'), pct = total ? Math.round(100 * feitas / total) : 0;
   const S = setores(), ordS = { 'Em andamento': 0, 'A fazer': 1, 'Concluído': 2 };
   // layout: measure height first
   const itens = []; S.forEach((s) => { const rows = ACOES.filter((a) => a.setor === s).sort((a, b) => (ordS[a.status] ?? 9) - (ordS[b.status] ?? 9) || (a.ordem || 0) - (b.ordem || 0));
-    itens.push({ tipo: 's', s, rows }); rows.forEach((a) => { const tl = wrap(a.acao, '600 30px ' + FI, W - 2 * P - 230); const ev = EVO.find((e) => e.acao_id === a.id); const el2 = ev ? wrap('“' + ev.texto + '”', 'italic 24px ' + FI, W - 2 * P - 60).slice(0, 2) : []; itens.push({ tipo: 'a', a, tl, el2, h: 28 + tl.length * 38 + 40 + (el2.length ? el2.length * 32 + 8 : 0) + 22 }); }); });
-  let H = 560 + 70 + S.length * 64 + 60; itens.forEach((it) => { H += it.tipo === 's' ? 90 : it.h + 14; }); H += 120;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+    itens.push({ tipo: 's', s, rows }); rows.forEach((a) => { const tl = wrap(a.acao, '600 30px ' + FI, W - 2 * P - 230); const ev = EVO.find((e) => e.acao_id === a.id); const el2 = ev ? wrap('“' + ev.texto + '”', 'italic 24px ' + FI, W - 2 * P - 60).slice(0, 2) : []; meas.font = '500 22px ' + FI; let tx = 0, tr = 1; [a.tema || '—', a.responsavel || 'A definir', a.prazo || 'A definir'].forEach((t) => { const w = meas.measureText(t).width + 38; if (tx + w > W - 2 * P - 58 && tx > 0) { tr++; tx = 0; } tx += w; }); itens.push({ tipo: 'a', a, tl, el2, h: 28 + tl.length * 38 + 40 + (tr - 1) * 46 + (el2.length ? el2.length * 32 + 8 : 0) + 22 }); }); });
+  let H = 760 + 70 + S.length * 64 + 60; itens.forEach((it) => { H += it.tipo === 's' ? 90 : it.h + 14; }); H += 120;
+  const cv = document.createElement('canvas'); cv.width = Math.round(W * K); cv.height = Math.round(H * K); const c = cv.getContext('2d'); c.scale(K, K);
   const rr = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
   c.fillStyle = '#141311'; c.fillRect(0, 0, W, H);
   let g = c.createRadialGradient(80, -40, 10, 80, -40, 900); g.addColorStop(0, 'rgba(253,190,0,.28)'); g.addColorStop(1, 'rgba(253,190,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -351,22 +351,22 @@ async function exportar() {
   try { const im = new Image(); im.src = 'logo.png'; await im.decode(); c.save(); rr(P, y, 84, 84, 18); c.clip(); c.drawImage(im, P, y, 84, 84); c.restore(); } catch (e) {}
   c.fillStyle = '#fdbe00'; c.font = '700 24px ' + FI; c.fillText('BENZADEUS · PLANO DE AÇÃO', P + 110, y + 32);
   c.fillStyle = '#f3eee3'; c.font = '800 54px ' + FS; c.fillText('Status das ações', P + 110, y + 84);
-  c.fillStyle = '#a59d8e'; c.font = '400 22px ' + FI; c.textAlign = 'right'; c.fillText(new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }), W - P, y + 32); c.textAlign = 'left';
-  y += 130;
+  c.fillStyle = '#a59d8e'; c.font = '500 22px ' + FI; c.fillText(new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }), P + 110, y + 118);
+  y += 160;
   // hero
-  card(P, y, W - 2 * P, 330);
-  const cx = P + 170, cy = y + 165, R = 115; c.lineWidth = 30; c.strokeStyle = '#38332b'; c.beginPath(); c.arc(cx, cy, R, 0, 2 * Math.PI); c.stroke();
+  card(P, y, W - 2 * P, 540);
+  const cx = W / 2, cy = y + 150, R = 115; c.lineWidth = 30; c.strokeStyle = '#38332b'; c.beginPath(); c.arc(cx, cy, R, 0, 2 * Math.PI); c.stroke();
   if (pct) { c.strokeStyle = '#fdbe00'; c.lineCap = 'round'; c.beginPath(); c.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * pct / 100); c.stroke(); c.lineCap = 'butt'; }
   c.fillStyle = '#f3eee3'; c.font = '800 76px ' + FS; c.textAlign = 'center'; c.fillText(pct + '%', cx, cy + 18); c.fillStyle = '#a59d8e'; c.font = '500 20px ' + FI; c.fillText(feitas + ' de ' + total + ' concluídas', cx, cy + 52); c.textAlign = 'left';
-  const bx = P + 360, bw = (W - P - bx - 30 - 2 * 16) / 3;
-  ORD_ST.forEach((s, i) => { const x = bx + i * (bw + 16), yy = y + 70; rr(x, yy, bw, 190, 22); c.fillStyle = '#1d1b18'; c.fill(); c.fillStyle = ST[s]; rr(x, yy, bw, 8, 4); c.fill();
+  const bx = P + 24, bw = (W - 2 * P - 48 - 2 * 16) / 3;
+  ORD_ST.forEach((s, i) => { const x = bx + i * (bw + 16), yy = y + 310; rr(x, yy, bw, 190, 22); c.fillStyle = '#1d1b18'; c.fill(); c.fillStyle = ST[s]; rr(x, yy, bw, 8, 4); c.fill();
     c.fillStyle = '#f3eee3'; c.font = '800 84px ' + FS; c.fillText(String(n(s)), x + 22, yy + 110); c.fillStyle = '#a59d8e'; c.font = '600 22px ' + FI; c.fillText(s === 'Concluído' ? 'Concluídas' : s, x + 22, yy + 156); });
-  y += 370;
+  y += 580;
   // por setor
   c.fillStyle = '#fdbe00'; c.fillRect(P, y + 2, 30, 5); c.fillStyle = '#a59d8e'; c.font = '700 22px ' + FI; c.fillText('PROGRESSO POR SETOR', P + 44, y + 12); y += 44;
   S.forEach((s) => { const cfg = SETOR[s] || { c: '#a59d8e' }; const all = ACOES.filter((a) => a.setor === s), fe = all.filter((a) => a.status === 'Concluído').length, an = all.filter((a) => a.status === 'Em andamento').length;
     c.fillStyle = cfg.c; c.beginPath(); c.arc(P + 10, y + 22, 9, 0, 7); c.fill(); c.fillStyle = '#f3eee3'; c.font = '700 28px ' + FS; c.fillText(s, P + 32, y + 32);
-    const bx2 = P + 300, bw2 = W - P - bx2 - 150; rr(bx2, y + 12, bw2, 22, 11); c.fillStyle = '#38332b'; c.fill();
+    const bx2 = P + 250, bw2 = W - P - bx2 - 80; rr(bx2, y + 12, bw2, 22, 11); c.fillStyle = '#38332b'; c.fill();
     const wf = bw2 * fe / (all.length || 1), wa = bw2 * an / (all.length || 1); if (wf) { rr(bx2, y + 12, Math.max(wf, 22), 22, 11); c.fillStyle = '#63d297'; c.fill(); } if (wa) { c.fillStyle = '#ff9f43'; c.fillRect(bx2 + wf, y + 12, wa, 22); }
     c.fillStyle = '#a59d8e'; c.font = '600 22px ' + FI; c.textAlign = 'right'; c.fillText(fe + '/' + all.length, W - P, y + 31); c.textAlign = 'left'; y += 64; });
   y += 30;
@@ -376,11 +376,11 @@ async function exportar() {
     const a = it.a, cfg = SETOR[a.setor] || { c: '#a59d8e' }; card(P, y, W - 2 * P, it.h); c.fillStyle = ST[a.status] || '#a59d8e'; rr(P, y, 10, it.h, 5); c.fill();
     let yy = y + 28; c.font = '800 22px ' + FI; const tw = c.measureText(a.status).width + 32; rr(W - P - 28 - tw, yy - 4, tw, 40, 20); c.fillStyle = ST[a.status] || '#a59d8e'; c.fill(); c.fillStyle = '#141311'; c.fillText(a.status, W - P - 28 - tw + 16, yy + 24);
     c.fillStyle = '#f3eee3'; c.font = '600 30px ' + FI; it.tl.forEach((l) => { c.fillText(l, P + 34, yy + 26); yy += 38; });
-    yy += 8; c.font = '500 22px ' + FI; let x = P + 34; [[a.tema || '—', TEMA[a.tema] || '#a59d8e', '#141311'], [a.responsavel || 'A definir', '#26231f', '#a59d8e'], [a.prazo || 'A definir', a.prazo && a.prazo !== 'A definir' ? 'rgba(253,190,0,.18)' : '#26231f', a.prazo && a.prazo !== 'A definir' ? '#fdbe00' : '#a59d8e']].forEach(([t, bg, fg]) => { const w = c.measureText(t).width + 28; rr(x, yy, w, 36, 18); c.fillStyle = bg; c.fill(); c.fillStyle = fg; c.fillText(t, x + 14, yy + 25); x += w + 10; });
+    yy += 8; c.font = '500 22px ' + FI; let x = P + 34; const tmax = W - P - 24; [[a.tema || '—', TEMA[a.tema] || '#a59d8e', '#141311'], [a.responsavel || 'A definir', '#26231f', '#a59d8e'], [a.prazo || 'A definir', a.prazo && a.prazo !== 'A definir' ? 'rgba(253,190,0,.18)' : '#26231f', a.prazo && a.prazo !== 'A definir' ? '#fdbe00' : '#a59d8e']].forEach(([t, bg, fg]) => { const w = c.measureText(t).width + 28; if (x + w > tmax && x > P + 34) { x = P + 34; yy += 46; } rr(x, yy, w, 36, 18); c.fillStyle = bg; c.fill(); c.fillStyle = fg; c.fillText(t, x + 14, yy + 25); x += w + 10; });
     yy += 40; if (it.el2.length) { yy += 8; c.fillStyle = '#cfc8ba'; c.font = 'italic 24px ' + FI; it.el2.forEach((l) => { c.fillText(l, P + 34, yy + 24); yy += 32; }); }
     y += it.h + 14; });
   y += 30; c.fillStyle = '#a59d8e'; c.font = '500 20px ' + FI; c.textAlign = 'center'; c.fillText('App BZD · ações combinadas na reunião geral de 08/12/2026', W / 2, y + 20); c.textAlign = 'left';
-  const out = document.createElement('canvas'); out.width = W; out.height = Math.min(H, y + 70); out.getContext('2d').drawImage(cv, 0, 0);
+  const out = document.createElement('canvas'); out.width = cv.width; out.height = Math.round(Math.min(H, y + 70) * K); out.getContext('2d').drawImage(cv, 0, 0);
   const blob = await new Promise((r) => out.toBlob(r, 'image/png')); const nome = 'Acoes BZD ' + new Date().toLocaleDateString('pt-BR').replace(/\//g, '-') + '.png';
   const f = new File([blob], nome, { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'Ações BZD' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
