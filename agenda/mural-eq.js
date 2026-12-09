@@ -42,7 +42,7 @@ window.eqInterp=function(texto){const sug={},mesas=[];let mesaSN='';
   return sug};
 // ===== Interpreta horário, endereço e hotel do texto do mural =====
 const fH=h=>{const m=String(h).match(/(\d{1,2})(?:\s*[:hH]\s*(\d{2})?)?/);if(!m)return '';const H=+m[1],M=m[2]&&m[2]!=='00'?m[2]:'';if(H>29)return '';return H+'h'+M};
-const HR='\\d{1,2}\\s*(?::\\s*\\d{2}|[hH]\\s*\\d{0,2})';
+const HR='\\d{1,2}\\s*(?::\\s*\\d{2}(?:\\s*h(?:rs?|s|oras?)?)?|[hH](?:rs?|s|oras?)?\\s*\\d{0,2})';
 const NAO_SHOW=/passagem|soundcheck|\bpassa(r)? o som|chegad|chegar|saida|sair\b|\bvan\b|\bvoo\b|embarque|check.?in|check.?out|montagem|carga|descarga|jantar|almoco|cafe|camarim|acesso|portao|abertura (dos|da) port|abre (os|a) port/;
 const E_SHOW=/\bshow\b|apresenta|inicio|comeca|come[cç]o|\btoca(r|mos|m)?\b|horario|\bsobe\b|subir|palco|\bset\b|entrada da banda|benza/;
 window.muInfo=function(texto){const out={};const L=String(texto||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);
