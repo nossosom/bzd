@@ -415,7 +415,7 @@ body.bzd-off::after{content:"OFFLINE · salva quando o sinal voltar";position:fi
                                                                                                                                                                                                                             ]}
                                                                                                                                                                                                                             };
 
-                                                                                                                                                                                                                            const INPUT = [
+                                                                                                                                                                                                                            let INPUT = [
 [1, "BB (Bumbo)", "Sennheiser E602", "Direto", "BATERIA"],
 [2, "CX (Caixa)", "Sennheiser E904", "Clamp", "BATERIA"],
 [3, "HH (Hi-Hat)", "Sennheiser E904", "Clamp", "BATERIA"],
@@ -455,7 +455,7 @@ body.bzd-off::after{content:"OFFLINE · salva quando o sinal voltar";position:fi
 [37, "OFF ROADIE 2", "Shure SM58", "Pedestal Grande", "COMUNICAÇÃO"],
 [38, "TIME CODE", "Linha", "Linha", "CLICK/TIME"]
 ];
-                                                                                                                                                                                                                            const OUTPUT = [
+                                                                                                                                                                                                                            let OUTPUT = [
 [1, "SURDO – VOZ", "IN EAR"],
 [2, "RECO – VOZ", "IN EAR"],
 [3, "BANJO – VOZ", "IN EAR"],
@@ -470,7 +470,7 @@ body.bzd-off::after{content:"OFFLINE · salva quando o sinal voltar";position:fi
 [12, "PRODUÇÃO", "IN EAR (3 bodypacks)"],
 [13, "ILUMINADOR", "IN EAR"]
 ];
-                                                                                                                                                                                                                            const BANDEJAS = [
+                                                                                                                                                                                                                            let BANDEJAS = [
  {nome:"Bandeja 1 · Bateria & Bass (10 vias)",ch:[["BB",1],["CX",2],["HH",3],["T1",4],["T2",5],["T3",6],["OH L",7],["OH R",8],["BASS",17],["OFF ROADIE 2",37]]},
  {nome:"Bandeja 2 · Percussão & Roadie (6 vias)",ch:[["SURDO",9],["CAIXA PERC",13],["CONGA HI",14],["CONGA LO",15],["BACURINHA",16],["OFF ROADIE 1",35]]},
  {nome:"Bandeja 3 · Harmonia, VS, Com. & TC (10 vias)",ch:[["CAVACO",18],["VIOLÃO",19],["BANJO",20],["TECLADO VS L",21],["TECLADO VS R",22],["CORO",23],["OFF DIREÇÃO",32],["CLICK",33],["REGÊNCIA",34],["TIME CODE",38]]}
@@ -534,7 +534,20 @@ $("#outputTbl").innerHTML=OUTPUT.map(([c,d,t])=>`<div class="oc ${/POWER/.test(t
 }
 
 /* ================= RIDER ================= */
-                                                                                                                                                                                                                                                                                              function renderRider(){
+                                                                                                                                                                                                                                                                                              
+let RESUMO = {"pa_texto": "Estéreo, alinhado, 3+ vias, 110 dB SPL contínuos na house mix. Front fill independente, delay se solicitado, intercom FOH–palco.", "pa": [["Homologados", "L-Acoustics K1/K2, d&b, Meyer, Adamson, JBL VTX, EAW"], ["Proibido", "Mono, KF, caseiras"], ["Monitor", "PM5D · M32 · DM7 · CL5"], ["P.A.", "Avid Venue · DiGiCo · Vi3000 · DM7"]], "palco": [["Palco mín.", "10 × 8 m · pé-direito 7 m"], ["Praticáveis", "4 à esquerda (bateria/baixo) · 5 à direita (violão/cavaco/percussão) · vão central c/ 120 V"], ["Área de montagem", "4 × 3 m (periféricos)"], ["Energia", "Gerador 260 ou 180 kVA exclusivo"], ["Carregadores", "5 exclusivos"], ["Efeitos", "4 máq. CO2 + 4 cilindros"]], "backline": [["08", "Praticáveis 2×1 c/ rodinhas e saia"], ["01", "Tapete de bateria"], ["01", "Bateria (Pearl Decade/Vision/Export, Yamaha Stage Custom ou DW) · tons 10-12-14/16, bumbo 20/22 · peles novas"], ["06", "Estantes de prato"], ["01", "Máquina de hi-hat"], ["01", "Estante de caixa"], ["01", "Pedal de bumbo DW2000"], ["01", "Side fill L/R"], ["02", "Réguas AC 127 V aterradas"], ["16", "Pedestais grandes c/ cachimbo"], ["03", "Subsnakes 12 vias"], ["20", "Cabos XLR 10 m"], ["20", "Cabos XLR 5 m"]], "luz_texto": "Grid 10×8 m (pé-direito mín. 5 m) · 3 traves de teto de 11 m · painel LED central 6×4 m · *5 elipsoidais obrigatórios* · Light design: Pedro Fernandes", "luz": [["32", "Beam 14R"], ["16", "Robin LEDWash 600"], ["19", "Par LED RGBW"], ["15", "Strobo RGB"], ["08", "Mini Brutt"], ["08", "COB LED"], ["05", "Elipsoidais (obrigatório)"], ["02", "Haze"], ["01", "Console MA2 Full"]], "diretrizes": ["Modificações só com consulta prévia à produção", "Todos os itens são responsabilidade da locadora", "Estruturas aterradas (4 pontos: piso, estrutura, P.A., FOH)", "1 produtor local de apoio", "Mín. 5 carregadores exclusivos (sem dupla função)", "30 águas geladas no palco na passagem", "Camarim pronto na abertura dos portões", "Ninguém mexe em mic/instrumento após o som passado"], "contatos": [["Vaz · Produtor Geral", "(61) 9 9901-5654"], ["Artur Senna · Produtor Técnico", "(61) 9826-8888"], ["Pedro · Técnico de Luz", "(61) 98617-5737"], ["Pedro Fernandes · Light Designer", "(61) 9 9429-4251"]]};
+function riderResumoHtml(){const R=RESUMO||{};const e=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kv=l=>(l||[]).map(([k,v])=>`<div class="kv"><span class="muted">${e(k)}</span><span style="text-align:right">${e(v)}</span></div>`).join('');
+const q=l=>(l||[]).map(([n,d])=>`<div class="kv q"><b>${e(n)}</b><span>${e(d)}</span></div>`).join('');
+const dest=t=>e(t).replace(/\*([^*]+)\*/g,'<b style="color:var(--warn)">$1</b>');
+const tel=(n,num)=>`<div class="kv"><span>${e(n)}</span><a href="tel:+55${String(num).replace(/\D/g,"")}">${e(num)}</a></div>`;
+return `<h3>P.A. & Consoles</h3><div class="card">${R.pa_texto?`<div class="small" style="margin-bottom:8px">${dest(R.pa_texto)}</div>`:''}${kv(R.pa)}</div>
+<h3>Palco · Energia · Efeitos</h3><div class="card">${kv(R.palco)}</div>
+<h3>Backline</h3><div class="card">${q(R.backline)}</div>
+<h3>Luz</h3><div class="card">${R.luz_texto?`<div class="small" style="margin-bottom:8px">${dest(R.luz_texto)}</div>`:''}${q(R.luz)}</div>
+<h3>Diretrizes</h3><div class="card"><ul class="l">${(R.diretrizes||[]).map(x=>`<li>${e(x)}</li>`).join('')}</ul></div>
+<h3>Contatos</h3><div class="card">${(R.contatos||[]).map(([n,t])=>tel(n,t)).join('')}</div>`}
+function renderRider(){
   const tel=(n,num)=>`<div class="kv"><span>${n}</span><a href="tel:+55${num.replace(/\D/g,"")}">${num}</a></div>`;
   const PDF_ID="1MTtB6Gha3q4SG8uSXyvN72b3HTLUdT-X";
   const SL=String.fromCharCode(47);
@@ -549,35 +562,8 @@ $("#outputTbl").innerHTML=OUTPUT.map(([c,d,t])=>`<div class="oc ${/POWER/.test(t
     <a href="${view}" target="_blank" rel="noopener" style="display:block;padding:12px;border-radius:12px;border:1px solid var(--line);color:var(--text);font-weight:600;text-decoration:none">Ver o PDF no Google Drive</a>
     
   </div>
-  <h3>P.A. & Consoles</h3><div class="card">
-                                                                                                                                                                                                                                                                                                                                              <div class="small" style="margin-bottom:8px">Estéreo, alinhado, 3+ vias, 110 dB SPL contínuos na house mix. Front fill independente, delay se solicitado, intercom FOH–palco.</div>
-                                                                                                                                                                                                                                                                                                                                                  <div class="kv"><span class="muted">Homologados</span><span style="text-align:right">L-Acoustics K1/K2, d&amp;b, Meyer, Adamson, JBL VTX, EAW</span></div>
-                                                                                                                                                                                                                                                                                                                                                      <div class="kv"><span class="muted">Proibido</span><span>Mono, KF, caseiras</span></div>
-                                                                                                                                                                                                                                                                                                                                                          <div class="kv"><span class="muted">Monitor</span><span style="text-align:right">PM5D · M32 · DM7 · CL5</span></div>
-                                                                                                                                                                                                                                                                                                                                                              <div class="kv"><span class="muted">P.A.</span><span style="text-align:right">Avid Venue · DiGiCo · Vi3000 · DM7</span></div></div>
-  <h3>Palco · Energia · Efeitos</h3><div class="card">
-    <div class="kv"><span class="muted">Palco mín.</span><span>10 × 8 m · pé-direito 7 m</span></div>
-    <div class="kv"><span class="muted">Praticáveis</span><span style="text-align:right">4 à esquerda (bateria/baixo) · 5 à direita (violão/cavaco/percussão) · vão central c/ 120 V</span></div>
-    <div class="kv"><span class="muted">Área de montagem</span><span>4 × 3 m (periféricos)</span></div>
-    <div class="kv"><span class="muted">Energia</span><span>Gerador 260 ou 180 kVA exclusivo</span></div>
-    <div class="kv"><span class="muted">Carregadores</span><span>5 exclusivos</span></div>
-    <div class="kv"><span class="muted">Efeitos</span><span style="text-align:right">4 máq. CO2 + 4 cilindros</span></div></div>
-  <h3>Backline</h3><div class="card">${[["08", "Praticáveis 2×1 c/ rodinhas e saia"], ["01", "Tapete de bateria"], ["01", "Bateria (Pearl Decade/Vision/Export, Yamaha Stage Custom ou DW) · tons 10-12-14/16, bumbo 20/22 · peles novas"], ["06", "Estantes de prato"], ["01", "Máquina de hi-hat"], ["01", "Estante de caixa"], ["01", "Pedal de bumbo DW2000"], ["01", "Side fill L/R"], ["02", "Réguas AC 127 V aterradas"], ["16", "Pedestais grandes c/ cachimbo"], ["03", "Subsnakes 12 vias"], ["20", "Cabos XLR 10 m"], ["20", "Cabos XLR 5 m"]].map(([q,d])=>`<div class="kv q"><b>${q}</b><span>${d}</span></div>`).join("")}</div>
-  <h3>Luz</h3><div class="card">
-    <div class="small" style="margin-bottom:8px">Grid 10×8 m (pé-direito mín. 5 m) · 3 traves de teto de 11 m · painel LED central 6×4 m · <b style="color:var(--warn)">5 elipsoidais obrigatórios</b> · Light design: Pedro Fernandes</div>
-    ${[["32", "Beam 14R"], ["16", "Robin LEDWash 600"], ["19", "Par LED RGBW"], ["15", "Strobo RGB"], ["08", "Mini Brutt"], ["08", "COB LED"], ["05", "Elipsoidais (obrigatório)"], ["02", "Haze"], ["01", "Console MA2 Full"]].map(([q,d])=>`<div class="kv q"><b>${q}</b><span>${d}</span></div>`).join("")}</div>
-  <h3>Diretrizes</h3><div class="card"><ul class="l">
-                                                                                                                                                                                                                                                                                                                            <li>Modificações só com consulta prévia à produção</li><li>Todos os itens são responsabilidade da locadora</li>
-                                                                                                                                                                                                                                                                                                                                <li>Estruturas aterradas (4 pontos: piso, estrutura, P.A., FOH)</li><li>1 produtor local de apoio</li>
-                                                                                                                                                                                                                                                                                                                                    <li>Mín. 5 carregadores exclusivos (sem dupla função)</li><li>30 águas geladas no palco na passagem</li>
-                                                                                                                                                                                                                                                                                                                                        <li>Camarim pronto na abertura dos portões</li><li>Ninguém mexe em mic/instrumento após o som passado</li></ul></div>
-  <h3>Contatos</h3><div class="card">
-                                                                                                                                                                                                                                                                                                        ${tel("Vaz · Produtor Geral","(61) 9 9901-5654")}
-                                                                                                                                                                                                                                                                                                            ${tel("Artur Senna · Produtor Técnico","(61) 9826-8888")}
-                                                                                                                                                                                                                                                                                                                ${tel("Pedro · Técnico de Luz","(61) 98617-5737")}
-                                                                                                                                                                                                                                                                                                                    ${tel("Pedro Fernandes · Light Designer","(61) 9 9429-4251")}
-                                                                                                                                                                                                                                                                                                                      </div>
-  <p class="muted small">Fonte: Rider Técnico Benzadeus 2026 (PDF de 21/11/2026, com equipamentos do contratante) · <a href="${pasta}" target="_blank" rel="noopener" style="color:inherit">pasta Rider no Google Drive</a></p>`;
+  ${riderResumoHtml()}
+<p class="muted small">Fonte: Rider Técnico Benzadeus 2026 (PDF de 21/11/2026, com equipamentos do contratante) · <a href="${pasta}" target="_blank" rel="noopener" style="color:inherit">pasta Rider no Google Drive</a></p>`;
 }
 
 const ETAPAS=["ida-origem","ida-destino","volta-origem","volta-destino"];
@@ -908,6 +894,7 @@ bs.addEventListener("click",function(){var b=this;b.disabled=true;var go=functio
 })();
 </script><script src="tema.js?v=7"></script>
 <script src="extras.js?v=1"></script>
+<script src="rider-ia.js?v=1"></script>
 </body>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   </html>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
