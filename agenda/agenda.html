@@ -350,7 +350,7 @@ function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const d=new
   ${ultimoCard(s)}
   ${fs.length?`<div class="sec">Contatos do show</div><div class="card" style="padding:0">${fs.map(f=>`<div class="pc"><div class="nm">${esc(f.nome)}</div><div class="sub">${esc(f.txt)}</div>${botoes(f.num)}</div>`).join('')}</div>`:''}
   
-  <div class="sec">Mural</div><div class="card" id="shMural"><textarea id="muTx" placeholder="Escreva algo para a equipe…" style="min-height:70px"></textarea><input type="file" id="muArq" accept="image/*,video/*" multiple style="display:none" onchange="muSel(this.files);this.value=''"><div id="muPrev"></div><button class="btn sec" onclick="$('muArq').click()">📎 Foto / vídeo</button><button class="btn" id="muBt" onclick="muPostar('${esc(s.id)}')">Enviar</button><div id="muLista" style="margin-top:10px"><span class="sub">Carregando…</span></div></div>
+  <div class="sec">Mural</div><div class="card" id="shMural"><textarea id="muTx" placeholder="Escreva algo para a equipe…" style="min-height:70px"></textarea><input type="file" id="muArq" accept="image/*,video/*" multiple style="display:none" onchange="muSel(this.files);this.value=''"><div id="muPrev"></div><button class="btn sec" onclick="$('muArq').click()">📎 Foto / vídeo</button><button class="btn" id="muBt" onclick="muPostar('${esc(s.id)}')">Enviar</button><button class="btn sec" onclick="muReler('${esc(s.id)}',this)">🔄 Reler mural e atualizar o show</button><div id="muLista" style="margin-top:10px"><span class="sub">Carregando…</span></div></div>
   <div class="sec">Informações</div><div class="card" id="shInfo"><div class="txi">${esc(eqTirar(s.info))||'<span class="sub">Sem informações ainda.</span>'}</div><button class="mini" onclick="editar('${esc(s.id)}')">✏️ Editar</button>${s.atualizado_por?`<span class="sub" style="margin-left:8px;font-size:12px">por ${esc(s.atualizado_por)}</span>`:''}</div>${EU&&EU.papel==='admin'?`<button class="btn sec" style="margin-top:18px;color:var(--warn);border-color:var(--warn)" onclick="excluirShow('${esc(s.id)}')">🗑️ Excluir show</button>`:''}`;
   aba('show');legShow(s);MUARQ=[];muCarregar(s.id)}
 function locTog(){const b=$('locBox');if(!b)return;const ab=b.classList.toggle('hide');const t=$('locSeta');if(t)t.textContent=(ab?'▾':'▴')+' deslocamento e trajetos'}
@@ -485,6 +485,6 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
 addEventListener('scroll',fecha,{passive:true})})();</script>
 <script src="tema.js?v=4"></script>
 <script src="extras.js?v=1"></script>
-<script src="mural-eq.js?v=2"></script>
+<script src="mural-eq.js?v=3"></script>
 </body>
 </html>
