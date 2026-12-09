@@ -61,6 +61,37 @@
     return saida;
   }
 
+
+  // várias telas -> um PDF só (uma tela por página, tamanho de celular)
+  async function pdfDe(files, nome) {
+    var enc = new TextEncoder(), partes = [], tam = 0, offs = [], imgs = [];
+    for (var i = 0; i < files.length; i++) {
+      var bm = await createImageBitmap(files[i]), cv = document.createElement('canvas');
+      cv.width = bm.width; cv.height = bm.height; var cx = cv.getContext('2d'); cx.fillStyle = '#141311'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(bm, 0, 0);
+      var jb = await new Promise(function (r) { cv.toBlob(r, 'image/jpeg', 0.9); });
+      imgs.push({ w: cv.width, h: cv.height, d: new Uint8Array(await jb.arrayBuffer()) });
+    }
+    function add(x) { var b = typeof x === 'string' ? enc.encode(x) : x; partes.push(b); tam += b.length; }
+    function obj(n, corpo, bin) { offs[n] = tam; add(n + ' 0 obj\n' + corpo); if (bin) { add(bin); add('\nendstream'); } add('\nendobj\n'); }
+    var n = imgs.length, kids = [];
+    for (var k = 0; k < n; k++) kids.push((3 + k * 3) + ' 0 R');
+    add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Count ' + n + ' /Kids [' + kids.join(' ') + '] >>');
+    for (var k = 0; k < n; k++) {
+      var im = imgs[k], pw = 360, ph = Math.round(360 * im.h / im.w), a = 3 + k * 3;
+      obj(a, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /I' + k + ' ' + (a + 1) + ' 0 R >> >> /Contents ' + (a + 2) + ' 0 R >>');
+      obj(a + 1, '<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.d.length + ' >>\nstream\n', im.d);
+      var cs = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /I' + k + ' Do Q';
+      obj(a + 2, '<< /Length ' + cs.length + ' >>\nstream\n', enc.encode(cs));
+    }
+    var tot = 3 + n * 3, xref = tam, t = 'xref\n0 ' + tot + '\n0000000000 65535 f \n';
+    for (var j = 1; j < tot; j++) t += String(offs[j]).padStart(10, '0') + ' 00000 n \n';
+    add(t + 'trailer\n<< /Size ' + tot + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+    nome = (nome || 'BZD').replace(/ \(\d+ de \d+\)/, '').replace(/\.(png|jpe?g)$/i, '') + '.pdf';
+    return new File(partes, nome, { type: 'application/pdf' });
+  }
+
   navigator.share = async function (dados) {
     try {
       if (dados && dados.files && dados.files.length) {
@@ -69,11 +100,13 @@
           var f = dados.files[i];
           if (f && /^image\/(png|jpe?g)$/.test(f.type)) out = out.concat(await fatiar(f)); else out.push(f);
         }
+        var imgsOut = out.filter(function (f) { return /^image\//.test(f.type); });
+        if (imgsOut.length > 1) { try { var pdf = await pdfDe(imgsOut, imgsOut[0].name); out = out.filter(function (f) { return !/^image\//.test(f.type); }).concat([pdf]); } catch (e) {} }
         var novo = {}; for (var k in dados) novo[k] = dados[k]; novo.files = out;
         if (!navigator.canShare || navigator.canShare(novo)) dados = novo;
       }
     } catch (e) {}
     return original(dados);
   };
-  window.bzTelas = fatiar;
+  window.bzTelas = fatiar; window.bzPdf = pdfDe;
 })();

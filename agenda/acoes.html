@@ -105,7 +105,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .foot{font-size:11.5px;color:var(--poe);text-align:center}
 .carr{color:var(--poe);text-align:center;padding:40px 0}
 </style>
-<script src="telas.js?v=2"></script>
+<script src="telas.js?v=3"></script>
 </head>
 <body>
 <header>
@@ -388,13 +388,15 @@ async function exportar() {
     yy += 40; if (it.el2.length) { yy += 8; c.fillStyle = '#cfc8ba'; c.font = 'italic 24px ' + FI; it.el2.forEach((l) => { c.fillText(l, P + 34, yy + 24); yy += 32; }); }
     y += it.h + 14; });
   // rodapé com numeração
-  const tot = pags.length, base = 'Acoes BZD ' + new Date().toLocaleDateString('pt-BR').replace(/\//g, '-'), fs = [];
+  const tot = pags.length, base = 'Acoes BZD ' + new Date().toLocaleDateString('pt-BR').replace(/\//g, '-');
+  let fs = [];
   for (let k = 0; k < tot; k++) { c = pags[k].c; const fy = PH - P - 14;
     if (tot > 1) { c.fillStyle = 'rgba(165,157,142,.25)'; c.fillRect(P, fy - 4, W - 2 * P - 90, 6); c.fillStyle = '#fdbe00'; c.fillRect(P, fy - 4, (W - 2 * P - 90) * (k + 1) / tot, 6);
       c.fillStyle = '#a59d8e'; c.font = '700 24px ' + FI; c.textAlign = 'right'; c.fillText((k + 1) + ' / ' + tot, W - P, fy + 6); c.textAlign = 'left'; }
     const blob = await new Promise((r) => pags[k].cv.toBlob(r, 'image/png'));
     fs.push(new File([blob], tot > 1 ? base + ' (' + (k + 1) + ' de ' + tot + ').png' : base + '.png', { type: 'image/png' })); }
   if (navigator.canShare && navigator.canShare({ files: fs })) { try { await navigator.share({ files: fs, title: 'Ações BZD' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  if (fs.length > 1 && window.bzPdf) { try { fs = [await window.bzPdf(fs, base)]; } catch (e) {} }
   for (const fx of fs) { const u = URL.createObjectURL(fx); const ln = document.createElement('a'); ln.href = u; ln.download = fx.name; document.body.appendChild(ln); ln.click(); ln.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); await new Promise((r) => setTimeout(r, 400)); }
 }
 carregar();
