@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BZD · Ações</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#141311">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--asf:#141311;--case:#1d1b18;--case2:#26231f;--reb:#38332b;--giz:#f3eee3;--poe:#a59d8e;--gaf:#fdbe00;--vd:#63d297;--lj:#ff9f43;--vm:#ff6161;--az:#7fb2ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--giz);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;
+ background:radial-gradient(1000px 420px at 0% -10%,rgba(253,190,0,.16),transparent 60%),radial-gradient(800px 420px at 110% 0%,rgba(127,178,255,.10),transparent 60%),var(--asf);background-attachment:fixed}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:rgba(20,19,17,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
+header a.vol{color:var(--giz);text-decoration:none;font-size:22px;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--case2)}
+header h1{font-family:"Barlow Condensed";font-weight:800;font-size:26px;letter-spacing:.02em;margin:0;flex:1}
+.quem{font-size:12px;color:var(--poe);text-align:right;line-height:1.2}
+.quem b{display:block;color:var(--giz);font-size:13px}
+main{max-width:1100px;margin:0 auto;padding:16px 14px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:24px}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);border-radius:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;padding:18px}
+@media (max-width:520px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.eyebrow{color:var(--gaf);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+.tit{font-family:"Barlow Condensed";font-weight:800;font-size:32px;line-height:1.05;margin:4px 0 6px}
+.lead{color:var(--poe);margin:0 0 12px;font-size:14px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:520px){.pills{justify-content:center}}
+.pill{display:flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;background:var(--case2);border:1px solid var(--reb);font-size:13px}
+.pill b{font-size:17px}
+.ring{width:140px;height:140px}.ring svg{width:100%;height:100%;display:block}
+.h2{display:flex;align-items:center;gap:10px;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--poe);margin:0 0 12px;font-weight:700}
+.h2:before{content:"";width:18px;height:3px;background:var(--gaf);border-radius:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chip{border:1px solid var(--reb);background:var(--case2);color:var(--giz);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;cursor:pointer;display:flex;gap:7px;align-items:center}
+.chip i{width:9px;height:9px;border-radius:50%}
+.chip.on{background:var(--giz);color:var(--asf);border-color:var(--giz)}
+.chip small{opacity:.7}
+.mapw{padding:14px;overflow-x:auto}
+.map{display:grid;gap:6px;min-width:420px}
+.mh{font-size:11px;color:var(--poe);text-align:center;padding:4px 2px;font-weight:700;cursor:pointer;border-radius:8px}
+.mh.on{background:var(--case2);color:var(--giz)}
+.mr{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.mc{height:50px;border-radius:12px;background:rgba(255,255,255,.025);display:grid;place-items:center}
+.bub{border-radius:50%;display:grid;place-items:center;font-weight:800;color:var(--asf);font-size:14px}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.lane{padding:14px;display:flex;flex-direction:column;gap:10px}
+.lh{display:flex;align-items:center;gap:12px}
+.ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none}.ic svg{width:22px;height:22px}
+.ln{font-family:"Barlow Condensed";font-size:21px;font-weight:800;letter-spacing:.02em}
+.lm{font-size:12px;color:var(--poe)}
+.mini{height:6px;border-radius:999px;background:var(--reb);overflow:hidden}.mini span{display:block;height:100%;background:var(--vd)}
+.card{background:var(--case);border:1px solid var(--reb);border-radius:12px;padding:12px 13px;display:flex;gap:10px}
+.card.ed{cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.card{transition:transform .2s}.card.ed:active{transform:scale(.98)}}
+.sdot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}
+.ct{font-size:14.5px;line-height:1.35}
+.cm{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:11.5px}
+.tag{padding:2px 9px;border-radius:999px;background:var(--case2);color:var(--poe)}
+.tag.tm{color:var(--asf);font-weight:700}
+.tag.hot{background:rgba(253,190,0,.15);color:var(--gaf);border:1px solid rgba(253,190,0,.4)}
+.stb{font:inherit;font-size:11.5px;font-weight:800;border:none;border-radius:999px;padding:3px 10px;cursor:pointer;color:var(--asf)}
+.quando{font-size:11px;color:var(--poe);margin-top:6px}
+.vazio{color:var(--poe);font-size:12.5px;border:1px dashed var(--reb);border-radius:12px;padding:12px;text-align:center}
+.time{display:flex;overflow-x:auto;padding:16px 12px}
+.step{flex:1 0 150px;position:relative;padding:0 10px}
+.step:before{content:"";position:absolute;top:7px;left:0;right:0;height:2px;background:var(--reb)}
+.step i{position:relative;display:block;width:16px;height:16px;border-radius:50%;background:var(--gaf);box-shadow:0 0 0 4px rgba(253,190,0,.18)}
+.step.rec i{background:var(--az);box-shadow:0 0 0 4px rgba(127,178,255,.18)}
+.sd{margin-top:10px;font-weight:800;font-size:13px;color:var(--gaf)}.step.rec .sd{color:var(--az)}
+.st{font-size:12.5px;margin-top:4px;line-height:1.3}
+.btn{font:inherit;font-size:14px;font-weight:700;border-radius:999px;padding:10px 18px;border:1px solid var(--reb);background:var(--case2);color:var(--giz);cursor:pointer}
+.btn.pri{background:var(--gaf);border-color:var(--gaf);color:var(--asf)}
+.btn.del{color:var(--vm);border-color:rgba(255,97,97,.4);margin-left:auto}
+.btn.delok{background:var(--vm);border-color:var(--vm);color:var(--asf);margin-left:auto}
+.dica{font-size:12px;color:var(--poe);margin:0 0 12px}
+.msg{font-size:13px;color:var(--vm)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--poe);margin-top:10px}.legend span{display:flex;gap:6px;align-items:center}.legend i{width:9px;height:9px;border-radius:50%}
+.sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
+.sheet[hidden]{display:none}
+.sheet .box{width:100%;max-width:620px;max-height:92vh;overflow:auto;background:#1b1916;border:1px solid rgba(253,190,0,.4);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+@media (min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:20px}}
+.sheet label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--poe);font-weight:700}
+.sheet textarea,.sheet input,.sheet select{font:inherit;font-size:15px;color:var(--giz);background:var(--case);border:1px solid var(--reb);border-radius:10px;padding:10px 12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.foot{font-size:11.5px;color:var(--poe);text-align:center}
+.carr{color:var(--poe);text-align:center;padding:40px 0}
+</style>
+</head>
+<body>
+<header>
+  <a class="vol" href="./" aria-label="Voltar">‹</a>
+  <h1>Ações</h1>
+  <div class="quem" id="quem"></div>
+</header>
+<main id="main">
+  <div class="carr" id="carr">Carregando ações…</div>
+</main>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="box">
+    <div class="h2" style="margin:0" id="shTit">Editar ação</div>
+    <label>Ação<textarea id="fAcao" rows="3"></textarea></label>
+    <div class="g2">
+      <label>Status<select id="fStatus"><option>A fazer</option><option>Em andamento</option><option>Concluído</option></select></label>
+      <label>Assunto<select id="fTema"><option>Comunicação</option><option>Horários</option><option>Técnica</option><option>Show</option></select></label>
+      <label>Setor<select id="fSetor"><option>Produção</option><option>Capas</option><option>Técnica</option><option>Direção musical</option><option>Banda</option></select></label>
+      <label>Prazo<input id="fPrazo" type="text" placeholder="18/12, Próximo ensaio…"></label>
+    </div>
+    <label>Responsável<input id="fResp" type="text"></label>
+    <div class="btns">
+      <button class="btn pri" id="bSalvar" type="button">Salvar</button>
+      <button class="btn" id="bCancelar" type="button">Cancelar</button>
+      <button class="btn del" id="bExcluir" type="button">Excluir</button>
+      <button class="btn delok" id="bExcluirOk" type="button" hidden>Confirmar exclusão</button>
+    </div>
+    <div class="msg" id="shMsg"></div>
+  </div>
+</div>
+
+<script>
+const API = 'https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd-acoes';
+const COD = (() => { try { return localStorage.getItem('bzd_cod') } catch (e) { return null } })();
+if (!COD) location.replace('agenda.html');
+const TEMA = { 'Comunicação': '#63d297', 'Horários': '#ff9f43', 'Técnica': '#7fb2ff', 'Show': '#fdbe00' };
+const SETOR = {
+  'Produção': { c: '#fdbe00', p: 'M9 3h6v3H9zM6 5h2v2h8V5h2v16H6z' },
+  'Capas': { c: '#ff6161', p: 'M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3zm-7 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11z' },
+  'Técnica': { c: '#7fb2ff', p: 'M5 3h2v6h2v2H7v10H5V11H3V9h2zm6 0h2v10h2v2h-2v6h-2v-6H9v-2h2zm6 0h2v4h2v2h-2v12h-2V9h-2V7h2z' },
+  'Direção musical': { c: '#63d297', p: 'M9 3l11-2v14.5a3.5 3.5 0 1 1-2-3.2V5.4l-7 1.3v10.8A3.5 3.5 0 1 1 9 14.3z' },
+  'Banda': { c: '#c9a7ff', p: 'M4 18a3 3 0 1 0 6 0V8l10-3v9.5a3 3 0 1 0 2 2.8V2L8 6v9.2A3 3 0 0 0 4 18z' }
+};
+const ST = { 'A fazer': '#ff6161', 'Em andamento': '#ff9f43', 'Concluído': '#63d297' };
+const ORD_ST = ['A fazer', 'Em andamento', 'Concluído'];
+const PERFIL = { tecnica: 'Equipe técnica', producao: 'Produção', artistas: 'Artistas', banda: 'Banda' };
+let EU = null, ACOES = [], F = '', EDIT = null;
+const $ = (id) => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+
+async function api(acao, dados = {}) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao, codigo: COD, ...dados }) });
+  const j = await r.json().catch(() => ({ erro: 'Sem resposta do servidor' }));
+  if (j.erro) { if (/Código inválido/.test(j.erro)) location.replace('agenda.html'); throw new Error(j.erro); }
+  return j;
+}
+async function carregar() {
+  try {
+    const j = await api('acoes_listar'); EU = j.eu; ACOES = j.acoes || [];
+    try { localStorage.setItem('bzd_acoes', JSON.stringify(j)) } catch (e) {}
+  } catch (e) {
+    try { const c = JSON.parse(localStorage.getItem('bzd_acoes') || 'null'); if (c) { EU = c.eu; ACOES = c.acoes } } catch (x) {}
+    if (!EU) { $('carr').textContent = 'Não foi possível carregar: ' + e.message; return; }
+  }
+  render();
+}
+const setores = () => Object.keys(SETOR).filter((s) => ACOES.some((a) => a.setor === s)).concat([...new Set(ACOES.map((a) => a.setor))].filter((s) => s && !SETOR[s]));
+const temas = () => Object.keys(TEMA).filter((t) => ACOES.some((a) => a.tema === t)).concat([...new Set(ACOES.map((a) => a.tema))].filter((t) => t && !TEMA[t]));
+
+function render() {
+  const q = $('quem'); q.replaceChildren(el('b', null, EU.nome), document.createTextNode(EU.papel === 'admin' ? 'Admin' : (PERFIL[EU.perfil] || 'Equipe')));
+  const m = $('main'); m.replaceChildren();
+  const total = ACOES.length, n = (s) => ACOES.filter((a) => a.status === s).length, feitas = n('Concluído'), pct = total ? Math.round(100 * feitas / total) : 0;
+
+  // Topo
+  const hero = el('section', 'glass hero'); const ring = el('div', 'ring'); ring.innerHTML = anel(pct, feitas, total);
+  const tx = el('div'); tx.append(el('div', 'eyebrow', 'Benzadeus · Plano de ação'), el('div', 'tit', EU.editaTudo ? 'Ações da equipe' : 'Minhas ações'),
+    el('p', 'lead', total ? `${total} ações: ${feitas} concluídas, ${n('Em andamento')} em andamento e ${n('A fazer')} a fazer.` : 'Nenhuma ação para o seu perfil ainda.'));
+  const pills = el('div', 'pills'); ORD_ST.forEach((s) => { const p = el('div', 'pill'); const d = el('span', null, '●'); d.style.color = ST[s]; p.append(d, document.createTextNode(' ' + (s === 'Concluído' ? 'Concluídas' : s) + ' '), el('b', null, String(n(s)))); pills.appendChild(p); });
+  tx.appendChild(pills); hero.append(ring, tx); m.appendChild(hero);
+
+  // Mapa
+  if (EU.editaTudo && total) {
+    const sec = el('section'); sec.append(el('div', 'h2', 'Mapa: setor × assunto'));
+    const w = el('div', 'glass mapw'), g = el('div', 'map'); const S = setores(), T = temas();
+    g.style.gridTemplateColumns = `minmax(110px,1.3fr) repeat(${T.length},minmax(60px,1fr))`; g.appendChild(el('div'));
+    T.forEach((t) => { const h = el('div', 'mh' + (F === t ? ' on' : ''), t); h.style.borderBottom = '3px solid ' + (TEMA[t] || '#a59d8e'); h.onclick = () => filtra(t); g.appendChild(h); });
+    const max = Math.max(1, ...S.flatMap((s) => T.map((t) => ACOES.filter((a) => a.setor === s && a.tema === t).length)));
+    S.forEach((s) => { const r = el('div', 'mr'); const d = el('i'); d.style.cssText = `width:10px;height:10px;border-radius:50%;background:${(SETOR[s] || {}).c || '#a59d8e'}`; r.append(d, document.createTextNode(s)); g.appendChild(r);
+      T.forEach((t) => { const k = ACOES.filter((a) => a.setor === s && a.tema === t).length; const c = el('div', 'mc'); if (k) { const b = el('div', 'bub', String(k)); const z = 24 + 22 * k / max; b.style.width = b.style.height = z + 'px'; b.style.background = TEMA[t] || '#a59d8e'; b.style.opacity = !F || F === t ? 1 : .25; c.appendChild(b); } g.appendChild(c); }); });
+    w.appendChild(g); sec.appendChild(w); m.appendChild(sec);
+  }
+
+  // Por setor
+  const sec = el('section'); const bar = el('div', 'bar'); const h = el('div', 'h2', 'Ações por setor'); h.style.margin = '0'; bar.appendChild(h);
+  if (EU.editaTudo) { const nb = el('button', 'btn pri', '+ Nova ação'); nb.type = 'button'; nb.onclick = () => abrir(null); bar.appendChild(nb); }
+  sec.append(bar, el('p', 'dica', EU.editaTudo ? 'Toque no status para avançar. Toque na ação para editar tudo.' : 'Toque no status para avançar: A fazer → Em andamento → Concluído.'));
+  const chips = el('div', 'chips'); const ch = (lb, k, cor, q) => { const b = el('button', 'chip' + (F === k ? ' on' : '')); b.type = 'button'; if (cor) { const i = el('i'); i.style.background = cor; b.appendChild(i); } b.append(document.createTextNode(lb), el('small', null, String(q))); b.onclick = () => filtra(k); return b; };
+  chips.appendChild(ch('Todos', '', null, total)); temas().forEach((t) => chips.appendChild(ch(t, t, TEMA[t], ACOES.filter((a) => a.tema === t).length))); sec.appendChild(chips);
+  const lanes = el('div', 'lanes'); const ordS = { 'Em andamento': 0, 'A fazer': 1, 'Concluído': 2 };
+  setores().forEach((s) => {
+    const cfg = SETOR[s] || { c: '#a59d8e', p: 'M4 4h16v16H4z' }; const all = ACOES.filter((a) => a.setor === s);
+    const rows = all.filter((a) => !F || a.tema === F).sort((a, b) => (ordS[a.status] ?? 9) - (ordS[b.status] ?? 9) || (a.ordem || 0) - (b.ordem || 0));
+    const fe = all.filter((a) => a.status === 'Concluído').length;
+    const lane = el('div', 'glass lane'); lane.style.borderTop = '3px solid ' + cfg.c;
+    const lh = el('div', 'lh'); const ic = el('div', 'ic'); ic.style.background = cfg.c + '22'; ic.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${cfg.p}" fill="${cfg.c}"/></svg>`;
+    const t = el('div'); t.style.flex = '1'; t.append(el('div', 'ln', s), el('div', 'lm', `${all.length} ${all.length === 1 ? 'ação' : 'ações'} · ${fe} concluída${fe === 1 ? '' : 's'}`)); lh.append(ic, t);
+    const mb = el('div', 'mini'); const sp = el('span'); sp.style.width = (all.length ? 100 * fe / all.length : 0) + '%'; mb.appendChild(sp); lane.append(lh, mb);
+    if (!rows.length) lane.appendChild(el('div', 'vazio', 'Nenhuma ação deste assunto aqui.'));
+    rows.forEach((a) => {
+      const c = el('div', 'card' + (EU.editaTudo ? ' ed' : '')); const d = el('div', 'sdot'); d.style.background = ST[a.status] || '#a59d8e';
+      if (EU.editaTudo) c.onclick = () => abrir(a);
+      const body = el('div'); body.style.flex = '1'; body.appendChild(el('div', 'ct', a.acao));
+      const cm = el('div', 'cm'); const sb = el('button', 'stb', a.status || 'A fazer'); sb.type = 'button'; sb.style.background = ST[a.status] || '#a59d8e';
+      sb.onclick = (ev) => { ev.stopPropagation(); avancar(a); }; cm.appendChild(sb);
+      const tg = el('span', 'tag tm', a.tema || '—'); tg.style.background = TEMA[a.tema] || '#a59d8e'; cm.appendChild(tg);
+      if (a.responsavel) cm.appendChild(el('span', 'tag', a.responsavel));
+      if (a.prazo) cm.appendChild(el('span', 'tag' + (a.prazo !== 'A definir' ? ' hot' : ''), a.prazo));
+      body.appendChild(cm);
+      if (a.atualizado_por && a.atualizado_em) body.appendChild(el('div', 'quando', `Atualizado por ${a.atualizado_por} em ${new Date(a.atualizado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`));
+      c.append(d, body); lane.appendChild(c);
+    });
+    lanes.appendChild(lane);
+  });
+  sec.appendChild(lanes);
+  const lg = el('div', 'legend'); ORD_ST.forEach((s) => { const x = el('span'); const i = el('i'); i.style.background = ST[s]; x.append(i, document.createTextNode(s)); lg.appendChild(x); }); sec.appendChild(lg);
+  m.appendChild(sec);
+
+  // Marcos
+  const ordem = ['Semana que vem', 'Próximo ensaio'];
+  const com = ACOES.filter((a) => a.prazo && a.prazo !== 'A definir' && a.status !== 'Concluído').sort((a, b) => { const ia = ordem.indexOf(a.prazo), ib = ordem.indexOf(b.prazo); return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib); });
+  const steps = com.map((a) => ({ d: a.prazo, t: a.acao })); steps.push({ d: '11 a 18/01', t: 'Recesso da equipe', rec: true });
+  const ms = el('section'); ms.appendChild(el('div', 'h2', 'Próximos marcos')); const tl = el('div', 'glass time');
+  steps.forEach((s) => { const w = el('div', 'step' + (s.rec ? ' rec' : '')); w.append(el('i'), el('div', 'sd', s.d), el('div', 'st', s.t)); tl.appendChild(w); });
+  ms.appendChild(tl); m.appendChild(ms);
+  m.appendChild(el('p', 'foot', 'Ações combinadas na reunião geral de 08/12/2026'));
+}
+function anel(pct, f, t) {
+  const C = 2 * Math.PI * 50;
+  return `<svg viewBox="0 0 120 120" role="img" aria-label="${pct}% concluído"><circle cx="60" cy="60" r="50" fill="none" stroke="#38332b" stroke-width="12"/>` +
+    (pct ? `<circle cx="60" cy="60" r="50" fill="none" stroke="#fdbe00" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}"/>` : '') +
+    `<text x="60" y="62" text-anchor="middle" fill="#f3eee3" font-size="30" font-weight="800" font-family="Barlow Condensed,Inter">${pct}%</text><text x="60" y="82" text-anchor="middle" fill="#a59d8e" font-size="10">${f} de ${t} feitas</text></svg>`;
+}
+function filtra(t) { F = F === t ? '' : t; render(); }
+async function avancar(a) {
+  const nx = ORD_ST[(ORD_ST.indexOf(a.status) + 1) % 3]; const ant = a.status; a.status = nx; render();
+  try { await api('acao_salvar', { id: a.id, dados: { status: nx } }); carregar(); } catch (e) { a.status = ant; render(); alert('Não foi salvo: ' + e.message); }
+}
+function abrir(a) {
+  EDIT = a ? a.id : null; $('shMsg').textContent = ''; $('shTit').textContent = a ? 'Editar ação' : 'Nova ação';
+  $('fAcao').value = a ? a.acao : ''; $('fStatus').value = a ? a.status : 'A fazer'; $('fTema').value = a ? a.tema : (F || 'Técnica');
+  $('fSetor').value = a ? a.setor : 'Produção'; $('fPrazo').value = a ? a.prazo : 'A definir'; $('fResp').value = a ? a.responsavel : '';
+  $('bExcluir').hidden = !a; $('bExcluirOk').hidden = true; $('sheet').hidden = false;
+}
+function fechar() { $('sheet').hidden = true; EDIT = null; }
+$('bCancelar').onclick = fechar;
+$('sheet').onclick = (e) => { if (e.target.id === 'sheet') fechar(); };
+$('bExcluir').onclick = () => { $('bExcluir').hidden = true; $('bExcluirOk').hidden = false; };
+$('bExcluirOk').onclick = async () => { try { await api('acao_excluir', { id: EDIT }); fechar(); carregar(); } catch (e) { $('shMsg').textContent = 'Não foi excluído: ' + e.message; } };
+$('bSalvar').onclick = async () => {
+  const acao = $('fAcao').value.trim(); if (!acao) { $('fAcao').focus(); return; }
+  const dados = { acao, status: $('fStatus').value, tema: $('fTema').value, setor: $('fSetor').value, prazo: $('fPrazo').value.trim() || 'A definir', responsavel: $('fResp').value.trim() };
+  $('bSalvar').disabled = true;
+  try { await api('acao_salvar', EDIT ? { id: EDIT, dados } : { dados }); fechar(); carregar(); } catch (e) { $('shMsg').textContent = 'Não foi salvo: ' + e.message; }
+  $('bSalvar').disabled = false;
+};
+addEventListener('popstate', () => { if (!$('sheet').hidden) fechar(); });
+carregar();
+</script>
+</body>
+</html>
