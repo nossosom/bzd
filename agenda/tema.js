@@ -48,7 +48,7 @@
   function prox(){
     var el=document.getElementById('proxShow');if(!el||el.dataset.tm===el.innerHTML.length+'')return;
     var sp=el.querySelectorAll('span');if(sp.length<3)return;
-    var cab=sp[0].textContent; var m=cab.match(/([A-ZÇ]{3})\w*,?\s*(\d{2})\/(\d{2})(?:\s*·\s*(\d{1,2}:\d{2}))?/i);
+    var cab=sp[0].textContent; var m=cab.match(/([A-ZÇ]{3})\w*,?\s*(\d{2})\/(\d{2})(?:\s*·\s*(\d{1,2}(?::\d{2}|h\d{0,2})?(?:\s*[–-]\s*\d{1,2}(?::\d{2}|h\d{0,2})?)?))?/i);
     var p=partir(sp[1].textContent);var linha=sp[2].innerHTML;var st=(sp[2].textContent.split('·')[0]||'').trim();
     var eq=linha.indexOf('·')>=0?linha.slice(linha.indexOf('·')+1):'';
     var meses=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
