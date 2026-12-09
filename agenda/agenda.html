@@ -139,8 +139,8 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
         <button class="btn sec" onclick="autoEq()">🤖 Ler anotações e marcar botões</button>
         <div id="rOut"></div></div>
       <div class="card"><div class="tt">Novo show</div>
-        <label>Data</label><input id="nData" type="date"><label>Título</label><input id="nTit" placeholder="Ordinário – Brasília/DF">
-        <label>Local</label><input id="nLoc"><label>Status</label><select id="nSt"><option>CONFIRMADO</option><option>ON</option><option>NEGOCIANDO</option><option>RESERVADO</option><option>PARTICIPAÇÃO</option><option>A CONFIRMAR</option></select>
+        <label>Data</label><input id="mData" type="date"><label>Título</label><input id="mTit" placeholder="Ordinário – Brasília/DF">
+        <label>Local</label><input id="mLoc"><label>Status</label><select id="nSt"><option>CONFIRMADO</option><option>ON</option><option>NEGOCIANDO</option><option>RESERVADO</option><option>PARTICIPAÇÃO</option><option>A CONFIRMAR</option></select>
         <button class="btn" onclick="novoShow()">Criar show</button><div id="nmsg"></div></div>
       <button class="btn sec" onclick="sair()">Sair</button>
     </section>
@@ -535,9 +535,9 @@ async function sincronizarTudo(){if(EU.papel!=='admin')return;const b=$('bSync')
 async function saude(){try{const j=await api('erros');const dt=x=>new Date(x).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});const b=j.backups||[],e=j.erros||[];$('sdBody').innerHTML=`<div style="margin-top:6px">💾 <b>${b.length}</b> backup(s) guardado(s)${b[0]?' · último: '+dt(b[0].quando):''}</div><div style="margin-top:6px">${e.length?'⚠️ <b>'+e.length+'</b> erro(s) recente(s):':'✅ Nenhum erro registrado.'}</div>`+e.slice(0,8).map(x=>`<div style="padding:6px 0;border-top:1px solid rgba(255,255,255,.07);font-size:12px">${dt(x.quando)} · ${esc(x.funcao||'')}/${esc(x.acao||'')}${x.usuario?' · '+esc(x.usuario):''}<br><span style="color:#ff9f43">${esc((x.msg||'').slice(0,200))}</span></div>`).join('')}catch(err){$('sdBody').textContent='Erro: '+err.message}}
 async function sdBackup(b){b.disabled=true;b.textContent='Fazendo backup…';try{await api('backup_agora');b.textContent='✅ Backup feito';saude()}catch(e){b.textContent='Erro: '+e.message}setTimeout(()=>{b.disabled=false;b.textContent='💾 Fazer backup agora'},4000)}
 async function pfExcluir(ch){const p=pfDe(ch);if(!confirm('Excluir o perfil "'+p.nome+'"?'))return;try{await api('perfil_excluir',{chave:ch});await equipe()}catch(e){$('pMsg').textContent=e.message}}
-async function novoShow(){const data=$('nData').value,titulo=limpaTitulo($('nTit').value.trim());if(!data||!titulo)return aviso('nmsg','Preencha data e título.','er');
+async function novoShow(){const data=$('mData').value,titulo=limpaTitulo($('mTit').value.trim());if(!data||!titulo)return aviso('nmsg','Preencha data e título.','er');
   const id=data+'-'+titulo.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
-  try{await api('salvar_show',{show:{id,data,titulo,local:$('nLoc').value,status:$('nSt').value}});aviso('nmsg','Show criado.','ok');$('nTit').value=$('nLoc').value='';carregar()}catch(e){aviso('nmsg',e.message,'er')}}
+  try{await api('salvar_show',{show:{id,data,titulo,local:$('mLoc').value.trim()||titulo,status:$('nSt').value}});aviso('nmsg','Show criado.','ok');$('mTit').value=$('mLoc').value='';carregar()}catch(e){aviso('nmsg',e.message,'er')}}
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 const c0=ls('bzd_cod');if(c0){COD=c0;EU={nome:'',papel:''};entrar(c0)}else $('login').classList.remove('hide');
