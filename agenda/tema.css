@@ -183,3 +183,12 @@ html body .st.RÁDIO\/TV,html body .chip.RÁDIO\/TV,html body .card.sh.bz .chip.
 :focus-visible{outline:2px solid var(--gaffer,#fdbe00);outline-offset:2px}
 /* Quem desligou animações no celular não vê animação */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Revisão design-artur (dez/2026) */
+/* Nome do show na agenda: até 2 linhas em vez de cortar ("Festa de fim de ano da Associ…") */
+.card.sh.bz .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-wrap:balance}
+/* Área de toque de pelo menos ~44px sem mudar o desenho */
+.mini,.shTop .bk,#t-show .chip{position:relative}
+.mini::after,.shTop .bk::after{content:'';position:absolute;inset:-8px -4px}
+#t-show .chip{min-height:30px;display:inline-flex;align-items:center}
+/* Status no topo do show legível (estava 10,5px) */
+#t-show .chip,#t-show .st{font-size:14px!important}
