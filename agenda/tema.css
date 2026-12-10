@@ -258,3 +258,27 @@ nav{view-transition-name:bz-nav}
   .btn:not(.sec)::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);pointer-events:none}
   .btn:not(.sec):active::after{transform:translateX(120%);transition:transform .5s cubic-bezier(.23,1,.32,1)}
 }
+
+/* Contagem para o próximo show (Início) */
+#bzCd{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:10px 12px;border:1px solid var(--rebite,#38332b);border-radius:14px;background:var(--case,#1d1b18)}
+#bzCd .cdl{font:600 12px Inter,system-ui,sans-serif;color:var(--poeira,#a59d8e);margin-right:auto;line-height:1.25}
+#bzCd .cdl b{display:block;color:var(--giz,#f3eee3);font:800 15px "Barlow Condensed",sans-serif;letter-spacing:.02em}
+#bzCd .sg{min-width:46px;text-align:center;background:var(--asfalto,#141311);border:1px solid var(--rebite,#38332b);border-radius:10px;padding:4px 6px 3px;overflow:hidden}
+#bzCd .sg b{display:block;font:800 24px/1.05 "Barlow Condensed",sans-serif;color:var(--gaffer,#fdbe00);font-variant-numeric:tabular-nums}
+#bzCd .sg i{display:block;font:600 10px Inter,system-ui,sans-serif;font-style:normal;color:var(--poeira,#a59d8e);text-transform:uppercase;letter-spacing:.06em}
+#bzCd.agora .cdl b{color:var(--verde,#63d297)}
+@media (prefers-reduced-motion:no-preference){
+  #bzCd{animation:bzRise .5s cubic-bezier(.23,1,.32,1) both .15s}
+  #bzCd .sg b.tk{animation:bzTick .32s cubic-bezier(.23,1,.32,1)}
+  @keyframes bzTick{from{transform:translateY(-55%);opacity:0}}
+  #bzCd.agora .cdl b::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--verde,#63d297);margin-right:6px;vertical-align:middle;animation:bzPulse 1.4s ease-in-out infinite}
+  @keyframes bzPulse{50%{opacity:.25;transform:scale(.7)}}
+}
+/* Carregamento animado: silhuetas da agenda enquanto os dados chegam */
+#t-agenda:empty{min-height:70vh;position:relative}
+#t-agenda:empty::before{content:'';position:absolute;inset:8px 0 0;background:
+  linear-gradient(to bottom,#2a2620 0 58px,transparent 58px 96px) 0 18px/56px 96px repeat-y,
+  linear-gradient(to bottom,#2a2620 0 18px,transparent 18px 96px) 70px 22px/58% 96px repeat-y,
+  linear-gradient(to bottom,#24211c 0 12px,transparent 12px 96px) 70px 50px/42% 96px repeat-y,
+  linear-gradient(to bottom,#24211c 0 10px,transparent 10px 96px) 70px 70px/24% 96px repeat-y;border-radius:8px}
+@media (prefers-reduced-motion:no-preference){#t-agenda:empty::before{animation:bzSkel 1.2s ease-in-out infinite}@keyframes bzSkel{50%{opacity:.45}}}
