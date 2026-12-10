@@ -161,3 +161,25 @@ html body .st.MEDIA.DAY,html body .chip.MEDIA.DAY,html body .card.sh.bz .chip.ME
 html body .st.OUTROS,html body .chip.OUTROS,html body .card.sh.bz .chip.OUTROS{color:#D2D2D2!important;border-color:#D2D2D2!important}html body .st.OUTROS::before,html body .card.sh.bz .chip.OUTROS::before{background:#D2D2D2!important}
 html body .st.RÁDIO\/TV,html body .chip.RÁDIO\/TV,html body .card.sh.bz .chip.RÁDIO\/TV{color:#2D6AD2!important;border-color:#2D6AD2!important}html body .st.RÁDIO\/TV::before,html body .card.sh.bz .chip.RÁDIO\/TV::before{background:#2D6AD2!important}
 html body .st.LEMBRETES,html body .chip.LEMBRETES,html body .card.sh.bz .chip.LEMBRETES{color:#ADAFEA!important;border-color:#ADAFEA!important}html body .st.LEMBRETES::before,html body .card.sh.bz .chip.LEMBRETES::before{background:#ADAFEA!important}
+
+/* ===== Padrão design-artur (dez/2026): celular, números, contraste ===== */
+/* Números alinhados (horários, datas, contagens, valores) */
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+/* Altura real da tela no celular (barra do navegador) */
+body{min-height:100vh;min-height:100dvh}
+/* Toque rápido e sem flash cinza; nada de seleção acidental em botões */
+button,.btn,a,[role=button],.tile,.chip,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,.btn,[role=button],.tile,.chip{-webkit-user-select:none;user-select:none}
+/* Campos com 16px reais no celular: evita o zoom automático do iPhone */
+@media (pointer:coarse){
+  input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}
+  .view:not(#v-home) input:not([type=checkbox]):not([type=radio]),.view:not(#v-home) select,.view:not(#v-home) textarea{font-size:calc(16px / var(--z,0.86))!important}
+}
+/* Folhas, menus e listas com rolagem não arrastam a página de trás */
+.sheet .box,#cevSh .bx,#ckVol .vfalta,#printSheet,.hist,[role=dialog],dialog{overscroll-behavior:contain}
+/* Contraste: RÁDIO/TV (#2D6AD2) tinha 3,4:1 no fundo escuro; texto mais claro, ponto mantém a cor da Mídia Sonora */
+html body .st.RÁDIO\/TV,html body .chip.RÁDIO\/TV,html body .card.sh.bz .chip.RÁDIO\/TV{color:#7FB2FF!important}
+/* Foco visível para teclado */
+:focus-visible{outline:2px solid var(--gaffer,#fdbe00);outline-offset:2px}
+/* Quem desligou animações no celular não vê animação */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
