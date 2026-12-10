@@ -282,3 +282,27 @@ nav{view-transition-name:bz-nav}
   linear-gradient(to bottom,#24211c 0 12px,transparent 12px 96px) 70px 50px/42% 96px repeat-y,
   linear-gradient(to bottom,#24211c 0 10px,transparent 10px 96px) 70px 70px/24% 96px repeat-y;border-radius:8px}
 @media (prefers-reduced-motion:no-preference){#t-agenda:empty::before{animation:bzSkel 1.2s ease-in-out infinite}@keyframes bzSkel{50%{opacity:.45}}}
+
+/* Avisos de ações (dentro do app) e painel do produtor */
+.bz-aviso{display:flex;align-items:center;gap:12px;margin:8px 0 10px;padding:12px 14px;border-radius:14px;background:rgba(255,159,67,.10);border:1px solid rgba(255,159,67,.45);color:var(--giz,#f3eee3);text-decoration:none}
+.bz-av-ic{flex-shrink:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#ff9f43;color:#141311;font:800 16px "Barlow Condensed",sans-serif}
+.bz-av-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font:500 13px/1.35 Inter,system-ui,sans-serif;color:var(--poeira,#a59d8e)}
+.bz-av-tx b{font:700 14px Inter,system-ui,sans-serif;color:var(--giz,#f3eee3)}
+.bz-av-tx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bz-av-tx em{font-style:normal;color:#ffb877}
+.bz-av-ar{flex-shrink:0;color:var(--poeira,#a59d8e);font-size:22px}
+body:has(#t-agenda.hide) #bzAvisos{display:none}
+.bz-painel{margin:8px 0 12px;padding:12px 12px 6px;border-radius:14px;background:var(--case,#1d1b18);border:1px solid var(--rebite,#38332b)}
+.bz-pn-h{display:flex;flex-direction:column;gap:2px;margin:0 2px 8px}
+.bz-pn-h b{font:800 18px "Barlow Condensed",sans-serif;color:var(--gaffer,#fdbe00);letter-spacing:.02em}
+.bz-pn-h span{font:500 12px Inter,system-ui,sans-serif;color:var(--poeira,#a59d8e)}
+.bz-pl{display:flex;align-items:center;gap:12px;padding:9px 2px;border-top:1px solid var(--rebite,#38332b);color:var(--giz,#f3eee3);text-decoration:none;min-height:44px}
+.bz-pl-dt{flex-shrink:0;width:40px;text-align:center;background:var(--gaffer,#fdbe00);color:#141311;border-radius:4px;padding:3px 0 2px;transform:rotate(-2deg)}
+.bz-pl-dt b{display:block;font:800 18px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.bz-pl-dt i{display:block;font:700 10px Inter,system-ui,sans-serif;font-style:normal}
+.bz-pl-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.bz-pl-tx b{font:700 15px/1.2 Inter,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bz-pl-tx span{display:flex;flex-wrap:wrap;gap:4px}
+.bz-pl-tx em{font:600 11px Inter,system-ui,sans-serif;font-style:normal;color:#ffb877;border:1px solid rgba(255,159,67,.45);border-radius:999px;padding:1px 8px}
+.bz-pn-mais summary{cursor:pointer;padding:10px 2px;font:600 13px Inter,system-ui,sans-serif;color:var(--poeira,#a59d8e);border-top:1px solid var(--rebite,#38332b);min-height:44px;box-sizing:border-box}
+@media (prefers-reduced-motion:no-preference){.bz-aviso,.bz-painel{animation:bzRise .45s cubic-bezier(.23,1,.32,1) both}}
