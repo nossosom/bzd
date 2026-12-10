@@ -92,7 +92,8 @@ function textoForm(r: any) {
   L.push("📋 " + FORM_AUTOR + (quem ? " · preenchido por " + quem : ""));
   const ini = S("inicio", 10), fim = S("fim", 10);
   if (ini && fim) L.push(`Show das ${ini} às ${fim}`); else if (ini) L.push(`Show às ${ini}`); else if (fim) L.push(`Término do show às ${fim}`);
-  if (S("passagem", 10)) L.push("Passagem de som: " + S("passagem", 10));
+  const pi = S("passagem_ini", 10) || S("passagem", 10), pf = S("passagem_fim", 10);
+  if (pi && pf) L.push(`Passagem de som: ${pi} às ${pf}`); else if (pi) L.push("Passagem de som: " + pi); else if (pf) L.push("Passagem de som termina às " + pf);
   if (S("endereco")) L.push("Endereço: " + S("endereco"));
   if (S("hotel")) L.push("Hotel: " + S("hotel"));
   const ct = [S("ct_nome", 80), S("ct_tel", 30)].filter(Boolean).join(" · ");
