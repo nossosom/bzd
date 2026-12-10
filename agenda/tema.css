@@ -306,3 +306,32 @@ body:has(#t-agenda.hide) #bzAvisos{display:none}
 .bz-pl-tx em{font:600 11px Inter,system-ui,sans-serif;font-style:normal;color:#ffb877;border:1px solid rgba(255,159,67,.45);border-radius:999px;padding:1px 8px}
 .bz-pn-mais summary{cursor:pointer;padding:10px 2px;font:600 13px Inter,system-ui,sans-serif;color:var(--poeira,#a59d8e);border-top:1px solid var(--rebite,#38332b);min-height:44px;box-sizing:border-box}
 @media (prefers-reduced-motion:no-preference){.bz-aviso,.bz-painel{animation:bzRise .45s cubic-bezier(.23,1,.32,1) both}}
+
+/* Agenda: total de shows por mês e meses passados recolhidos */
+.mes .mq{margin-left:10px;font:600 12px Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--poeira,#a59d8e);font-variant-numeric:tabular-nums}
+details.mesP{margin:0}
+details.mesP>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;margin:6px 0 4px;padding:6px 12px;border:1px solid var(--rebite,#38332b);border-radius:12px;background:var(--case,#1d1b18);font-size:16px!important;color:var(--poeira,#a59d8e)!important}
+details.mesP>summary::-webkit-details-marker{display:none}
+details.mesP>summary>span:first-child{flex:1;min-width:0}
+details.mesP>summary .mq{margin-left:0;color:var(--giz,#f3eee3)}
+details.mesP>summary::after{content:'›';font:400 22px/1 Inter,system-ui,sans-serif;color:var(--poeira,#a59d8e);transition:transform .25s cubic-bezier(.23,1,.32,1)}
+details.mesP[open]>summary::after{transform:rotate(90deg)}
+details.mesP[open]>summary{border-color:var(--gaffer,#fdbe00)}
+details.mesP .card.sh{opacity:.78}
+@media (prefers-reduced-motion:no-preference){details.mesP[open]>*:not(summary){animation:bzRise .35s cubic-bezier(.23,1,.32,1) both}}
+details.mesP>summary{margin:4px 0 6px!important}
+/* Movimento v3: meses abrem em cascata, show de hoje brilha, próximo show com luz passando */
+@media (prefers-reduced-motion:no-preference){
+  details.mesP[open]>.card{animation:bzRise .4s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--i,0) * 35ms)}
+  details.mesP>summary{transition:border-color .25s,background-color .25s,transform .12s cubic-bezier(.23,1,.32,1)}
+  details.mesP>summary:active{transform:scale(.98)}
+  .card.sh.bz.hoje{animation:bzGlow 2.6s ease-in-out infinite}
+  @keyframes bzGlow{0%,100%{box-shadow:0 0 0 0 rgba(253,190,0,0)}50%{box-shadow:0 0 0 4px rgba(253,190,0,.16),0 0 24px -6px rgba(253,190,0,.35)}}
+  .card.sh.bz.hoje .fita{animation:bzBalanca 3.2s ease-in-out infinite}
+  @keyframes bzBalanca{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+  #proxShow{position:relative;overflow:hidden;isolation:isolate}
+  #proxShow::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(253,190,0,.12) 50%,transparent 65%);transform:translateX(-100%);animation:bzSweep 6s ease-in-out 1.4s infinite;pointer-events:none;z-index:1}
+  @keyframes bzSweep{0%,72%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+  .bz-aviso .bz-av-ic{animation:bzPop .5s cubic-bezier(.34,1.56,.64,1) .3s both}
+  .bz-pl{transition:background-color .2s}.bz-pl:active{background:rgba(253,190,0,.06)}
+}

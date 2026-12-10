@@ -323,7 +323,7 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}
 body.bzd-off::after{content:"OFFLINE · salva quando o sinal voltar";position:fixed;top:calc(6px + env(safe-area-inset-top));right:8px;z-index:9999;background:#fdbe00;color:#111;font:700 11px Inter,system-ui;padding:3px 9px;border-radius:99px}
 #bzdMapaBtn{display:none!important}
 </style>
-<link rel="stylesheet" href="tema.css?v=10">
+<link rel="stylesheet" href="tema.css?v=12">
 <script src="telas.js?v=3"></script>
 </head>
           <body>
@@ -892,7 +892,7 @@ function nome(){return "Checklist BZD - "+(cab().show||"show").replace(/[\\/:*?"
 var bs=document.getElementById("ckShare");if(!bs)return;
 bs.addEventListener("click",function(){var b=this;b.disabled=true;var go=function(){imagem(function(bl){b.disabled=false;var nm=nome(),f=new File([bl],nm,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Checklist BZD"}).catch(function(){})}else{var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=nm;document.body.appendChild(a);a.click();a.remove();if(navigator.share)navigator.share({text:texto()}).catch(function(){})}})};(document.fonts&&document.fonts.load?Promise.all(['700 48px "Barlow Condensed"','600 40px "Barlow Condensed"','400 32px Inter','700 30px Inter'].map(function(f){return document.fonts.load(f)})).then(go,go):go())});
 })();
-</script><script src="tema.js?v=10"></script><script src="avisos.js?v=1"></script>
+</script><script src="tema.js?v=11"></script><script src="avisos.js?v=2"></script>
 <script src="extras.js?v=1"></script>
 <script src="rider-ia.js?v=1"></script>
 </body>

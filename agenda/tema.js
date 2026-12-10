@@ -152,7 +152,7 @@
     return {t:t,temHora:!!m};
   }
   function monta(box){
-    box.innerHTML='<span class="cdl">Faltam<b>até o próximo show</b></span>'+
+    var semH=!String((document.getElementById('proxShow')||{dataset:{}}).dataset.ini||'').trim();box.innerHTML='<span class="cdl">Faltam<b>'+(semH?'horário a definir':'até o próximo show')+'</b></span>'+
       ['dias','h','min','s'].map(function(u){return '<span class="sg"><b>0</b><i>'+u+'</i></span>';}).join('');
     segs=[].slice.call(box.querySelectorAll('.sg b'));
   }
@@ -182,4 +182,23 @@
   }
   if(!document.getElementById('v-home'))return;
   setInterval(tick,1000);setTimeout(tick,300);
+})();
+
+/* Movimento v3: cascata ao abrir mês passado e contagem dos totais por mês */
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.addEventListener('toggle',function(e){var d=e.target;if(!d.classList||!d.classList.contains('mesP')||!d.open)return;var i=0;[].forEach.call(d.children,function(c){if(c.tagName!=='SUMMARY')c.style.setProperty('--i',Math.min(i++,12));});},true);
+  var contado=false;
+  function conta(){
+    if(contado)return;var els=document.querySelectorAll('.mes .mq');if(!els.length)return;contado=true;
+    var alvos=[].map.call(els,function(el){var n=el.firstChild;return n&&n.nodeType===3?{n:n,t:n.nodeValue}:null;}).filter(Boolean);
+    var t0=performance.now(),dur=700;
+    function passo(t){var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
+      alvos.forEach(function(a){a.n.nodeValue=a.t.replace(/\d+/g,function(x){return String(Math.round(+x*e));});});
+      if(p<1)requestAnimationFrame(passo);}
+    requestAnimationFrame(passo);
+  }
+  var ob=new MutationObserver(function(){if(contado){ob.disconnect();return;}requestAnimationFrame(conta);});
+  ob.observe(document.documentElement,{childList:true,subtree:true});
+  setTimeout(function(){contado=true;ob.disconnect();},8000);
 })();

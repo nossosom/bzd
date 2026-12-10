@@ -60,7 +60,7 @@
         if(!s.data||s.data<hojeShow||s.data>lim||s.status==='EXCLUIDO')return;
         var st=String(s.status||'').toUpperCase();if(!/^(CONFIRMADO|ON|NEGOCIANDO|RESERVADO|A CONFIRMAR|)$/.test(st))return;
         var f=[];
-        if(!String(s.inicio||'').trim())f.push('horário');
+        var hi=String(s.inicio||'').trim(),hf=String(s.fim||'').trim();if(!hi&&!hf)f.push('horário');else if(!hi)f.push('início');else if(!hf)f.push('fim');
         if(!String(s.local||'').trim())f.push('endereço');
         if(/^(CONFIRMADO|ON)$/.test(st)&&!temEq(s.info))f.push('equipamentos');
         if(!st)f.push('status');
