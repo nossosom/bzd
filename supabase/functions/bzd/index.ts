@@ -586,6 +586,12 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         for (const e of evs) {
           let s = (todos || []).find((x) => x.cal_id === e.cal_id) ||
             (todos || []).find((x) => !x.cal_id && x.data === e.data && (norm(x.titulo).includes(norm(e.titulo)) || norm(e.titulo).includes(norm(x.titulo))));
+          if (!s) {
+            // Show criado à mão no app, sem evento ainda: se for o único show sem vínculo nesse dia, vincula (não duplica)
+            const livres = (todos || []).filter((x) => !x.cal_id && x.data === e.data && x.status !== "EXCLUIDO");
+            const evDia = evs.filter((y: any) => y.data === e.data && !(todos || []).some((x) => x.cal_id === y.cal_id));
+            if (livres.length === 1 && evDia.length === 1) s = livres[0];
+          }
           if (s && s.status === "EXCLUIDO") continue;
         if (s && s.cal_pendente) { if (!s.cal_id) { await db.from("shows").update({ cal_id: e.cal_id }).eq("id", s.id); s.cal_id = e.cal_id; } continue; }
           const reg: any = { data: e.data, inicio: e.inicio, fim: e.fim, status: e.status, titulo: e.titulo, local: e.local, info: e.info, cal_id: e.cal_id, atualizado_em: new Date().toISOString() };

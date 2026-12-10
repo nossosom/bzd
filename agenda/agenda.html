@@ -551,16 +551,25 @@ d.innerHTML=`<label>Nome do perfil</label><input id="pNome" value="${esc(p.nome)
 const row=ch?document.querySelector(`.pfr[data-ch="${ch}"]`):null;if(row)row.after(d);else $('lpf').prepend(d);const sa=d.querySelector('select[data-pk="acoes"]');const ts=()=>d.querySelector('#pSet').style.display=sa.value==='1'?'':'none';sa.onchange=ts;ts();d.querySelector('#pNome').focus()}
 async function pfSalvar(ch){const nome=$('pNome').value.trim();if(!nome)return $('pMsg').textContent='Coloque o nome do perfil.';if(!ch&&PERFIS.some(x=>x.nome.toLowerCase()===nome.toLowerCase()))return $('pMsg').textContent='Já existe um perfil com esse nome.';const perm={};document.querySelectorAll('.pfed select[data-pk]').forEach(x=>perm[x.dataset.pk]=+x.value);const setores=[...document.querySelectorAll('#pSet input:checked')].map(x=>x.value);const b=$('pSalvar');b.disabled=true;b.textContent='Salvando…';try{const old=ch?pfDe(ch):null;await api('perfil_salvar',{perfil:{chave:ch||'',nome,perm,setores,ordem:old?old.ordem:(PERFIS.length+1)}});await equipe()}catch(e){$('pMsg').textContent='Erro: '+e.message;b.disabled=false;b.textContent='Salvar'}}
 const SYNC_URL='https://script.google.com/macros/s/AKfycbyqsVZRP1mMTmQ0zHaPvHouIOeEEs3o4puYL6CtirfSjjXejDjiM-b5SuRVtvDN00hs/exec';
-async function sincronizarTudo(){if(EU.papel!=='admin')return;const b=$('bSync'),bd=$('syBody');b.disabled=true;b.textContent='Sincronizando…';
-  const E=[['midia','Mídia Sonora → agenda Google'],['agenda','Agenda Google ↔ app'],['contatos','Contatos']];let ok=0;
-  bd.innerHTML=E.map(([k,t])=>`<div id="sy_${k}" style="margin-top:6px">⏳ ${t}</div>`).join('');
-  for(const [k,t] of E){const el=$('sy_'+k);el.innerHTML=`<span class="spin"></span> ${t}…`;
-    try{const r=await fetch(SYNC_URL,{method:'POST',body:JSON.stringify({codigo:COD,etapa:k})});const j=await r.json();if(!j.ok)throw new Error(j.erro||'falhou');
+// Se o celular bloquear a tela ou o app for fechado no meio, as etapas que faltam continuam sozinhas na próxima abertura (até 2 h depois)
+const SYK='bzd_sync_pend';
+async function sincronizarTudo(retomar){if(!EU||EU.papel!=='admin')return;const b=$('bSync'),bd=$('syBody');if(!b||!bd)return;b.disabled=true;b.textContent='Sincronizando…';
+  const TODAS=[['midia','Mídia Sonora → agenda Google'],['agenda','Agenda Google ↔ app'],['contatos','Contatos']];
+  const E=retomar?TODAS.filter(([k])=>retomar.includes(k)):TODAS;let ok=0;
+  const salva=r=>{try{r.length?localStorage.setItem(SYK,JSON.stringify({f:r,t:Date.now()})):localStorage.removeItem(SYK)}catch(e){}};
+  bd.innerHTML=(retomar?'<div class="sub" style="margin-top:6px">Continuando a sincronização que tinha parado no meio…</div>':'')+E.map(([k,t])=>`<div id="sy_${k}" style="margin-top:6px">⏳ ${t}</div>`).join('');
+  salva(E.map(x=>x[0]));
+  for(let i=0;i<E.length;i++){const [k,t]=E[i];const el=$('sy_'+k);el.innerHTML=`<span class="spin"></span> ${t}…`;
+    try{const r=await fetch(SYNC_URL,{method:'POST',body:JSON.stringify({codigo:COD,etapa:k}),keepalive:false});const j=await r.json();if(!j.ok)throw new Error(j.erro||'falhou');
       el.innerHTML=`✅ <b>${t}</b><div class="sub" style="white-space:pre-wrap">${esc(String(j.msg||'').slice(0,600))}</div>`;ok++}
-    catch(e){el.innerHTML=`⚠️ <b>${t}</b>: ${esc(e.message||String(e))}`}}
+    catch(e){el.innerHTML=`⚠️ <b>${t}</b>: ${esc(e.message||String(e))}`}
+    salva(E.slice(i+1).map(x=>x[0]))}
   CONT=null;await carregar();try{await carregarContatos()}catch(e){}
   bd.insertAdjacentHTML('beforeend',`<div style="margin-top:8px"><b>${ok===E.length?'Tudo sincronizado':'Sincronizado com avisos'}</b> · ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div>`);
   b.disabled=false;b.textContent='🔄 Sincronizar tudo'}
+function retomarSync(){try{const p=JSON.parse(localStorage.getItem(SYK)||'null');if(!p||!p.f||!p.f.length)return;if(Date.now()-p.t>2*3600e3){localStorage.removeItem(SYK);return}
+  const tenta=n=>{if(EU&&EU.papel==='admin'&&$('bSync')){const c=$('bSync').closest('.card');if(c)c.scrollIntoView({block:'center'});sincronizarTudo(p.f)}else if(n<20)setTimeout(()=>tenta(n+1),1500)};tenta(0)}catch(e){}}
+setTimeout(retomarSync,2500);
 async function saude(){try{const j=await api('erros');const dt=x=>new Date(x).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});const b=j.backups||[],e=j.erros||[];$('sdBody').innerHTML=`<div style="margin-top:6px">💾 <b>${b.length}</b> backup(s) guardado(s)${b[0]?' · último: '+dt(b[0].quando):''}</div><div style="margin-top:6px">${e.length?'⚠️ <b>'+e.length+'</b> erro(s) recente(s):':'✅ Nenhum erro registrado.'}</div>`+e.slice(0,8).map(x=>`<div style="padding:6px 0;border-top:1px solid rgba(255,255,255,.07);font-size:12px">${dt(x.quando)} · ${esc(x.funcao||'')}/${esc(x.acao||'')}${x.usuario?' · '+esc(x.usuario):''}<br><span style="color:#ff9f43">${esc((x.msg||'').slice(0,200))}</span></div>`).join('')}catch(err){$('sdBody').textContent='Erro: '+err.message}}
 async function sdBackup(b){b.disabled=true;b.textContent='Fazendo backup…';try{await api('backup_agora');b.textContent='✅ Backup feito';saude()}catch(e){b.textContent='Erro: '+e.message}setTimeout(()=>{b.disabled=false;b.textContent='💾 Fazer backup agora'},4000)}
 async function pfExcluir(ch){const p=pfDe(ch);if(!confirm('Excluir o perfil "'+p.nome+'"?'))return;try{await api('perfil_excluir',{chave:ch});await equipe()}catch(e){$('pMsg').textContent=e.message}}
