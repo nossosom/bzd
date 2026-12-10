@@ -192,3 +192,28 @@ html body .st.RÁDIO\/TV,html body .chip.RÁDIO\/TV,html body .card.sh.bz .chip.
 #t-show .chip{min-height:30px;display:inline-flex;align-items:center}
 /* Status no topo do show legível (estava 10,5px) */
 #t-show .chip,#t-show .st{font-size:14px!important}
+
+/* Transições de tela (View Transitions) — design-artur, dez/2026 */
+@view-transition{navigation:auto}
+header{view-transition-name:bz-hdr}
+nav{view-transition-name:bz-nav}
+@media (prefers-reduced-motion:no-preference){
+  ::view-transition-old(root){animation:bzFadeOut .16s cubic-bezier(.4,0,1,1) both}
+  ::view-transition-new(root){animation:bzFadeIn .24s cubic-bezier(.23,1,.32,1) both}
+  :root[data-vt=fwd]::view-transition-old(root){animation:bzOutL .2s cubic-bezier(.4,0,1,1) both}
+  :root[data-vt=fwd]::view-transition-new(root){animation:bzInR .3s cubic-bezier(.23,1,.32,1) both}
+  :root[data-vt=back]::view-transition-old(root){animation:bzOutR .18s cubic-bezier(.4,0,1,1) both}
+  :root[data-vt=back]::view-transition-new(root){animation:bzInL .28s cubic-bezier(.23,1,.32,1) both}
+  ::view-transition-group(bz-fita),::view-transition-group(bz-tt){animation-duration:.34s;animation-timing-function:cubic-bezier(.23,1,.32,1)}
+  ::view-transition-old(bz-tt),::view-transition-new(bz-tt){height:100%;object-fit:none;object-position:left top}
+  @keyframes bzFadeOut{to{opacity:0}}
+  @keyframes bzFadeIn{from{opacity:0;transform:translateY(8px)}}
+  @keyframes bzOutL{to{opacity:0;transform:translateX(-24px)}}
+  @keyframes bzInR{from{opacity:0;transform:translateX(32px)}}
+  @keyframes bzOutR{to{opacity:0;transform:translateX(24px)}}
+  @keyframes bzInL{from{opacity:0;transform:translateX(-32px)}}
+  /* Resposta ao toque: leve "afundar" */
+  .card.sh,.btn,.mini,nav button{transition:transform .12s cubic-bezier(.23,1,.32,1)}
+  .card.sh:active,.btn:active,.mini:active,nav button:active{transform:scale(.97)}
+}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}

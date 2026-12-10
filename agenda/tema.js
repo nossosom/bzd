@@ -74,3 +74,45 @@
   var ag=0;new MutationObserver(function(){if(ag)return;ag=1;requestAnimationFrame(function(){ag=0;tudo();});}).observe(document.documentElement,{childList:true,subtree:true});
   if(document.readyState!=='loading')tudo();else document.addEventListener('DOMContentLoaded',tudo);
 })();
+
+/* Transições de tela: abas deslizam, o show abre "puxando" a fita gaffer e o nome da lista para o topo */
+(function(){
+  if(!document.startViewTransition)return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var cur=null,noCb=false,named=[],ultimo=null;
+  function nomear(el,n){if(el){el.style.viewTransitionName=n;named.push(el);}}
+  function limpar(){named.forEach(function(e){e.style.viewTransitionName='';});named=[];}
+  function quadro(){return new Promise(function(r){var f=0;var ok=function(){if(!f){f=1;r();}};requestAnimationFrame(function(){requestAnimationFrame(ok);});setTimeout(ok,80);});}
+  function cartao(id){return document.getElementById('c-'+id);}
+  function vt(tipo,antes,fn,depois){
+    if(noCb){fn();return;}
+    if(cur){var p=cur;try{p.skipTransition();}catch(e){}p.updateCallbackDone.then(fn,fn);return;}
+    document.documentElement.dataset.vt=tipo;
+    try{antes&&antes();}catch(e){}
+    var t;
+    try{t=document.startViewTransition(async function(){limpar();noCb=true;try{fn();}finally{noCb=false;}await quadro();try{depois&&depois();}catch(e){}});}
+    catch(e){limpar();fn();return;}
+    cur=t;
+    t.finished.catch(function(){}).then(function(){if(cur===t)cur=null;limpar();delete document.documentElement.dataset.vt;});
+  }
+  if(typeof window.abrirShow==='function'){
+    var abrir0=window.abrirShow;
+    window.abrirShow=function(id){var a=arguments,s=this;ultimo=id;
+      vt('fwd',function(){var c=cartao(id);if(c){nomear(c.querySelector('.fita'),'bz-fita');nomear(c.querySelector('.nm'),'bz-tt');}},
+        function(){abrir0.apply(s,a);},
+        function(){nomear(document.querySelector('.shTop .fita'),'bz-fita');nomear(document.querySelector('.shTop h2'),'bz-tt');});
+    };
+  }
+  if(typeof window.aba==='function'){
+    var aba0=window.aba;
+    window.aba=function(t){var a=arguments,s=this;
+      var atual=(typeof ABA0!=='undefined')?ABA0:null;
+      if(atual===t&&!cur){aba0.apply(s,a);return;}
+      var volta=atual==='show'&&t==='agenda';
+      vt(t==='show'?'fwd':(volta?'back':'tab'),
+        function(){if(volta){nomear(document.querySelector('.shTop .fita'),'bz-fita');nomear(document.querySelector('.shTop h2'),'bz-tt');}},
+        function(){aba0.apply(s,a);},
+        function(){if(volta&&ultimo){var c=cartao(ultimo);if(c){nomear(c.querySelector('.fita'),'bz-fita');nomear(c.querySelector('.nm'),'bz-tt');}}});
+    };
+  }
+})();
