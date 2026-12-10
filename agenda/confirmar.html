@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141311">
+<meta name="robots" content="noindex">
+<title>Benzadeus · Confirmação técnica do show</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--asf:#141311;--case:#1d1b18;--reb:#38332b;--giz:#f3eee3;--poe:#a59d8e;--gaf:#fdbe00;--verde:#63d297;--lar:#ff9f43}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(120% 60% at 80% -10%,rgba(253,190,0,.10),transparent 60%),var(--asf);color:var(--giz);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.w{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+.marca{font:800 30px/1 "Barlow Condensed",sans-serif;color:var(--gaf);letter-spacing:.02em}
+.sub{color:var(--poe);font-size:14px;margin:4px 0 0}
+.show{display:flex;gap:14px;align-items:center;margin:18px 0 6px;padding:14px;border:1px solid var(--reb);border-radius:16px;background:var(--case)}
+.fita{flex-shrink:0;width:58px;text-align:center;background:var(--gaf);color:var(--asf);border-radius:5px;padding:6px 0 4px;transform:rotate(-2deg);box-shadow:0 6px 18px -6px rgba(253,190,0,.45)}
+.fita b{display:block;font:800 28px/1 "Barlow Condensed",sans-serif}.fita i{display:block;font:700 12px Inter,sans-serif;font-style:normal}
+.show h1{margin:0;font:800 24px/1.1 "Barlow Condensed",sans-serif;text-wrap:balance}
+.show p{margin:2px 0 0;color:var(--poe);font-size:14px}
+.intro{color:var(--poe);font-size:14px;margin:12px 2px 4px}
+fieldset{border:1px solid var(--reb);border-radius:16px;background:var(--case);margin:14px 0 0;padding:6px 14px 14px}
+legend{font:800 18px "Barlow Condensed",sans-serif;color:var(--gaf);letter-spacing:.03em;padding:0 6px}
+label{display:block;margin-top:12px;font-weight:600;font-size:14px}
+label small{display:block;font-weight:400;color:var(--poe);font-size:13px}
+input,textarea{width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1px solid var(--reb);background:var(--asf);color:var(--giz);font:inherit;font-size:16px;caret-color:var(--gaf)}
+input:focus,textarea:focus{outline:2px solid var(--gaf);outline-offset:1px;border-color:transparent}
+textarea{min-height:90px;resize:vertical}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duas label,.tres label{margin-top:12px}
+.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.it{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
+.it>span{font-weight:600;font-size:14px;flex:1;min-width:140px}
+.sn{display:inline-flex;border:1px solid var(--reb);border-radius:999px;overflow:hidden;flex-shrink:0}
+.sn button{font:600 14px Inter,sans-serif;background:transparent;color:var(--poe);border:0;min-width:64px;min-height:40px;padding:0 14px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color .2s,color .2s}
+.sn button[aria-pressed=true][data-v=sim]{background:var(--verde);color:var(--asf)}
+.sn button[aria-pressed=true][data-v=nao]{background:#3a2f2a;color:var(--giz)}
+.det{width:100%;display:none}.det.on{display:block}
+.det input{margin-top:6px}
+.barra{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(20,19,17,.78);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border-top:1px solid var(--reb)}
+.barra .in{max-width:560px;margin:0 auto}
+.btn{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--gaf);color:var(--asf);font:700 17px Inter,sans-serif;cursor:pointer;touch-action:manipulation;position:relative;overflow:hidden}
+.btn[disabled]{opacity:.6}
+.msg{margin:12px 2px 0;font-size:14px;color:var(--lar);min-height:1em}
+.ok{text-align:center;padding:60px 10px}
+.ok svg{width:86px;height:86px}
+.ok circle{fill:none;stroke:var(--verde);stroke-width:5;stroke-dasharray:260;stroke-dashoffset:260}
+.ok path{fill:none;stroke:var(--verde);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}
+.ok h2{font:800 30px "Barlow Condensed",sans-serif;margin:16px 0 4px}
+.ok p{color:var(--poe);margin:0}
+.carr{height:90px;border-radius:16px;margin-top:18px;background:var(--case)}
+::selection{background:var(--gaf);color:var(--asf)}
+@media (prefers-reduced-motion:no-preference){
+  fieldset,.show{animation:sobe .5s cubic-bezier(.23,1,.32,1) both}
+  fieldset:nth-of-type(2){animation-delay:.06s}fieldset:nth-of-type(3){animation-delay:.12s}fieldset:nth-of-type(4){animation-delay:.18s}
+  @keyframes sobe{from{opacity:0;transform:translateY(14px)}}
+  .det.on{animation:sobe .3s cubic-bezier(.23,1,.32,1) both}
+  .ok circle{animation:traca .6s cubic-bezier(.23,1,.32,1) forwards}
+  .ok path{animation:traca .4s cubic-bezier(.23,1,.32,1) .45s forwards}
+  @keyframes traca{to{stroke-dashoffset:0}}
+  .carr{animation:pul 1.2s ease-in-out infinite}@keyframes pul{50%{opacity:.5}}
+  .btn:active{transform:scale(.98)}
+}
+@media (prefers-reduced-motion:reduce){.ok circle,.ok path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<main class="w" id="app">
+  <div class="marca">BENZADEUS</div>
+  <p class="sub">Confirmação técnica do show</p>
+  <div class="carr" id="carr"></div>
+</main>
+<script>
+(function(){
+  var API='https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd';
+  var q=new URLSearchParams(location.search),SID=q.get('s')||'',TK=q.get('t')||'';
+  var app=document.getElementById('app');
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function api(acao,d){return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({acao:acao,show_id:SID,t:TK},d||{}))}).then(function(r){return r.json();}).then(function(j){if(j.erro)throw new Error(j.erro);return j;});}
+  function erro(m){app.innerHTML='<div class="marca">BENZADEUS</div><p class="sub">Confirmação técnica do show</p><div class="ok"><h2>Não deu para abrir</h2><p>'+esc(m)+'</p></div>';}
+  if(!SID||!TK){erro('Link incompleto. Peça um novo link para a produção.');return;}
+  var ITENS=[['multicabo','Multicabo splitado','multicabo_vias','Quantas vias?'],['monitores','Monitores de palco','monitores_qtd','Quantos e quais?'],['sidefill','Side fill'],['corpo','Corpo de bateria'],['pratos','Pratos'],['ferragens','Ferragens de bateria'],['praticaveis','Praticáveis','praticaveis_qtd','Quantos e de que tamanho?'],['luz','Iluminação','luz_desc','O que tem? (moving, par LED, ribalta…)'],['gerador','Gerador'],['camarim','Camarim']];
+  function campo(id,rot,ph,tipo,ajuda){return '<label for="'+id+'">'+rot+(ajuda?'<small>'+ajuda+'</small>':'')+'</label><input id="'+id+'" name="'+id+'" '+(tipo?'inputmode="'+tipo+'"':'')+' placeholder="'+esc(ph||'')+'" autocomplete="off">';}
+  function monta(s){
+    var d=new Date(s.data+'T12:00:00'),DS=['dom','seg','ter','qua','qui','sex','sáb'],MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    app.innerHTML='<div class="marca">BENZADEUS</div><p class="sub">Confirmação técnica do show</p>'+
+      '<div class="show"><span class="fita"><b>'+String(d.getDate()).padStart(2,'0')+'</b><i>'+DS[d.getDay()]+'</i></span><div><h1>'+esc(s.titulo)+'</h1><p>'+d.getDate()+' de '+MES[d.getMonth()]+' de '+d.getFullYear()+'</p></div></div>'+
+      '<p class="intro">Leva uns 3 minutos. Preencha o que souber; o que não souber, deixe em branco.</p>'+
+      '<form id="f" novalidate>'+
+      '<fieldset><legend>Horários</legend><div class="tres">'+campo('passagem','Passagem de som','16h')+campo('inicio','Início do show','21h')+campo('fim','Fim do show','23h')+'</div></fieldset>'+
+      '<fieldset><legend>Local</legend>'+campo('endereco','Endereço completo','Rua, número, bairro, cidade')+campo('hotel','Hotel (se tiver)','Nome e endereço')+'<div class="duas">'+campo('ct_nome','Técnico da casa','Nome')+campo('ct_tel','Telefone do técnico','(61) 9…','tel')+'</div></fieldset>'+
+      '<fieldset><legend>O que a casa tem</legend>'+campo('palco','Tamanho do palco','Ex.: 8 x 6 m, altura 1,2 m')+campo('pa','PA (sistema de som)','Marca e modelo')+campo('mesa','Mesa de som','Ex.: Yamaha CL5, Behringer X32')+
+        ITENS.map(function(it){return '<div class="it" data-k="'+it[0]+'"><span>'+it[1]+'</span><span class="sn" role="group" aria-label="'+esc(it[1])+'"><button type="button" data-v="sim" aria-pressed="false">Sim</button><button type="button" data-v="nao" aria-pressed="false">Não</button></span>'+(it[2]?'<div class="det" data-for="'+it[0]+'"><input name="'+it[2]+'" placeholder="'+esc(it[3])+'" aria-label="'+esc(it[3])+'"></div>':'')+'</div>';}).join('')+
+        campo('mesa_luz','Mesa de luz','Marca e modelo')+'</fieldset>'+
+      '<fieldset><legend>Quem está preenchendo</legend><div class="duas">'+campo('nome','Seu nome','Nome')+campo('tel','Seu telefone','(61) 9…','tel')+'</div><label for="obs">Observações</label><textarea id="obs" name="obs" placeholder="Algo que a gente precisa saber?"></textarea></fieldset>'+
+      '<p class="msg" id="msg" role="status"></p></form>'+
+      '<div class="barra"><div class="in"><button class="btn" id="env" type="button">Enviar para a produção</button></div></div>';
+    var f=document.getElementById('f');
+    if(s.inicio)f.inicio.value=s.inicio;if(s.fim)f.fim.value=s.fim;if(s.local)f.endereco.value=s.local;if(s.hotel)f.hotel.value=s.hotel;
+    var SN={};
+    f.querySelectorAll('.it').forEach(function(row){var k=row.dataset.k;row.querySelectorAll('.sn button').forEach(function(b){b.addEventListener('click',function(){var v=SN[k]===b.dataset.v?'':b.dataset.v;SN[k]=v;row.querySelectorAll('.sn button').forEach(function(o){o.setAttribute('aria-pressed',String(o.dataset.v===v));});var det=row.querySelector('.det');if(det)det.classList.toggle('on',v==='sim');try{navigator.vibrate&&navigator.vibrate(6);}catch(e){}});});});
+    document.getElementById('env').addEventListener('click',function(){
+      var b=this,msg=document.getElementById('msg');var r={};
+      [].forEach.call(f.elements,function(el){if(el.name)r[el.name]=el.value;});
+      Object.keys(SN).forEach(function(k){if(SN[k])r[k]=SN[k];});
+      var algum=Object.keys(r).some(function(k){return String(r[k]).trim();});
+      if(!algum){msg.textContent='Preencha pelo menos um campo.';return;}
+      b.disabled=true;b.textContent='Enviando…';msg.textContent='';
+      api('form_enviar',{resp:r}).then(function(){
+        scrollTo(0,0);
+        app.innerHTML='<div class="marca">BENZADEUS</div><div class="ok"><svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="40"/><path d="M27 46l12 12 24-26"/></svg><h2>Recebido, obrigado!</h2><p>A produção do Benzadeus já recebeu as informações. Se algo mudar, é só abrir este link de novo e enviar outra vez.</p></div>';
+      }).catch(function(e){b.disabled=false;b.textContent='Enviar para a produção';msg.textContent=e.message||'Não consegui enviar. Tente de novo.';});
+    });
+  }
+  api('form_ver').then(function(j){monta(j.show);}).catch(function(e){erro(e.message);});
+})();
+</script>
+</body>
+</html>

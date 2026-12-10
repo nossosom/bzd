@@ -64,23 +64,56 @@
         if(!String(s.local||'').trim())f.push('endereço');
         if(/^(CONFIRMADO|ON)$/.test(st)&&!temEq(s.info))f.push('equipamentos');
         if(!st)f.push('status');
-        if(f.length)itens.push({s:s,f:f});
+        if(f.length||s.form_novo)itens.push({s:s,f:f});
       });
       if(!itens.length)return;
       itens.sort(function(a,b){return a.s.data.localeCompare(b.s.data);});
       var tot=itens.reduce(function(n,x){return n+x.f.length;},0);
       var box=document.createElement('section');box.id='bzPainel';box.className='bz-painel';
-      var lin=function(x){var d=new Date(x.s.data+'T12:00:00');return '<a class="bz-pl" href="agenda.html?show='+encodeURIComponent(x.s.id)+'"><span class="bz-pl-dt"><b>'+String(d.getDate()).padStart(2,'0')+'</b><i>'+['dom','seg','ter','qua','qui','sex','sáb'][d.getDay()]+'</i></span><span class="bz-pl-tx"><b>'+esc(x.s.titulo||'Show')+'</b><span>'+x.f.map(function(k){return '<em>sem '+k+'</em>';}).join('')+'</span></span><span class="bz-av-ar" aria-hidden="true">›</span></a>';};
+      var lin=function(x){var d=new Date(x.s.data+'T12:00:00');return '<div class="bz-plw"><a class="bz-pl" href="agenda.html?show='+encodeURIComponent(x.s.id)+'"><span class="bz-pl-dt"><b>'+String(d.getDate()).padStart(2,'0')+'</b><i>'+['dom','seg','ter','qua','qui','sex','sáb'][d.getDay()]+'</i></span><span class="bz-pl-tx"><b>'+esc(x.s.titulo||'Show')+'</b><span>'+x.f.map(function(k){return '<em>sem '+k+'</em>';}).join('')+(x.s.form_novo?'<em class="ok">respondeu ✓</em>':'')+'</span></span></a><button type="button" class="bz-pedir" data-id="'+esc(x.s.id)+'" aria-label="Pedir confirmação ao contratante">Pedir</button></div>';};
       box.innerHTML='<div class="bz-pn-h"><b>O que falta alimentar</b><span>'+tot+(tot===1?' pendência':' pendências')+' em '+itens.length+(itens.length===1?' show':' shows')+' · próximos 60 dias</span></div>'+
         itens.slice(0,3).map(lin).join('')+
         (itens.length>3?'<details class="bz-pn-mais"><summary>Ver mais '+(itens.length-3)+'</summary>'+itens.slice(3).map(lin).join('')+'</details>':'');
-      inserir(box);
+      inserir(box);var MAP={};(j.shows||[]).forEach(function(x){MAP[x.id]=x;});box.querySelectorAll('.bz-pedir').forEach(function(b){b.addEventListener('click',function(){var sh=MAP[b.dataset.id];if(sh)pedir(sh,b);});});
     }).catch(function(){});
+  }
+
+  /* 4. Confirmação do contratante: link com formulário (horários, endereço, contato técnico e o que a casa tem) */
+  var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  function pedir(sh,btn){
+    var t0=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Gerando link…';}
+    return api('bzd','form_link',{id:sh.id}).then(function(j){
+      var url=location.origin+location.pathname.replace(/[^\/]*$/,'')+'confirmar.html?s='+encodeURIComponent(sh.id)+'&t='+encodeURIComponent(j.t);
+      var d=new Date(sh.data+'T12:00:00');
+      var msg='Olá! Tudo bem? Para fecharmos a parte técnica do show do Benzadeus em '+d.getDate()+' de '+MESES[d.getMonth()]+' ('+(sh.titulo||'show')+'), pode preencher este formulário? Leva uns 3 minutos: horários, endereço, contato do técnico da casa e o que a casa tem de som, luz e palco.\n'+url;
+      if(navigator.share)return navigator.share({text:msg}).catch(function(){});
+      window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+    }).catch(function(e){alert(e.message||'Não consegui gerar o link.');}).finally(function(){if(btn){btn.disabled=false;btn.textContent=t0;}});
+  }
+  function quando(iso){var d=new Date(iso);return isNaN(d)?'':String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' às '+String(d.getHours()).padStart(2,'0')+'h'+String(d.getMinutes()).padStart(2,'0');}
+  function cartaoShow(){
+    var tela=document.getElementById('t-show');if(!tela||tela.classList.contains('hide'))return;
+    var ed=tela.querySelector('[onclick^="editar(\'"]');if(!ed)return;
+    var id=(ed.getAttribute('onclick').match(/editar\('([^']+)'/)||[])[1];if(!id)return;
+    var velho=tela.querySelector('.bz-conf');if(velho&&velho.dataset.id===id)return;if(velho)velho.remove();
+    var lista=(typeof SHOWS!=='undefined'&&SHOWS)||[];var sh=lista.find(function(x){return x.id===id;});if(!sh)return;
+    var box=document.createElement('div');box.className='card bz-conf';box.dataset.id=id;
+    var novo=sh.form_novo?'<div class="bz-conf-novo"><span>📋 O contratante respondeu em '+esc(quando(sh.form_novo))+'. As respostas estão no mural deste show.</span><button type="button" class="btn" data-a="aplicar">Aplicar no show</button></div>':'';
+    box.innerHTML='<div class="bz-conf-h"><b>Confirmação do contratante</b><span>Ele preenche horários, endereço, técnico da casa e o que a casa tem (palco, mesa, multicabo, bateria, luz).</span></div>'+novo+'<button type="button" class="btn sec" data-a="pedir">🔗 Enviar link para o contratante</button>';
+    box.querySelector('[data-a=pedir]').addEventListener('click',function(){pedir(sh,this);});
+    var ap=box.querySelector('[data-a=aplicar]');if(ap)ap.addEventListener('click',function(){if(typeof muReler==='function')muReler(id,this);});
+    var acts=tela.querySelector('.acts');var ref=acts||tela.querySelector('.shTop');
+    if(ref&&ref.parentNode)ref.parentNode.insertBefore(box,ref.nextSibling);else tela.insertBefore(box,tela.firstChild);
+  }
+  function vigiarShow(){
+    var tela=document.getElementById('t-show');if(!tela)return;var ag=0;
+    new MutationObserver(function(){if(ag)return;ag=1;requestAnimationFrame(function(){ag=0;try{cartaoShow();}catch(e){}});}).observe(tela,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
   }
 
   function iniciar(){
     if(pode('acoes',1))avisos();
     if(HOME&&ADM)painel();
+    if(AGENDA&&pode('agenda',2))vigiarShow();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
 })();

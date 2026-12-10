@@ -76,6 +76,47 @@ function telKey(t: any) {
   return d.length >= 10 ? d.slice(0, 2) + d.slice(-8) : "";
 }
 function nomeKey(t: any) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim(); }
+const _ENC = new TextEncoder();
+let _HK: CryptoKey | null = null;
+async function assinar(id: string) {
+  if (!_HK) _HK = await crypto.subtle.importKey("raw", _ENC.encode("bzd-form:" + (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "")), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", _HK, _ENC.encode(String(id))));
+  return btoa(String.fromCharCode(...sig.slice(0, 18))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+const FORM_AUTOR = "Formulário do contratante";
+function textoForm(r: any) {
+  const S = (k: string, n = 300) => String((r || {})[k] ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+  const SN = (k: string) => { const v = S(k).toLowerCase(); return v === "sim" ? "sim" : v === "nao" ? "nao" : ""; };
+  const L: string[] = [];
+  const quem = [S("nome", 80), S("tel", 30)].filter(Boolean).join(" · ");
+  L.push("📋 " + FORM_AUTOR + (quem ? " · preenchido por " + quem : ""));
+  const ini = S("inicio", 10), fim = S("fim", 10);
+  if (ini && fim) L.push(`Show das ${ini} às ${fim}`); else if (ini) L.push(`Show às ${ini}`); else if (fim) L.push(`Término do show às ${fim}`);
+  if (S("passagem", 10)) L.push("Passagem de som: " + S("passagem", 10));
+  if (S("endereco")) L.push("Endereço: " + S("endereco"));
+  if (S("hotel")) L.push("Hotel: " + S("hotel"));
+  const ct = [S("ct_nome", 80), S("ct_tel", 30)].filter(Boolean).join(" · ");
+  if (ct) L.push("Contato técnico da casa: " + ct);
+  const C: string[] = [];
+  if (S("palco")) C.push("Palco: " + S("palco"));
+  if (S("pa")) C.push("PA: " + S("pa"));
+  if (S("mesa")) C.push("Mesa de som: " + S("mesa"));
+  const item = (k: string, nome: string, extra?: string) => { const v = SN(k); if (v === "sim") C.push(nome + (extra && S(extra) ? ": " + S(extra) : "") + " (sim)"); else if (v === "nao") C.push("sem " + nome.toLowerCase()); };
+  item("multicabo", "Multicabo splitado", "multicabo_vias");
+  item("monitores", "Monitores", "monitores_qtd");
+  item("sidefill", "Side fill");
+  item("corpo", "Corpo de bateria");
+  item("pratos", "Pratos");
+  item("ferragens", "Ferragens de bateria");
+  item("praticaveis", "Praticáveis", "praticaveis_qtd");
+  item("luz", "Luz", "luz_desc");
+  if (S("mesa_luz")) C.push("Mesa de luz: " + S("mesa_luz"));
+  item("gerador", "Gerador");
+  item("camarim", "Camarim");
+  if (C.length) { L.push("— O que a casa tem —"); L.push(...C); }
+  if (S("obs", 1500)) L.push("Observações: " + S("obs", 1500));
+  return L.join("\n");
+}
 let _ACAO = "", _USU = "";
 Deno.serve(async (req) => {
   const _REQ = Date.now();
@@ -89,6 +130,18 @@ Deno.serve(async (req) => {
     const desde = new Date(Date.now() - 15 * 60e3).toISOString();
     const { count: falhas } = await db.from("login_falhas").select("id", { count: "exact", head: true }).eq("ip", ip).gte("quando", desde);
     if ((falhas || 0) >= 10) return out({ erro: "Muitas tentativas com código errado. Espere 15 minutos." }, 429);
+    if (b.acao === "form_ver" || b.acao === "form_enviar") {
+      const id = String(b.show_id || ""), t = String(b.t || "");
+      if (!id || !t || t !== await assinar(id)) { await db.from("login_falhas").insert({ ip, funcao: "form" }); return out({ erro: "Link inválido. Peça um novo link para a produção." }, 403); }
+      const { data: s } = await db.from("shows").select("id,data,titulo,inicio,fim,local,hotel,status").eq("id", id).maybeSingle();
+      if (!s || s.status === "EXCLUIDO") return out({ erro: "Show não encontrado." }, 404);
+      if (b.acao === "form_ver") return out({ show: { data: s.data, titulo: s.titulo, inicio: s.inicio || "", fim: s.fim || "", local: s.local || "", hotel: s.hotel || "" } });
+      const texto = textoForm(b.resp);
+      if (texto.split("\n").length < 2) return out({ erro: "Preencha pelo menos um campo." }, 400);
+      const { error } = await db.from("mural").insert({ show_id: id, autor: FORM_AUTOR, texto, tipo: "texto" });
+      if (error) throw error;
+      return out({ ok: true });
+    }
     const { data: eu } = await db.from("equipe").select("*").eq("codigo", String(b.codigo || "")).eq("ativo", true).maybeSingle();
     if (!eu) { await db.from("login_falhas").insert({ ip, funcao: "bzd" }); return out({ erro: "Código inválido" }, 401); }
     _USU = eu.nome;
@@ -103,6 +156,12 @@ Deno.serve(async (req) => {
     }
 
     switch (b.acao) {
+      case "form_link": {
+        if (!admin && (P.agenda || 0) < 2) return out({ erro: "Seu perfil não tem acesso a isso" }, 403);
+        if (!b.id) return out({ erro: "Falta o show" }, 400);
+        return out({ t: await assinar(String(b.id)) });
+      }
+
       case "login":
         return out({ nome: eu.nome, papel: eu.papel, perfil: eu.perfil || "", perm: P });
 
@@ -116,6 +175,13 @@ Deno.serve(async (req) => {
           const { data: cs } = await db.from("contatos").select("id,nome,telefone,funcao,empresa").in("id", ids);
           const M: any = Object.fromEntries((cs || []).map((c: any) => [String(c.id), c]));
           for (const x of lista as any[]) { const d: any = {}; for (const [k, v] of Object.entries(x.contatos_evento || {})) if (M[String(v)]) d[k] = M[String(v)]; x.contatos_evento_det = d; }
+        }
+        const fut = (lista as any[]).filter((x: any) => x.data >= hojeBR(-7)).map((x: any) => x.id);
+        if (fut.length) {
+          const { data: fm } = await db.from("mural").select("show_id,criado_em").eq("autor", FORM_AUTOR).in("show_id", fut);
+          const ult: any = {};
+          for (const f of (fm || []) as any[]) if (!ult[f.show_id] || f.criado_em > ult[f.show_id]) ult[f.show_id] = f.criado_em;
+          for (const x of lista as any[]) if (ult[x.id] && (!x.atualizado_em || ult[x.id] > x.atualizado_em)) x.form_novo = ult[x.id];
         }
         return out({ shows: lista });
       }

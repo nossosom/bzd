@@ -77,7 +77,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .cevo{padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}
 .cevAdd{margin-top:8px}.cevAdd summary{cursor:pointer;color:#fdbe00;font-weight:700;padding:8px 2px;list-style:none}.cevRoles{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 </style>
-<link rel="stylesheet" href="tema.css?v=12">
+<link rel="stylesheet" href="tema.css?v=13">
 <script src="telas.js?v=3"></script>
 </head>
 <body>
@@ -184,8 +184,7 @@ function limpaTitulo(t0){const o=String(t0||'');let t=o;t=t.replace(new RegExp('
 function normTit(s){const h=horasDoTitulo(s.titulo);if(!h)return false;if(!s.inicio){s.inicio=h.ini;if(!s.fim)s.fim=h.fim}s.titulo=limpaTitulo(s.titulo);return true}
 function ordKey(s){const m=String(s.inicio||'').match(/(\d{1,2})[:hH](\d{2})?/);return (s.data||'')+' '+(m?String(+m[1]<6?+m[1]+24:+m[1]).padStart(2,'0')+':'+(m[2]||'00'):'99:99')+' '+(s.titulo||'')}
 function render(){SHOWS.forEach(normTit);SHOWS.sort((a,b)=>ordKey(a).localeCompare(ordKey(b)));const hoje=new Date(Date.now()-3*36e5).toISOString().slice(0,10);let h='',m='',hp='',mp='';const PAS=SHOWS.filter(s=>s.data<hoje);
-  const NSHOW=s=>!/^(ENSAIO|GRAVA[ÇC][ÃA]O|MEDIA DAY|R[ÁA]DIO\/TV|LAN[ÇC]AMENTOS|LEMBRETES)$/i.test(s.status||'');
-  const QTD=l=>{const n=l.filter(NSHOW).length,o=l.length-n;return (n===1?'1 show':n+' shows')+(o?' · '+o+(o===1?' outro':' outros'):'')};
+  const QTD=l=>{const n=l.filter(s=>String(s.status||'').toUpperCase()==='CONFIRMADO').length;return n===1?'1 show confirmado':n+' shows confirmados'};
   const mesDe=s=>{const d=new Date(s.data+'T12:00:00');return MES[d.getMonth()]+' '+d.getFullYear()};const mesAtual=mesDe({data:hoje});
   const GP=[];for(const s of PAS){const mm=mesDe(s);if(!GP.length||GP[GP.length-1].mm!==mm)GP.push({mm,l:[]});GP[GP.length-1].l.push(s)}
   for(const g of GP){const atual=g.mm===mesAtual;hp+=`<details class="mesP${atual?' atual':''}"><summary class="mes"><span>${atual?g.mm+' · já passaram':g.mm}</span><span class="mq">${QTD(g.l)}</span></summary>`;
@@ -610,7 +609,7 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=8"></script><script src="avisos.js?v=2"></script>
+<script src="tema.js?v=8"></script><script src="avisos.js?v=3"></script>
 <script src="extras.js?v=1"></script>
 <script src="mural-eq.js?v=7"></script>
 </body>
