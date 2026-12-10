@@ -165,6 +165,17 @@
     if(!segs)monta(box);
     box.hidden=false;
     var ms=a.t-new Date();
+    if(!a.temHora){
+      /* sem horário de início: nunca "acontecendo agora" (dia todo na agenda Google = horário faltando) */
+      var hj=new Date();hj.setHours(0,0,0,0);var dd=Math.round((a.t-hj)/864e5);
+      box.classList.remove('agora');
+      var lb0=box.querySelector('.cdl'),bb0=lb0.querySelector('b');
+      var t1=dd<=0?'':'Faltam',t2=dd<=0?'Show hoje · horário a definir':'horário a definir';
+      if(lb0.firstChild.nodeValue!==t1)lb0.firstChild.nodeValue=t1;if(bb0.firstChild.nodeValue!==t2)bb0.firstChild.nodeValue=t2;
+      segs.forEach(function(b,i){b.parentNode.hidden=!(i===0&&dd>0);});
+      if(dd>0){var tx0=String(dd);if(segs[0].firstChild.nodeValue!==tx0){segs[0].firstChild.nodeValue=tx0;segs[0].classList.remove('tk');void segs[0].offsetWidth;segs[0].classList.add('tk');}var u0=segs[0].nextSibling;var ut0=dd===1?'dia':'dias';if(u0.firstChild.nodeValue!==ut0)u0.firstChild.nodeValue=ut0;}
+      return;
+    }
     if(ms<=0){
       var ag=ms>-5*36e5;box.classList.toggle('agora',ag);
       var lb=box.querySelector('.cdl');if(lb.firstChild.nodeValue!=='')lb.firstChild.nodeValue='';

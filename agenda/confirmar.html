@@ -30,8 +30,12 @@ input,textarea{width:100%;margin-top:6px;padding:12px;border-radius:10px;border:
 input:focus,textarea:focus{outline:2px solid var(--gaf);outline-offset:1px;border-color:transparent}
 textarea{min-height:90px;resize:vertical}
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.duas label,.tres label{margin-top:12px}
-.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fld{min-width:0;display:flex;flex-direction:column}
+.fld input{margin-top:auto}
+.duas .fld label,.tres .fld label{margin-top:12px}
+.tres input{text-align:center;font-weight:600}
+@media (max-width:360px){.duas{grid-template-columns:1fr}}
 .it{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
 .it>span{font-weight:600;font-size:14px;flex:1;min-width:140px}
 .sn{display:inline-flex;border:1px solid var(--reb);border-radius:999px;overflow:hidden;flex-shrink:0}
@@ -65,6 +69,35 @@ textarea{min-height:90px;resize:vertical}
   .btn:active{transform:scale(.98)}
 }
 @media (prefers-reduced-motion:reduce){.ok circle,.ok path{stroke-dashoffset:0}}
+
+/* movimento v2 do formulário */
+.prog{position:fixed;top:0;left:0;right:0;height:4px;z-index:20;background:rgba(253,190,0,.12)}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gaf),#ffd84d);border-radius:0 4px 4px 0;box-shadow:0 0 12px rgba(253,190,0,.6);transition:width .5s cubic-bezier(.23,1,.32,1)}
+legend .cnt{font:600 12px Inter,sans-serif;color:var(--poe);margin-left:8px;letter-spacing:0;display:inline-block}
+legend .cnt.cheio{color:var(--verde)}
+.sn{position:relative;isolation:isolate}
+.sn::before{content:'';position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;z-index:-1;opacity:0;transform:translateX(0) scale(.6);transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s,background-color .25s}
+.sn[data-v=sim]::before{opacity:1;transform:translateX(0) scale(1);background:var(--verde)}
+.sn[data-v=nao]::before{opacity:1;transform:translateX(100%) scale(1);background:#4a3c33}
+.sn button[aria-pressed=true][data-v=sim],.sn button[aria-pressed=true][data-v=nao]{background:transparent}
+.sn button[aria-pressed=true][data-v=sim]{color:var(--asf)}
+input,textarea{transition:border-color .2s,box-shadow .25s,background-color .2s}
+input:focus,textarea:focus{box-shadow:0 0 0 4px rgba(253,190,0,.15);background:#1a1815}
+.fld.ok input{border-color:rgba(99,210,151,.55)}
+.confete{position:fixed;top:38%;left:50%;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:30}
+@media (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){fieldset{animation:sobe linear both;animation-timeline:view();animation-range:entry 0% entry 30%}}
+  .it{transition:background-color .3s}
+  .it.flash{animation:flash .6s ease-out}
+  @keyframes flash{0%{background:rgba(253,190,0,.10)}100%{background:transparent}}
+  legend .cnt.pop{animation:popc .4s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes popc{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+  .btn.vivo::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-120%);animation:brilho 2.8s ease-in-out 1s infinite}
+  @keyframes brilho{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+  .confete{animation:cai 1.4s cubic-bezier(.2,.7,.3,1) forwards}
+  @keyframes cai{0%{transform:translate(-50%,0) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--x)),var(--y)) rotate(var(--r));opacity:0}}
+  .ok h2,.ok p{animation:sobe .5s cubic-bezier(.23,1,.32,1) .6s both}
+}
 </style>
 </head>
 <body>
@@ -82,16 +115,16 @@ textarea{min-height:90px;resize:vertical}
   function api(acao,d){return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({acao:acao,show_id:SID,t:TK},d||{}))}).then(function(r){return r.json();}).then(function(j){if(j.erro)throw new Error(j.erro);return j;});}
   function erro(m){app.innerHTML='<div class="marca">BENZADEUS</div><p class="sub">Confirmação técnica do show</p><div class="ok"><h2>Não deu para abrir</h2><p>'+esc(m)+'</p></div>';}
   if(!SID||!TK){erro('Link incompleto. Peça um novo link para a produção.');return;}
-  var ITENS=[['multicabo','Multicabo splitado','multicabo_vias','Quantas vias?'],['monitores','Monitores de palco','monitores_qtd','Quantos e quais?'],['sidefill','Side fill'],['corpo','Corpo de bateria'],['pratos','Pratos'],['ferragens','Ferragens de bateria'],['praticaveis','Praticáveis','praticaveis_qtd','Quantos e de que tamanho?'],['luz','Iluminação','luz_desc','O que tem? (moving, par LED, ribalta…)'],['gerador','Gerador'],['camarim','Camarim']];
-  function campo(id,rot,ph,tipo,ajuda){return '<label for="'+id+'">'+rot+(ajuda?'<small>'+ajuda+'</small>':'')+'</label><input id="'+id+'" name="'+id+'" '+(tipo?'inputmode="'+tipo+'"':'')+' placeholder="'+esc(ph||'')+'" autocomplete="off">';}
+  var ITENS=[['multicabo','Multicabo splitado','multicabo_vias','Quantas vias?'],['monitores','Monitores de palco','monitores_qtd','Quantos e quais?'],['sidefill','Side fill'],['corpo','Corpo de bateria'],['ferragens','Ferragens de bateria'],['praticaveis','Praticáveis','praticaveis_qtd','Quantos e de que tamanho?'],['luz','Iluminação','luz_desc','O que tem? (moving, par LED, ribalta…)'],['gerador','Gerador'],['camarim','Camarim']];
+  function campo(id,rot,ph,tipo,ajuda){return '<div class="fld"><label for="'+id+'">'+rot+(ajuda?'<small>'+ajuda+'</small>':'')+'</label><input id="'+id+'" name="'+id+'" '+(tipo?'inputmode="'+tipo+'"':'')+' placeholder="'+esc(ph||'')+'" autocomplete="off"></div>';}
   function monta(s){
     var d=new Date(s.data+'T12:00:00'),DS=['dom','seg','ter','qua','qui','sex','sáb'],MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
     app.innerHTML='<div class="marca">BENZADEUS</div><p class="sub">Confirmação técnica do show</p>'+
       '<div class="show"><span class="fita"><b>'+String(d.getDate()).padStart(2,'0')+'</b><i>'+DS[d.getDay()]+'</i></span><div><h1>'+esc(s.titulo)+'</h1><p>'+d.getDate()+' de '+MES[d.getMonth()]+' de '+d.getFullYear()+'</p></div></div>'+
       '<p class="intro">Leva uns 3 minutos. Preencha o que souber; o que não souber, deixe em branco.</p>'+
-      '<form id="f" novalidate>'+
-      '<fieldset><legend>Horários</legend><div class="tres">'+campo('passagem','Passagem de som','16h')+campo('inicio','Início do show','21h')+campo('fim','Fim do show','23h')+'</div></fieldset>'+
-      '<fieldset><legend>Local</legend>'+campo('endereco','Endereço completo','Rua, número, bairro, cidade')+campo('hotel','Hotel (se tiver)','Nome e endereço')+'<div class="duas">'+campo('ct_nome','Técnico da casa','Nome')+campo('ct_tel','Telefone do técnico','(61) 9…','tel')+'</div></fieldset>'+
+      '<div class="prog" aria-hidden="true"><i id="pg"></i></div><form id="f" novalidate>'+
+      '<fieldset><legend>Horários</legend><div class="tres">'+campo('passagem','Passagem','16h')+campo('inicio','Início','21h')+campo('fim','Fim','23h')+'</div></fieldset>'+
+      '<fieldset><legend>Local</legend>'+campo('endereco','Endereço completo','Rua, número, bairro, cidade')+campo('hotel','Hotel (se tiver)','Nome e endereço')+'<div class="duas">'+campo('ct_nome','Técnico da casa','Nome')+campo('ct_tel','Telefone','(61) 9…','tel')+'</div></fieldset>'+
       '<fieldset><legend>O que a casa tem</legend>'+campo('palco','Tamanho do palco','Ex.: 8 x 6 m, altura 1,2 m')+campo('pa','PA (sistema de som)','Marca e modelo')+campo('mesa','Mesa de som','Ex.: Yamaha CL5, Behringer X32')+
         ITENS.map(function(it){return '<div class="it" data-k="'+it[0]+'"><span>'+it[1]+'</span><span class="sn" role="group" aria-label="'+esc(it[1])+'"><button type="button" data-v="sim" aria-pressed="false">Sim</button><button type="button" data-v="nao" aria-pressed="false">Não</button></span>'+(it[2]?'<div class="det" data-for="'+it[0]+'"><input name="'+it[2]+'" placeholder="'+esc(it[3])+'" aria-label="'+esc(it[3])+'"></div>':'')+'</div>';}).join('')+
         campo('mesa_luz','Mesa de luz','Marca e modelo')+'</fieldset>'+
@@ -101,7 +134,21 @@ textarea{min-height:90px;resize:vertical}
     var f=document.getElementById('f');
     if(s.inicio)f.inicio.value=s.inicio;if(s.fim)f.fim.value=s.fim;if(s.local)f.endereco.value=s.local;if(s.hotel)f.hotel.value=s.hotel;
     var SN={};
-    f.querySelectorAll('.it').forEach(function(row){var k=row.dataset.k;row.querySelectorAll('.sn button').forEach(function(b){b.addEventListener('click',function(){var v=SN[k]===b.dataset.v?'':b.dataset.v;SN[k]=v;row.querySelectorAll('.sn button').forEach(function(o){o.setAttribute('aria-pressed',String(o.dataset.v===v));});var det=row.querySelector('.det');if(det)det.classList.toggle('on',v==='sim');try{navigator.vibrate&&navigator.vibrate(6);}catch(e){}});});});
+    f.querySelectorAll('fieldset').forEach(function(fs){var lg=fs.querySelector('legend');var c=document.createElement('span');c.className='cnt';lg.appendChild(c);});
+    function vib(ms){try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
+    function conta(){
+      var tot=0,ch=0;
+      f.querySelectorAll('fieldset').forEach(function(fs){
+        var n=0,c=0;
+        fs.querySelectorAll('.fld input').forEach(function(i){n++;var v=!!i.value.trim();if(v)c++;i.closest('.fld').classList.toggle('ok',v);});
+        fs.querySelectorAll('.it').forEach(function(r){n++;if(SN[r.dataset.k])c++;});
+        var el=fs.querySelector('legend .cnt');var tx=c+'/'+n;if(el.textContent!==tx){el.textContent=tx;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}
+        el.classList.toggle('cheio',c===n&&n>0);tot+=n;ch+=c;});
+      document.getElementById('pg').style.width=(tot?Math.round(ch/tot*100):0)+'%';
+      var be=document.getElementById('env');if(be)be.classList.toggle('vivo',ch>0);
+    }
+    f.addEventListener('input',conta);
+    f.querySelectorAll('.it').forEach(function(row){var k=row.dataset.k;row.querySelectorAll('.sn button').forEach(function(b){b.addEventListener('click',function(){var v=SN[k]===b.dataset.v?'':b.dataset.v;SN[k]=v;row.querySelectorAll('.sn button').forEach(function(o){o.setAttribute('aria-pressed',String(o.dataset.v===v));});row.querySelector('.sn').dataset.v=v;row.classList.remove('flash');void row.offsetWidth;row.classList.add('flash');conta();var det=row.querySelector('.det');if(det)det.classList.toggle('on',v==='sim');vib(8);});});});conta();
     document.getElementById('env').addEventListener('click',function(){
       var b=this,msg=document.getElementById('msg');var r={};
       [].forEach.call(f.elements,function(el){if(el.name)r[el.name]=el.value;});
@@ -111,10 +158,11 @@ textarea{min-height:90px;resize:vertical}
       b.disabled=true;b.textContent='Enviando…';msg.textContent='';
       api('form_enviar',{resp:r}).then(function(){
         scrollTo(0,0);
-        app.innerHTML='<div class="marca">BENZADEUS</div><div class="ok"><svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="40"/><path d="M27 46l12 12 24-26"/></svg><h2>Recebido, obrigado!</h2><p>A produção do Benzadeus já recebeu as informações. Se algo mudar, é só abrir este link de novo e enviar outra vez.</p></div>';
+        vib([20,40,20]);setTimeout(confete,250);app.innerHTML='<div class="marca">BENZADEUS</div><div class="ok"><svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="40"/><path d="M27 46l12 12 24-26"/></svg><h2>Recebido, obrigado!</h2><p>A produção do Benzadeus já recebeu as informações. Se algo mudar, é só abrir este link de novo e enviar outra vez.</p></div>';
       }).catch(function(e){b.disabled=false;b.textContent='Enviar para a produção';msg.textContent=e.message||'Não consegui enviar. Tente de novo.';});
     });
   }
+  function confete(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var cores=['#fdbe00','#63d297','#ff9f43','#f3eee3'];for(var i=0;i<36;i++){var c=document.createElement('i');c.className='confete';c.style.background=cores[i%4];c.style.setProperty('--x',(Math.random()*320-160)+'px');c.style.setProperty('--y',(Math.random()*340+120)+'px');c.style.setProperty('--r',(Math.random()*720-360)+'deg');c.style.animationDelay=(Math.random()*.15)+'s';document.body.appendChild(c);setTimeout(function(x){return function(){x.remove();};}(c),1800);}}
   api('form_ver').then(function(j){monta(j.show);}).catch(function(e){erro(e.message);});
 })();
 </script>
