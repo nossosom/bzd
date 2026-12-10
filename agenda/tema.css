@@ -217,3 +217,44 @@ nav{view-transition-name:bz-nav}
   .card.sh:active,.btn:active,.mini:active,nav button:active{transform:scale(.97)}
 }
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+
+/* Pacote de movimento v2 (design-artur): mais vida, sem atrapalhar a consulta */
+@media (prefers-reduced-motion:no-preference){
+  /* 1. Agenda e Início entram em cascata (só na primeira vez que a lista aparece) */
+  html.bz-intro .card.sh.bz,html.bz-intro .mes,html.bz-intro .tiles>.tile{animation:bzRise .5s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--i,0) * 40ms)}
+  @keyframes bzRise{from{opacity:0;transform:translateY(14px) scale(.985)}}
+  /* 2. Fita gaffer reage ao toque (o gesto marcante do BZD) */
+  .card.sh.bz .fita{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+  .card.sh.bz:active .fita{transform:rotate(-5deg) scale(1.06)}
+  /* 3. Menu de baixo: pílula de destaque atrás do ícone ativo + ícone que "pula" */
+  nav button,nav a{position:relative}
+  nav button::before,nav a::before{content:'';position:absolute;top:5px;left:50%;width:52px;height:30px;margin-left:-26px;border-radius:15px;background:rgba(253,190,0,.16);transform:scale(.3,.6);opacity:0;transition:transform .32s cubic-bezier(.23,1,.32,1),opacity .2s;pointer-events:none;z-index:-1}
+  nav button.on::before,nav a.on::before{transform:none;opacity:1}
+  nav button.on i,nav button.on svg,nav a.on svg{animation:bzPop .42s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes bzPop{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+  /* 4. Menus e folhas abrem com mola (status, contatos do evento, nome, ações) */
+  #stMenu,#cevSh .bx,#nameDlg>*,.sheet .box{transition:opacity .2s ease-out,transform .32s cubic-bezier(.23,1,.32,1)}
+  @starting-style{#stMenu{opacity:0;transform:scale(.9) translateY(-8px)}}
+  @starting-style{#cevSh .bx,.sheet .box{transform:translateY(40px);opacity:0}}
+  @starting-style{#nameDlg>*{transform:scale(.94);opacity:0}}
+  #stMenu{transform-origin:top left}
+  /* 5. Detalhe do show: blocos aparecem conforme você rola */
+  @supports (animation-timeline:view()){
+    #t-show .card,#t-show .sec,#t-show .eqv{animation:bzReveal linear both;animation-timeline:view();animation-range:entry 0% entry 35%}
+    @keyframes bzReveal{from{opacity:0;transform:translateY(18px)}}
+  }
+  /* 6. Cabeçalho ganha profundidade quando a página rola */
+  @supports (animation-timeline:scroll()){
+    header{animation:bzHdr linear both;animation-timeline:scroll(root);animation-range:0 90px}
+    @keyframes bzHdr{from{box-shadow:0 0 0 rgba(0,0,0,0)}to{box-shadow:0 12px 28px -14px rgba(0,0,0,.95)}}
+  }
+  /* 7. Checklist: o ✓ estala ao marcar */
+  .item.ck .box{animation:bzPop .36s cubic-bezier(.34,1.56,.64,1)}
+  .item .n{transition:color .25s,opacity .25s}
+  /* 8. Status do show: ao trocar, o chip pisca a nova cor */
+  .chip,.st{transition:color .3s,border-color .3s,background-color .3s}
+  /* 9. Botões principais: brilho que passa ao tocar */
+  .btn:not(.sec){position:relative;overflow:hidden}
+  .btn:not(.sec)::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);pointer-events:none}
+  .btn:not(.sec):active::after{transform:translateX(120%);transition:transform .5s cubic-bezier(.23,1,.32,1)}
+}

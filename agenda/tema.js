@@ -116,3 +116,26 @@
     };
   }
 })();
+
+/* Movimento v2: cascata na primeira lista e vibração leve (Android) nos toques principais */
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var feito=false;
+  function cascata(){
+    if(feito)return;
+    var els=document.querySelectorAll('.card.sh.bz, .mes, .tiles>.tile');
+    if(els.length<2)return;
+    feito=true;var i=0;
+    els.forEach(function(e){var r=e.getBoundingClientRect();if(r.top<innerHeight+40&&e.offsetParent){e.style.setProperty('--i',Math.min(i++,14));}});
+    document.documentElement.classList.add('bz-intro');
+    setTimeout(function(){document.documentElement.classList.remove('bz-intro');},1600);
+  }
+  var obs=new MutationObserver(function(){if(!feito)requestAnimationFrame(cascata);else obs.disconnect();});
+  obs.observe(document.documentElement,{childList:true,subtree:true});
+  setTimeout(function(){feito=true;obs.disconnect();},8000);
+  function vib(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+  document.addEventListener('click',function(e){
+    var t=e.target.closest&&e.target.closest('nav button, nav a, .item, .btn:not(.sec), #stMenu button');
+    if(t)vib(t.classList.contains('btn')?12:6);
+  },true);
+})();
