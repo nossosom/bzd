@@ -595,6 +595,8 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
           if (s && s.status === "EXCLUIDO") continue;
         if (s && s.cal_pendente) { if (!s.cal_id) { await db.from("shows").update({ cal_id: e.cal_id }).eq("id", s.id); s.cal_id = e.cal_id; } continue; }
           const reg: any = { data: e.data, inicio: e.inicio, fim: e.fim, status: e.status, titulo: e.titulo, local: e.local, info: e.info, cal_id: e.cal_id, atualizado_em: new Date().toISOString() };
+          // Status: quem manda é a Mídia Sonora (linha "Status:" do evento). Se mudou, devolve para a agenda acertar o título [STATUS].
+          if (s && /^Status:/m.test(e.info || "") && String(s.status || "").toUpperCase() !== String(e.status || "").toUpperCase()) reg.cal_pendente = true;
           if (s) { await db.from("shows").update(reg).eq("id", s.id); s.cal_id = e.cal_id; atual++; }
           else {
             reg.id = e.data + "-" + norm(e.titulo).replace(/ /g, "-").slice(0, 30);
