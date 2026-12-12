@@ -67,7 +67,7 @@
     return await new Promise(function(r){c.toBlob(r,'image/png');});};
   window.bzEnviar=async function(spec,nome,legenda,textoReserva){
     try{var b=await bzImagem(spec);var f=new File([b],nome,{type:'image/png'});
-      if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:legenda||''});}catch(e){}return;}
+      if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:legenda||''});return;}catch(e){if(e&&e.name==='AbortError')return;}}
     }catch(e){}
     location.href='https://wa.me/?text='+encodeURIComponent(textoReserva||legenda||'');};
   var SEM=['dom','seg','ter','qua','qui','sex','sáb'];
@@ -80,9 +80,13 @@
       secoes:[{t:'Equipamentos do contratante',itens:o.eq},{t:'Informações técnicas',texto:o.tec}],rodape:'Endereço no Waze e contatos na mensagem e no app BZD.'},
       'BZD '+s.data+' '+String(s.titulo).replace(/[^\wÀ-ÿ -]/g,'').slice(0,40)+'.png',legenda,textoReserva);};
   /* relatório */
-  window.bzEnviarRel=function(){var D=window.__rDados;if(!D)return;
+  window.bzEnviarRel=function(){var D=window.__rDados;if(!D)return;var L=D.shows||D.L||[];
+    try{
     function v(x){return x==='SIM'?['sim',K.verde]:x==='NÃO'?['não',K.verm]:['a marcar',K.lar];}
-    var rows=D.L.map(function(r){var p=partes(r.data),c=v(r.c),m=v(r.m);return{dia:p.dia,sem:p.sem,titulo:r.titulo,chips:[['Corpo: '+c[0],c[1]],['Multicabo: '+m[0],m[1]]]};});
-    bzEnviar({rotulo:'Relatório',titulo:'Corpo de bateria e multicabo',sub:D.periodo,secoes:[{t:'Shows ('+D.L.length+')',tabela:rows}],
-      rodape:'Com corpo: '+D.cb+' · Com multicabo: '+D.mc+' · Falta marcar: '+D.nm},'BZD relatorio equipamentos.png','*Relatório BZD* · '+D.periodo,window.__rTxt);};
+    function vm(x){return !x?['a marcar',K.lar]:x==='NÃO'?['não',K.verm]:x==='SIM'?['sim',K.verde]:[x,K.verde];}
+    var rows=L.map(function(r){var p=partes(r.data),c=v(r.c),m=v(r.m),me=vm(r.me);return{dia:p.dia,sem:p.sem,titulo:r.titulo,chips:[['Corpo: '+c[0],c[1]],['Multicabo: '+m[0],m[1]],['Mesa: '+me[0],me[1]]]};});
+    var lev=(D.levar||[]).map(function(x){var p=partes(x.data);return p.dia+'/'+String(new Date(x.data+'T12:00:00').getMonth()+1).padStart(2,'0')+' '+x.titulo+': '+x.itens.join(', ');});
+    bzEnviar({rotulo:'Relatório',titulo:'Equipamentos dos shows',sub:D.periodo,secoes:[{t:'Shows ('+L.length+')',tabela:rows},{t:'O que tivemos que levar',itens:lev.length?lev:['Nada: o contratante forneceu tudo.']}],
+      rodape:'Com corpo: '+D.cb+' · Com multicabo: '+D.mc+' · Com mesa: '+D.ms+' · Falta marcar: '+D.nm},'BZD relatorio equipamentos.png','*Relatório BZD* · '+D.periodo,window.__rTxt);
+    }catch(e){location.href='https://wa.me/?text='+encodeURIComponent(window.__rTxt||'');}};
 })();

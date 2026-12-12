@@ -610,7 +610,7 @@ function relEq(){const L=rShows();if(!L.length)return $('rOut').innerHTML='<div 
   txt+='\n\nCom corpo: '+cb+' · Com multicabo: '+mc+' · Com mesa: '+ms+' · Falta marcar: '+nm;
   txt+='\n\nO QUE TIVEMOS QUE LEVAR:';
   if(lev.length)lev.forEach(x=>{txt+='\n'+rDt(x.s.data)+' '+x.s.titulo+': '+x.lv.join(', ')});else txt+='\nNada: o contratante forneceu tudo.';
-  window.__rTxt=txt;window.__rDados={periodo:rDt($('rDe').value)+' a '+rDt($('rAte').value),shows:L.map(s=>{const o=eqEf(s).o;return{data:s.data,titulo:s.titulo,c:o['Corpo de bateria']||'',m:o['Multicabo']||'',me:o['Mesa de som']||''}}),levar:lev.map(x=>({data:x.s.data,titulo:x.s.titulo,itens:x.lv}))};
+  window.__rTxt=txt;window.__rDados={periodo:rDt($('rDe').value)+' a '+rDt($('rAte').value),cb,mc,ms,nm,shows:L.map(s=>{const o=eqEf(s).o;return{data:s.data,titulo:s.titulo,c:o['Corpo de bateria']||'',m:o['Multicabo']||'',me:o['Mesa de som']||''}}),levar:lev.map(x=>({data:x.s.data,titulo:x.s.titulo,itens:x.lv}))};
   const levH='<div class="sec" style="margin-top:14px">O que tivemos que levar</div>'+(lev.length?lev.map(x=>'<div class="card" onclick="abrirShow(\''+esc(x.s.id)+'\')" style="cursor:pointer"><b>'+rDt(x.s.data)+'</b> '+esc(x.s.titulo)+'<div class="sub">Levamos: '+x.lv.join(', ')+'</div></div>').join(''):'<div class="sub">Nada: o contratante forneceu tudo.</div>');
   $('rOut').innerHTML='<table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:13px"><tr style="color:var(--mut);text-align:left"><th>Data</th><th>Show</th><th>Corpo bat.</th><th>Multicabo</th><th>Mesa</th></tr>'+rows+'</table><style>#rOut td{border-top:1px solid var(--line);padding:7px 4px;vertical-align:top}</style><div class="sub" style="margin-top:8px">Com corpo: <b>'+cb+'</b> · Com multicabo: <b>'+mc+'</b> · Com mesa: <b>'+ms+'</b> · Falta marcar: <b>'+nm+'</b></div>'+levH+'<button class="btn" onclick="bzEnviarRel()">📤 Enviar no WhatsApp</button><button class="btn sec" onclick="navigator.clipboard.writeText(window.__rTxt).then(()=>aviso(\'rMsg\',\'Copiado. É só colar no WhatsApp.\',\'ok\'))">📄 Copiar texto</button><div id="rMsg"></div>'}
 // Lê o texto do show e sugere SIM/NÃO só para o que ainda não está marcado
@@ -635,7 +635,7 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
 <script src="tema.js?v=9"></script><script src="avisos.js?v=7"></script><script src="casas.js?v=1"></script>
-<script src="extras.js?v=1"></script>
+<script src="extras.js?v=2"></script>
 <script src="mural-eq.js?v=8"></script>
 </body>
 </html>
