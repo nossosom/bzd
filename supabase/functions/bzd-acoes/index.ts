@@ -53,6 +53,19 @@ async function responsavelPara(setor: string, rid: any) {
   return { responsavel_id: null, responsavel: 'A definir' };
 }
 
+// Fotos das ações: bucket privado "acoes"; o app só manda caminhos que o próprio servidor gerou
+const FOTO_RE = /^a\/[a-z0-9_-]{1,20}\/[0-9]{10,15}-[a-z0-9]{4,10}\.(jpg|jpeg|png|webp)$/;
+const MAX_FOTOS = 8;
+const limpaFotos = (x: unknown): string[] => [...new Set((Array.isArray(x) ? x : []).map(String).filter((f) => FOTO_RE.test(f)))].slice(0, MAX_FOTOS);
+async function assinar(paths: string[]) {
+  const mp: Record<string, string> = {};
+  for (let i = 0; i < paths.length; i += 100) {
+    const { data } = await sb.storage.from('acoes').createSignedUrls(paths.slice(i, i + 100), 6 * 3600);
+    (data || []).forEach((x: any) => { if (x.signedUrl && x.path) mp[x.path] = x.signedUrl; });
+  }
+  return mp;
+}
+
 let _ACAO = '';
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
@@ -70,13 +83,31 @@ Deno.serve(async (req) => {
     const me = { id: eu.id, nome: eu.nome, papel: eu.papel, perfil: eu.perfil || '', editaTudo: isAdmin(eu), veTudo: isAdmin(eu) || (eu._p.acoes || 0) >= 2, nivel: eu._p.acoes || 0 };
 
     if (b.acao === 'acoes_listar') {
-      const { data, error } = await sb.from('acoes').select('id,ordem,acao,responsavel,responsavel_id,prazo,status,tema,setor,atualizado_em,atualizado_por').order('ordem');
+      const { data, error } = await sb.from('acoes').select('id,ordem,acao,responsavel,responsavel_id,prazo,status,tema,setor,atualizado_em,atualizado_por,fotos').order('ordem');
       if (error) throw error;
       const acoes = (data || []).filter((a) => podeVer(eu, a.setor) || a.responsavel_id === eu.id);
       const ids = acoes.map((a) => a.id);
-      const { data: ev } = ids.length ? await sb.from('acao_evolucao').select('id,acao_id,criado_em,autor,status_de,status_para,texto').in('acao_id', ids).order('criado_em', { ascending: false }) : { data: [] };
+      const { data: ev } = ids.length ? await sb.from('acao_evolucao').select('id,acao_id,criado_em,autor,status_de,status_para,texto,fotos').in('acao_id', ids).order('criado_em', { ascending: false }) : { data: [] };
       const { data: pessoas } = await sb.from('equipe').select('id,nome,perfil').eq('ativo', true).in('perfil', ['artistas', 'banda']).order('nome');
-      return resp({ eu: me, acoes, evolucoes: ev || [], pessoas: pessoas || [], respSetor: RESP_SETOR });
+      const paths = [...new Set([...acoes.flatMap((a: any) => a.fotos || []), ...(ev || []).flatMap((e: any) => e.fotos || [])])];
+      const fotosUrl = paths.length ? await assinar(paths) : {};
+      return resp({ eu: me, acoes, evolucoes: ev || [], pessoas: pessoas || [], respSetor: RESP_SETOR, fotosUrl });
+    }
+
+    if (b.acao === 'foto_upload_url') {
+      // admin anexa em qualquer ação; o responsável anexa na evolução da própria ação
+      let pasta = 'nova';
+      if (b.id) {
+        const { data: a } = await sb.from('acoes').select('id,responsavel_id').eq('id', b.id).maybeSingle();
+        if (!a) return resp({ erro: 'Ação não encontrada' });
+        if (!isAdmin(eu) && a.responsavel_id !== eu.id) return resp({ erro: 'Só a pessoa responsável (ou o admin) anexa fotos nesta ação' });
+        pasta = String(a.id);
+      } else if (!isAdmin(eu)) return resp({ erro: 'Só o admin cria ações' });
+      const ext = ({ 'image/png': 'png', 'image/webp': 'webp' } as Record<string, string>)[String(b.tipo || '')] || 'jpg';
+      const path = 'a/' + pasta + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8).padEnd(4, '0') + '.' + ext;
+      const { data, error } = await sb.storage.from('acoes').createSignedUploadUrl(path);
+      if (error) throw error;
+      return resp({ path, signedUrl: data.signedUrl });
     }
 
     if (b.acao === 'evo_editar') return resp({ erro: 'O histórico de evolução não pode ser editado' });
@@ -87,7 +118,8 @@ Deno.serve(async (req) => {
       if (!a || !(podeVer(eu, a.setor) || a.responsavel_id === eu.id)) return resp({ erro: 'Sem acesso a esta ação' });
       if (!isAdmin(eu) && a.responsavel_id !== eu.id) return resp({ erro: 'Só o responsável pela ação (ou o admin) registra a evolução' });
       const novo = ['A fazer', 'Em andamento', 'Concluído'].includes(b.status) ? b.status : a.status;
-      const { error: e1 } = await sb.from('acao_evolucao').insert({ acao_id: a.id, autor: eu.nome, status_de: a.status, status_para: novo, texto });
+      const fotos = limpaFotos(b.fotos);
+      const { error: e1 } = await sb.from('acao_evolucao').insert({ acao_id: a.id, autor: eu.nome, status_de: a.status, status_para: novo, texto, fotos });
       if (e1) throw e1;
       const { error: e2 } = await sb.from('acoes').update({ status: novo, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }).eq('id', a.id);
       if (e2) throw e2;
@@ -99,10 +131,13 @@ Deno.serve(async (req) => {
       const d = b.dados || {};
       if (!d.acao) return resp({ erro: 'Escreva a ação' });
       const r = await responsavelPara(d.setor || '', d.responsavel_id);
-      const campos = { acao: d.acao, prazo: d.prazo || 'A definir', tema: d.tema || '', setor: d.setor || '', ...r, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome };
+      const campos: any = { acao: d.acao, prazo: d.prazo || 'A definir', tema: d.tema || '', setor: d.setor || '', ...r, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome };
+      if (Array.isArray(d.fotos)) campos.fotos = limpaFotos(d.fotos);
       if (b.id) {
+        const { data: ant } = await sb.from('acoes').select('fotos').eq('id', b.id).maybeSingle();
         const { error } = await sb.from('acoes').update(campos).eq('id', b.id);
         if (error) throw error;
+        if (ant && campos.fotos) { const fora = (ant.fotos || []).filter((f: string) => !campos.fotos.includes(f)); if (fora.length) await sb.storage.from('acoes').remove(fora); }
         return resp({ ok: true });
       }
       const { data: mx } = await sb.from('acoes').select('ordem').order('ordem', { ascending: false }).limit(1);
@@ -114,8 +149,12 @@ Deno.serve(async (req) => {
 
     if (b.acao === 'acao_excluir') {
       if (!isAdmin(eu)) return resp({ erro: 'Só o admin exclui ações' });
+      const { data: a } = await sb.from('acoes').select('fotos').eq('id', b.id).maybeSingle();
+      const { data: evf } = await sb.from('acao_evolucao').select('fotos').eq('acao_id', b.id);
       const { error } = await sb.from('acoes').delete().eq('id', b.id);
       if (error) throw error;
+      const fora = [...((a && a.fotos) || []), ...(evf || []).flatMap((e: any) => e.fotos || [])];
+      if (fora.length) await sb.storage.from('acoes').remove(fora);
       return resp({ ok: true });
     }
 
