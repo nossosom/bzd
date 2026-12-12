@@ -412,6 +412,7 @@ html body #ckFix .seg4 i,html body #ckFix #ckShow,html body #ckVol .vtit,html bo
   html body header .brand h1{font-size:20px!important}
   html body #v-home .tiles{grid-template-columns:minmax(0,1fr)!important}
   html body header #quem,html body header .quem{display:none}
+  html body .khead{flex-wrap:wrap;gap:6px}html body .khead .cbtns{margin-left:auto}
   #bzCd{flex-wrap:wrap}#bzCd .cdl{flex-basis:100%}#bzCd .sg{flex:1;min-width:0}
 }
 html body #proxShow,html body #proxShow .prox,html body #proxShow .tx,html body .card.sh.bz>*{min-width:0}
