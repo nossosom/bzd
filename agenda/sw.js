@@ -1,4 +1,4 @@
-const C='bzd-v79',SH='bzd-share',FT='bzd-fontes';
+const C='bzd-v80',SH='bzd-share',FT='bzd-fontes';
 /* instalação: guarda as páginas e os arquivos com ?v=N que elas usam, para o app abrir sem esperar a internet */
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(C);const nc=u=>new Request(u,{cache:'no-cache'});await c.addAll(['./','index.html','agenda.html','../manifest.webmanifest','icon-192.png','logo.png','acoes.html'].map(nc));for(const p of ['index.html','agenda.html','acoes.html']){try{const t=await (await c.match(p)).text();const us=[...new Set([...t.matchAll(/(?:src|href)="([^"?:#]+\?v=[\w.]+)"/g)].map(m=>m[1]))];await Promise.all(us.map(u=>c.add(nc(u)).catch(()=>{})))}catch(x){}}})());self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==SH&&x!==FT).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

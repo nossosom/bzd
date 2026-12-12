@@ -30,8 +30,8 @@
       var p=partir(tt.textContent);
       var box=document.createElement('div');box.className='tx';box.style.minWidth='0';
       var subt=(sub&&sub.textContent.trim())||'';
-      var hora=(subt.match(/^\d{1,2}:\d{2}[–-]\d{1,2}:\d{2}/)||[''])[0];
-      var loc=subt.replace(/^\d{1,2}:\d{2}[–-]\d{1,2}:\d{2}\s*·?\s*/,'');
+      var HR=/^\d{1,2}(?::\d{2}|h(?:\d{2})?)?[–-]\d{1,2}(?::\d{2}|h(?:\d{2})?)?/;var hora=(subt.match(HR)||[''])[0];
+      var loc=subt.replace(HR,'').replace(/^\s*·?\s*/,'');
       var N=function(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');};
       var l2=N(loc.replace(new RegExp(',?\\s*'+p.cid.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')+'$'),''));
       var nl=N(loc),pular=!nl||nl===N(p.cid)||nl.indexOf(N(p.nome))===0||(l2&&N(p.nome).indexOf(l2)===0);

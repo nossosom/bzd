@@ -183,7 +183,7 @@ document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>aba(b.d
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],DS=['dom','seg','ter','qua','qui','sex','sáb'];
 async function carregar(q){const ant=ls('bzd_cache');try{const n=(await api('shows',{todos:true})).shows;const nv=JSON.stringify(n);if(q&&nv===ant)return false;ls('bzd_cache',nv);SHOWS=n}catch(e){if(q&&ant)return false;SHOWS=JSON.parse(ant||'[]')}render();return true}
 /* horário no padrão do app: 21h, 21h30 */
-function hF(v){v=String(v||'').trim();const m=v.match(/^(\d{1,2})[:h](\d{2})?$/i);if(!m)return v;const h=+m[1],mi=m[2]&&m[2]!=='00'?m[2]:'';return h+'h'+mi}
+function hF(v){v=String(v||'').trim();const m=v.match(/^(\d{1,2})(?:[:hH](\d{2})?)?(?:hs?|hrs?)?$/i);if(!m)return v;const h=+m[1],mi=m[2]&&m[2]!=='00'?m[2]:'';return h+'h'+mi}
 const HRX='\\d{1,2}(?:[:hH]\\d{0,2})';
 function horasDoTitulo(t){const m=String(t||'').match(new RegExp('('+HRX+')(?:\\s*(?:[–—-]|às|a)\\s*('+HRX+'|\\d{1,2}))?(?![\\d/])'));return m?{ini:m[1],fim:m[2]||''}:null}
 function limpaTitulo(t0){const o=String(t0||'');let t=o;t=t.replace(new RegExp('\\s*\\([^)]*'+HRX+'[^)]*\\)','g'),'');t=t.replace(new RegExp('\\s*[,·|–—-]?\\s*'+HRX+'(?:\\s*(?:[–—-]|às|a)\\s*(?:'+HRX+'|\\d{1,2}))?(?![\\d/])','g'),'');return t.replace(/\s{2,}/g,' ').replace(/[\s,·|–—-]+$/,'').trim()||o}
@@ -216,7 +216,7 @@ function ultimoCard(s){const u=ultimoNaCasa(s);if(!u)return '';const nt=eqTirar(
 function eqResumo(s){const E=eqEf(s),o=E.o;const mi=mesaInf(o['Mesa de som']);const sim=EQN.filter(n=>o[n]==='SIM').length+(mi.sn==='SIM'&&!mi.mod?1:0),ms=mi.mod,nao=EQN.filter(n=>o[n]==='NÃO').length+(mi.sn==='NÃO'?1:0);
   if(!sim&&!ms&&!nao)return /^(CONFIRMADO|ON)$/.test(s.status||'')?'<div class="eqs"><span class="w">⚠ Equipamentos do contratante a marcar</span></div>':'';
   const gr=eqGrupos(o).map(([g,l])=>(g==='Bateria'||g==='Percussão')?g+': '+l.join(', '):l.join(' · '));if(mi.sn==='SIM'&&!ms)gr.unshift('Mesa de som');
-  return `<div class="eqs">${E.de?`<span class="w">↺ do último show (${rDt(E.de.data)})</span>`:''}${ms?`<span>🎛️ ${esc(ms)}</span>`:''}${gr.map(x=>`<span class="ok">✓ ${esc(x)}</span>`).join('')}</div>`}
+  return `<div class="eqs">${E.de?`<span class="w">↺ do último show (${rDt(E.de.data)})</span>`:''}${ms?`<span class="ok">✓ Mesa: ${esc(ms)}</span>`:''}${gr.map(x=>`<span class="ok">✓ ${esc(x)}</span>`).join('')}</div>`}
 function irHoje(){const a=$('agHoje'),hd=document.querySelector('header');if(!a)return;setTimeout(()=>scrollTo(0,Math.max(0,a.getBoundingClientRect().top+scrollY-(hd?hd.getBoundingClientRect().height:0)-2)),30)}
 let AGY=null,ABA0='agenda';
 const EQ=[['Áudio',['Multicabo','Monitores','Side fill']],['Bateria',['Corpo de bateria','Ferragens de bateria','Pratos','Banco de bateria','Tapete para bateria']],['Percussão',['Kit de percussão','Estantes de percussão']],['Palco e luz',['Praticáveis','Luz','Gerador','Camarim']]];
@@ -634,7 +634,7 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=9"></script><script src="avisos.js?v=7"></script><script src="casas.js?v=1"></script>
+<script src="tema.js?v=13"></script><script src="avisos.js?v=7"></script><script src="casas.js?v=1"></script>
 <script src="extras.js?v=3"></script>
 <script src="mural-eq.js?v=8"></script>
 </body>
