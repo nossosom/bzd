@@ -76,6 +76,25 @@ Deno.serve(async (req) => {
     const ip = (req.headers.get('x-forwarded-for') || req.headers.get('cf-connecting-ip') || '').split(',')[0].trim() || '?';
     const { count: falhas } = await sb.from('login_falhas').select('id', { count: 'exact', head: true }).eq('ip', ip).gte('quando', new Date(Date.now() - 15 * 60e3).toISOString());
     if ((falhas || 0) >= 10) return resp({ erro: 'Muitas tentativas com código errado. Espere 15 minutos.' }, 429);
+    // Foto mandada ao Claude no chat: o Claude grava a imagem na tabela foto_import (só o banco escreve lá) com um token
+    // de uso único; esta chamada sobe a imagem para o bucket e anexa na ação. Sem código de login.
+    if (b.acao === 'foto_importar') {
+      const tk = String(b.token || '');
+      if (!/^[a-f0-9]{32,64}$/.test(tk)) return resp({ erro: 'Token inválido' });
+      const { data: fi } = await sb.from('foto_import').select('*').eq('token', tk).gte('criado_em', new Date(Date.now() - 3600e3).toISOString()).maybeSingle();
+      if (!fi) { await sb.from('login_falhas').insert({ ip, funcao: 'bzd-acoes' }); return resp({ erro: 'Token inválido' }); }
+      await sb.from('foto_import').delete().eq('id', fi.id);
+      const { data: a } = await sb.from('acoes').select('id,fotos').eq('id', fi.acao_id).maybeSingle();
+      if (!a) return resp({ erro: 'Ação não encontrada' });
+      const tipo = ['image/png', 'image/webp'].includes(fi.tipo) ? fi.tipo : 'image/jpeg';
+      const path = 'a/' + a.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8).padEnd(4, '0') + '.' + (tipo === 'image/png' ? 'png' : tipo === 'image/webp' ? 'webp' : 'jpg');
+      const bytes = Uint8Array.from(atob(fi.b64), (c) => c.charCodeAt(0));
+      const { error: eu1 } = await sb.storage.from('acoes').upload(path, bytes, { contentType: tipo });
+      if (eu1) throw eu1;
+      const { error: eu2 } = await sb.from('acoes').update({ fotos: [...(a.fotos || []), path].slice(-MAX_FOTOS) }).eq('id', a.id);
+      if (eu2) throw eu2;
+      return resp({ ok: true, path });
+    }
     if (!cod) return resp({ erro: 'Código inválido' });
     const { data: eu } = await sb.from('equipe').select('id,nome,papel,perfil,ativo,perm').eq('codigo', cod).eq('ativo', true).maybeSingle();
     if (!eu) { await sb.from('login_falhas').insert({ ip, funcao: 'bzd-acoes' }); return resp({ erro: 'Código inválido' }); }
