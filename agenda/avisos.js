@@ -91,7 +91,7 @@
     return api('bzd','form_link',{id:sh.id}).then(function(j){
       var url=location.origin+location.pathname.replace(/[^\/]*$/,'')+'confirmar.html?s='+encodeURIComponent(sh.id)+'&t='+encodeURIComponent(j.t);
       var d=new Date(sh.data+'T12:00:00');
-      var msg='Olá! Tudo bem? Para fecharmos a parte técnica do show do Benzadeus em '+d.getDate()+' de '+MESES[d.getMonth()]+' ('+(sh.titulo||'show')+'), pode preencher este formulário com horários, endereço, contato do técnico da casa e o que a casa tem de som, luz e palco?\n'+url;
+      var msg='Olá! Tudo bem? Para fecharmos a parte técnica do show do Benzadeus em '+d.getDate()+' de '+MESES[d.getMonth()]+' ('+(sh.titulo||'show')+'), pode preencher as informações clicando aqui: obrigado\n'+url;
       if(navigator.share)return navigator.share({text:msg}).catch(function(){});
       window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
     }).catch(function(e){alert(e.message||'Não consegui gerar o link.');}).finally(function(){if(btn){btn.disabled=false;btn.textContent=t0;}});

@@ -431,7 +431,7 @@ function confCard(s){if(!pode('agenda',2))return '';
   return `<div class="card bz-conf" data-id="${esc(s.id)}"><div class="bz-conf-h"><b>Confirmação do contratante</b><span>O contratante ou o técnico da casa preenche horários, endereço, contato do técnico e o que a casa tem (palco, mesa, multicabo, bateria, luz).</span></div>${s.form_novo?`<div class="bz-conf-novo"><span>📋 O contratante respondeu em ${esc(confQuando(s.form_novo))}. As respostas estão no mural deste show.</span><button type="button" class="btn" onclick="muReler('${esc(s.id)}',this)">Aplicar no show</button></div>`:''}<button type="button" class="btn sec" onclick="formPedir('${esc(s.id)}',this)">🔗 Enviar formulário ao contratante</button></div>`}
 async function formPedir(id,btn){const s=SHOWS.find(x=>x.id===id);if(!s)return;const t0=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Gerando link…'}
   try{const j=await api('form_link',{id});const url=location.origin+location.pathname.replace(/[^\/]*$/,'')+'confirmar.html?s='+encodeURIComponent(id)+'&t='+encodeURIComponent(j.t);const d=new Date(s.data+'T12:00:00');
-    const msg='Olá! Tudo bem? Para fecharmos a parte técnica do show do Benzadeus em '+d.getDate()+' de '+d.toLocaleDateString('pt-BR',{month:'long'})+' ('+(s.titulo||'show')+'), pode preencher este formulário com horários, endereço, contato do técnico da casa e o que a casa tem de som, luz e palco?\n'+url;
+    const msg='Olá! Tudo bem? Para fecharmos a parte técnica do show do Benzadeus em '+d.getDate()+' de '+d.toLocaleDateString('pt-BR',{month:'long'})+' ('+(s.titulo||'show')+'), pode preencher as informações clicando aqui: obrigado\n'+url;
     if(navigator.share)await navigator.share({text:msg}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')}
   catch(e){alert(e.message||'Não consegui gerar o link.')}finally{if(btn){btn.disabled=false;btn.textContent=t0}}}
 function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const d=new Date(s.data+'T12:00:00');
@@ -630,7 +630,7 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=9"></script><script src="avisos.js?v=5"></script><script src="casas.js?v=1"></script>
+<script src="tema.js?v=9"></script><script src="avisos.js?v=6"></script><script src="casas.js?v=1"></script>
 <script src="extras.js?v=1"></script>
 <script src="mural-eq.js?v=8"></script>
 </body>
