@@ -147,7 +147,7 @@ input:focus,textarea:focus{box-shadow:0 0 0 4px rgba(253,190,0,.15);background:#
         fs.querySelectorAll('.fld input').forEach(function(i){n++;var v=!!i.value.trim();if(v)c++;i.closest('.fld').classList.toggle('ok',v);});
         fs.querySelectorAll('.it').forEach(function(r){n++;if(SN[r.dataset.k])c++;});
         var el=fs.querySelector('legend .cnt');var tx=c+'/'+n;if(el.textContent!==tx){el.textContent=tx;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}
-        el.hidden=!n;el.classList.toggle('cheio',c===n&&n>0);tot+=n;ch+=c;});
+        el.style.display=n?'':'none';el.classList.toggle('cheio',c===n&&n>0);tot+=n;ch+=c;});
       document.getElementById('pg').style.width=(tot?Math.round(ch/tot*100):0)+'%';
       var be=document.getElementById('env');if(be)be.classList.toggle('vivo',ch>0);
     }
