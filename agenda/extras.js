@@ -55,7 +55,7 @@
       if(s.texto){ctx.font='400 28px '+IN;ctx.fillStyle=K.giz;linhas(ctx,s.texto,W-2*P).forEach(function(t){ctx.fillText(t,P,y+28);y+=t?40:20;});}
       (s.tabela||[]).forEach(function(r){var h=0;fita(ctx,P,y,96,96,r.dia,r.sem);var x=P+96+28;ctx.font=BC+'40px '+BCF;ctx.fillStyle=K.giz;
         var tl=linhas(ctx,r.titulo,W-P-x);tl.slice(0,2).forEach(function(t,i){ctx.fillText(t,x,y+38+i*40);});var yy=y+38+Math.min(tl.length,2)*40+4;
-        var cx=x;(r.chips||[]).forEach(function(c){ctx.font='600 24px '+IN;var w=ctx.measureText(c[0]).width+36;ctx.fillStyle=c[1]+'22';ctx.strokeStyle=c[1];ctx.lineWidth=2;
+        var cx=x;(r.chips||[]).forEach(function(c){ctx.font='600 24px '+IN;var mx=W-P-x;var tx0=c[0];while(ctx.measureText(tx0).width+36>mx&&tx0.length>4)tx0=tx0.slice(0,-2);if(tx0!==c[0])tx0=tx0.replace(/\s*$/,'')+'…';c=[tx0,c[1]];var w=ctx.measureText(c[0]).width+36;if(cx>x&&cx+w>W-P){cx=x;yy+=52;}ctx.fillStyle=c[1]+'22';ctx.strokeStyle=c[1];ctx.lineWidth=2;
           ctx.beginPath();if(ctx.roundRect)ctx.roundRect(cx,yy-4,w,40,8);else ctx.rect(cx,yy-4,w,40);ctx.fill();ctx.stroke();ctx.fillStyle=c[1];ctx.fillText(c[0],cx+18,yy+25);cx+=w+12;});
         y=Math.max(y+110,yy+56);ctx.fillStyle=K.reb;ctx.fillRect(P,y-12,W-2*P,1);});
     });
