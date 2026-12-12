@@ -257,7 +257,7 @@ ${contatos.map((c) => `- ${c.nome} | ${c.funcao} | ${c.empresa} | ${c.cidade} | 
 ${exportada ? "CONVERSA" : "MENSAGEM"}:
 ${texto}
 
-Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA-MM-DD","titulo_sugerido":"casa ou cidade/UF, ou vazio","endereco":"endereço completo do local do show (rua/quadra, número, bairro, cidade/UF) se a conversa ou imagem trouxer; senão vazio","confianca":"alta|media|baixa","motivo":"por que é esse show, 1 frase","registro":"linhas de texto","equipamentos":{"Mesa de som":"","Multicabo":"SIM|NÃO"},"contato":""}],"pergunta":"se faltar algo para decidir, a pergunta; senão vazio"}`;
+Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA-MM-DD","titulo_sugerido":"casa ou cidade/UF, ou vazio","nome_evento":"nome do evento/festa SE a conversa disser explicitamente (ex.: 'Nome do evento: Confraternização', 'Evento: Casamento Ana e Leo'); nunca o nome da casa nem a cidade; senão vazio","endereco":"endereço completo do local do show (rua/quadra, número, bairro, cidade/UF) se a conversa ou imagem trouxer; senão vazio","confianca":"alta|media|baixa","motivo":"por que é esse show, 1 frase","registro":"linhas de texto","equipamentos":{"Mesa de som":"","Multicabo":"SIM|NÃO"},"contato":""}],"pergunta":"se faltar algo para decidir, a pergunta; senão vazio"}`;
         const _tg = Date.now();
         const r: any = await gemini(prompt);
         GLOG.push("gemini total " + Math.round((Date.now() - _tg) / 1000) + "s");
@@ -301,6 +301,7 @@ Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA
           if (String(it.contato || "").trim() && !String(it.registro || "").includes(String(it.contato).trim())) partes.push("Contato: " + String(it.contato).trim().replace(/^contato:\s*/i, ""));
           it.registro = partes.join("\n\n");
           it.n_equip = linhas.length;
+          it.nome_evento = String(it.nome_evento || "").replace(/\s+/g, " ").trim().replace(/^(null|-|vazio|a definir)$/i, "").slice(0, 80);
           return it;
         }).filter((it: any) => (it.registro || it.show_id || it.data_show) && !(/^\d{4}-\d{2}-\d{2}$/.test(it.data_show || "") && it.data_show < hojeBR(-3)));
         const p0 = itens[0] || {};
@@ -385,10 +386,14 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
     case "aplicar": {
         const { show_id, registro, entrada_id } = b;
       const _end = String(b.endereco || "").trim().slice(0, 200);
-        const { data: s } = await db.from("shows").select("info").eq("id", show_id).maybeSingle();
+        const { data: s } = await db.from("shows").select("info,titulo").eq("id", show_id).maybeSingle();
         if (!s) return out({ erro: "Show não encontrado" }, 404);
         const info = `${String(registro || "").trim()}\n\n${s.info || ""}`.trim();
-        const { error } = await db.from("shows").update({ info, ...(_end ? { local: _end } : {}), atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }).eq("id", show_id);
+        // nome do evento vindo do Lançar troca o título (mantém " – Cidade/UF" do título antigo) e manda para a agenda Google
+        let _tit = String(b.titulo || "").trim().replace(/\s+/g, " ").slice(0, 90);
+        if (_tit) { const suf = (String(s.titulo || "").match(/\s[–-]\s[^–]*\/[A-Z]{2}\s*$/) || [""])[0]; if (suf && !/\/[A-Z]{2}\s*$/.test(_tit)) _tit = (_tit + suf).slice(0, 90); }
+        const _mudaTit = !!_tit && _tit !== s.titulo;
+        const { error } = await db.from("shows").update({ info, ...(_end ? { local: _end } : {}), ...(_mudaTit ? { titulo: _tit, cal_pendente: true } : {}), atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }).eq("id", show_id);
         if (error) throw error;
         if (entrada_id) await db.from("entradas").update({ aplicado: true, show_id, resumo: registro }).eq("id", entrada_id);
         return out({ ok: true });

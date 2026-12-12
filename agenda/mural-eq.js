@@ -49,6 +49,9 @@ const fH=h=>{const m=String(h).match(/(\d{1,2})(?:\s*[:hH]\s*(\d{2})?)?/);if(!m)
 const HR='\\d{1,2}\\s*(?::\\s*\\d{2}(?:\\s*h(?:rs?|s|oras?)?)?|[hH](?:rs?|s|oras?)?\\s*\\d{0,2})';
 const NAO_SHOW=/passagem|soundcheck|\bpassa(r)? o som|chegad|chegar|saida|sair\b|\bvan\b|\bvoo\b|embarque|check.?in|check.?out|montagem|carga|descarga|jantar|almoco|cafe|camarim|acesso|portao|abertura (dos|da) port|abre (os|a) port/;
 const E_SHOW=/\bshow\b|apresenta|inicio|comeca|come[cç]o|\btoca(r|mos|m)?\b|horario|\bsobe\b|subir|palco|\bset\b|entrada da banda|benza/;
+const RE_TIT=/^(nome do evento|nome do show|nome da festa|t[ií]tulo(?: do (?:evento|show))?|evento)\s*[:\-–=]\s*(.+)$/i,RE_TIT_SO=/^\W*(nome do evento|nome do show|nome da festa|t[ií]tulo do (?:evento|show))\W*$/i;
+// Novo título: mantém o " – Cidade/UF" do título antigo quando o nome novo não traz a cidade
+window.tituloNovo=function(velho,nome){nome=String(nome||'').replace(/\s+/g,' ').trim().slice(0,90);if(!nome)return velho;const m=String(velho||'').match(/\s[–—-]\s*([^–—-]*\/\s?[A-Z]{2})\s*$/);return m&&!/\/\s?[A-Z]{2}\b/.test(nome)?nome+' – '+m[1].trim():nome};
 window.muInfo=function(texto){const out={};const L=String(texto||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);
   // horário
   let best=null,fimK='';for(const ln of L){for(const f of ln.split(/(?<=[.;!])\s+/)){const n=nrm(f);const r=new RegExp('('+HR+'|\\d{1,2}(?=\\s*(?:[–—-]|as|ate)\\s*'+HR+'))(?:\\s*(?:[–—-]|as|a|ate)\\s*('+HR+'|\\d{1,2}\\b))?','g');let m;
@@ -60,6 +63,11 @@ window.muInfo=function(texto){const out={};const L=String(texto||'').split(/\n+/
   for(let i=0;i<L.length;i++){const ln=/^\W*(endere[cç]o|local( do show)?)\W*$/i.test(L[i])&&L[i+1]?'Endereço: '+L[i+1]:L[i];const t=ln.replace(/^[📍🗺️🏠➡️•\-*\s]+/u,'');let v='';
     const mE=t.match(/(?:^|[\s.;])endere[cç]o\s*[:\-–]\s*(.+)$/i);if(mE)v=mE[1].split(/[.;]\s+(?=[A-ZÀ-Ú])/)[0];else if(RE_END.test(t))v=t.replace(RE_END,'');else if(/(maps\.app\.goo\.gl|google\.[a-z.]+\/maps|waze\.com)/i.test(t))v=(t.match(/https?:\/\/\S+/)||[''])[0];else if(RE_LOG.test(t)&&/\d/.test(t)&&!/hotel/i.test(t))v=t;else{const mF=t.match(/\b(?:fica|ser[aá]|vai ser|[eé]) (?:no|na|em) ((?:shopping|clube|setor|quadra|rua|av\.?|avenida|est[aá]dio|gin[aá]sio|parque|hotel|espa[cç]o|bodytech|academia)\b[^.;\n]*)/i);if(mF&&!/^hotel/i.test(mF[1]))v=mF[1]}
     if(v){out.local=v.trim().replace(/[.;]+$/,'');break}}
+  // nome do evento (vira o título do show)
+  for(let i=0;i<L.length;i++){const t=L[i].replace(/^[🏷️🎉📌•\-*\s]+/u,'');let v='';const m=t.match(RE_TIT);
+    if(m)v=m[2];else if(RE_TIT_SO.test(t)&&L[i+1]&&!RE_TIT_SO.test(L[i+1]))v=L[i+1];
+    v=String(v||'').replace(/^["'“”*_\s]+|["'“”*_.;\s]+$/g,'').replace(/\s+/g,' ').trim();
+    if(v.length>=2&&v.length<=80&&/[a-zà-ú]/i.test(v)&&!/^(a definir|indefinido|\?)$/i.test(v)&&!/^\d{1,2}\s*(?:[:h]\d{0,2})?\s*(?:h|hs|hrs|horas)?$/i.test(v)){out.titulo=v;break}}
   // hotel
   for(const ln of L){const m=ln.match(/^\W*hot[eé]l\s*[:\-–]\s*(.+)$/i)||ln.match(/^\W*(?:hospedagem|hospedados? (?:no|na|em))\s*[:\-–]?\s*(.+)$/i);if(m){out.hotel=m[1].trim();break}}
   return out};
@@ -70,11 +78,12 @@ window.muEq=async function(id,tx,inf0){try{if(typeof pode==='function'&&!pode('a
   const base={...eqEf(s).o},o={...base},mud=[];
   for(const k in sug){const v=k==='Mesa de som'?mesaJunta(o[k],sug[k]):sug[k];if(o[k]!==v){o[k]=v;mud.push([k,v])}}
   const novo={...s};const NOM={inicio:'Início',fim:'Fim',local:'Endereço',hotel:'Hotel'};
+  if(inf.titulo){const t=tituloNovo(s.titulo,inf.titulo);if(t&&t!==s.titulo){novo.titulo=t;mud.push(['Título',t])}}
   for(const k of ['inicio','fim','local','hotel'])if(inf[k]&&String(s[k]||'').trim()!==inf[k]){novo[k]=inf[k];mud.push([NOM[k],inf[k]])}
   if(inf.inicio&&!inf.fim&&s.fim&&s.inicio!==inf.inicio){novo.fim='';}
   // tudo o que veio no mural e ainda não está nas informações entra no fim (o mural alimenta o evento inteiro)
   const resto=eqTirar(s.info).trim(),jaTem=nrm(resto).replace(/\s+/g,' ');
-  const novas=String(tx).split(/\n+/).map(l=>l.replace(/^\[[^\]]*\]\s*[^:]{1,40}:\s*/,'').trim()).filter(l=>l&&!jaTem.includes(nrm(l).replace(/\s+/g,' ')));
+  const novas=String(tx).split(/\n+/).map(l=>l.replace(/^\[[^\]]*\]\s*[^:]{1,40}:\s*/,'').trim()).filter(l=>l&&!RE_TIT.test(l)&&!RE_TIT_SO.test(l)&&!(inf.titulo&&nrm(l)===nrm(inf.titulo))&&!jaTem.includes(nrm(l).replace(/\s+/g,' ')));
   const unic=[...new Set(novas)];
   let extra='';if(unic.length){const d=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});extra='\n\nDo mural ('+d+'):\n'+unic.join('\n');mud.push(['Informações',unic.length+' linha(s)'])}
   if(!mud.length)return false;
