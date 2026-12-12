@@ -114,10 +114,11 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .evf{display:flex;flex-direction:column;gap:6px;margin-top:6px}.evf textarea,.evf select{width:100%;box-sizing:border-box;background:#141311;color:#f3eee3;border:1px solid #38332b;border-radius:10px;padding:8px;font:15px Inter,system-ui}
 .evb{display:flex;gap:8px}.evb .btn{flex:1}.evmsg{color:#ff7a7a;font-size:13px}
 /* fotos das ações */
-.cfoto{position:relative;flex:none;width:68px;height:68px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.12);padding:0;background:var(--case2);cursor:zoom-in;align-self:flex-start;touch-action:manipulation;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.cfoto{position:relative;display:block;width:100%;height:160px;margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.12);padding:0;background:var(--case2);cursor:zoom-in;touch-action:manipulation;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.cfoto::before{content:"";position:absolute;inset:auto 0 0 0;height:46px;background:linear-gradient(transparent,rgba(10,10,9,.7));pointer-events:none}
 .cfoto img{width:100%;height:100%;object-fit:cover;display:block}
-.cfoto b{position:absolute;right:4px;bottom:4px;font:800 11px/1 Inter,system-ui;background:rgba(20,19,17,.82);color:var(--gaf);border-radius:999px;padding:3px 6px;font-variant-numeric:tabular-nums}
-.cfoto::after{content:"";position:absolute;inset:-6px}
+.cfoto b{position:absolute;right:8px;bottom:8px;z-index:1;display:flex;align-items:center;gap:5px;font:700 12px/1 Inter,system-ui;background:rgba(20,19,17,.78);color:var(--giz);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 9px;font-variant-numeric:tabular-nums;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.cfoto b svg{width:14px;height:14px;color:var(--gaf)}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
 .fth{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--reb);background:var(--case);padding:0;cursor:zoom-in}
 .fth img{width:100%;height:100%;object-fit:cover;display:block}
@@ -305,8 +306,9 @@ function render() {
       c.append(d, body);
       const fts = a.fotos || [];
       if (fts.length) { const fb = el('button', 'cfoto'); fb.type = 'button'; fb.setAttribute('aria-label', fts.length === 1 ? 'Ver foto da ação' : `Ver ${fts.length} fotos da ação`);
-        const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = urlF(fts[0]); fb.appendChild(im); if (fts.length > 1) fb.appendChild(el('b', null, '+' + (fts.length - 1)));
-        fb.onclick = (ev) => { ev.stopPropagation(); verFotos(fts, 0, a.acao); }; c.appendChild(fb); }
+        const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = urlF(fts[0]); fb.appendChild(im);
+        const bg = el('b'); bg.innerHTML = CAM; bg.appendChild(document.createTextNode(fts.length === 1 ? 'Ver foto' : fts.length + ' fotos')); fb.appendChild(bg);
+        fb.onclick = (ev) => { ev.stopPropagation(); verFotos(fts, 0, a.acao); }; body.insertBefore(fb, body.children[1] || null); }
       lane.appendChild(c);
     });
     lanes.appendChild(lane);
