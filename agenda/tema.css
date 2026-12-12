@@ -381,3 +381,4 @@ details.mesP>summary{margin:4px 0 6px!important}
 .bz-cs-hist .bz-pl:not(.fut){opacity:.8}
 .bz-cs-hist .bz-pl-dt i{font-size:9px}
 @media (prefers-reduced-motion:no-preference){#bzCasas>*{animation:bzRise .4s cubic-bezier(.23,1,.32,1) both}#bzCasas>.bz-cs:nth-of-type(n+2){animation-delay:.03s}.bz-cs{transition:transform .12s cubic-bezier(.23,1,.32,1)}.bz-cs:active{transform:scale(.98)}}
+.bz-painel.bz-sem-anim,.bz-painel.bz-sem-anim *{animation:none!important}
