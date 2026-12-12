@@ -548,7 +548,7 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         if (b.editar && b.editar.id) {
           const e = b.editar, up = {};
           if (!admin) { const { data: alvo } = await db.from("equipe").select("papel").eq("id", e.id).maybeSingle(); if (alvo && alvo.papel === "admin") return out({ erro: "Só o admin edita o admin" }, 403); }
-          for (const k of ["nome", "cargo", "perfil", "codigo", "ativo", "perm"]) if (k in e) up[k] = typeof e[k] === "string" ? e[k].trim() || null : e[k];
+          for (const k of ["nome", "cargo", "perfil", "codigo", "ativo", "perm", "telefone"]) if (k in e) up[k] = typeof e[k] === "string" ? e[k].trim() || null : e[k];
           if ("codigo" in up && !up.codigo) delete up.codigo;
           if ("nome" in up && !up.nome) delete up.nome;
           const { error } = await db.from("equipe").update(up).eq("id", e.id);
