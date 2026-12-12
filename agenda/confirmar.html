@@ -101,6 +101,7 @@ input:focus,textarea:focus{box-shadow:0 0 0 4px rgba(253,190,0,.15);background:#
   @keyframes cai{0%{transform:translate(-50%,0) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--x)),var(--y)) rotate(var(--r));opacity:0}}
   .ok h2,.ok p{animation:sobe .5s cubic-bezier(.23,1,.32,1) .6s both}
 }
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -127,15 +128,15 @@ input:focus,textarea:focus{box-shadow:0 0 0 4px rgba(253,190,0,.15);background:#
       '<p class="intro">Leva uns 3 minutos. Preencha o que souber; o que não souber, deixe em branco.</p>'+
       '<div class="prog" aria-hidden="true"><i id="pg"></i></div><form id="f" novalidate>'+
       '<fieldset><legend>Horários</legend><p class="gt">Passagem de som</p><div class="duas hr">'+campo('passagem_ini','Início','16h')+campo('passagem_fim','Fim','17h')+'</div><p class="gt">Show</p><div class="duas hr">'+campo('inicio','Início','21h')+campo('fim','Fim','23h')+'</div></fieldset>'+
-      '<fieldset><legend>Local</legend>'+campo('endereco','Endereço completo','Rua, número, bairro, cidade')+campo('hotel','Hotel (se tiver)','Nome e endereço')+'<div class="duas">'+campo('ct_nome','Técnico da casa','Nome')+campo('ct_tel','Telefone','(61) 9…','tel')+'</div></fieldset>'+
+      '<fieldset><legend>Local</legend>'+campo('endereco','Endereço completo','Rua, número, bairro, cidade')+'<div class="duas">'+campo('ct_nome','Técnico da casa','Nome')+campo('ct_tel','Telefone','(61) 9…','tel')+'</div></fieldset>'+
       '<fieldset><legend>O que a casa tem</legend>'+campo('palco','Tamanho do palco','Ex.: 8 x 6 m, altura 1,2 m')+campo('pa','PA (sistema de som)','Marca e modelo')+campo('mesa','Mesa de som','Ex.: Yamaha CL5, Behringer X32')+
         ITENS.map(function(it){return '<div class="it" data-k="'+it[0]+'"><span>'+it[1]+'</span><span class="sn" role="group" aria-label="'+esc(it[1])+'"><button type="button" data-v="sim" aria-pressed="false">Sim</button><button type="button" data-v="nao" aria-pressed="false">Não</button></span>'+(it[2]?'<div class="det" data-for="'+it[0]+'"><input name="'+it[2]+'" placeholder="'+esc(it[3])+'" aria-label="'+esc(it[3])+'"></div>':'')+'</div>';}).join('')+
         campo('mesa_luz','Mesa de luz','Marca e modelo')+'</fieldset>'+
-      '<fieldset><legend>Quem está preenchendo</legend><div class="duas">'+campo('nome','Seu nome','Nome')+campo('tel','Seu telefone','(61) 9…','tel')+'</div><label for="obs">Observações</label><textarea id="obs" name="obs" placeholder="Algo que a gente precisa saber?"></textarea></fieldset>'+
+      '<fieldset class="obsf"><legend>Observações</legend><label for="obs" class="vh">Observações</label><textarea id="obs" name="obs" placeholder="Algo que a gente precisa saber?"></textarea></fieldset>'+
       '<p class="msg" id="msg" role="status"></p></form>'+
       '<div class="barra"><div class="in"><button class="btn" id="env" type="button">Enviar para a produção</button></div></div>';
     var f=document.getElementById('f');
-    if(s.inicio)f.inicio.value=s.inicio;if(s.fim)f.fim.value=s.fim;if(s.local)f.endereco.value=s.local;if(s.hotel)f.hotel.value=s.hotel;
+    if(s.inicio)f.inicio.value=s.inicio;if(s.fim)f.fim.value=s.fim;if(s.local)f.endereco.value=s.local;
     var SN={};
     f.querySelectorAll('fieldset').forEach(function(fs){var lg=fs.querySelector('legend');var c=document.createElement('span');c.className='cnt';lg.appendChild(c);});
     function vib(ms){try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
@@ -146,7 +147,7 @@ input:focus,textarea:focus{box-shadow:0 0 0 4px rgba(253,190,0,.15);background:#
         fs.querySelectorAll('.fld input').forEach(function(i){n++;var v=!!i.value.trim();if(v)c++;i.closest('.fld').classList.toggle('ok',v);});
         fs.querySelectorAll('.it').forEach(function(r){n++;if(SN[r.dataset.k])c++;});
         var el=fs.querySelector('legend .cnt');var tx=c+'/'+n;if(el.textContent!==tx){el.textContent=tx;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}
-        el.classList.toggle('cheio',c===n&&n>0);tot+=n;ch+=c;});
+        el.hidden=!n;el.classList.toggle('cheio',c===n&&n>0);tot+=n;ch+=c;});
       document.getElementById('pg').style.width=(tot?Math.round(ch/tot*100):0)+'%';
       var be=document.getElementById('env');if(be)be.classList.toggle('vivo',ch>0);
     }

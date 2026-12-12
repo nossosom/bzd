@@ -99,7 +99,7 @@
     var lista=(typeof SHOWS!=='undefined'&&SHOWS)||[];var sh=lista.find(function(x){return x.id===id;});if(!sh)return;
     var box=document.createElement('div');box.className='card bz-conf';box.dataset.id=id;
     var novo=sh.form_novo?'<div class="bz-conf-novo"><span>📋 O contratante respondeu em '+esc(quando(sh.form_novo))+'. As respostas estão no mural deste show.</span><button type="button" class="btn" data-a="aplicar">Aplicar no show</button></div>':'';
-    box.innerHTML='<div class="bz-conf-h"><b>Confirmação do contratante</b><span>Ele preenche horários, endereço, técnico da casa e o que a casa tem (palco, mesa, multicabo, bateria, luz).</span></div>'+novo+'<button type="button" class="btn sec" data-a="pedir">🔗 Enviar link para o contratante</button>';
+    box.innerHTML='<div class="bz-conf-h"><b>Confirmação do contratante</b><span>O contratante ou o técnico da casa preenche horários, endereço, contato do técnico e o que a casa tem (palco, mesa, multicabo, bateria, luz).</span></div>'+novo+'<button type="button" class="btn sec" data-a="pedir">🔗 Enviar formulário ao contratante</button>';
     box.querySelector('[data-a=pedir]').addEventListener('click',function(){pedir(sh,this);});
     var ap=box.querySelector('[data-a=aplicar]');if(ap)ap.addEventListener('click',function(){if(typeof muReler==='function')muReler(id,this);});
     var acts=tela.querySelector('.acts');var ref=acts||tela.querySelector('.shTop');
@@ -113,7 +113,8 @@
   function iniciar(){
     if(pode('acoes',1))avisos();
     if(HOME&&ADM)painel();
-    if(AGENDA&&pode('agenda',2))vigiarShow();
+    /* o cartão do show agora é desenhado pelo próprio agenda.html (confCard); aqui só se ele faltar */
+    if(AGENDA&&pode('agenda',2)&&typeof confCard!=='function')vigiarShow();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
 })();

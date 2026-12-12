@@ -88,14 +88,12 @@ function textoForm(r: any) {
   const S = (k: string, n = 300) => String((r || {})[k] ?? "").replace(/\s+/g, " ").trim().slice(0, n);
   const SN = (k: string) => { const v = S(k).toLowerCase(); return v === "sim" ? "sim" : v === "nao" ? "nao" : ""; };
   const L: string[] = [];
-  const quem = [S("nome", 80), S("tel", 30)].filter(Boolean).join(" · ");
-  L.push("📋 " + FORM_AUTOR + (quem ? " · preenchido por " + quem : ""));
+  L.push("📋 " + FORM_AUTOR);
   const ini = S("inicio", 10), fim = S("fim", 10);
   if (ini && fim) L.push(`Show das ${ini} às ${fim}`); else if (ini) L.push(`Show às ${ini}`); else if (fim) L.push(`Término do show às ${fim}`);
   const pi = S("passagem_ini", 10) || S("passagem", 10), pf = S("passagem_fim", 10);
   if (pi && pf) L.push(`Passagem de som: ${pi} às ${pf}`); else if (pi) L.push("Passagem de som: " + pi); else if (pf) L.push("Passagem de som termina às " + pf);
   if (S("endereco")) L.push("Endereço: " + S("endereco"));
-  if (S("hotel")) L.push("Hotel: " + S("hotel"));
   const ct = [S("ct_nome", 80), S("ct_tel", 30)].filter(Boolean).join(" · ");
   if (ct) L.push("Contato técnico da casa: " + ct);
   const C: string[] = [];
@@ -136,7 +134,7 @@ Deno.serve(async (req) => {
       if (!id || !t || t !== await assinar(id)) { await db.from("login_falhas").insert({ ip, funcao: "form" }); return out({ erro: "Link inválido. Peça um novo link para a produção." }, 403); }
       const { data: s } = await db.from("shows").select("id,data,titulo,inicio,fim,local,hotel,status").eq("id", id).maybeSingle();
       if (!s || s.status === "EXCLUIDO") return out({ erro: "Show não encontrado." }, 404);
-      if (b.acao === "form_ver") return out({ show: { data: s.data, titulo: s.titulo, inicio: s.inicio || "", fim: s.fim || "", local: s.local || "", hotel: s.hotel || "" } });
+      if (b.acao === "form_ver") return out({ show: { data: s.data, titulo: s.titulo, inicio: s.inicio || "", fim: s.fim || "", local: s.local || "" } });
       const texto = textoForm(b.resp);
       if (texto.split("\n").length < 2) return out({ erro: "Preencha pelo menos um campo." }, 400);
       const { error } = await db.from("mural").insert({ show_id: id, autor: FORM_AUTOR, texto, tipo: "texto" });
