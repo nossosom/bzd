@@ -1,6 +1,7 @@
-const C='bzd-v68',SH='bzd-share';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','agenda.html','../manifest.webmanifest','icon-192.png','tema.css','tema.js','logo.png','extras.js','mural-eq.js','acoes.html','telas.js','rider-ia.js'])));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==SH).map(x=>caches.delete(x)))));self.clients.claim()});
+const C='bzd-v69',SH='bzd-share',FT='bzd-fontes';
+/* instalação: guarda as páginas e os arquivos com ?v=N que elas usam, para o app abrir sem esperar a internet */
+self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(C);const nc=u=>new Request(u,{cache:'no-cache'});await c.addAll(['./','index.html','agenda.html','../manifest.webmanifest','icon-192.png','logo.png','acoes.html'].map(nc));for(const p of ['index.html','agenda.html','acoes.html']){try{const t=await (await c.match(p)).text();const us=[...new Set([...t.matchAll(/(?:src|href)="([^"?:#]+\?v=[\w.]+)"/g)].map(m=>m[1]))];await Promise.all(us.map(u=>c.add(nc(u)).catch(()=>{})))}catch(x){}}})());self.skipWaiting()});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==SH&&x!==FT).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 async function inflate(u8,m){if(m===0)return new TextDecoder().decode(u8);return await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
 async function unzip(buf){const dv=new DataView(buf),u=new Uint8Array(buf);let e=buf.byteLength-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)return '';
   const n=dv.getUint16(e+10,true);let o=dv.getUint32(e+16,true),out=[];
@@ -12,7 +13,17 @@ async function compartilhar(req){let t=[],ni=0;const c=await caches.open(SH);for
   for(const a of f.getAll('arq')){if(!a||!a.size)continue;if(/^image\//.test(a.type||'')){if(ni<4){await c.put('img'+ni,new Response(a,{headers:{'Content-Type':a.type}}));ni++}continue}const b=await a.arrayBuffer(),h=new Uint8Array(b,0,4);
     if(h[0]===0x50&&h[1]===0x4b)t.push(await unzip(b));else t.push(new TextDecoder().decode(b))}}catch(e){t.push('')}
   await c.put('share.txt',new Response(t.join('\n')));return Response.redirect('agenda.html?shared=1',303)}
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(x=>{const cp=x.clone();caches.open(C).then(c=>c.put(e.request,cp));return x})));return}if(u.origin!==location.origin)return;
+const guarda=(req,r)=>{if(r&&r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(req,cp))}return r};
+const rede=req=>fetch(req.url,{cache:'no-cache',credentials:'same-origin'}).then(r=>guarda(req,r));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){e.respondWith(caches.open(FT).then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(x=>{if(x.ok||x.type==='opaque')c.put(e.request,x.clone());return x}))));return}if(u.origin!==location.origin)return;
   if(e.request.method==='POST'&&u.pathname.endsWith('/compartilhar')){e.respondWith(compartilhar(e.request));return}
   if(e.request.method!=='GET')return;
-  e.respondWith(fetch(e.request.url,{cache:'no-cache',credentials:'same-origin'}).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
+  const req=e.request,doc=req.mode==='navigate'||req.destination==='document';
+  /* arquivo com ?v=N nunca muda: do cache na hora */
+  if(!doc&&/[?&]v=/.test(u.search)){e.respondWith(caches.match(req).then(r=>r||rede(req).catch(()=>caches.match(req,{ignoreSearch:true}))));return}
+  /* páginas: tenta a versão nova por até 1,8 s; se a internet demorar, abre a guardada e atualiza por trás */
+  if(doc){const net=rede(req);e.waitUntil(net.then(()=>{},()=>{}));e.respondWith(new Promise(ok=>{let feito=0;const vai=r=>{if(!feito&&r){feito=1;ok(r)}};
+    net.then(vai,()=>caches.match(req,{ignoreSearch:true}).then(r=>vai(r||Response.error())));
+    setTimeout(()=>caches.match(req,{ignoreSearch:true}).then(r=>{if(r)vai(r)}),1800)}));return}
+  /* o resto (ícones, logo): o guardado na hora e atualiza por trás */
+  e.respondWith(caches.match(req,{ignoreSearch:true}).then(r=>{const net=rede(req);e.waitUntil(net.then(()=>{},()=>{}));return r||net}))});
