@@ -70,7 +70,8 @@ let _ACAO = '';
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   try {
-    const b = await req.json();
+    const q = new URL(req.url).searchParams;
+    const b = req.method === 'GET' ? { acao: q.get('acao'), token: q.get('token') } as any : await req.json();
     const cod = String(b.codigo || '').trim();
     _ACAO = String(b.acao || '');
     const ip = (req.headers.get('x-forwarded-for') || req.headers.get('cf-connecting-ip') || '').split(',')[0].trim() || '?';
@@ -88,7 +89,13 @@ Deno.serve(async (req) => {
       if (!a) return resp({ erro: 'Ação não encontrada' });
       const tipo = ['image/png', 'image/webp'].includes(fi.tipo) ? fi.tipo : 'image/jpeg';
       const path = 'a/' + a.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8).padEnd(4, '0') + '.' + (tipo === 'image/png' ? 'png' : tipo === 'image/webp' ? 'webp' : 'jpg');
-      const bytes = Uint8Array.from(atob(fi.b64), (c) => c.charCodeAt(0));
+      let bytes: Uint8Array;
+      if (fi.b64) bytes = Uint8Array.from(atob(fi.b64), (c) => c.charCodeAt(0));
+      else if (/^https:\/\/raw\.githubusercontent\.com\/nossosom\//.test(fi.url || '')) {
+        const r = await fetch(fi.url); if (!r.ok) return resp({ erro: 'Não consegui baixar a foto (' + r.status + ')' });
+        bytes = new Uint8Array(await r.arrayBuffer());
+      } else return resp({ erro: 'Foto sem conteúdo' });
+      if (bytes.length > 10e6) return resp({ erro: 'Foto grande demais' });
       const { error: eu1 } = await sb.storage.from('acoes').upload(path, bytes, { contentType: tipo });
       if (eu1) throw eu1;
       const { error: eu2 } = await sb.from('acoes').update({ fotos: [...(a.fotos || []), path].slice(-MAX_FOTOS) }).eq('id', a.id);
