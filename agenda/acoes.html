@@ -11,14 +11,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="tema.css?v=14">
+<link rel="stylesheet" href="tema.css?v=16">
 <style>
 :root{--asf:#141311;--case:#1d1b18;--case2:#26231f;--reb:#38332b;--giz:#f3eee3;--poe:#a59d8e;--gaf:#fdbe00;--vd:#63d297;--lj:#ff9f43;--vm:#ff6161;--az:#7fb2ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;color:var(--giz);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;min-height:100dvh;
  background:radial-gradient(1000px 420px at 0% -10%,rgba(253,190,0,.16),transparent 60%),radial-gradient(800px 420px at 110% 0%,rgba(127,178,255,.10),transparent 60%),var(--asf);background-attachment:fixed}
 header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:rgba(20,19,17,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
-header a.vol{color:var(--giz);text-decoration:none;font-size:22px;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--case2)}
+header a.vol{color:var(--giz);text-decoration:none;font-size:22px;width:44px;height:44px;display:grid;place-items:center;border-radius:10px;background:var(--case2)}
 header h1{font-family:"Barlow Condensed";font-weight:800;font-size:26px;letter-spacing:.02em;margin:0;flex:1}
 .quem{font-size:12px;color:var(--poe);text-align:right;line-height:1.2}
 .quem b{display:block;color:var(--giz);font-size:13px}
@@ -149,7 +149,8 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 </head>
 <body>
 <header>
-  <a class="vol" href="./" aria-label="Voltar">‹</a>
+  <a class="vol" href="./" aria-label="Voltar ao início">‹</a>
+  <img src="logo.png" alt="" width="34" height="34" style="border-radius:9px;flex-shrink:0">
   <h1>Ações</h1>
   <div class="quem" id="quem"></div>
 </header>
@@ -257,7 +258,7 @@ function render() {
 
   // Topo
   const hero = el('section', 'glass hero'); const ring = el('div', 'ring'); ring.innerHTML = anel(pct, feitas, total);
-  const tx = el('div'); tx.append(el('div', 'eyebrow', 'Benzadeus · Plano de ação'), el('div', 'tit', EU.veTudo || EU.editaTudo ? 'Ações da equipe' : 'Ações do meu setor'),
+  const tx = el('div'); tx.append(el('div', 'tit', EU.veTudo || EU.editaTudo ? 'Ações da equipe' : 'Ações do meu setor'),
     el('p', 'lead', total ? `${total} ações: ${feitas} concluídas, ${n('Em andamento')} em andamento e ${n('A fazer')} a fazer.` : 'Nenhuma ação para o seu perfil ainda.'));
   const pills = el('div', 'pills'); ORD_ST.forEach((s) => { const p = el('div', 'pill'); const d = el('span', null, '●'); d.style.color = ST[s]; p.append(d, document.createTextNode(' ' + (s === 'Concluído' ? 'Concluídas' : s) + ' '), el('b', null, String(n(s)))); pills.appendChild(p); });
   tx.appendChild(pills); const xb = el('button', 'btn pri', 'Exportar resumo'); xb.type = 'button'; xb.style.cssText = 'margin-top:14px;background:#fdbe00;border-color:#fdbe00;color:#141311'; xb.onclick = exportar; tx.appendChild(xb); hero.append(ring, tx); m.appendChild(hero);

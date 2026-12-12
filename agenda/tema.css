@@ -51,7 +51,7 @@ html body #v-home .tile svg{width:30px!important;height:30px!important;stroke:va
 html body #v-home .tile{transition:transform .12s ease,border-color .12s ease}html body #v-home .tile:active{transform:scale(.97);border-color:var(--gaffer)!important}
 html body #v-home .tiles #tileMais:not(#x){grid-column:1/-1;min-height:64px!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important}
 html body #v-home .tiles #proxShow:not(#x){grid-column:1/-1;min-height:0!important;padding:16px 14px!important;border:0!important;
-  background:linear-gradient(160deg,rgba(253,190,0,.10),rgba(255,255,255,.03) 45%,rgba(255,255,255,.02))!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;border-left:3px solid var(--gaffer)!important;border-radius:4px 14px 14px 4px!important}
+  background:linear-gradient(160deg,rgba(253,190,0,.10),rgba(255,255,255,.03) 45%,rgba(255,255,255,.02))!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;border:1px solid rgba(253,190,0,.35)!important;border-radius:14px!important}
 html body #v-home .tiles #instHome:not(#x){grid-column:1/-1;order:9;min-height:46px!important;background:none!important;color:var(--gaffer)!important;
   border:1px dashed var(--gaffer)!important;font:700 15px Inter,system-ui,sans-serif!important;flex-direction:row!important;align-items:center!important;justify-content:center!important}
 .prox{display:flex;gap:14px;align-items:center;width:100%;text-align:left}
@@ -137,8 +137,6 @@ html body .shd .shTop.bz .shDt{font:500 13px Inter,system-ui,sans-serif!importan
 html body .shd .sec{font:800 22px/1 "Barlow Condensed",sans-serif!important;text-transform:none!important;letter-spacing:0!important;color:var(--giz)!important;margin:22px 2px 8px!important}
 html body .shd .kv{background:var(--case);border:1px solid var(--rebite);border-radius:12px;padding:10px 12px}
 html body .shd .acts a{border-radius:10px!important;background:var(--case2)!important;border:1px solid var(--rebite)!important;color:var(--giz)!important;padding:11px 8px!important}
-html body .shd .acts a.wz{border-bottom:3px solid #33ccff!important}
-html body .shd .acts a.wa2{border-bottom:3px solid #25d366!important}
 html body .mini{border-color:var(--rebite)!important;border-radius:8px!important;background:var(--case2)!important}
 html body .shd .eqv .s{color:var(--verde);border-color:rgba(99,210,151,.45)}
 
@@ -379,6 +377,37 @@ details.mesP>summary{margin:4px 0 6px!important}
 .bz-cs-hist .bz-pl{width:100%;background:none;border:0;border-top:1px solid var(--rebite,#38332b);text-align:left;font:inherit;color:var(--giz,#f3eee3)}
 .bz-cs-hist .bz-pl:first-child{border-top:0}
 .bz-cs-hist .bz-pl:not(.fut){opacity:.8}
-.bz-cs-hist .bz-pl-dt i{font-size:9px}
+.bz-cs-hist .bz-pl-dt i{font-size:11px}
 @media (prefers-reduced-motion:no-preference){#bzCasas>*{animation:bzRise .4s cubic-bezier(.23,1,.32,1) both}#bzCasas>.bz-cs:nth-of-type(n+2){animation-delay:.03s}.bz-cs{transition:transform .12s cubic-bezier(.23,1,.32,1)}.bz-cs:active{transform:scale(.98)}}
 .bz-painel.bz-sem-anim,.bz-painel.bz-sem-anim *{animation:none!important}
+
+/* ===== Revisão de design (dez/2026) ===== */
+/* Início: painel de pendências logo abaixo do Próximo show */
+html body #v-home .tiles>#bzPainel{grid-column:1/-1;margin:0}
+.bz-pn-mais summary{list-style:none;display:flex;align-items:center;color:var(--gaffer,#fdbe00)!important;font-weight:700!important}
+.bz-pn-mais summary::-webkit-details-marker{display:none}
+.bz-pn-mais[open] summary{color:var(--poeira,#a59d8e)!important}
+.bz-pedir{min-height:44px}
+/* Contatos | Casas: segmento legível com o escolhido marcado */
+html body .bz-ctmodo button{background:transparent!important;border:0!important;color:var(--poeira)!important;min-height:44px;font-weight:600!important}
+html body .bz-ctmodo button[aria-pressed="true"]{background:var(--gaffer)!important;color:#17130a!important;font-weight:700!important}
+/* Status no show igual ao da lista: ponto colorido + texto */
+html body #t-show .kv .chip{border:0!important;background:none!important;padding:0 2px!important;min-height:44px;display:inline-flex;align-items:center;gap:6px;font:600 14px Inter,system-ui,sans-serif!important;text-transform:lowercase;letter-spacing:0}
+html body #t-show .kv .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0}
+/* Formulário do contratante no mesmo tipo dos outros botões do show */
+html body .bz-conf .btn{font:700 15px Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+/* Mural: "apagar" com área de toque maior */
+#t-show a[onclick^="muApagar"]{position:relative;display:inline-block;padding:4px 2px}
+#t-show a[onclick^="muApagar"]::after{content:'';position:absolute;inset:-12px -8px}
+/* Lançar: "Como usar" recolhido */
+.lcComo{margin-top:10px}.lcComo summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--poeira);font:600 14px Inter,system-ui,sans-serif;list-style:none}
+.lcComo summary::-webkit-details-marker{display:none}.lcComo summary::after{content:" ▾";margin-left:4px}.lcComo[open] summary::after{content:" ▴"}
+/* Checklist: nada menor que 12px */
+html body #ckFix .seg4 small,html body #ckVol .vrow small{font-size:12px!important;letter-spacing:.04em!important}
+html body #ckFix .seg4 i,html body #ckFix #ckShow,html body #ckVol .vtit,html body #ckVol .vf,html body .item .who,html body .tag,html body .date i{font-size:12px!important}
+/* Zoom grande ou tela estreita: menu de baixo só com ícones (o nome continua para leitor de tela) */
+@media (max-width:340px){
+  html body #appNav a,html body nav:not(#nav) button{font-size:0!important;min-height:52px}
+  html body #appNav a i,html body nav:not(#nav) button i{margin-bottom:0}
+  html body header .brand h1{font-size:20px!important}
+}

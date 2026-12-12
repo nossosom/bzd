@@ -60,7 +60,7 @@ details.ci{border-top:1px solid var(--line)}details.ci summary{list-style:none;c
 .txi{white-space:pre-wrap;font-size:14px}
 #mapa{height:340px;border-radius:14px;border:1px solid var(--line);margin:8px 0 12px;background:#17171b}.leaflet-container{font:13px Inter,system-ui}#mapa .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}.pin{background:var(--ac);color:#111;border-radius:50%;width:24px;height:24px;line-height:24px;text-align:center;font:800 12px Inter;border:2px solid #111}.pin.b{background:#6ea8fe}
 .leg{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-top:1px solid var(--line)}.leg:first-child{border-top:0}.leg .nn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ac);color:#111;font:800 12px/24px Inter;text-align:center}.leg .km{color:var(--mut);font-size:13px;margin-top:2px}
-.shd .shTop .edTop{position:absolute;top:4px;right:10px;z-index:2;background:none;border:1px solid var(--line);border-radius:999px;color:var(--tx);font:600 12px/1.2 Inter,system-ui,sans-serif;padding:3px 10px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.shd .shTop .edTop::after{content:'';position:absolute;inset:-8px -6px}.shd .shTop .edTop:active{transform:scale(.96)}.shd .shTop .edTop:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.shd .shTop .edTop{position:absolute;top:4px;right:10px;z-index:2;background:none;border:1px solid var(--line);border-radius:999px;color:var(--tx);font:600 12px/1.2 Inter,system-ui,sans-serif;padding:3px 10px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.shd .shTop .edTop::after{content:'';position:absolute;inset:-11px -6px}.shd .shTop .edTop:active{transform:scale(.96)}.shd .shTop .edTop:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .shd .shTop{position:sticky;top:var(--hh,64px);z-index:4;background:var(--bg);margin:-12px -14px 12px;padding:8px 14px 10px;border-bottom:1px solid var(--line);box-shadow:0 8px 12px -8px rgba(0,0,0,.8)}.shd .shTop h2{margin:0 0 2px}.shd .shTop .bk{margin-bottom:2px}.shDt{color:var(--ac);font-family:'Barlow Condensed';font-weight:700;font-size:18px;letter-spacing:.03em;text-transform:uppercase}
 body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm .chip[data-id]::after{content:" ▾";opacity:.7}
 #stMenu{position:fixed;z-index:500;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.7);min-width:170px}#stMenu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx);font:600 14px Inter,system-ui;padding:10px 12px;border-radius:8px}#stMenu button.on{background:var(--card2);color:var(--ac)}#stMenu button.cf{background:#12291e;color:#9fe3bb;margin-bottom:4px}
@@ -70,15 +70,15 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .sem-lancar1 nav button[data-t="lancar"],.sem-contatos1 nav button[data-t="contatos"],.sem-agenda1 nav button[data-t="agenda"]{display:none!important}
 .sem-mais1 #t-mais>.card:not(#eq):not(#pfCard):not(#sdCard){display:none!important}
 .pfa{display:flex;flex-direction:column;gap:3px;margin-top:8px}.pfa select{margin:0}.pfx{font-size:12px;color:#fdbe00}
-.cev{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)}.cev:last-child{border-bottom:0}
-.cev .cr{width:40%;font-size:12px;color:#a59d8e;text-transform:uppercase;letter-spacing:.04em}.cev .cn{flex:1;min-width:0;font-weight:600}.cev .mini{margin-top:0}
-.cev .cb{display:flex;gap:6px}.cev .cb a,.cev .cb button{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);text-decoration:none;font-size:16px;color:inherit}
+.cev{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:2px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}.cev:last-child{border-bottom:0}
+.cev .cr{grid-column:1/-1;font-size:12px;color:#a59d8e;text-transform:uppercase;letter-spacing:.04em}.cev .cn{min-width:0;font-weight:600;overflow-wrap:anywhere}.cev .mini{margin-top:0}
+.cev .cb{display:flex;gap:6px}.cev .cb a,.cev .cb button{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);text-decoration:none;font-size:17px;color:inherit}
 #cevSh{position:fixed;inset:0;z-index:10060;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
 #cevSh .bx{width:100%;max-width:620px;max-height:92vh;overflow:auto;background:#1b1916;border:1px solid rgba(253,190,0,.45);border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
 .cevo{padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}
 .cevAdd{margin-top:8px}.cevAdd summary{cursor:pointer;color:#fdbe00;font-weight:700;padding:8px 2px;list-style:none}.cevRoles{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 </style>
-<link rel="stylesheet" href="tema.css?v=15">
+<link rel="stylesheet" href="tema.css?v=16">
 <script src="telas.js?v=3"></script>
 </head>
 <body>
@@ -94,11 +94,12 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
     <section id="t-lancar" class="hide">
       <div class="card">
         <div class="tt">Lançar mensagem</div>
-        <div class="sub">No WhatsApp, segure a mensagem (ou várias) e toque em <b>Copiar</b>. Depois toque no botão abaixo: a IA descobre o show e prepara o registro.<br><b>Conversa inteira:</b> no WhatsApp abra a conversa → ⋮ → Mais → <b>Exportar conversa</b> → <b>Sem mídia</b> → escolha <b>BZD</b>. A IA separa por show.<br><b>Foto ou print:</b> toque em 📷 ou compartilhe a imagem do WhatsApp para o BZD.</div>
-        <textarea id="txt" onpaste="colaImg(event)" placeholder="[21/11, 01:30] Jaja Som 21-11: Dm7 monitor&#10;Pá mix rack"></textarea>
-        <input type="file" id="fFoto" accept="image/*" multiple style="display:none" onchange="addFotos(this.files);this.value=''"><button class="btn sec" onclick="$('fFoto').click()">📷 Foto / print</button><div id="fotos"></div>
         <button class="btn" onclick="colar()">📋 Colar do WhatsApp e analisar</button>
+        <input type="file" id="fFoto" accept="image/*" multiple style="display:none" onchange="addFotos(this.files);this.value=''"><button class="btn sec" onclick="$('fFoto').click()">📷 Foto / print</button><div id="fotos"></div>
+        <label for="txt">Ou digite a mensagem aqui</label>
+        <textarea id="txt" onpaste="colaImg(event)" placeholder="Ex.: Show dia 21/11, monitor DM7 e mix no rack"></textarea>
         <button class="btn sec" id="bAn" onclick="analisar()">Analisar</button>
+        <details class="lcComo"><summary>Como usar</summary><div class="sub">No WhatsApp, segure a mensagem (ou várias) e toque em <b>Copiar</b>. Depois toque em <b>Colar do WhatsApp e analisar</b>: a IA descobre o show e prepara o registro.<br><b>Conversa inteira:</b> no WhatsApp abra a conversa → ⋮ → Mais → <b>Exportar conversa</b> → <b>Sem mídia</b> → escolha <b>BZD</b>. A IA separa por show.<br><b>Foto ou print:</b> toque em 📷 ou compartilhe a imagem do WhatsApp para o BZD.</div></details>
       </div>
       <div id="sug" class="card hide">
         <label>Show</label><select id="sShow" onchange="novoTog()"></select>
@@ -172,14 +173,17 @@ function aviso(el,t,c){$(el).innerHTML=t?`<div class="msg ${c}">${esc(t)}</div>`
 async function entrar(c){COD=c||$('cod').value.trim();try{EU=await api('login');ls('bzd_cod',COD);ls('bzd_eu',JSON.stringify(EU));if(EU.perm)ls('bzd_perm',JSON.stringify(EU.perm));if(!c&&!location.search&&!location.hash){location.href='./';return}iniciar()}catch(e){if(c&&e instanceof TypeError){try{EU=JSON.parse(ls('bzd_eu')||'null')}catch(x){}EU=EU&&EU.nome!==undefined?EU:{nome:'',papel:''};iniciar();return}ls('bzd_cod',null);$('login').classList.remove('hide');$('app').classList.add('hide');if(!c)aviso('lmsg',e.message,'er')}}
 function sair(){ls('bzd_cod',null);location.reload()}
 function iniciar(){$('login').classList.add('hide');$('app').classList.remove('hide');$('quem').textContent=EU.nome;aplicaPerm();if(pode('mais')||pode('equipe'))$('navMais').classList.remove('hide');if(EU.papel==='admin'){$('sdCard').classList.remove('hide');if(/^https:/.test(SYNC_URL))$('syCard').classList.remove('hide');saude()}if(pode('equipe')){$('eq').classList.remove('hide');$('pfCard').classList.remove('hide');equipe()}
-  const p=new URLSearchParams(location.search);carregar().then(()=>{const sid=p.get('show');if(sid&&SHOWS.find(x=>x.id===sid)){history.replaceState(null,'',location.pathname);abrirShow(sid)}});let t=[p.get('title'),p.get('text'),p.get('url')].filter(Boolean).join('\n');
+  const p=new URLSearchParams(location.search);const sid0=p.get('show');const abre=()=>{if(sid0&&SHOWS.find(x=>x.id===sid0)&&!ABRIU){ABRIU=1;history.replaceState(null,'',location.pathname);abrirShow(sid0)}};let ABRIU=0;try{const c=JSON.parse(ls('bzd_cache')||'null');if(Array.isArray(c)&&c.length){SHOWS=c;render();if(document.readyState==='complete')abre();else addEventListener('load',()=>setTimeout(abre,0),{once:true})}}catch(e){}
+  const vel=JSON.stringify(SHOWS);carregar(!!SHOWS.length).then(mud=>{abre();if(!mud)return;const ts=$('t-show'),id=ts&&!ts.classList.contains('hide')&&!document.body.classList.contains('editando')?ts.dataset.id:null;if(id){const a=(JSON.parse(vel).find(x=>x.id===id)),b=SHOWS.find(x=>x.id===id);if(b&&JSON.stringify(a)!==JSON.stringify(b))abrirShow(id)}});let t=[p.get('title'),p.get('text'),p.get('url')].filter(Boolean).join('\n');
   if(p.get('shared')){(async()=>{let x='';try{const c=await caches.open('bzd-share');const r=await c.match('share.txt');if(r)x=await r.text();await c.delete('share.txt');for(let i=0;i<4;i++){const ri=await c.match('img'+i);if(ri){await addFotos([await ri.blob()]);await c.delete('img'+i)}}}catch(e){}x=limparConversa(x);history.replaceState(null,'',location.pathname);aba('lancar');$('txt').value=x;if(x.trim()||FOTOS.length)analisar();else alert('Não consegui ler o arquivo compartilhado.')})();return}
   if(t){history.replaceState(null,'',location.pathname);aba('lancar');$('txt').value=t;analisar()}else if(location.hash==='#mais'&&(pode('mais')||pode('equipe')))aba('mais');else if(location.hash==='#mapa')aba('contatos');else if(location.hash==='#lancar')aba('lancar');}
 function aba(t){document.body.classList.remove('editando');if(ABA0==='agenda'&&!$('t-agenda').classList.contains('hide'))AGY=scrollY;const ab0=ABA0;ABA0=t;document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['agenda','lancar','contatos','mais','show','rota'].forEach(x=>$('t-'+x).classList.toggle('hide',x!==t));$('hTit').textContent={agenda:'Agenda',lancar:'Lançar',contatos:'Contatos',mais:'Mais',show:'Show',rota:'Mapa'}[t];if(t==='contatos')contatos();if(t==='rota')mapaRota();if(t==='mais')rIni();if(t==='agenda'){if(ab0==='show'&&AGY!=null)setTimeout(()=>scrollTo(0,AGY),30);else irHoje()}else scrollTo(0,0)}
 document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>aba(b.dataset.t));
 
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],DS=['dom','seg','ter','qua','qui','sex','sáb'];
-async function carregar(){try{SHOWS=(await api('shows',{todos:true})).shows;ls('bzd_cache',JSON.stringify(SHOWS))}catch(e){SHOWS=JSON.parse(ls('bzd_cache')||'[]')}render()}
+async function carregar(q){const ant=ls('bzd_cache');try{const n=(await api('shows',{todos:true})).shows;const nv=JSON.stringify(n);if(q&&nv===ant)return false;ls('bzd_cache',nv);SHOWS=n}catch(e){if(q&&ant)return false;SHOWS=JSON.parse(ant||'[]')}render();return true}
+/* horário no padrão do app: 21h, 21h30 */
+function hF(v){v=String(v||'').trim();const m=v.match(/^(\d{1,2})[:h](\d{2})?$/i);if(!m)return v;const h=+m[1],mi=m[2]&&m[2]!=='00'?m[2]:'';return h+'h'+mi}
 const HRX='\\d{1,2}(?:[:hH]\\d{0,2})';
 function horasDoTitulo(t){const m=String(t||'').match(new RegExp('('+HRX+')(?:\\s*(?:[–—-]|às|a)\\s*('+HRX+'|\\d{1,2}))?(?![\\d/])'));return m?{ini:m[1],fim:m[2]||''}:null}
 function limpaTitulo(t0){const o=String(t0||'');let t=o;t=t.replace(new RegExp('\\s*\\([^)]*'+HRX+'[^)]*\\)','g'),'');t=t.replace(new RegExp('\\s*[,·|–—-]?\\s*'+HRX+'(?:\\s*(?:[–—-]|às|a)\\s*(?:'+HRX+'|\\d{1,2}))?(?![\\d/])','g'),'');return t.replace(/\s{2,}/g,' ').replace(/[\s,·|–—-]+$/,'').trim()||o}
@@ -195,7 +199,7 @@ function render(){SHOWS.forEach(normTit);SHOWS.sort((a,b)=>ordKey(a).localeCompa
   for(const s of SHOWS.filter(s=>s.data>=hoje)){const d=new Date(s.data+'T12:00:00');const mm=MES[d.getMonth()]+' '+d.getFullYear();if(mm!==m){m=mm;h+=`<div class="mes">${mm}${mm===mesAtual?`<span class="mq">${QTD(SHOWS.filter(x=>mesDe(x)===mm))} no mês</span>`:''}</div>`}
     h+=`<div class="card sh ${s.data===hoje?'hoje':''}" id="c-${esc(s.id)}" onclick="abrirShow('${esc(s.id)}')">
     <div class="row"><span class="dt">${DS[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}</span><span class="tt">${esc(s.titulo)}</span><span class="chip ${esc(s.status)}" data-id="${esc(s.id)}">${esc(s.status||'A CONFIRMAR')}</span><span class="ar">›</span></div>
-    <div class="sub">${[s.inicio&&s.fim?esc(s.inicio)+'–'+esc(s.fim):s.inicio?esc(s.inicio)+' · fim a definir':s.fim?'início a definir · fim '+esc(s.fim):'horário a definir',esc(s.local||'')].filter(Boolean).join(' · ')}</div>${eqResumo(s)}
+    <div class="sub">${[s.inicio&&s.fim?esc(hF(s.inicio))+'–'+esc(hF(s.fim)):s.inicio?esc(hF(s.inicio))+' · fim a definir':s.fim?'início a definir · fim '+esc(hF(s.fim)):'horário a definir',esc(s.local||'')].filter(Boolean).join(' · ')}</div>${eqResumo(s)}
     </div>`}
   $('t-agenda').innerHTML=(PAS.length?`<div id="agPas" style="padding-top:4px">${hp}</div>`:'')+`<div id="agHoje"></div><button class="btn sec" style="margin:6px 0 4px" onclick="aba('rota')">🗺️ Mapa e distâncias da agenda</button>`+(h||'<div class="sub">Nenhum show futuro.</div>')+'<div style="height:70vh"></div>';
   if(!$('t-agenda').classList.contains('hide')&&!window._agPos){window._agPos=1;irHoje()}}
@@ -247,7 +251,7 @@ function ctEvHtml(s){const ce=s.contatos_evento||{};const ed=pode('agenda',2);co
   if(!CONT&&ed){carregarContatos().then(()=>{const el=$('ctEv');const x=SHOWS.find(y=>y.id===s.id);if(el&&x)el.outerHTML=ctEvHtml(x)});}
   const det=s.contatos_evento_det||{};const linha=([k,rot])=>{const c=(CONT||[]).find(x=>String(x.id)===String(ce[k]))||det[k];if(!ce[k])return '';
     const w=c&&ctTel(c.telefone);const ref=c?[c.funcao,c.empresa].filter(Boolean).join(' · '):'';
-    return `<div class="cev"><div class="cr">${rot}</div><div class="cn">${c?esc(c.nome):'<span class="sub">Carregando…</span>'}${ref?`<div class="sub">${esc(ref)}</div>`:''}</div><div class="cb">${w?`<a href="tel:+${w}">📞</a><a href="https://wa.me/${w}" target="_blank">💬</a>`:''}${ed?`<button onclick="ctEvAbrir('${esc(s.id)}','${k}')">✏️</button>`:''}</div></div>`};
+    return `<div class="cev"><div class="cr">${rot}</div><div class="cn">${c?esc(c.nome):'<span class="sub">Carregando…</span>'}${ref?`<div class="sub">${esc(ref)}</div>`:''}</div><div class="cb">${w?`<a href="tel:+${w}" aria-label="Ligar para ${c?esc(c.nome):rot}">📞</a><a href="https://wa.me/${w}" target="_blank" aria-label="WhatsApp de ${c?esc(c.nome):rot}">💬</a>`:''}${ed?`<button onclick="ctEvAbrir('${esc(s.id)}','${k}')" aria-label="Trocar ${rot}">✏️</button>`:''}</div></div>`};
   if(!tem.length&&!ed)return '';
   const falta=CEV.filter(([k])=>!ce[k]);
   const add=ed&&falta.length?`<details class="cevAdd"><summary>➕ Adicionar contato do evento</summary><div class="cevRoles">${falta.map(([k,rot])=>`<button class="mini" onclick="ctEvAbrir('${esc(s.id)}','${k}')">${rot}</button>`).join('')}</div></details>`:'';
@@ -434,13 +438,13 @@ async function formPedir(id,btn){const s=SHOWS.find(x=>x.id===id);if(!s)return;c
     const msg='Olá! Tudo bem? Para fecharmos a parte técnica do show do Benzadeus em '+d.getDate()+' de '+d.toLocaleDateString('pt-BR',{month:'long'})+' ('+(s.titulo||'show')+'), pode preencher as informações clicando aqui: obrigado\n'+url;
     if(navigator.share)await navigator.share({text:msg}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')}
   catch(e){alert(e.message||'Não consegui gerar o link.')}finally{if(btn){btn.disabled=false;btn.textContent=t0}}}
-function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const d=new Date(s.data+'T12:00:00');
+function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;$('t-show').dataset.id=id;const d=new Date(s.data+'T12:00:00');
   const dia=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
   const loc=(s.local&&!/indefinid/i.test(s.local))?s.local:s.titulo;const qy=encodeURIComponent(loc);
   const fs=fonesDe(s.info||'');const cid=nrm(String(loc).split(/[\/\-–,]/)[0]);
   const cc=(CONT||JSON.parse(ls('bzd_cont')||'[]')).filter(c=>cid&&nrm(c.cidade).startsWith(cid)&&!fs.some(f=>f.num===telBR(c.telefone))).slice(0,12);
   $('t-show').innerHTML=`<div class="shTop"><button class="bk" onclick="aba('agenda')">‹ Voltar à agenda</button><button class="edTop" onclick="editar('${esc(s.id)}',0,1)" aria-label="Editar show (nome, horário, local…)">✏️ Editar</button>
-  <h2>${esc(s.titulo)}</h2><div class="shDt">${esc(dia)}${s.inicio?` · ${esc(s.inicio)}${s.fim?' – '+esc(s.fim):''}`:''}</div></div><div class="kv"><span>Local</span><b onclick="locTog()" style="cursor:pointer">${esc(s.local||'—')} <span id="locSeta" style="font-size:12px;color:var(--ac);white-space:nowrap">▾ deslocamento e trajetos</span></b><span>Status</span><b><span class="chip ${esc(s.status)}" data-id="${esc(s.id)}" style="margin:0">${esc(s.status||'A CONFIRMAR')}</span></b>${s.hotel?`<span>Hotel</span><b>${esc(s.hotel)}</b>`:''}${s.transporte?`<span>Transporte</span><b>${esc(s.transporte)}</b>`:''}</div>
+  <h2>${esc(s.titulo)}</h2><div class="shDt">${esc(dia)}${s.inicio?` · ${esc(hF(s.inicio))}${s.fim?'–'+esc(hF(s.fim)):''}`:''}</div></div><div class="kv"><span>Local</span><b onclick="locTog()" style="cursor:pointer">${esc(s.local||'—')} <span id="locSeta" style="font-size:12px;color:var(--ac);white-space:nowrap">▾ deslocamento e trajetos</span></b><span>Status</span><b><span class="chip ${esc(s.status)}" data-id="${esc(s.id)}" style="margin:0">${esc(s.status||'A CONFIRMAR')}</span></b>${s.hotel?`<span>Hotel</span><b>${esc(s.hotel)}</b>`:''}${s.transporte?`<span>Transporte</span><b>${esc(s.transporte)}</b>`:''}</div>
   <div id="locBox" class="hide" style="margin:6px 0 12px"><div class="sec">Deslocamento</div><div class="card" id="shLeg"><span class="sub">Calculando distância…</span></div>
   <div class="sec">Trajetos</div><div class="card" id="shTraj"><div class="chips" style="flex-wrap:wrap;margin-top:0">${trajChips(s)}</div>
   <label>De</label><input id="tjDe" placeholder="Ex.: Aeroporto de Salvador, Minha localização…"><label>Para</label><input id="tjPara" placeholder="Ex.: hotel, local do show, endereço…">
@@ -630,7 +634,7 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=9"></script><script src="avisos.js?v=6"></script><script src="casas.js?v=1"></script>
+<script src="tema.js?v=9"></script><script src="avisos.js?v=7"></script><script src="casas.js?v=1"></script>
 <script src="extras.js?v=1"></script>
 <script src="mural-eq.js?v=8"></script>
 </body>

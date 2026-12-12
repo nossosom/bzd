@@ -22,7 +22,7 @@
   function dias(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);}
   function dm(s){var p=String(s||'').slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]:'';}
   function lugar(){
-    if(HOME){var t=document.querySelector('#v-home .tiles');return t?{pai:t.parentNode,antes:t}:null;}
+    if(HOME){var t=document.querySelector('#v-home .tiles');if(!t)return null;var px=document.getElementById('proxShow');if(px&&px.parentNode===t){var cd=document.getElementById('bzCd');var dep=(cd&&cd.previousElementSibling===px)?cd:px;return {pai:t,antes:dep.nextSibling};}return {pai:t.parentNode,antes:t};}
     if(AGENDA){var a=document.getElementById('t-agenda');return a?{pai:a.parentNode,antes:a}:null;}
     return null;
   }
@@ -78,8 +78,8 @@
       var box=document.createElement('section');box.id='bzPainel';box.className='bz-painel';
       var lin=function(x){var d=new Date(x.s.data+'T12:00:00');return '<div class="bz-plw"><a class="bz-pl" href="agenda.html?show='+encodeURIComponent(x.s.id)+'"><span class="bz-pl-dt"><b>'+String(d.getDate()).padStart(2,'0')+'</b><i>'+['dom','seg','ter','qua','qui','sex','sáb'][d.getDay()]+'</i></span><span class="bz-pl-tx"><b>'+esc(x.s.titulo||'Show')+'</b><span>'+x.f.map(function(k){return '<em>sem '+k+'</em>';}).join('')+(x.s.form_novo?'<em class="ok">respondeu ✓</em>':'')+'</span></span></a><button type="button" class="bz-pedir" data-id="'+esc(x.s.id)+'" aria-label="Pedir confirmação ao contratante">Pedir</button></div>';};
       box.innerHTML='<div class="bz-pn-h"><b>O que falta alimentar</b><span>'+tot+(tot===1?' pendência':' pendências')+' em '+itens.length+(itens.length===1?' show':' shows')+' · próximos 60 dias</span></div>'+
-        itens.slice(0,3).map(lin).join('')+
-        (itens.length>3?'<details class="bz-pn-mais"><summary>Ver mais '+(itens.length-3)+'</summary>'+itens.slice(3).map(lin).join('')+'</details>':'');
+        itens.slice(0,1).map(lin).join('')+
+        (itens.length>1?'<details class="bz-pn-mais"><summary>'+(itens.length===2?'Ver o outro show':'Ver os outros '+(itens.length-1)+' shows')+' ›</summary>'+itens.slice(1).map(lin).join('')+'</details>':'');
       var velho=document.getElementById('bzPainel');if(velho&&velho.dataset.k===box.innerHTML)return;box.dataset.k=box.innerHTML;if(velho){var ab=velho.querySelector('details[open]');if(ab){var dt=box.querySelector('.bz-pn-mais');if(dt)dt.open=true;}box.classList.add('bz-sem-anim');velho.replaceWith(box);}else inserir(box);var MAP={};(j.shows||[]).forEach(function(x){MAP[x.id]=x;});box.querySelectorAll('.bz-pedir').forEach(function(b){b.addEventListener('click',function(){var sh=MAP[b.dataset.id];if(sh)pedir(sh,b);});});
     })();
   }
