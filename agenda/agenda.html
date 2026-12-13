@@ -185,7 +185,7 @@ function sair(){ls('bzd_cod',null);location.reload()}
 function iniciar(){$('login').classList.add('hide');$('app').classList.remove('hide');$('quem').textContent=EU.nome;aplicaPerm();if(pode('mais')||pode('equipe'))$('navMais').classList.remove('hide');if(EU.papel==='admin'){$('sdCard').classList.remove('hide');if(/^https:/.test(SYNC_URL))$('syCard').classList.remove('hide');saude()}if(pode('equipe')){$('eq').classList.remove('hide');$('pfCard').classList.remove('hide');equipe()}
   const p=new URLSearchParams(location.search);const sid0=p.get('show');const abre=()=>{if(sid0&&SHOWS.find(x=>x.id===sid0)&&!ABRIU){ABRIU=1;history.replaceState(null,'',location.pathname);abrirShow(sid0)}};let ABRIU=0;try{const c=JSON.parse(ls('bzd_cache')||'null');if(Array.isArray(c)&&c.length){SHOWS=c;render();if(document.readyState==='complete')abre();else addEventListener('load',()=>setTimeout(abre,0),{once:true})}}catch(e){}
   const vel=JSON.stringify(SHOWS);carregar(!!SHOWS.length).then(mud=>{abre();if(!mud)return;const ts=$('t-show'),id=ts&&!ts.classList.contains('hide')&&!document.body.classList.contains('editando')?ts.dataset.id:null;if(id){const a=(JSON.parse(vel).find(x=>x.id===id)),b=SHOWS.find(x=>x.id===id);if(b&&JSON.stringify(a)!==JSON.stringify(b))abrirShow(id)}});let t=[p.get('title'),p.get('text'),p.get('url')].filter(Boolean).join('\n');
-  if(p.get('shared')){(async()=>{let x='';try{const c=await caches.open('bzd-share');const r=await c.match('share.txt');if(r)x=await r.text();await c.delete('share.txt');for(let i=0;i<4;i++){const ri=await c.match('img'+i);if(ri){await addFotos([await ri.blob()]);await c.delete('img'+i)}}}catch(e){}x=limparConversa(x);history.replaceState(null,'',location.pathname);aba('lancar');$('txt').value=x;if(x.trim()||FOTOS.length)analisar();else alert('Não consegui ler o arquivo compartilhado.')})();return}
+  if(p.get('shared')){(async()=>{let x='';try{const c=await caches.open('bzd-share');const r=await c.match('share.txt');if(r)x=await r.text();await c.delete('share.txt');for(let i=0;i<4;i++){const ri=await c.match('img'+i);if(ri){await addFotos([await ri.blob()]);await c.delete('img'+i)}}}catch(e){}history.replaceState(null,'',location.pathname);{const vc=/BEGIN:VCARD/i.test(x)?lerVcards(x):[];const pd=celPend();const tc=!vc.length&&pd&&x.length<400&&!FOTOS.length?lerContatoTexto(x):null;if(vc.length||(tc&&tc.telefone)){receberContatoCel(vc[0]||tc,vc.length);return}}x=limparConversa(x);aba('lancar');$('txt').value=x;if(x.trim()||FOTOS.length)analisar();else alert('Não consegui ler o arquivo compartilhado.')})();return}
   if(t){history.replaceState(null,'',location.pathname);aba('lancar');$('txt').value=t;analisar()}else if(location.hash==='#mais'&&(pode('mais')||pode('equipe')))aba('mais');else if(location.hash==='#mapa')aba('contatos');else if(location.hash==='#lancar')aba('lancar');}
 function aba(t){document.body.classList.remove('editando');if(ABA0==='agenda'&&!$('t-agenda').classList.contains('hide'))AGY=scrollY;const ab0=ABA0;ABA0=t;document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['agenda','lancar','contatos','mais','show','rota'].forEach(x=>$('t-'+x).classList.toggle('hide',x!==t));$('hTit').textContent={agenda:'Agenda',lancar:'Lançar',contatos:'Contatos',mais:'Mais',show:'Show',rota:'Mapa'}[t];if(t==='contatos')contatos();if(t==='rota')mapaRota();if(t==='mais')rIni();if(t==='agenda'){if(ab0==='show'&&AGY!=null)setTimeout(()=>scrollTo(0,AGY),30);else irHoje()}else scrollTo(0,0)}
 document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>aba(b.dataset.t));
@@ -283,24 +283,57 @@ function ctEvBusca(){if(!CEV_ED)return;const q=nrm(($('cevQ')||{}).value||'');co
 async function ctEvSet(cid){const {id,k}=CEV_ED;const s=SHOWS.find(x=>x.id===id);const ce={...(s.contatos_evento||{})};if(cid==='')delete ce[k];else ce[k]=cid;
   $('cevM').innerHTML='<div class="sub"><span class="spin"></span> Salvando…</div>';
   try{const r=await api('show_contatos',{id,contatos:ce});s.contatos_evento=r.contatos_evento;s.contatos_evento_det={};Object.entries(r.contatos_evento||{}).forEach(([kk,v])=>{const cc=(CONT||[]).find(x=>String(x.id)===String(v));if(cc)s.contatos_evento_det[kk]=cc});ls('bzd_cache',JSON.stringify(SHOWS));ctEvFechar();const el=$('ctEv');if(el)el.outerHTML=ctEvHtml(s)}catch(e){aviso('cevM',e.message,'er')}}
-async function agendaCel(el){if(!(navigator.contacts&&navigator.contacts.select)){aviso(el,'Este navegador não abre a agenda do celular. Abra o BZD no Chrome do Android ou digite o contato.','er');return null}
-  aviso(el,'Esperando a agenda do celular… (versão 52)','ok');
-  try{const r=await navigator.contacts.select(['name','tel'],{multiple:false});if(!r||!r.length){aviso(el,'A agenda não devolveu nenhum contato (versão 52).','er');return null}aviso(el,'Recebi o contato… (versão 52)','ok');
-    const tels=[...new Set((r[0].tel||[]).map(t=>String(t).trim()).filter(Boolean))];return{nome:String((r[0].name||[])[0]||'').trim(),telefone:tels[0]||'',tels}}
-  catch(e){aviso(el,'Erro na agenda (versão 52): '+(e&&e.name)+' '+(e&&e.message),'er');return null}}
+/* Agenda do celular. O Android novo abre o app Contatos fora do Chrome e o Chrome cancela a escolha (devolve lista vazia).
+   Por isso o caminho que sempre funciona é o Compartilhar: no app Contatos, Compartilhar › BZD. Guardamos para onde o contato vai (show e função) por 30 min. */
+function celPend(ctx){if(ctx===null)return ls('bzd_celpend',null);if(ctx)return ls('bzd_celpend',JSON.stringify({...ctx,ts:Date.now()}));try{const x=JSON.parse(ls('bzd_celpend')||'null');return x&&Date.now()-x.ts<30*60e3?x:null}catch(e){return null}}
+function celAjuda(el,motivo){const id='cp'+Date.now();
+  $(el).innerHTML=`<div class="msg er">${esc(motivo)}</div><div class="card celAj" style="margin-top:8px"><b>Traga o contato pelo Compartilhar:</b>
+  <ol style="margin:6px 0 0 18px;padding:0;line-height:1.55"><li>Abra o contato na agenda do celular.</li><li>Toque em <b>⋮</b> ou <b>Compartilhar</b>. Se perguntar o formato, escolha <b>Arquivo vCard</b> (ou Texto).</li><li>Escolha <b>BZD</b>. O app volta sozinho com o contato no lugar certo.</li></ol>
+  <details style="margin-top:8px"><summary>Ou cole o nome e o telefone</summary><textarea id="${id}" style="min-height:70px;margin-top:6px" placeholder="Dani Camarim&#10;(12) 99999-9999"></textarea><button class="btn sec" style="margin-top:6px" onclick="celColar('${id}')">Usar este contato</button></details></div>`}
+function celColar(id){const c=lerContatoTexto($(id).value);if(!c||!c.telefone)return alert('Não achei um telefone no texto.');const pd=celPend();celPend(null);(pd&&pd.show?ctEvUsar:ctUsar)(c)}
+async function agendaCel(el,ctx){celPend(ctx||{});
+  if(!(navigator.contacts&&navigator.contacts.select)){celAjuda(el,'Este navegador não abre a agenda do celular direto.');return null}
+  aviso(el,'Abrindo a agenda do celular…','ok');let sumiu=false;const vis=()=>{if(document.hidden)sumiu=true};document.addEventListener('visibilitychange',vis);const t0=Date.now();
+  try{const r=await navigator.contacts.select(['name','tel'],{multiple:false});
+    if(!r||!r.length){celAjuda(el,sumiu?'O Android abriu os Contatos fora do app e o Chrome cancelou a escolha.':(Date.now()-t0<1500?'O Chrome não conseguiu abrir a agenda (pode estar sem permissão de Contatos).':'Nenhum contato foi escolhido.'));return null}
+    celPend(null);aviso(el,'','');const tels=[...new Set((r[0].tel||[]).map(t=>String(t).trim()).filter(Boolean))];return{nome:String((r[0].name||[])[0]||'').trim(),telefone:tels[0]||'',tels}}
+  catch(e){celAjuda(el,'A agenda do celular deu erro: '+((e&&e.message)||(e&&e.name)||''));return null}
+  finally{document.removeEventListener('visibilitychange',vis)}}
+/* lê vCard (2.1/3.0/4.0, com quoted-printable e linhas dobradas) ou texto solto com nome e telefone */
+function qpDec(v){const b=[];v=v.replace(/=\r?\n/g,'');for(let i=0;i<v.length;i++){if(v[i]==='='&&/^[0-9A-F]{2}$/i.test(v.substr(i+1,2))){b.push(parseInt(v.substr(i+1,2),16));i+=2}else b.push(...new TextEncoder().encode(v[i]))}return new TextDecoder().decode(new Uint8Array(b))}
+function lerVcards(t){const out=[];String(t||'').replace(/\r/g,'').split(/BEGIN:VCARD/i).slice(1).forEach(b=>{b=b.split(/END:VCARD/i)[0].replace(/\n[ \t]/g,'');
+    const R=b.split('\n'),L=[];for(let i=0;i<R.length;i++){let l=R[i];if(/ENCODING=QUOTED-PRINTABLE/i.test(l.split(':')[0]))while(/=$/.test(l)&&i+1<R.length)l=l.slice(0,-1)+'=\n'+R[++i];L.push(l)}
+    let fn='',n='',org='',tels=[];
+    for(const l of L){const k=l.indexOf(':');if(k<0)continue;const h=l.slice(0,k),hu=h.toUpperCase().replace(/^ITEM\d+\./,'');let v=l.slice(k+1);if(/ENCODING=QUOTED-PRINTABLE/i.test(h))v=qpDec(v);v=v.replace(/\\([,;\\])/g,'$1').replace(/\\n/gi,' ').trim();
+      if(/^FN([;:]|$)/.test(hu))fn=v;else if(/^N([;:]|$)/.test(hu)){const q=v.split(';');n=[q[1],q[2],q[0]].filter(Boolean).join(' ').trim()}else if(/^ORG([;:]|$)/.test(hu))org=v.replace(/;+/g,' ').trim();
+      else if(/^TEL([;:]|$)/.test(hu)){const num=v.replace(/^tel:/i,'').trim();if(num.replace(/\D/g,'').length>=8)(/CELL|MOBILE|PREF/i.test(h)?tels.unshift(num):tels.push(num))}}
+    tels=[...new Set(tels)];const nome=(fn||n||org).trim();if(nome||tels.length)out.push({nome,telefone:tels[0]||'',tels,empresa:fn&&org?org:''})});return out}
+function lerContatoTexto(t){t=String(t||'');if(/BEGIN:VCARD/i.test(t))return lerVcards(t)[0]||null;
+  const tels=[...new Set((t.match(/\+?\(?\d[\d\s().-]{7,}\d/g)||[]).map(x=>x.trim()).filter(x=>x.replace(/\D/g,'').length>=8))];
+  const nome=(t.split('\n').map(x=>x.replace(/\+?\(?\d[\d\s().-]{7,}\d/g,'').replace(/^(nome|name|celular|telefone|tel|cel|mobile|fone)\s*[:\-]?\s*/i,'').replace(/[:\-–·|]+$/,'').trim()).find(x=>x&&/[a-zà-ú]/i.test(x)&&!/^https?:/i.test(x))||'').slice(0,80);
+  return tels.length||nome?{nome,telefone:tels[0]||'',tels}:null}
+/* chegou um contato pelo Compartilhar: volta para o show e a função de onde a pessoa saiu, ou abre um contato novo */
+async function receberContatoCel(c,n){const pd=celPend();celPend(null);
+  if(!pode('contatos',2)){alert('Recebi o contato '+(c.nome||c.telefone)+', mas só quem administra pode salvar contatos no app.');return}
+  if(n>1)brinde('Recebi '+n+' contatos; usei o primeiro');
+  if(pd&&pd.show){for(let i=0;i<20&&!SHOWS.find(x=>x.id===pd.show);i++)await new Promise(r=>setTimeout(r,300));
+    if(SHOWS.find(x=>x.id===pd.show)){abrirShow(pd.show);ctEvAbrir(pd.show,pd.k);return ctEvUsar(c)}}
+  aba('contatos');formCt(0);return ctUsar(c)}
 function telKey(t){let d=String(t||'').replace(/\D/g,'');if(d.startsWith('55')&&d.length>=12)d=d.slice(2);d=d.replace(/^0+/,'');return d.length>=10?d.slice(0,2)+d.slice(-8):''}
 function outrosTels(c,el,usar){$(el).innerHTML='<div class="sub" style="margin:6px 0">Qual número de '+esc(c.nome)+'?</div><div class="chips" style="flex-wrap:wrap">'+c.tels.map(t=>`<button data-t="${esc(t)}">${esc(t)}</button>`).join('')+'</div>';$(el).querySelectorAll('button').forEach(b=>b.onclick=()=>usar(b.dataset.t))}
 function brinde(t){let d=$('brinde');if(!d){d=document.createElement('div');d.id='brinde';d.style.cssText='position:fixed;left:12px;right:12px;bottom:96px;z-index:10070;background:#63d297;color:#10140f;font-weight:700;padding:14px;border-radius:14px;text-align:center';document.body.appendChild(d)}d.textContent=t;d.style.display='block';clearTimeout(window._br);window._br=setTimeout(()=>d.style.display='none',4000)}
 async function ctEvGravar(nome,telefone){const k=CEV_ED.k;const rot=(CEV.find(x=>x[0]===k)||[])[1];$('cevM').innerHTML='<div class="sub"><span class="spin"></span> Salvando…</div>';
   try{const r=await api('salvar_contato',{contato:{nome,telefone,funcao:rot,empresa:''}});CONT.push(r.contato);ls('bzd_cont',JSON.stringify(CONT));await ctEvSet(r.contato.id);if(!CEV_ED)brinde('✓ '+nome+' adicionado: '+rot)}
   catch(e){ctEvForm(null);$('cevN').value=nome;$('cevT').value=telefone;aviso('cevM','Não salvou: '+(e instanceof TypeError?'sem internet.':e.message)+' Toque em Salvar contato para tentar de novo.','er')}}
-async function ctEvCelular(){const c=await agendaCel('cevM');if(!c)return;if(!CEV_ED)return brinde('A tela fechou antes de salvar (versão 52)');if(!CONT)await carregarContatos();
+async function ctEvCelular(){const c=await agendaCel('cevM',CEV_ED?{show:CEV_ED.id,k:CEV_ED.k}:{});if(c)await ctEvUsar(c)}
+async function ctEvUsar(c){if(!CEV_ED)return brinde('A tela fechou antes de salvar');if(!CONT)await carregarContatos();
   const keys=new Set(c.tels.map(telKey).filter(Boolean));const ja=CONT.find(x=>keys.has(telKey(x.telefone)));
   if(ja){const rot=(CEV.find(x=>x[0]===CEV_ED.k)||[])[1];await ctEvSet(ja.id);if(!CEV_ED)brinde('✓ '+ja.nome+' adicionado: '+rot);return}
   if(!c.nome){ctEvForm(null);$('cevT').value=c.telefone;return aviso('cevM','Digite o nome e toque em Salvar contato.','er')}
   if(c.tels.length>1){outrosTels(c,'cevM',n=>ctEvGravar(c.nome,n));return}
   await ctEvGravar(c.nome,c.telefone)}
-async function ctCelular(){const c=await agendaCel('cfM');if(!c)return;if(!CONT)await carregarContatos();
+async function ctCelular(){const c=await agendaCel('cfM',{});if(c)await ctUsar(c)}
+async function ctUsar(c){if(!CONT)await carregarContatos();
   const keys=new Set(c.tels.map(telKey).filter(Boolean));const ja=CONT.find(x=>keys.has(telKey(x.telefone)));
   if(ja){$('ctForm').classList.add('hide');$('busca').value=ja.nome;rMapa();return brinde(ja.nome+' já está no app')}
   const gravar=async n=>{$('cfN').value=c.nome;$('cfT').value=n;if(!c.nome)return aviso('cfM','Digite o nome e toque em Salvar.','er');await salvarCt(0);if($('ctForm').classList.contains('hide'))brinde('✓ '+c.nome+' salvo no app')};
