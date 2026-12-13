@@ -78,6 +78,27 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .cep{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:4px 0}.cep+.cep{border-top:1px dashed rgba(255,255,255,.07)}.cev .cb button{cursor:pointer}
 .cev .cq{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:rgba(253,190,0,.16);color:#fdbe00;font-size:11px;letter-spacing:0}.cevMais{grid-column:1/-1;justify-self:start;background:none;border:0;color:#fdbe00;font-weight:600;font-size:13px;padding:6px 0 2px;min-height:32px;cursor:pointer}
 .cevo{padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}
+/* alertas de exceção do show */
+.alc{grid-column:2;display:flex;align-items:center;gap:6px;min-width:0;margin-top:6px;padding:5px 8px;border-radius:8px;font:600 13px/1.3 Inter,system-ui,sans-serif;color:var(--giz,#f3eee3)}
+.alc.crit{background:rgba(255,97,97,.14);border:1px solid rgba(255,97,97,.5)}.alc.avi{background:rgba(255,159,67,.12);border:1px solid rgba(255,159,67,.45)}
+.alc .ali{flex-shrink:0;font-size:13px}.alc .alx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alc .alm,.alc .alv{flex-shrink:0;white-space:nowrap;font-size:11.5px;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.1)}.alc .alv{background:#fdbe00;color:#17130a}
+.alBox{margin:10px 0 4px;display:flex;flex-direction:column;gap:8px}
+.alS{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px;border-radius:12px;color:var(--giz,#f3eee3)}
+.alS.crit{background:rgba(255,97,97,.13);border:1px solid rgba(255,97,97,.55)}.alS.avi{background:rgba(255,159,67,.11);border:1px solid rgba(255,159,67,.5)}
+.alS .ali{font-size:22px;line-height:1.2}.alS .aln{font:700 12px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em}
+.alS.crit .aln{color:#ff8080}.alS.avi .aln{color:#ffb26b}
+.alS .alt{font:600 16px/1.45 Inter,system-ui,sans-serif;margin-top:2px;overflow-wrap:anywhere;white-space:pre-wrap}
+.alS .alq{font-size:13.5px;margin-top:6px;color:var(--giz,#f3eee3)}.alS .alq .alv{color:#fdbe00}
+.alS .alp{font-size:12px;margin-top:4px;color:var(--poeira,#a59d8e)}
+.alEd{flex-shrink:0;width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:inherit;font-size:17px;cursor:pointer}
+.alAdd{align-self:flex-start;background:none;border:0;color:#fdbe00;font:600 14px Inter,system-ui,sans-serif;padding:8px 2px;min-height:44px;cursor:pointer}
+.alNv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
+.alNv button{min-height:46px;border-radius:10px;border:1px solid var(--rebite,#38332b);background:none;color:var(--giz,#f3eee3);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.alNv button.avi[aria-checked=true]{background:rgba(255,159,67,.18);border-color:#ff9f43}.alNv button.crit[aria-checked=true]{background:rgba(255,97,97,.18);border-color:#ff6161}
+.alQs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.alQs button{min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--rebite,#38332b);background:none;color:var(--giz,#f3eee3);font:500 14px Inter,system-ui,sans-serif;cursor:pointer}
+.alQs button[aria-pressed=true]{background:#fdbe00;border-color:#fdbe00;color:#17130a;font-weight:700}
 .cevAdd{margin-top:8px}.cevAdd summary{cursor:pointer;color:#fdbe00;font-weight:700;padding:8px 2px;list-style:none}.cevRoles{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 </style>
 <link rel="stylesheet" href="tema.css?v=19">
@@ -193,7 +214,7 @@ function aba(t){document.body.classList.remove('editando');if(ABA0==='agenda'&&!
 document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>aba(b.dataset.t));
 
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],DS=['dom','seg','ter','qua','qui','sex','sáb'];
-async function carregar(q){const ant=ls('bzd_cache');try{const n=(await api('shows',{todos:true})).shows;const nv=JSON.stringify(n);if(q&&nv===ant)return false;ls('bzd_cache',nv);SHOWS=n}catch(e){if(q&&ant)return false;SHOWS=JSON.parse(ant||'[]')}render();return true}
+async function carregar(q){const ant=ls('bzd_cache');try{const j=await api('shows',{todos:true}),n=j.shows;if(Array.isArray(j.eqNomes)){ALEQ=j.eqNomes;ls('bzd_eqn',JSON.stringify(ALEQ))}const nv=JSON.stringify(n);if(q&&nv===ant)return false;ls('bzd_cache',nv);SHOWS=n}catch(e){if(q&&ant)return false;SHOWS=JSON.parse(ant||'[]')}render();return true}
 /* horário no padrão do app: 21h, 21h30 */
 function hF(v){v=String(v||'').trim();const m=v.match(/^(\d{1,2})(?:[:hH](\d{2})?)?(?:hs?|hrs?)?$/i);if(!m)return v;const h=+m[1],mi=m[2]&&m[2]!=='00'?m[2]:'';return h+'h'+mi}
 const HRX='\\d{1,2}(?:[:hH]\\d{0,2})';
@@ -211,7 +232,7 @@ function render(){SHOWS.forEach(normTit);SHOWS.sort((a,b)=>ordKey(a).localeCompa
   for(const s of SHOWS.filter(s=>s.data>=hoje)){const d=new Date(s.data+'T12:00:00');const mm=MES[d.getMonth()]+' '+d.getFullYear();if(mm!==m){m=mm;h+=`<div class="mes">${mm}${mm===mesAtual?`<span class="mq">${QTD(SHOWS.filter(x=>mesDe(x)===mm))} no mês</span>`:''}</div>`}
     h+=`<div class="card sh ${s.data===hoje?'hoje':''}" id="c-${esc(s.id)}" onclick="abrirShow('${esc(s.id)}')">
     <div class="row"><span class="dt">${DS[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}</span><span class="tt">${esc(s.titulo)}</span><span class="chip ${esc(s.status)}" data-id="${esc(s.id)}">${esc(s.status||'A CONFIRMAR')}</span><span class="ar">›</span></div>
-    <div class="sub">${[s.inicio&&s.fim?esc(hF(s.inicio))+'–'+esc(hF(s.fim)):s.inicio?esc(hF(s.inicio))+' · fim a definir':s.fim?'início a definir · fim '+esc(hF(s.fim)):'horário a definir',esc(s.local||'')].filter(Boolean).join(' · ')}</div>${eqResumo(s)}
+    <div class="sub">${[s.inicio&&s.fim?esc(hF(s.inicio))+'–'+esc(hF(s.fim)):s.inicio?esc(hF(s.inicio))+' · fim a definir':s.fim?'início a definir · fim '+esc(hF(s.fim)):'horário a definir',esc(s.local||'')].filter(Boolean).join(' · ')}</div>${alCard(s)}${eqResumo(s)}
     </div>`}
   $('t-agenda').innerHTML=(PAS.length?`<div id="agPas" style="padding-top:4px">${hp}</div>`:'')+`<div id="agHoje"></div><button class="btn sec" style="margin:6px 0 4px" onclick="aba('rota')">🗺️ Mapa e distâncias da agenda</button>`+(h||'<div class="sub">Nenhum show futuro.</div>')+'<div style="height:70vh"></div>';
   if(!$('t-agenda').classList.contains('hide')&&!window._agPos){window._agPos=1;irHoje()}}
@@ -495,13 +516,49 @@ async function formPedir(id,btn){const s=SHOWS.find(x=>x.id===id);if(!s)return;c
     const msg='Olá! Tudo bem? Para fecharmos a parte técnica do show do Benzadeus em '+d.getDate()+' de '+d.toLocaleDateString('pt-BR',{month:'long'})+' ('+(s.titulo||'show')+'), pode preencher as informações clicando aqui: obrigado\n'+url;
     if(navigator.share)await navigator.share({text:msg}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')}
   catch(e){alert(e.message||'Não consegui gerar o link.')}finally{if(btn){btn.disabled=false;btn.textContent=t0}}}
+/* ===== Alertas de exceção do show (algo fora do normal: alguém não vai, troca de função…) ===== */
+let ALEQ=(()=>{try{return JSON.parse(ls('bzd_eqn')||'[]')}catch(e){return []}})(),AL_ED=null;
+const AL_NV={critico:['🚨','Crítico'],aviso:['⚠️','Aviso']};
+function alLista(s){const l=(s&&Array.isArray(s.alertas)?s.alertas:[]).filter(a=>a&&a.texto);return l.slice().sort((a,b)=>(a.nivel==='critico'?0:1)-(b.nivel==='critico'?0:1))}
+function alEu(a){return !!(EU&&EU.nome&&(a.quem||[]).includes(EU.nome))}
+/* linha curta no card da agenda */
+function alCard(s){const l=alLista(s);if(!l.length)return '';const a=l[0],eu=l.some(alEu);
+  return `<div class="alc ${a.nivel==='critico'?'crit':'avi'}" role="note" aria-label="Alerta: ${esc(a.texto)}"><span class="ali" aria-hidden="true">${AL_NV[a.nivel==='critico'?'critico':'aviso'][0]}</span><span class="alx">${esc(a.texto)}</span>${l.length>1?`<span class="alm">+${l.length-1}</span>`:''}${eu?'<span class="alv">você</span>':''}</div>`}
+/* faixa no topo da tela do show */
+function alShow(s){const l=alLista(s),ed=pode('agenda',2);if(!l.length&&!ed)return '';
+  const quem=a=>(a.quem||[]).length?`<div class="alq">Afeta: ${a.quem.map(n=>n===(EU&&EU.nome)?`<b class="alv">você (${esc(n)})</b>`:esc(n)).join(', ')}</div>`:'';
+  const quando=a=>{try{return new Date(a.em).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}catch(e){return ''}};
+  return `<div id="alBox" class="alBox">${l.map(a=>{const nv=a.nivel==='critico'?'critico':'aviso';return `<div class="alS ${nv==='critico'?'crit':'avi'}" role="note"><span class="ali" aria-hidden="true">${AL_NV[nv][0]}</span><div class="alb"><div class="aln">${AL_NV[nv][1]}</div><div class="alt">${esc(a.texto)}</div>${quem(a)}${a.por?`<div class="alp">por ${esc(String(a.por).split(' ')[0])}${quando(a)?' · '+quando(a):''}</div>`:''}</div>${ed?`<button class="alEd" onclick="alAbrir('${esc(s.id)}','${esc(a.id)}')" aria-label="Editar alerta">✏️</button>`:''}</div>`}).join('')}
+  ${ed?`<button class="alAdd" onclick="alAbrir('${esc(s.id)}')">⚠️ ${l.length?'Outro alerta':'Adicionar alerta (algo fora do normal)'}</button>`:''}</div>`}
+function alAbrir(id,aid){const s=SHOWS.find(x=>x.id===id);if(!s)return;const a=aid?alLista(s).find(x=>x.id===aid):null;AL_ED={id,aid:a?a.id:null,nivel:a?a.nivel:'aviso',quem:new Set(a?a.quem||[]:[])};
+  let d=$('cevSh');if(!d){d=document.createElement('div');d.id='cevSh';d.onclick=e=>{if(e.target===d)ctEvFechar()};document.body.appendChild(d)}
+  const nomes=[...new Set([...ALEQ,...AL_ED.quem])];
+  d.innerHTML=`<div class="bx" role="dialog" aria-label="Alerta do show"><div class="tt">${a?'Editar alerta':'Novo alerta'}</div><div class="sub" style="margin-bottom:10px">${esc(s.titulo)}</div>
+  <div class="alNv" role="radiogroup" aria-label="Nível">${['aviso','critico'].map(n=>`<button type="button" role="radio" data-nv="${n}" class="${n==='critico'?'crit':'avi'}" aria-checked="${AL_ED.nivel===n}" onclick="alNivel('${n}')">${AL_NV[n][0]} ${AL_NV[n][1]}</button>`).join('')}</div>
+  <label for="alTx">O que vai ser diferente neste show?</label><textarea id="alTx" maxlength="500" placeholder="Ex.: O Raul não vai. O Artur faz PA e monitor." style="min-height:84px">${esc(a?a.texto:'')}</textarea>
+  ${nomes.length?`<label>Quem é afetado <span class="sub">(opcional)</span></label><div class="alQs">${nomes.map(n=>`<button type="button" aria-pressed="${AL_ED.quem.has(n)}" data-n="${esc(n)}" onclick="alQuem(this)">${esc(n)}</button>`).join('')}</div>`:''}
+  <div id="alM"></div><button class="btn" id="alOk" onclick="alSalvar()">${a?'Salvar alerta':'Adicionar alerta'}</button>
+  ${a?`<button class="btn sec" style="color:var(--bad,#ff6161);border-color:var(--bad,#ff6161)" onclick="alSalvar(1)">Apagar alerta</button>`:''}
+  <button class="btn sec" onclick="ctEvFechar()">Fechar</button></div>`;
+  d.style.display='flex';if(!a)setTimeout(()=>{const t=$('alTx');if(t)t.focus()},60)}
+function alNivel(n){if(!AL_ED)return;AL_ED.nivel=n;document.querySelectorAll('.alNv button').forEach(b=>b.setAttribute('aria-checked',b.dataset.nv===n))}
+function alQuem(b){const n=b.dataset.n;if(AL_ED.quem.has(n))AL_ED.quem.delete(n);else AL_ED.quem.add(n);b.setAttribute('aria-pressed',AL_ED.quem.has(n))}
+async function alSalvar(apagar){if(!AL_ED)return;const {id,aid}=AL_ED;const s=SHOWS.find(x=>x.id===id);let p={id};
+  if(apagar){if(!confirm('Apagar este alerta do show?'))return;p.rem=aid}
+  else{const texto=($('alTx').value||'').trim();if(!texto)return aviso('alM','Escreva o que vai ser diferente.','er');const a={nivel:AL_ED.nivel,texto,quem:[...AL_ED.quem]};if(aid)p.upd={id:aid,...a};else p.add=a}
+  const bt=$('alOk');if(bt)bt.disabled=true;$('alM').innerHTML='<div class="sub"><span class="spin"></span> Salvando…</div>';
+  try{const r=await api('show_alertas',p);s.alertas=r.alertas;ls('bzd_cache',JSON.stringify(SHOWS));AL_ED=null;ctEvFechar();
+    const bx=$('alBox');if(bx)bx.outerHTML=alShow(s);else if($('t-show').dataset.id===id)abrirShow(id);render();brinde(apagar?'Alerta apagado':'Alerta salvo')}
+  catch(e){if(bt)bt.disabled=false;aviso('alM',e.message==='Failed to fetch'?'Não consegui salvar. Verifique a internet e tente de novo.':e.message,'er')}}
+/* texto do alerta para o WhatsApp */
+function alZap(s){const l=alLista(s);if(!l.length)return '';return '\n\n'+l.map(a=>(a.nivel==='critico'?'🚨':'⚠️')+' *ATENÇÃO:* '+a.texto+((a.quem||[]).length?'\n   _Afeta: '+a.quem.join(', ')+'_':'')).join('\n')}
 function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;$('t-show').dataset.id=id;const d=new Date(s.data+'T12:00:00');
   const dia=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
   const loc=(s.local&&!/indefinid/i.test(s.local))?s.local:s.titulo;const qy=encodeURIComponent(loc);
   const fs=fonesDe(s.info||'');const cid=nrm(String(loc).split(/[\/\-–,]/)[0]);
   const cc=(CONT||JSON.parse(ls('bzd_cont')||'[]')).filter(c=>cid&&nrm(c.cidade).startsWith(cid)&&!fs.some(f=>f.num===telBR(c.telefone))).slice(0,12);
   $('t-show').innerHTML=`<div class="shTop"><button class="bk" onclick="aba('agenda')">‹ Voltar à agenda</button><button class="edTop" onclick="editar('${esc(s.id)}',0,1)" aria-label="Editar show (nome, horário, local…)">✏️ Editar</button>
-  <h2>${esc(s.titulo)}</h2><div class="shDt">${esc(dia)}${s.inicio?` · ${esc(hF(s.inicio))}${s.fim?'–'+esc(hF(s.fim)):''}`:''}</div></div><div class="kv"><span>Local</span><b onclick="locTog()" style="cursor:pointer">${esc(s.local||'—')} <span id="locSeta" style="font-size:12px;color:var(--ac);white-space:nowrap">▾ deslocamento e trajetos</span></b><span>Status</span><b><span class="chip ${esc(s.status)}" data-id="${esc(s.id)}" style="margin:0">${esc(s.status||'A CONFIRMAR')}</span></b>${s.hotel?`<span>Hotel</span><b>${esc(s.hotel)}</b>`:''}${s.transporte?`<span>Transporte</span><b>${esc(s.transporte)}</b>`:''}</div>
+  <h2>${esc(s.titulo)}</h2><div class="shDt">${esc(dia)}${s.inicio?` · ${esc(hF(s.inicio))}${s.fim?'–'+esc(hF(s.fim)):''}`:''}</div></div>${alShow(s)}<div class="kv"><span>Local</span><b onclick="locTog()" style="cursor:pointer">${esc(s.local||'—')} <span id="locSeta" style="font-size:12px;color:var(--ac);white-space:nowrap">▾ deslocamento e trajetos</span></b><span>Status</span><b><span class="chip ${esc(s.status)}" data-id="${esc(s.id)}" style="margin:0">${esc(s.status||'A CONFIRMAR')}</span></b>${s.hotel?`<span>Hotel</span><b>${esc(s.hotel)}</b>`:''}${s.transporte?`<span>Transporte</span><b>${esc(s.transporte)}</b>`:''}</div>
   <div id="locBox" class="hide" style="margin:6px 0 12px"><div class="sec">Deslocamento</div><div class="card" id="shLeg"><span class="sub">Calculando distância…</span></div>
   <div class="sec">Trajetos</div><div class="card" id="shTraj"><div class="chips" style="flex-wrap:wrap;margin-top:0">${trajChips(s)}</div>
   <label>De</label><input id="tjDe" placeholder="Ex.: Aeroporto de Salvador, Minha localização…"><label>Para</label><input id="tjPara" placeholder="Ex.: hotel, local do show, endereço…">
@@ -539,7 +596,7 @@ async function zapShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const d
   const loc=(s.local&&!/indefinid/i.test(s.local))?s.local:'';const c=cidadeShow(s);let dist='';
   if(c){try{const o=origemDe(s);const r=await rota(o.c,c);if(r)dist=fmtR(r)+' (saindo de '+o.c+')'}catch(e){}}
   const q=encodeURIComponent(lugarShow(s));
-  let t='*BENZADEUS · '+String(s.titulo).toUpperCase()+'*\n📅 '+dia+(s.inicio?' · '+s.inicio+(s.fim?' – '+s.fim:''):'');
+  let t='*BENZADEUS · '+String(s.titulo).toUpperCase()+'*\n📅 '+dia+(s.inicio?' · '+s.inicio+(s.fim?' – '+s.fim:''):'');t+=alZap(s)+(alLista(s).length?'\n':'');
   t+='\n📍 '+(loc||c||'Local a confirmar')+'\nhttps://waze.com/ul?q='+q+'&navigate=yes';
   if(dist)t+='\n🚗 '+dist;if(s.hotel)t+='\n🏨 '+s.hotel;if(s.transporte)t+='\n🚐 '+s.transporte;if(s.status)t+='\n✅ '+s.status;
   const eqo=eqLer(s.info);const eqS=EQN.filter(n=>eqo[n]==='SIM'),eqN=EQN.filter(n=>eqo[n]==='NÃO');const emi=mesaInf(eqo['Mesa de som']);let eqt='';if(emi.sn==='SIM')eqt+='\n✅ Mesa de som'+(emi.mod?': '+emi.mod:'');eqGrupos(eqo).forEach(([g,l])=>{eqt+='\n✅ '+g+': '+l.join(', ')});if(eqt)t+='\n\n*Equipamentos do contratante*'+eqt;
@@ -547,7 +604,7 @@ async function zapShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const d
   if(tec)t+='\n\n*Informações técnicas*\n'+tec;
   const eqI=[];if(emi.sn==='SIM')eqI.push('Mesa de som'+(emi.mod?': '+emi.mod:''));eqGrupos(eqo).forEach(([g,l])=>eqI.push(g+': '+l.join(', ')));
   const wz='https://waze.com/ul?q='+q+'&navigate=yes';
-  if(typeof bzEnviarShow==='function')return bzEnviarShow({s,dia,loc:loc||c||'Local a confirmar',dist,eq:eqI,tec},'*BENZADEUS · '+String(s.titulo).toUpperCase()+'*\n📍 Waze: '+wz,t);
+  if(typeof bzEnviarShow==='function')return bzEnviarShow({s,dia,loc:loc||c||'Local a confirmar',dist,eq:eqI,tec,al:alLista(s).map(a=>(a.nivel==='critico'?'CRÍTICO: ':'')+a.texto+((a.quem||[]).length?' (afeta: '+a.quem.join(', ')+')':''))},'*BENZADEUS · '+String(s.titulo).toUpperCase()+'*'+alZap(s)+'\n📍 Waze: '+wz,t);
   location.href='https://wa.me/?text='+encodeURIComponent(t)}
 function cidadeShow(s){const t=[s.titulo,s.local].join(' | ');const m=[...t.matchAll(/([A-Za-zÀ-ÿ'. \-]{2,40})\/\s?([A-Z]{2})\b/g)];if(!m.length)return '';const x=m[0];return x[1].split(/[-|,]/).pop().trim()+'/'+x[2]}
 const GEO=JSON.parse(ls('bzd_geo')||'{}'),ROT=JSON.parse(ls('bzd_rot')||'{}');let _gq=Promise.resolve();
@@ -701,7 +758,7 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
 <script src="tema.js?v=13"></script><script src="avisos.js?v=7"></script><script src="casas.js?v=2"></script>
-<script src="extras.js?v=3"></script>
+<script src="extras.js?v=4"></script>
 <script src="mural-eq.js?v=8"></script>
 </body>
 </html>

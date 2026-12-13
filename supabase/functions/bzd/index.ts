@@ -159,7 +159,7 @@ Deno.serve(async (req) => {
     _USU = eu.nome;
     const admin = eu.papel === "admin";
     const P: any = await permDe(db, eu);
-    const NEC: Record<string, [string, number]> = { shows: ["agenda", 1], salvar_show: ["agenda", 2], excluir_show: ["agenda", 3], analisar: ["lancar", 1], aplicar: ["lancar", 1], mural_upload_url: ["mural", 2], mural_postar: ["mural", 2], mural_listar: ["mural", 1], contatos: ["contatos", 1], salvar_contato: ["contatos", 2], equipe: ["equipe", 1], perfis: ["equipe", 1], perfil_salvar: ["equipe", 1], perfil_excluir: ["equipe", 1], rider_get: ["rider", 1], rider_hist: ["rider", 1], rider_ia: ["rider", 2], rider_salvar: ["rider", 2], rider_restaurar: ["rider", 2], show_contatos: ["agenda", 2] };
+    const NEC: Record<string, [string, number]> = { shows: ["agenda", 1], salvar_show: ["agenda", 2], excluir_show: ["agenda", 3], analisar: ["lancar", 1], aplicar: ["lancar", 1], mural_upload_url: ["mural", 2], mural_postar: ["mural", 2], mural_listar: ["mural", 1], contatos: ["contatos", 1], salvar_contato: ["contatos", 2], equipe: ["equipe", 1], perfis: ["equipe", 1], perfil_salvar: ["equipe", 1], perfil_excluir: ["equipe", 1], rider_get: ["rider", 1], rider_hist: ["rider", 1], rider_ia: ["rider", 2], rider_salvar: ["rider", 2], rider_restaurar: ["rider", 2], show_contatos: ["agenda", 2], show_alertas: ["agenda", 2] };
     const nec = NEC[b.acao];
     if (nec && !admin && (P[nec[0]] || 0) < nec[1]) return out({ erro: "Seu perfil não tem acesso a isso" }, 403);
     if (b.acao === "gs" && !admin) {
@@ -197,12 +197,16 @@ Deno.serve(async (req) => {
           for (const f of (fm || []) as any[]) if (!ult[f.show_id] || f.criado_em > ult[f.show_id]) ult[f.show_id] = f.criado_em;
           for (const x of lista as any[]) if (ult[x.id] && (!x.atualizado_em || ult[x.id] > x.atualizado_em)) x.form_novo = ult[x.id];
         }
-        return out({ shows: lista });
+        // nomes da equipe para marcar quem é afetado por um alerta do show
+        const { data: eqn } = await db.from("equipe").select("nome").eq("ativo", true).order("nome");
+        const eqNomes = (eqn || []).map((e: any) => String(e.nome || "")).filter((n: string) => n && !/^sync\b/i.test(n));
+        return out({ shows: lista, eqNomes });
       }
 
       case "salvar_show": {
         const s = b.show || {};
         delete s.contatos_evento_det;
+        delete s.alertas; // alertas só mudam por show_alertas (não sobrescreve com cópia antiga do celular)
         if (!s.id || !s.data || !s.titulo) return out({ erro: "Faltam id, data ou título" }, 400);
         if (!admin && P.agenda < 3) { const { data: velho } = await db.from("shows").select("status").eq("id", s.id).maybeSingle(); if (velho) s.status = velho.status; }
         s.atualizado_em = new Date().toISOString();
@@ -497,6 +501,37 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         if (error) throw error;
         return out({ ok: true, contatos_evento: c });
       }
+      case "show_alertas": {
+        // Alertas de exceção do show: {id, add:{nivel,texto,quem}} | {id, upd:{id,nivel,texto,quem}} | {id, rem:idAlerta}
+        // Lê o que está salvo antes de mudar, então não apaga o alerta que outra pessoa pôs.
+        if (!b.id) return out({ erro: "Falta o show" }, 400);
+        const { data: atual, error: e0 } = await db.from("shows").select("alertas").eq("id", b.id).maybeSingle();
+        if (e0) throw e0;
+        if (!atual) return out({ erro: "Show não encontrado" }, 404);
+        let l: any[] = Array.isArray(atual.alertas) ? [...atual.alertas] : [];
+        const limpa = (a: any) => {
+          const texto = String(a?.texto || "").trim().slice(0, 500);
+          if (!texto) return null;
+          const quem = [...new Set((Array.isArray(a?.quem) ? a.quem : []).map((q: any) => String(q || "").trim().slice(0, 60)).filter(Boolean))].slice(0, 20);
+          return { nivel: a?.nivel === "critico" ? "critico" : "aviso", texto, quem };
+        };
+        if (b.add) {
+          const a = limpa(b.add);
+          if (!a) return out({ erro: "Escreva o que vai ser diferente" }, 400);
+          l.push({ id: "a" + Date.now().toString(36), ...a, por: eu.nome, em: new Date().toISOString() });
+        } else if (b.upd) {
+          const a = limpa(b.upd);
+          if (!a) return out({ erro: "Escreva o que vai ser diferente" }, 400);
+          const i = l.findIndex((x) => x && x.id === b.upd.id);
+          if (i < 0) return out({ erro: "Esse alerta não existe mais. Abra o show de novo." }, 404);
+          l[i] = { ...l[i], ...a, por: eu.nome, em: new Date().toISOString() };
+        } else if (b.rem) {
+          l = l.filter((x) => x && x.id !== String(b.rem));
+        } else return out({ erro: "Nada para mudar" }, 400);
+        const { error } = await db.from("shows").update({ alertas: l, atualizado_por: eu.nome, atualizado_em: new Date().toISOString() }).eq("id", b.id);
+        if (error) throw error;
+        return out({ ok: true, alertas: l });
+      }
       case "rider_get": {
         const { data } = await db.from("rider").select("dados,atualizado_em,atualizado_por").eq("id", "bzd").maybeSingle();
         return out({ rider: data || null });
@@ -664,8 +699,8 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         switch (b.fn) {
           case "getData": {
             const { data: it } = await db.from("itens").select("*").order("ordem");
-            const { data: sh } = await db.from("shows").select("id,data,titulo").order("data");
-            return out({ r: { items: (it || []).map((i: any) => ({ cat: i.cat, name: i.nome, id: i.id, fixo: i.fixo })), shows: (sh || []).map((s: any) => ({ id: s.id, date: s.data, name: s.titulo })), marks: await marks(), user: { email: eu.nome, nome: eu.nome, canEdit: true }, pends: await pends() } });
+            const { data: sh } = await db.from("shows").select("id,data,titulo,alertas").order("data");
+            return out({ r: { items: (it || []).map((i: any) => ({ cat: i.cat, name: i.nome, id: i.id, fixo: i.fixo })), shows: (sh || []).map((s: any) => ({ id: s.id, date: s.data, name: s.titulo, alertas: Array.isArray(s.alertas) ? s.alertas : [] })), marks: await marks(), user: { email: eu.nome, nome: eu.nome, canEdit: true }, pends: await pends() } });
           }
           case "getMarks": return out({ r: await marks() });
           case "setMark": {

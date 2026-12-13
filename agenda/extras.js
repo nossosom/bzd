@@ -50,7 +50,7 @@
       ls.forEach(function(t){ctx.fillText(t,P+56,y+30);y+=42;});ctx.fillStyle=K.poe;y+=8;});
     (spec.secoes||[]).forEach(function(s){if(!s||(!s.itens||!s.itens.length)&&!s.texto&&!s.tabela)return;y+=26;
       ctx.fillStyle=K.giz;ctx.font=BC+'44px '+BCF;ctx.fillText(s.t,P,y+40);y+=58;ctx.fillStyle=K.reb;ctx.fillRect(P,y,W-2*P,2);y+=22;
-      (s.itens||[]).forEach(function(it){ctx.font='500 30px '+IN;var ls=linhas(ctx,it,W-2*P-44);ctx.fillStyle=K.verde;ctx.fillText('✓',P,y+30);ctx.fillStyle=K.giz;
+      (s.itens||[]).forEach(function(it){ctx.font='500 30px '+IN;var ls=linhas(ctx,it,W-2*P-44);ctx.fillStyle=s.cor||K.verde;ctx.fillText(s.marca||'✓',P,y+30);ctx.fillStyle=K.giz;
         ls.forEach(function(t){ctx.fillText(t,P+44,y+30);y+=42;});y+=6;});
       if(s.texto){ctx.font='400 28px '+IN;ctx.fillStyle=K.giz;linhas(ctx,s.texto,W-2*P).forEach(function(t){ctx.fillText(t,P,y+28);y+=t?40:20;});}
       (s.tabela||[]).forEach(function(r){var h=0;fita(ctx,P,y,96,96,r.dia,r.sem);var x=P+96+28;ctx.font=BC+'40px '+BCF;ctx.fillStyle=K.giz;
@@ -77,7 +77,7 @@
     var sub=o.dia.charAt(0).toUpperCase()+o.dia.slice(1)+(s.inicio?' · '+s.inicio+(s.fim?' – '+s.fim:''):'');
     bzEnviar({rotulo:'Show',dia:p.dia,sem:p.sem,titulo:s.titulo,sub:sub,status:s.status||'A confirmar',
       linhas:[['📍',o.loc],['🚗',o.dist],['🏨',s.hotel],['🚐',s.transporte]],
-      secoes:[{t:'Equipamentos do contratante',itens:o.eq},{t:'Informações técnicas',texto:o.tec}],rodape:'Endereço no Waze e contatos na mensagem e no app BZD.'},
+      secoes:[].concat(o.al&&o.al.length?[{t:'Atenção',itens:o.al,marca:'!',cor:K.lar}]:[],[{t:'Equipamentos do contratante',itens:o.eq},{t:'Informações técnicas',texto:o.tec}]),rodape:'Endereço no Waze e contatos na mensagem e no app BZD.'},
       'BZD '+s.data+' '+String(s.titulo).replace(/[^\wÀ-ÿ -]/g,'').slice(0,40)+'.png',legenda,textoReserva);};
   /* relatório */
   window.bzEnviarRel=function(){var D=window.__rDados;if(!D)return;var L=D.shows||D.L||[];
