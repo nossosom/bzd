@@ -117,6 +117,19 @@ function textoForm(r: any) {
   return L.join("\n");
 }
 let _ACAO = "", _USU = "";
+// Contatos do evento: { funcao: [id, id, ...] }. Aceita o formato antigo (um id solto por função).
+const CEV_PAP = ["locadora", "tecnico", "produtor", "prod_camarim", "mot_banda", "mot_artistas", "mot_tecnica", "mot_equip"];
+function cevNorm(ce: any): Record<string, any[]> {
+  const o: Record<string, any[]> = {};
+  for (const k of CEV_PAP) {
+    const v = (ce || {})[k];
+    const l = (Array.isArray(v) ? v : [v]).filter((x) => x !== undefined && x !== null && x !== "").map((x) => Number(x) || String(x));
+    const u = [...new Map(l.map((x) => [String(x), x])).values()];
+    if (u.length) o[k] = u;
+  }
+  return o;
+}
+
 Deno.serve(async (req) => {
   const _REQ = Date.now();
   _ACAO = ""; _USU = "";
@@ -169,11 +182,13 @@ Deno.serve(async (req) => {
         const { data, error } = await db.from("shows").select("*").gte("data", desde).order("data").order("inicio");
         if (error) throw error;
         const lista = (data || []).filter((x: any) => x.status !== "EXCLUIDO");
-        const ids = [...new Set(lista.flatMap((x: any) => Object.values(x.contatos_evento || {})).map((v: any) => Number(v)).filter((v: number) => v > 0))];
+        // contatos do evento: cada função guarda uma lista de ids (vários produtores etc.)
+        for (const x of lista as any[]) x.contatos_evento = cevNorm(x.contatos_evento);
+        const ids = [...new Set(lista.flatMap((x: any) => Object.values(x.contatos_evento || {}).flat()).map((v: any) => Number(v)).filter((v: number) => v > 0))];
         if (ids.length) {
           const { data: cs } = await db.from("contatos").select("id,nome,telefone,funcao,empresa").in("id", ids);
           const M: any = Object.fromEntries((cs || []).map((c: any) => [String(c.id), c]));
-          for (const x of lista as any[]) { const d: any = {}; for (const [k, v] of Object.entries(x.contatos_evento || {})) if (M[String(v)]) d[k] = M[String(v)]; x.contatos_evento_det = d; }
+          for (const x of lista as any[]) { const d: any = {}; for (const [k, v] of Object.entries(x.contatos_evento || {})) { const l = (v as any[]).map((i) => M[String(i)]).filter(Boolean); if (l.length) d[k] = l; } x.contatos_evento_det = d; }
         }
         const fut = (lista as any[]).filter((x: any) => x.data >= hojeBR(-7)).map((x: any) => x.id);
         if (fut.length) {
@@ -457,9 +472,27 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
       }
 
       case "show_contatos": {
-        const PAP = ["locadora", "tecnico", "produtor", "prod_camarim", "mot_banda", "mot_artistas", "mot_tecnica", "mot_equip"];
-        const c: any = {};
-        for (const k of PAP) { const v = (b.contatos || {})[k]; if (v !== undefined && v !== null && v !== "") c[k] = Number(v) || String(v); }
+        // Duas formas: {id, k, add, rem} soma/tira/troca UM contato na função, lendo o que está salvo (não apaga o que outra pessoa pôs);
+        // {id, contatos} grava o mapa inteiro (aceita id solto ou lista por função).
+        if (!b.id) return out({ erro: "Falta o show" }, 400);
+        let c: any;
+        if (b.k) {
+          if (!CEV_PAP.includes(b.k)) return out({ erro: "Função inválida" }, 400);
+          const { data: atual, error: e0 } = await db.from("shows").select("contatos_evento").eq("id", b.id).maybeSingle();
+          if (e0) throw e0;
+          if (!atual) return out({ erro: "Show não encontrado" }, 404);
+          c = cevNorm(atual.contatos_evento);
+          const tem = (v: any) => v !== undefined && v !== null && v !== "";
+          const add = tem(b.add) ? (Number(b.add) || String(b.add)) : null;
+          const rem = tem(b.rem) ? String(b.rem) : null;
+          let l: any[] = [...(c[b.k] || [])];
+          const i = rem === null ? -1 : l.findIndex((x) => String(x) === rem);
+          if (i >= 0 && add !== null) l[i] = add; // trocar um contato por outro, no mesmo lugar
+          else if (i >= 0) l.splice(i, 1); // tirar do evento
+          else if (add !== null) l.push(add); // somar à função
+          l = [...new Map(l.map((x) => [String(x), x])).values()];
+          if (l.length) c[b.k] = l; else delete c[b.k];
+        } else c = cevNorm(b.contatos);
         const { error } = await db.from("shows").update({ contatos_evento: c, atualizado_por: eu.nome, atualizado_em: new Date().toISOString() }).eq("id", b.id);
         if (error) throw error;
         return out({ ok: true, contatos_evento: c });

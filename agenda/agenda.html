@@ -75,6 +75,8 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .cev .cb{display:flex;gap:6px}.cev .cb a,.cev .cb button{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);text-decoration:none;font-size:17px;color:inherit}
 #cevSh{position:fixed;inset:0;z-index:10060;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
 #cevSh .bx{width:100%;max-width:620px;max-height:92vh;overflow:auto;background:#1b1916;border:1px solid rgba(253,190,0,.45);border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+.cep{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:4px 0}.cep+.cep{border-top:1px dashed rgba(255,255,255,.07)}.cev .cb button{cursor:pointer}
+.cev .cq{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:rgba(253,190,0,.16);color:#fdbe00;font-size:11px;letter-spacing:0}.cevMais{grid-column:1/-1;justify-self:start;background:none;border:0;color:#fdbe00;font-weight:600;font-size:13px;padding:6px 0 2px;min-height:32px;cursor:pointer}
 .cevo{padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}
 .cevAdd{margin-top:8px}.cevAdd summary{cursor:pointer;color:#fdbe00;font-weight:700;padding:8px 2px;list-style:none}.cevRoles{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 </style>
@@ -257,19 +259,25 @@ function eqVer(s){const E=eqEf(s),o=E.o;const sim=EQN.filter(n=>o[n]==='SIM'),na
 const CEV=[['locadora','Empresa locadora'],['tecnico','Técnico(a) responsável'],['produtor','Produtor(a) do evento'],['prod_camarim','Produção de camarim'],['mot_banda','Motorista banda'],['mot_artistas','Motorista artistas'],['mot_tecnica','Motorista técnica'],['mot_equip','Motorista equipamentos']];
 let CEV_ED=null;
 function ctTel(t){const d=String(t||'').replace(/\D/g,'');return d.length>=10?(d.startsWith('55')?d:'55'+d):''}
-function ctEvHtml(s){const ce=s.contatos_evento||{};const ed=pode('agenda',2);const tem=CEV.filter(([k])=>ce[k]);
+/* Contatos do evento: cada função guarda uma LISTA de ids ({produtor:[12,34]}); aceita o formato antigo (um id solto). */
+function cevIds(ce,k){const v=(ce||{})[k];return (Array.isArray(v)?v:(v===undefined||v===null||v===''?[]:[v])).filter(x=>x!==null&&x!=='')}
+function cevCt(s,k,cid){const det=(s.contatos_evento_det||{})[k];const l=Array.isArray(det)?det:det?[det]:[];return (CONT||[]).find(x=>String(x.id)===String(cid))||l.find(x=>String(x.id)===String(cid))||null}
+function ctEvHtml(s){const ce=s.contatos_evento||{};const ed=pode('agenda',2);const tem=CEV.filter(([k])=>cevIds(ce,k).length);
   if(!CONT&&ed){carregarContatos().then(()=>{const el=$('ctEv');const x=SHOWS.find(y=>y.id===s.id);if(el&&x)el.outerHTML=ctEvHtml(x)});}
-  const det=s.contatos_evento_det||{};const linha=([k,rot])=>{const c=(CONT||[]).find(x=>String(x.id)===String(ce[k]))||det[k];if(!ce[k])return '';
-    const w=c&&ctTel(c.telefone);const ref=c?[c.funcao,c.empresa].filter(Boolean).join(' · '):'';
-    return `<div class="cev"><div class="cr">${rot}</div><div class="cn">${c?esc(c.nome):'<span class="sub">Carregando…</span>'}${ref?`<div class="sub">${esc(ref)}</div>`:''}</div><div class="cb">${w?`<a href="tel:+${w}" aria-label="Ligar para ${c?esc(c.nome):rot}">📞</a><a href="https://wa.me/${w}" target="_blank" aria-label="WhatsApp de ${c?esc(c.nome):rot}">💬</a>`:''}${ed?`<button onclick="ctEvAbrir('${esc(s.id)}','${k}')" aria-label="Trocar ${rot}">✏️</button>`:''}</div></div>`};
+  const pessoa=(k,rot,cid)=>{const c=cevCt(s,k,cid);const w=c&&ctTel(c.telefone);const ref=c?[c.funcao,c.empresa].filter(Boolean).join(' · '):'';const nm=c?esc(c.nome):rot;
+    return `<div class="cep"><div class="cn">${c?esc(c.nome):'<span class="sub">Carregando…</span>'}${ref?`<div class="sub">${esc(ref)}</div>`:''}</div><div class="cb">${w?`<a href="tel:+${w}" aria-label="Ligar para ${nm}">📞</a><a href="https://wa.me/${w}" target="_blank" aria-label="WhatsApp de ${nm}">💬</a>`:''}${ed?`<button onclick='ctEvAbrir(${JSON.stringify(s.id)},"${k}",${JSON.stringify(cid)})' aria-label="Editar ou trocar ${nm}">✏️</button>`:''}</div></div>`};
+  const linha=([k,rot])=>{const l=cevIds(ce,k);if(!l.length)return '';
+    return `<div class="cev"><div class="cr">${rot}${l.length>1?` <span class="cq">${l.length}</span>`:''}</div>${l.map(cid=>pessoa(k,rot,cid)).join('')}${ed?`<button class="cevMais" onclick="ctEvAbrir('${esc(s.id)}','${k}')">➕ Outra pessoa em ${rot}</button>`:''}</div>`};
   if(!tem.length&&!ed)return '';
-  const falta=CEV.filter(([k])=>!ce[k]);
-  const add=ed&&falta.length?`<details class="cevAdd"><summary>➕ Adicionar contato do evento</summary><div class="cevRoles">${falta.map(([k,rot])=>`<button class="mini" onclick="ctEvAbrir('${esc(s.id)}','${k}')">${rot}</button>`).join('')}</div></details>`:'';
+  const add=ed?`<details class="cevAdd"${tem.length?'':' open'}><summary>➕ Adicionar contato do evento</summary><div class="cevRoles">${CEV.map(([k,rot])=>{const n=cevIds(ce,k).length;return `<button class="mini" onclick="ctEvAbrir('${esc(s.id)}','${k}')">${rot}${n?` (${n})`:''}</button>`}).join('')}</div></details>`:'';
   return `<div id="ctEv"><div class="sec">Contatos do evento</div>${tem.length?`<div class="card" style="padding:4px 12px">${CEV.map(linha).join('')}</div>`:''}${add}</div>`}
-function ctEvAbrir(id,k){const s=SHOWS.find(x=>x.id===id);const ce=s.contatos_evento||{};const rot=(CEV.find(x=>x[0]===k)||[])[1];const c=(CONT||[]).find(x=>String(x.id)===String(ce[k]));CEV_ED={id,k};
+/* cid = contato que está sendo editado/trocado; sem cid = somar mais uma pessoa à função */
+function ctEvAbrir(id,k,cid){const s=SHOWS.find(x=>x.id===id);if(!s)return;const ce=s.contatos_evento||{};const rot=(CEV.find(x=>x[0]===k)||[])[1];const c=cid!=null?cevCt(s,k,cid):null;CEV_ED={id,k,cid:c?cid:null};
+  const ja=cevIds(ce,k).map(x=>cevCt(s,k,x)).filter(Boolean);
   let d=$('cevSh');if(!d){d=document.createElement('div');d.id='cevSh';d.onclick=e=>{if(e.target===d)ctEvFechar()};document.body.appendChild(d)}
-  d.innerHTML=`<div class="bx"><div class="tt">${esc(rot)}</div>${c?`<div class="card" style="margin:8px 0"><b>${esc(c.nome)}</b><div class="sub">${esc([c.funcao,c.empresa,c.telefone].filter(Boolean).join(' · '))}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn sec" style="flex:1" onclick='ctEvForm(${JSON.stringify(c.id)})'>✏️ Editar contato</button><button class="btn sec" style="flex:1;color:var(--warn);border-color:var(--warn)" onclick="ctEvSet('')">Tirar do evento</button></div></div><div class="sub" style="margin-top:6px">Trocar por outro contato:</div>`:''}
-  ${pode('contatos',2)?`<button class="btn" id="cevCel" style="margin:8px 0" onclick="ctEvCelular()">📱 Buscar na agenda do celular</button>`:''}
+  d.innerHTML=`<div class="bx"><div class="tt">${esc(rot)}</div>${c?`<div class="card" style="margin:8px 0"><b>${esc(c.nome)}</b><div class="sub">${esc([c.funcao,c.empresa,c.telefone].filter(Boolean).join(' · '))}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn sec" style="flex:1" onclick='ctEvForm(${JSON.stringify(c.id)})'>✏️ Editar contato</button><button class="btn sec" style="flex:1;color:var(--warn);border-color:var(--warn)" onclick="ctEvSet('')">Tirar do evento</button></div></div><div class="sub" style="margin-top:6px">Trocar por outro contato:</div>`
+    :`${ja.length?`<div class="sub" style="margin:4px 0 2px">Já neste evento: <b>${ja.map(x=>esc(x.nome)).join(', ')}</b>. Quem você escolher entra junto.</div>`:''}
+  ${pode('contatos',2)?`<button class="btn" id="cevCel" style="margin:8px 0" onclick="ctEvCelular()">📱 Buscar na agenda do celular</button>`:''}`}
   <div id="cevM"></div>
   <input id="cevQ" placeholder="Buscar por nome, empresa, função ou telefone" oninput="ctEvBusca()" autocomplete="off"><div id="cevL"></div>
   <button class="btn sec" style="margin-top:8px" onclick="ctEvForm(null)">➕ Novo contato</button><div id="cevF"></div>
@@ -277,12 +285,18 @@ function ctEvAbrir(id,k){const s=SHOWS.find(x=>x.id===id);const ce=s.contatos_ev
   d.style.display='flex';ctEvBusca()}
 function ctEvFechar(){const d=$('cevSh');if(d)d.style.display='none';CEV_ED=null}
 function ctEvBusca(){if(!CEV_ED)return;const q=nrm(($('cevQ')||{}).value||'');const k=CEV_ED.k;const pref=k.startsWith('mot_')?'motor':k==='locadora'?'locad':k==='tecnico'?'tecn':k==='prod_camarim'?'camar':'produ';
-  let l=(CONT||[]).filter(c=>c.nome);if(q){const qd=q.replace(/\D/g,'');l=l.filter(c=>nrm([c.nome,c.empresa,c.funcao,c.cidade].join(' ')).includes(q)||(qd.length>=4&&String(c.telefone||'').replace(/\D/g,'').includes(qd)))}
+  const s=SHOWS.find(x=>x.id===CEV_ED.id);const ja=new Set(cevIds(s&&s.contatos_evento,k).map(String));
+  let l=(CONT||[]).filter(c=>c.nome&&!ja.has(String(c.id)));if(q){const qd=q.replace(/\D/g,'');l=l.filter(c=>nrm([c.nome,c.empresa,c.funcao,c.cidade].join(' ')).includes(q)||(qd.length>=4&&String(c.telefone||'').replace(/\D/g,'').includes(qd)))}
   else l=l.filter(c=>nrm(c.funcao+' '+c.area+' '+c.empresa).includes(pref));
   $('cevL').innerHTML=l.slice(0,8).map(c=>`<div class="cevo" onclick='ctEvSet(${JSON.stringify(c.id)})'><b>${esc(c.nome)}</b><div class="sub">${esc([c.funcao,c.empresa,c.cidade].filter(Boolean).join(' · '))}</div></div>`).join('')||(q?'<div class="sub" style="padding:8px 0">Ninguém encontrado. Use “Novo contato”.</div>':'')}
-async function ctEvSet(cid){const {id,k}=CEV_ED;const s=SHOWS.find(x=>x.id===id);const ce={...(s.contatos_evento||{})};if(cid==='')delete ce[k];else ce[k]=cid;
+/* grava no servidor só a mudança desta função (soma, tira ou troca um contato), sem sobrescrever o resto */
+async function ctEvSet(cid){if(!CEV_ED)return;const {id,k}=CEV_ED,velho=CEV_ED.cid;const s=SHOWS.find(x=>x.id===id);
+  const p={id,k};if(cid==='')p.rem=velho;else{if(velho!=null&&String(velho)===String(cid)){ctEvRedesenhar(s);ctEvFechar();return}p.add=cid;if(velho!=null)p.rem=velho}
+  if(p.rem==null&&p.add==null)return ctEvFechar();
   $('cevM').innerHTML='<div class="sub"><span class="spin"></span> Salvando…</div>';
-  try{const r=await api('show_contatos',{id,contatos:ce});s.contatos_evento=r.contatos_evento;s.contatos_evento_det={};Object.entries(r.contatos_evento||{}).forEach(([kk,v])=>{const cc=(CONT||[]).find(x=>String(x.id)===String(v));if(cc)s.contatos_evento_det[kk]=cc});ls('bzd_cache',JSON.stringify(SHOWS));ctEvFechar();const el=$('ctEv');if(el)el.outerHTML=ctEvHtml(s)}catch(e){aviso('cevM',e.message,'er')}}
+  try{const r=await api('show_contatos',p);s.contatos_evento=r.contatos_evento;ctEvRedesenhar(s);ctEvFechar()}catch(e){aviso('cevM',e.message,'er')}}
+function ctEvRedesenhar(s){s.contatos_evento_det={};Object.keys(s.contatos_evento||{}).forEach(kk=>{const l=cevIds(s.contatos_evento,kk).map(v=>cevCt(s,kk,v)).filter(Boolean);if(l.length)s.contatos_evento_det[kk]=l});
+  ls('bzd_cache',JSON.stringify(SHOWS));const el=$('ctEv');if(el)el.outerHTML=ctEvHtml(s)}
 /* Agenda do celular. O Android novo abre o app Contatos fora do Chrome e o Chrome cancela a escolha (devolve lista vazia).
    Por isso o caminho que sempre funciona é o Compartilhar: no app Contatos, Compartilhar › BZD. Guardamos para onde o contato vai (show e função) por 30 min. */
 function celPend(ctx){if(ctx===null)return ls('bzd_celpend',null);if(ctx)return ls('bzd_celpend',JSON.stringify({...ctx,ts:Date.now()}));try{const x=JSON.parse(ls('bzd_celpend')||'null');return x&&Date.now()-x.ts<30*60e3?x:null}catch(e){return null}}
@@ -328,7 +342,7 @@ async function ctEvGravar(nome,telefone){const k=CEV_ED.k;const rot=(CEV.find(x=
 async function ctEvCelular(){const c=await agendaCel('cevM',CEV_ED?{show:CEV_ED.id,k:CEV_ED.k}:{});if(c)await ctEvUsar(c)}
 async function ctEvUsar(c){if(!CEV_ED)return brinde('A tela fechou antes de salvar');if(!CONT)await carregarContatos();
   const keys=new Set(c.tels.map(telKey).filter(Boolean));const ja=CONT.find(x=>keys.has(telKey(x.telefone)));
-  if(ja){const rot=(CEV.find(x=>x[0]===CEV_ED.k)||[])[1];await ctEvSet(ja.id);if(!CEV_ED)brinde('✓ '+ja.nome+' adicionado: '+rot);return}
+  if(ja){const rot=(CEV.find(x=>x[0]===CEV_ED.k)||[])[1];const sh=SHOWS.find(x=>x.id===CEV_ED.id);if(cevIds(sh&&sh.contatos_evento,CEV_ED.k).some(v=>String(v)===String(ja.id))){ctEvFechar();return brinde(ja.nome+' já está em '+rot)}await ctEvSet(ja.id);if(!CEV_ED)brinde('✓ '+ja.nome+' adicionado: '+rot);return}
   if(!c.nome){ctEvForm(null);$('cevT').value=c.telefone;return aviso('cevM','Digite o nome e toque em Salvar contato.','er')}
   if(c.tels.length>1){outrosTels(c,'cevM',n=>ctEvGravar(c.nome,n));return}
   await ctEvGravar(c.nome,c.telefone)}
@@ -686,7 +700,7 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=13"></script><script src="avisos.js?v=7"></script><script src="casas.js?v=1"></script>
+<script src="tema.js?v=13"></script><script src="avisos.js?v=7"></script><script src="casas.js?v=2"></script>
 <script src="extras.js?v=3"></script>
 <script src="mural-eq.js?v=8"></script>
 </body>

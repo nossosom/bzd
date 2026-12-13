@@ -31,7 +31,7 @@
   }
   function contatosDe(g){
     var M={},out=[];var rot={};try{(CEV||[]).forEach(function(c){rot[c[0]]=c[1];});}catch(e){}
-    g.shows.forEach(function(s){var d=s.contatos_evento_det||{};Object.keys(d).forEach(function(k){var c=d[k];if(!c)return;var id=String(c.id||c.nome);if(M[id])return;M[id]=1;out.push({nome:c.nome,tel:c.telefone,papel:rot[k]||c.funcao||k,de:s.data});});
+    g.shows.forEach(function(s){var d=s.contatos_evento_det||{};Object.keys(d).forEach(function(k){[].concat(d[k]||[]).forEach(function(c){if(!c)return;var id=String(c.id||c.nome);if(M[id])return;M[id]=1;out.push({nome:c.nome,tel:c.telefone,papel:rot[k]||c.funcao||k,de:s.data});});});
       String(s.info||'').split(/\n/).forEach(function(l){var m=l.match(/^\s*Contato técnico da casa\s*:\s*(.+)$/i);if(!m)return;var p=m[1].split(/\s*·\s*/);var key='i:'+p[0].toLowerCase();if(M[key])return;M[key]=1;out.push({nome:p[0],tel:p[1]||'',papel:'Técnico da casa',de:s.data});});});
     return out;
   }
