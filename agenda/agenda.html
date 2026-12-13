@@ -101,7 +101,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .alQs button[aria-pressed=true]{background:#fdbe00;border-color:#fdbe00;color:#17130a;font-weight:700}
 .cevAdd{margin-top:8px}.cevAdd summary{cursor:pointer;color:#fdbe00;font-weight:700;padding:8px 2px;list-style:none}.cevRoles{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 </style>
-<link rel="stylesheet" href="tema.css?v=19">
+<link rel="stylesheet" href="tema.css?v=20">
 <script src="telas.js?v=3"></script>
 </head>
 <body>
@@ -519,13 +519,15 @@ async function formPedir(id,btn){const s=SHOWS.find(x=>x.id===id);if(!s)return;c
 /* ===== Alertas de exceção do show (algo fora do normal: alguém não vai, troca de função…) ===== */
 let ALEQ=(()=>{try{return JSON.parse(ls('bzd_eqn')||'[]')}catch(e){return []}})(),AL_ED=null;
 const AL_NV={critico:['🚨','Crítico'],aviso:['⚠️','Aviso']};
-function alLista(s){const l=(s&&Array.isArray(s.alertas)?s.alertas:[]).filter(a=>a&&a.texto);return l.slice().sort((a,b)=>(a.nivel==='critico'?0:1)-(b.nivel==='critico'?0:1))}
+/* alerta só vale até o dia do show; no dia seguinte some (o banco também limpa às 6h) */
+function alPassou(s){return !!(s&&s.data&&s.data<new Date(Date.now()-108e5).toISOString().slice(0,10))}
+function alLista(s){if(alPassou(s))return [];const l=(s&&Array.isArray(s.alertas)?s.alertas:[]).filter(a=>a&&a.texto);return l.slice().sort((a,b)=>(a.nivel==='critico'?0:1)-(b.nivel==='critico'?0:1))}
 function alEu(a){return !!(EU&&EU.nome&&(a.quem||[]).includes(EU.nome))}
 /* linha curta no card da agenda */
 function alCard(s){const l=alLista(s);if(!l.length)return '';const a=l[0],eu=l.some(alEu);
   return `<div class="alc ${a.nivel==='critico'?'crit':'avi'}" role="note" aria-label="Alerta: ${esc(a.texto)}"><span class="ali" aria-hidden="true">${AL_NV[a.nivel==='critico'?'critico':'aviso'][0]}</span><span class="alx">${esc(a.texto)}</span>${l.length>1?`<span class="alm">+${l.length-1}</span>`:''}${eu?'<span class="alv">você</span>':''}</div>`}
 /* faixa no topo da tela do show */
-function alShow(s){const l=alLista(s),ed=pode('agenda',2);if(!l.length&&!ed)return '';
+function alShow(s){const l=alLista(s),ed=pode('agenda',2)&&!alPassou(s);if(!l.length&&!ed)return '';
   const quem=a=>(a.quem||[]).length?`<div class="alq">Afeta: ${a.quem.map(n=>n===(EU&&EU.nome)?`<b class="alv">você (${esc(n)})</b>`:esc(n)).join(', ')}</div>`:'';
   const quando=a=>{try{return new Date(a.em).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}catch(e){return ''}};
   return `<div id="alBox" class="alBox">${l.map(a=>{const nv=a.nivel==='critico'?'critico':'aviso';return `<div class="alS ${nv==='critico'?'crit':'avi'}" role="note"><span class="ali" aria-hidden="true">${AL_NV[nv][0]}</span><div class="alb"><div class="aln">${AL_NV[nv][1]}</div><div class="alt">${esc(a.texto)}</div>${quem(a)}${a.por?`<div class="alp">por ${esc(String(a.por).split(' ')[0])}${quando(a)?' · '+quando(a):''}</div>`:''}</div>${ed?`<button class="alEd" onclick="alAbrir('${esc(s.id)}','${esc(a.id)}')" aria-label="Editar alerta">✏️</button>`:''}</div>`}).join('')}
@@ -757,7 +759,7 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=13"></script><script src="avisos.js?v=7"></script><script src="casas.js?v=2"></script>
+<script src="tema.js?v=14"></script><script src="avisos.js?v=7"></script><script src="casas.js?v=2"></script>
 <script src="extras.js?v=4"></script>
 <script src="mural-eq.js?v=8"></script>
 </body>

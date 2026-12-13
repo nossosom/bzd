@@ -60,6 +60,12 @@ html body #v-home .tiles #instHome:not(#x){grid-column:1/-1;order:9;min-height:4
 .prox .nm{font:800 27px/1.02 "Barlow Condensed",sans-serif;color:var(--giz)}
 .prox .ct{font:500 14px Inter,system-ui,sans-serif;color:var(--poeira)}
 .prox .eq{font:500 13px Inter,system-ui,sans-serif;color:var(--poeira);margin-top:3px}
+.prox .al{display:flex;align-items:center;gap:7px;margin-top:8px;padding:7px 10px;border-radius:10px;font:600 14px/1.25 Inter,system-ui,sans-serif;color:var(--giz);min-width:0}
+.prox .al.crit{background:rgba(255,97,97,.14);border:1px solid rgba(255,97,97,.5)}
+.prox .al.avi{background:rgba(255,159,67,.12);border:1px solid rgba(255,159,67,.45)}
+.prox .al .alx{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.prox .al .alm{font:700 12px Inter,system-ui,sans-serif;color:var(--poeira)}
+.prox .al .alv{font:700 11px Inter,system-ui,sans-serif;background:#fdbe00;color:#111;border-radius:6px;padding:2px 6px}
 
 /* ---------- Status: ponto + texto ---------- */
 html body .card.sh.bz .chip{margin:0!important;border:0!important;padding:0!important;background:none!important}

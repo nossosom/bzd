@@ -20,7 +20,7 @@
     var f=document.createElement('span');f.className='fita'+(passou?' passou':'');
     f.innerHTML='<b>'+m[2]+'</b><i>'+m[1]+'</i>';return f;
   }
-  function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function partir(t){var p=String(t||'').split(/\s+[–-]\s+/);var c=p.length>1?p.pop():'';return{nome:p.join(' – ')||t,cid:c};}
   function cards(){
     document.querySelectorAll('.card.sh:not(.bz)').forEach(function(c){
@@ -52,10 +52,11 @@
     var p=partir(sp[1].textContent);var linha=sp[2].innerHTML;var st=(sp[2].textContent.split('·')[0]||'').trim();
     var eq=linha.indexOf('·')>=0?linha.slice(linha.indexOf('·')+1):'';
     var meses=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+    var d=el.dataset,cr=d.aln==='critico',al=d.alt?'<span class="al '+(cr?'crit':'avi')+'" role="note" aria-label="'+esc((cr?'Alerta crítico: ':'Alerta: ')+d.alt)+'"><span aria-hidden="true">'+(cr?'🚨':'⚠️')+'</span><span class="alx">'+esc(d.alt)+'</span>'+(+d.alm>0?'<span class="alm">+'+(+d.alm)+'</span>':'')+(d.alv?'<span class="alv">você</span>':'')+'</span>':'';
     var rot='Próximo show'+(m?' · '+m[1].toLowerCase()+', '+m[2]+' de '+meses[+m[3]-1]:'')+(m&&m[4]?' · '+m[4]:'');
     el.innerHTML='<div class="prox">'+(m?'<span class="fita grande"><b>'+m[2]+'</b><i>'+m[1].toLowerCase()+'</i></span>':'')+
       '<div class="tx"><span class="rot">'+esc(rot)+'</span><span class="nm">'+esc(p.nome)+'</span>'+(p.cid?'<span class="ct">'+esc(p.cid)+'</span>':'')+
-      '<span class="eq"><span class="st '+esc(st.toUpperCase())+'">'+esc(st)+'</span>'+(eq?' · '+eq:'')+'</span></div></div>';
+      '<span class="eq"><span class="st '+esc(st.toUpperCase())+'">'+esc(st)+'</span>'+(eq?' · '+eq:'')+'</span>'+al+'</div></div>';
     el.dataset.tm=el.innerHTML.length+'';
   }
   function topo(){
