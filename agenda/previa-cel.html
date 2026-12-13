@@ -13,7 +13,9 @@ window.fetch=async(u,o)=>{if(!/supabase\.co\/functions/.test(String(u)))return o
   else if(d.acao==='salvar_contato'){const c={...d.contato,id:CT.length+1};CT.push(c);st('ct',CT);j={contato:c}}else if(d.acao==='show_contatos'){sh.contatos_evento=d.contatos;st('sh',sh);j={contatos_evento:d.contatos}}
   return new Response(JSON.stringify(j),{headers:{'Content-Type':'application/json'}})};
 navigator.contacts={select:()=>new Promise(r=>setTimeout(()=>r(g('cr',[])),1500)),getProperties:async()=>['name','tel']};
-window.PV={set:(k,v)=>st(k,v),get:k=>g(k)};})();</script>
+window.PV={set:(k,v)=>st(k,v),get:k=>g(k)};})();
+if(location.search==='?teste=vcf'){document.write('');caches.open('bzd-share').then(c=>c.put('share.txt',new Response("BEGIN:VCARD\r\nVERSION:2.1\r\nN;CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:Camarim;Jos=C3=A9;;;\r\nFN;CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:Jos=C3=A9 Camarim Teste\r\nTEL;HOME:6133334444\r\nTEL;CELL:+55 61 98888-0000\r\nEND:VCARD\r\n"))).then(()=>location.replace('previa-cel.html?shared=1'))}
+</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
