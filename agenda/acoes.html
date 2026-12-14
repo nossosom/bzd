@@ -321,16 +321,31 @@ const pzOrd = (a) => a.prazo_data ? diasAte(a.prazo_data) : temPz(a) ? 1000 + (R
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 
 async function api(acao, dados = {}) {
-  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao, codigo: COD, ...dados }) });
+  /* a lista tem limite de 10 s: com sinal fraco abre a cópia guardada (gravações nunca têm limite) */
+  const ac = acao === 'acoes_listar' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 10000) : 0;
+  let r;
+  try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao, codigo: COD, ...dados }), ...(ac ? { signal: ac.signal } : {}) }); }
+  catch (e) { if (e && e.name === 'AbortError') throw new TypeError('Sinal fraco'); throw e; } finally { if (tm) clearTimeout(tm); }
   const j = await r.json().catch(() => ({ erro: 'Sem resposta do servidor' }));
   if (j.erro) { if (/Código inválido/.test(j.erro)) location.replace('agenda.html'); throw new Error(j.erro); }
   return j;
 }
+function semSinal(on) {
+  let b = document.getElementById('semSinal');
+  if (!on) { if (b) b.remove(); return; }
+  const t = +localStorage.getItem('bzd_acoes_em') || 0, d = t ? new Date(t) : null;
+  const q = d ? (d.toDateString() === new Date().toDateString() ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ') + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '';
+  if (!b) { b = document.createElement('div'); b.id = 'semSinal'; b.setAttribute('role', 'status'); b.style.cssText = 'position:fixed;top:calc(6px + env(safe-area-inset-top));right:8px;z-index:9999;background:#fdbe00;color:#111;font:700 11px Inter,system-ui,sans-serif;padding:3px 9px;border-radius:99px'; document.body.appendChild(b); }
+  b.textContent = (navigator.onLine ? 'SINAL FRACO' : 'OFFLINE') + (q ? ' · cópia de ' + q : '');
+}
+addEventListener('online', () => { if (document.getElementById('semSinal')) carregar(); });
 async function carregar() {
   try {
     const j = await api('acoes_listar'); EU = j.eu; ACOES = j.acoes || []; EVO = j.evolucoes || []; PESSOAS = j.pessoas || []; RESP = j.respSetor || {}; FURL = j.fotosUrl || {};
-    try { localStorage.setItem('bzd_acoes', JSON.stringify(j)) } catch (e) {}
+    try { localStorage.setItem('bzd_acoes', JSON.stringify(j)); localStorage.setItem('bzd_acoes_em', String(Date.now())) } catch (e) {}
+    semSinal(false);
   } catch (e) {
+    if (e instanceof TypeError) semSinal(true);
     try { const c = JSON.parse(localStorage.getItem('bzd_acoes') || 'null'); if (c) { EU = c.eu; ACOES = c.acoes; EVO = c.evolucoes || []; PESSOAS = c.pessoas || []; RESP = c.respSetor || {} } } catch (x) {}
     if (!EU) { $('carr').textContent = 'Não foi possível carregar: ' + e.message; return; }
   }

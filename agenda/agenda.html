@@ -121,10 +121,21 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
         <div class="tt">Lançar mensagem</div>
         <button class="btn" onclick="colar()">📋 Colar do WhatsApp e analisar</button>
         <input type="file" id="fFoto" accept="image/*" multiple style="display:none" onchange="addFotos(this.files);this.value=''"><button class="btn sec" onclick="$('fFoto').click()">📷 Foto / print</button><div id="fotos"></div>
+        <input type="file" id="fRider" accept="application/pdf,image/*" multiple style="display:none" onchange="rcAdd(this.files);this.value=''"><button class="btn sec" onclick="$('fRider').click()">📄 Rider da casa (PDF ou foto)</button>
         <label for="txt">Ou digite a mensagem aqui</label>
         <textarea id="txt" onpaste="colaImg(event)" placeholder="Ex.: Show dia 21/11, monitor DM7 e mix no rack"></textarea>
         <button class="btn sec" id="bAn" onclick="analisar()">Analisar</button>
         <details class="lcComo"><summary>Como usar</summary><div class="sub">No WhatsApp, segure a mensagem (ou várias) e toque em <b>Copiar</b>. Depois toque em <b>Colar do WhatsApp e analisar</b>: a IA descobre o show e prepara o registro.<br><b>Conversa inteira:</b> no WhatsApp abra a conversa → ⋮ → Mais → <b>Exportar conversa</b> → <b>Sem mídia</b> → escolha <b>BZD</b>. A IA separa por show.<br><b>Foto ou print:</b> toque em 📷 ou compartilhe a imagem do WhatsApp para o BZD.</div></details>
+      </div>
+      <div id="rcBox" class="card hide">
+        <div class="tt">Rider da casa</div>
+        <div class="sub">A IA compara o rider da casa com o nosso e lista só o que falta ou precisa confirmar.</div>
+        <label for="rcShow">Show</label><select id="rcShow"></select>
+        <div id="rcArqs" class="sub" style="margin-top:8px"></div>
+        <button class="btn sec" onclick="$('fRider').click()">➕ Mais um arquivo</button>
+        <button class="btn" id="rcBt" onclick="rcComparar()">Comparar com o nosso rider</button>
+        <button class="btn sec" onclick="rcLimpar()">Cancelar</button>
+        <div id="rcRes"></div><div id="rcMsg"></div>
       </div>
       <div id="sug" class="card hide">
         <label>Show</label><select id="sShow" onchange="novoTog()"></select>
@@ -232,7 +243,9 @@ function aplicaPerm(){const b=document.body;PAREAS.forEach(([k,,nv])=>{for(let n
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
-async function api(acao,dados={}){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao,codigo:COD,...dados})});const j=await r.json().catch(()=>({erro:'Sem resposta do servidor'}));if(j.erro)throw new Error(j.erro);return j}
+/* leituras com limite de espera: com sinal fraco caem na cópia guardada em vez de ficar carregando (gravações nunca têm limite) */
+const LEIT={shows:10000,contatos:12000};
+async function api(acao,dados={}){const ac=LEIT[acao]?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),LEIT[acao]):0;let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao,codigo:COD,...dados}),...(ac?{signal:ac.signal}:{})})}catch(e){if(e&&e.name==='AbortError')throw new TypeError('Sinal fraco');throw e}finally{if(tm)clearTimeout(tm)}const j=await r.json().catch(()=>({erro:'Sem resposta do servidor'}));if(j.erro)throw new Error(j.erro);return j}
 function aviso(el,t,c){$(el).innerHTML=t?`<div class="msg ${c}">${esc(t)}</div>`:''}
 
 async function entrar(c){COD=c||$('cod').value.trim();try{EU=await api('login');ls('bzd_cod',COD);ls('bzd_eu',JSON.stringify(EU));if(EU.perm)ls('bzd_perm',JSON.stringify(EU.perm));if(!c&&!location.search&&!location.hash){location.href='./';return}iniciar()}catch(e){if(c&&e instanceof TypeError){try{EU=JSON.parse(ls('bzd_eu')||'null')}catch(x){}EU=EU&&EU.nome!==undefined?EU:{nome:'',papel:''};iniciar();return}ls('bzd_cod',null);$('login').classList.remove('hide');$('app').classList.add('hide');if(!c)aviso('lmsg',e.message,'er')}}
@@ -248,7 +261,7 @@ function aba(t){document.body.classList.remove('editando');if(t==='mais')setTime
 document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{if(b.dataset.t==='lancar')LC_SHOW=null;aba(b.dataset.t)});
 
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],DS=['dom','seg','ter','qua','qui','sex','sáb'];
-async function carregar(q){const ant=ls('bzd_cache');try{const j=await api('shows',{todos:true}),n=j.shows;if(Array.isArray(j.eqNomes)){ALEQ=j.eqNomes;ls('bzd_eqn',JSON.stringify(ALEQ))}const ckS=JSON.stringify(j.ck||null),ckMud=ckS!==ls('bzd_ck');if(ckMud){CK=j.ck||null;ls('bzd_ck',ckS)}const nv=JSON.stringify(n);if(q&&nv===ant&&!ckMud)return false;ls('bzd_cache',nv);SHOWS=n}catch(e){if(q&&ant)return false;SHOWS=JSON.parse(ant||'[]')}render();return true}
+async function carregar(q){const ant=ls('bzd_cache');try{const j=await api('shows',{todos:true}),n=j.shows;comSinal();if(Array.isArray(j.eqNomes)){ALEQ=j.eqNomes;ls('bzd_eqn',JSON.stringify(ALEQ))}const ckS=JSON.stringify(j.ck||null),ckMud=ckS!==ls('bzd_ck');if(ckMud){CK=j.ck||null;ls('bzd_ck',ckS)}const nv=JSON.stringify(n);if(q&&nv===ant&&!ckMud)return false;ls('bzd_cache',nv);SHOWS=n}catch(e){semSinal(e);if(q&&ant)return false;SHOWS=JSON.parse(ant||'[]')}render();return true}
 /* horário no padrão do app: 21h, 21h30 */
 function hF(v){v=String(v||'').trim();const m=v.match(/^(\d{1,2})(?:[:hH](\d{2})?)?(?:hs?|hrs?)?$/i);if(!m)return v;const h=+m[1],mi=m[2]&&m[2]!=='00'?m[2]:'';return h+'h'+mi}
 const HRX='\\d{1,2}(?:[:hH]\\d{0,2})';
@@ -444,6 +457,31 @@ function limparConversa(x){x=String(x||'').replace(/\r/g,'').replace(/[\u200e\u2
     if(!keep)continue;if(/<(m[íi]dia oculta|media omitted|arquivo de m[íi]dia oculto)>|mensagem (foi )?apagada|this message was deleted|criptografia de ponta a ponta|end-to-end encrypted|^null$|: null$|\(arquivo anexado\)\s*$|figurinha omitida|sticker omitted|imagem ocultada|v[íi]deo omitido|[áa]udio omitido|GIF omitido/i.test(l))continue;out.push(l)}
   let r=out.join('\n');if(r.length>150000)r=r.slice(0,5000)+'\n[...]\n'+r.slice(-145000);return r}
 let FOTOS=[];
+/* Rider da casa: PDF ou fotos -> o que falta (vira ação) */
+let RC=[],RCR=null;
+function rcLer(f){return new Promise((ok,er)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=er;r.readAsDataURL(f)})}
+async function rcAdd(fs){for(const f of [...fs]){if(RC.length>=4){aviso('rcMsg','No máximo 4 arquivos.','er');break}try{if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){if(f.size>8e6){aviso('rcMsg','O PDF passa de 8 MB. Mande as páginas como foto.','er');continue}RC.push({mime:'application/pdf',b64:await rcLer(f),nome:f.name})}else if(/^image\//.test(f.type)){RC.push({...(await reduz(f)),nome:f.name||'foto'})}}catch(e){aviso('rcMsg','Não consegui abrir '+(f.name||'o arquivo')+'.','er')}}rcMostra()}
+function rcMostra(){const b=$('rcBox');if(!RC.length&&!RCR){b.classList.add('hide');return}b.classList.remove('hide');
+  const sel=$('rcShow');if(!sel.options.length){const hj=new Date(Date.now()-3*36e5).toISOString().slice(0,10);const l=SHOWS.filter(s=>s.data>=hj&&s.status!=='EXCLUIDO'&&!/^(ENSAIO|LEMBRETES)$/i.test(s.status||'')).sort((a,c)=>a.data.localeCompare(c.data)).slice(0,40);sel.innerHTML=l.map(s=>`<option value="${esc(s.id)}">${rDt(s.data)} · ${esc(s.titulo||'Show')}</option>`).join('')||'<option value="">Nenhum show futuro</option>'}
+  $('rcArqs').innerHTML=RC.map((a,i)=>`<div style="display:flex;gap:8px;align-items:center;min-height:40px"><span style="flex:1;min-width:0;overflow-wrap:anywhere">${a.mime==='application/pdf'?'📄':'🖼️'} ${esc(a.nome)}</span><button class="btn sec" style="width:auto;margin:0;min-height:40px" aria-label="Tirar ${esc(a.nome)}" onclick="RC.splice(${i},1);rcMostra()">Tirar</button></div>`).join('');
+  b.scrollIntoView({behavior:'smooth',block:'start'})}
+function rcLimpar(){RC=[];RCR=null;$('rcRes').innerHTML='';$('rcMsg').innerHTML='';$('rcShow').innerHTML='';$('rcBox').classList.add('hide')}
+async function rcComparar(){const id=$('rcShow').value;if(!id)return aviso('rcMsg','Escolha o show.','er');if(!RC.length)return aviso('rcMsg','Mande o PDF ou a foto do rider da casa.','er');const b=$('rcBt');b.disabled=true;b.innerHTML='<span class="spin"></span> Lendo o rider da casa…';$('rcRes').innerHTML='';$('rcMsg').innerHTML='';
+  try{RCR=await api('rider_casa',{show_id:id,arquivos:RC.map(a=>({mime:a.mime,b64:a.b64}))});rcResultado()}catch(e){aviso('rcMsg',e instanceof TypeError?'Sem internet agora. Tente quando o sinal voltar.':e.message,'er')}b.disabled=false;b.textContent='Comparar de novo'}
+function rcResultado(){const r=RCR;if(!r)return;const adm=pode('acoes',3);const F=r.faltas||[];
+  let h=`<div class="sub" style="margin-top:12px">${esc(r.resumo||'')}</div>`;
+  if((r.atende||[]).length)h+=`<details style="margin-top:8px"><summary>A casa atende (${r.atende.length})</summary><ul class="sub">${r.atende.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`;
+  if(!F.length)h+=`<div class="sub" style="margin-top:10px">Nada faltando em relação ao nosso rider.</div>`;
+  else h+=`<div class="tt" style="margin-top:12px">Falta ou precisa confirmar (${F.length})</div>`+F.map((f,i)=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)"><input type="checkbox" class="rcCk" data-i="${i}" checked style="width:22px;height:22px;flex-shrink:0;margin-top:2px"${adm?'':' disabled'}><span style="min-width:0"><b>${esc(f.acao)}</b>${f.tipo==='confirmar'?' <span class="sub">(confirmar)</span>':''}<br><span class="sub">${esc(f.porque||'')} · ${esc(f.setor)}</span></span></label>`).join('')
+    +(adm?`<button class="btn" id="rcCriar" onclick="rcCriar()">Criar as ações marcadas</button>`:`<div class="sub" style="margin-top:8px">Quem cuida das Ações transforma isso em ação.</div>`)+`<button class="btn sec" onclick="rcCopiar()">Copiar a lista</button>`;
+  $('rcRes').innerHTML=h}
+function rcTxt(){const r=RCR,s=SHOWS.find(x=>x.id===r.show.id)||r.show;return '*Rider da casa · '+(s.titulo||'')+' ('+rDt(s.data)+')*\n'+(r.faltas||[]).map(f=>'• '+f.acao+(f.porque?' ('+f.porque+')':'')).join('\n')}
+function rcCopiar(){const t=rcTxt();if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard.writeText(t).then(()=>aviso('rcMsg','Lista copiada.','ok'),()=>{})}
+async function rcCriar(){const r=RCR,s=SHOWS.find(x=>x.id===r.show.id)||r.show;const sel=[...document.querySelectorAll('.rcCk:checked')].map(c=>r.faltas[+c.dataset.i]);if(!sel.length)return aviso('rcMsg','Marque pelo menos uma.','er');const b=$('rcCriar');b.disabled=true;b.innerHTML='<span class="spin"></span> Criando…';
+  const hj=new Date(Date.now()-3*36e5).toISOString().slice(0,10);const d=new Date(s.data+'T12:00:00');d.setDate(d.getDate()-2);let pz=d.toISOString().slice(0,10);if(pz<hj)pz=hj;const casa=String(s.titulo||'').split(/\s[–—-]\s/)[0].trim();let n=0,er='';
+  for(const f of sel){try{const x=await fetch('https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd-acoes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'acao_salvar',codigo:COD,dados:{acao:casa+' '+rDt(s.data)+': '+f.acao,tema:f.setor==='Produção'?'Show':'Técnica',setor:f.setor,prazo:'Antes do show '+rDt(s.data),prazo_data:pz}})}).then(r=>r.json());if(x.erro)throw new Error(x.erro);n++}catch(e){er=e.message;break}}
+  if(n)aviso('rcMsg',(n===1?'1 ação criada':n+' ações criadas')+', com prazo '+rDt(pz)+'. Elas já estão em Ações.'+(er?' Parou em uma: '+er:''),'ok');else aviso('rcMsg','Não criei as ações: '+er,'er');
+  if(n){RC=[];$('rcArqs').innerHTML='';$('rcRes').innerHTML='<a class="btn sec" href="acoes.html" style="display:block;text-align:center;text-decoration:none">Ver em Ações</a>'}else{b.disabled=false;b.textContent='Criar as ações marcadas'}}
 async function reduz(b){const im=await createImageBitmap(b);const k=Math.min(1,1600/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);const u=cv.toDataURL('image/jpeg',0.85);return{mime:'image/jpeg',b64:u.split(',')[1]}}
 async function addFotos(fs){for(const f of [...fs]){if(FOTOS.length>=4)break;if(f.type&&!/^image\//.test(f.type))continue;try{FOTOS.push(await reduz(f))}catch(e){aviso('amsg','Não consegui abrir uma das imagens.','er')}}mostraFotos()}
 function mostraFotos(){const d=$('fotos');if(!d)return;d.innerHTML=FOTOS.length?FOTOS.map((f,i)=>'<img src="data:'+f.mime+';base64,'+f.b64+'" style="width:64px;height:64px;object-fit:cover;border-radius:8px;margin:6px 6px 0 0" onclick="FOTOS.splice('+i+',1);mostraFotos()">').join('')+'<div class="sub">'+FOTOS.length+' imagem(ns) · toque numa para tirar</div>':''}
@@ -457,7 +495,8 @@ async function analisar(){let t=$('txt').value.trim();if(!t&&!FOTOS.length)retur
     if(!ULT.show_id&&ULT.data_show&&/^\d{4}-\d{2}-\d{2}$/.test(ULT.data_show)){$('sShow').insertAdjacentHTML('afterbegin',`<option value="__novo">➕ Criar show ${ULT.data_show.split('-').reverse().join('/')}${ULT.titulo_sugerido?' · '+esc(ULT.titulo_sugerido):''}</option>`);ULT.show_id='__novo'}if(!$('sShow').querySelector('option[value="__novo"]'))$('sShow').options[0].insertAdjacentHTML('afterend','<option value="__novo">➕ Criar show novo</option>');if(LC_SHOW){if(!$('sShow').querySelector(`option[value="${CSS.escape(LC_SHOW)}"]`)){const x=SHOWS.find(y=>y.id===LC_SHOW);if(x)$('sShow').options[0].insertAdjacentHTML('afterend',`<option value="${esc(x.id)}">${x.data.split('-').reverse().slice(0,2).join('/')} · ${esc(x.titulo)}</option>`)}if(ULT.show_id!==LC_SHOW){ULT.motivo='Você abriu o Lançar pelo show. '+(ULT.motivo||'')}ULT.show_id=LC_SHOW}$('sShow').value=ULT.show_id||'';$('nData').value=/^\d{4}-\d{2}-\d{2}$/.test(ULT.data_show||'')?ULT.data_show:'';$('nTit').value=ULT.nome_evento||ULT.titulo_sugerido||'';$('sEnd').value=ULT.endereco||'';$('sTit').value=ULT.show_id&&ULT.show_id!=='__novo'?(ULT.nome_evento||''):'';$('nLoc').value=ULT.endereco||ULT.titulo_sugerido||'';novoTog();$('sReg').value=ULT.registro||'';$('motivo').textContent=(ULT.confianca?'Confiança '+ULT.confianca+'. ':'')+(ULT.motivo||'');
     $('perg').innerHTML=ULT.pergunta?`<div class="msg q">❓ ${esc(ULT.pergunta)}</div>`:'';$('sug').classList.remove('hide')}
   catch(e){aviso('amsg',e.message,'er')}$('bAn').textContent='Analisar'}
-async function aplicar(){let id=$('sShow').value;if(!id)return aviso('amsg','Escolha o show.','er');try{if(id==='__novo'){const data=$('nData').value,titulo=$('nTit').value.trim()||'Show';if(!/^\d{4}-\d{2}-\d{2}$/.test(data))return aviso('amsg','Coloque a data do show novo.','er');id=data+'-'+titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);await api('salvar_show',{show:{id,data,titulo,local:$('nLoc').value.trim()||titulo,status:data<new Date().toISOString().slice(0,10)?'REALIZADO':(pode('agenda',3)?'CONFIRMADO':'')}})}await api('aplicar',{show_id:id,endereco:$('sEnd').value.trim(),titulo:$('sTit').value.trim(),registro:$('sReg').value,entrada_id:ULT&&ULT.entrada_id});limpar();const vs=LC_SHOW;LC_SHOW=null;aviso('amsg','Lançado! A equipe já vê na agenda.','ok');await carregar();if(vs===id){abrirShow(id)}}catch(e){aviso('amsg',e.message,'er')}}
+let CMSG='';function casaMsg(r){const d=r&&r.da_casa;if(!d||!d.trouxe||!d.trouxe.length)return '';const l=d.trouxe;return ' Trouxe '+(l.length>1?l.slice(0,-1).join(', ')+' e '+l[l.length-1]:l[0])+' do show de '+rDt(d.de)+' nesta casa.'}
+async function aplicar(){let id=$('sShow').value;CMSG='';if(!id)return aviso('amsg','Escolha o show.','er');try{if(id==='__novo'){const data=$('nData').value,titulo=$('nTit').value.trim()||'Show';if(!/^\d{4}-\d{2}-\d{2}$/.test(data))return aviso('amsg','Coloque a data do show novo.','er');id=data+'-'+titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);CMSG=casaMsg(await api('salvar_show',{show:{id,data,titulo,local:$('nLoc').value.trim()||titulo,status:data<new Date().toISOString().slice(0,10)?'REALIZADO':(pode('agenda',3)?'CONFIRMADO':'')}}))}await api('aplicar',{show_id:id,endereco:$('sEnd').value.trim(),titulo:$('sTit').value.trim(),registro:$('sReg').value,entrada_id:ULT&&ULT.entrada_id});limpar();const vs=LC_SHOW;LC_SHOW=null;aviso('amsg','Lançado! A equipe já vê na agenda.'+CMSG,'ok');CMSG='';await carregar();if(vs===id){abrirShow(id)}}catch(e){aviso('amsg',e.message,'er')}}
 function novoTog(){const b=$('novoBox');if(b)b.classList.toggle('hide',$('sShow').value!=='__novo')}
 function limpar(){if($('sEnd'))$('sEnd').value='';if($('sTit'))$('sTit').value='';FOTOS=[];mostraFotos();$('txt').value='';$('sug').classList.add('hide');$('sugMulti').classList.add('hide');$('sugMulti').innerHTML='';ULT=null}
 function multi(r){const op=r.opcoes||[];const dt=d=>String(d||'').split('-').reverse().slice(0,2).join('/');
@@ -490,7 +529,7 @@ async function carregarContatos(){
   try{let l=(await api('contatos',{q:'',limite:8000})).contatos||[];
     if(l.length===50){const qs=['a','e','i','o','u','r','s','n','l','m','t','c','d','b','p','g','v','j','f','h',...UFS.map(u=>'/'+u)];
       const R=await Promise.all(qs.map(q=>api('contatos',{q,limite:3000}).then(j=>j.contatos||[]).catch(()=>[])));const M={};[l,...R].flat().forEach(x=>M[x.id]=x);l=Object.values(M)}
-    CONT=l;ls('bzd_cont',JSON.stringify(l))}catch(e){CONT=JSON.parse(ls('bzd_cont')||'[]')}
+    CONT=l;ls('bzd_cont',JSON.stringify(l))}catch(e){semSinal(e);CONT=JSON.parse(ls('bzd_cont')||'[]')}
   return CONT}
 const AREAS=[['','Todas'],['som','Som'],['luz','Luz'],['palco','Palco'],['backline','Backline'],['produ','Produção'],['roadie','Roadie'],['log','Logística'],['equip','Equipamento'],['camar','Camarim']];
 async function contatos(){$('chips').innerHTML=AREAS.map(([k,t])=>`<button data-a="${k}" class="${k===AREA?'on':''}">${t}</button>`).join('');
@@ -707,7 +746,11 @@ async function mapaRota(){const hoje=new Date(Date.now()-3*36e5).toISOString().s
       L.marker(g,{icon:L.divIcon({className:'',html:'<div class="pin">'+(i+1)+'</div>',iconSize:[24,24]})}).addTo(_map).bindPopup('<b>'+esc(s.titulo)+'</b><br>'+s.data.split('-').reverse().join('/'));pts.push(g);if(o0)pts.push(o0);
       try{_map.fitBounds(pts,{padding:[24,24],maxZoom:9})}catch(e){}}}
   if(!L0.length)$('legs').innerHTML='<div class="leg"><span class="sub">Nenhum show futuro com cidade.</span></div>'}
-function offl(){document.body.classList.toggle('offline',!navigator.onLine)}addEventListener('online',()=>{offl();carregar()});addEventListener('offline',offl);offl();
+let FRACO=false,FRT=0;function hhmm(t){const d=new Date(+t);return isNaN(d)?'':String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function offTx(){const o=document.querySelector('header .off');if(!o)return;const t=ls('bzd_cache_em');const d=t&&new Date(+t).toDateString()!==new Date().toDateString()?new Date(+t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' ':'';o.textContent=(navigator.onLine?'SINAL FRACO':'OFFLINE')+(t?' · cópia de '+d+hhmm(t):'')}
+function semSinal(e){if(!(e instanceof TypeError))return;FRACO=true;offl();clearTimeout(FRT);FRT=setTimeout(()=>{if(navigator.onLine)carregar(true)},30000)}
+function comSinal(){ls('bzd_cache_em',String(Date.now()));if(FRACO){FRACO=false;offl()}}
+function offl(){document.body.classList.toggle('offline',!navigator.onLine||FRACO);offTx()}addEventListener('online',()=>{offl();carregar()});addEventListener('offline',offl);offl();
 let PERF={tecnica:'Equipe técnica',producao:'Produção',artistas:'Artistas',banda:'Banda'},PERFIS=[],EQL=[];
 async function equipe(arg){try{const [r,pf]=await Promise.all([api('equipe',arg||{}),api('perfis')]);PERFIS=pf.perfis||[];PERF={};PERFIS.forEach(p=>PERF[p.chave]=p.nome);EQL=(r.equipe||[]).filter(p=>p.nome!=='Sync Google');$('ePerf').innerHTML=PERFIS.map(p=>`<option value="${esc(p.chave)}">${esc(p.nome)}</option>`).join('');rEq();rPf()}catch(e){const m=$('xMsg')||$('eMsg');if(m)m.textContent='Erro: '+e.message;const b=$('xSalvar');if(b){b.disabled=false;b.textContent='Salvar'}}}
 /* Compartilhar acesso (só admin): link, código e instalação no iPhone e no Android, direto no WhatsApp da pessoa */
@@ -761,7 +804,7 @@ async function sdBackup(b){b.disabled=true;b.textContent='Fazendo backup…';try
 async function pfExcluir(ch){const p=pfDe(ch);if(!confirm('Excluir o perfil "'+p.nome+'"?'))return;try{await api('perfil_excluir',{chave:ch});await equipe()}catch(e){$('pMsg').textContent=e.message}}
 async function novoShow(){const data=$('mData').value,titulo=limpaTitulo($('mTit').value.trim());if(!data||!titulo)return aviso('nmsg','Preencha data e título.','er');
   const id=data+'-'+titulo.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
-  try{await api('salvar_show',{show:{id,data,titulo,local:$('mLoc').value.trim()||titulo,status:$('nSt').value}});aviso('nmsg','Show criado.','ok');$('mTit').value=$('mLoc').value='';carregar()}catch(e){aviso('nmsg',e.message,'er')}}
+  try{const r=await api('salvar_show',{show:{id,data,titulo,local:$('mLoc').value.trim()||titulo,status:$('nSt').value}});aviso('nmsg','Show criado.'+casaMsg(r),'ok');$('mTit').value=$('mLoc').value='';carregar()}catch(e){aviso('nmsg',e.message,'er')}}
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 const c0=ls('bzd_cod');if(c0){COD=c0;EU={nome:'',papel:''};entrar(c0)}else $('login').classList.remove('hide');

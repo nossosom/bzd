@@ -171,6 +171,56 @@ function cevNorm(ce: any): Record<string, any[]> {
   return o;
 }
 
+// Mesma casa: chave do título (o que vem antes de " – Cidade/UF"), igual à do app (casaKey)
+const casaKey = (t: string) => String(t || "").replace(/\[[^\]]*\]/g, "").split(/\s[–—-]\s/)[0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const CASA_GENERICA = /^(show|shows|evento|festa|ensaio|lembretes?|casamento|aniversario|particular|corporativo|formatura|confraternizacao|a definir|sem nome)$/;
+const CEV_CASA = ["locadora", "tecnico", "produtor", "prod_camarim"]; // motoristas mudam a cada viagem: não copia
+// Show novo numa casa onde já tocamos: traz SÓ o que foi registrado no show anterior da MESMA casa
+// (endereço, contatos da casa e observações técnicas). Nada de horário, status ou equipamento marcado (a ficha da casa já aparece sozinha).
+async function daCasa(db: any, s: any) {
+  try {
+    const k = casaKey(s.titulo);
+    if (k.length < 4 || CASA_GENERICA.test(k)) return null;
+    const { data: cands } = await db.from("shows").select("id,data,titulo,local,info,contatos_evento,status").neq("id", s.id).neq("status", "EXCLUIDO").order("data", { ascending: false }).limit(2000);
+    const mesmos = (cands || []).filter((x: any) => casaKey(x.titulo) === k && !/^(ENSAIO|LEMBRETES)$/i.test(x.status || ""));
+    const ant = mesmos.find((x: any) => x.data <= s.data) || null;
+    if (!ant) return null;
+    const { data: novo } = await db.from("shows").select("local,info,contatos_evento").eq("id", s.id).maybeSingle();
+    if (!novo) return null;
+    const up: any = {}, trouxe: string[] = [];
+    const locVazio = (l: string, t: string) => !String(l || "").trim() || /indefinid|a definir/i.test(l) || String(l).trim().toLowerCase() === String(t || "").trim().toLowerCase();
+    if (locVazio(novo.local, s.titulo) && !locVazio(ant.local, ant.titulo)) { up.local = ant.local; trouxe.push("endereço"); }
+    const cAnt = cevNorm(ant.contatos_evento), cNovo = cevNorm(novo.contatos_evento);
+    const cev: Record<string, any[]> = { ...cNovo };
+    let nc = 0;
+    for (const f of CEV_CASA) if (!cNovo[f] && cAnt[f]) { cev[f] = cAnt[f]; nc += cAnt[f].length; }
+    if (nc) { up.contatos_evento = cev; trouxe.push(nc === 1 ? "1 contato da casa" : nc + " contatos da casa"); }
+    // observações do show anterior: tira equipamentos marcados, horários e linhas de controle
+    let dentro = false;
+    const HOR = /(chegad|montag|desmont|passagem|soundcheck|sound check|\balô\b|hor[áa]rio|show às|show as|in[íi]cio|t[ée]rmino|abertura|^data\s*:|^status\s*:|^cidade\s*:|^local\s*:)/i;
+    const notas = String(ant.info || "").split("\n").map((l: string) => l.trim()).filter((l: string) => {
+      if (/^Equipamentos do contratante:?$/i.test(l)) { dentro = true; return false; }
+      if (dentro) { if (!l) { dentro = false; } return false; }
+      if (!l || /^—\s*Do último show aqui/i.test(l)) return false;
+      if (/^[^:]{2,40}:\s*(SIM|N[ÃA]O)\s*$/i.test(l) || /^Mesa de som\s*:/i.test(l)) return false;
+      if (/motorista|hotel|hospedagem|voo|passagem a[ée]rea/i.test(l)) return false; // logística muda a cada show
+      if (HOR.test(l) || /\b\d{1,2}\s*(h|:)\s*\d{0,2}\b/.test(l) && /(antes|at[ée]|a partir|às|as)\b/i.test(l)) return false;
+      return true;
+    });
+    const unicas = notas.filter((l: string, i: number) => notas.indexOf(l) === i).slice(0, 40);
+    const info = String(novo.info || "");
+    if (unicas.length && !info.includes(unicas[0])) {
+      const dt = ant.data.split("-").reverse().join("/");
+      up.info = (info.trim() ? info.trim() + "\n\n" : "") + "— Do último show aqui (" + dt + ") —\n" + unicas.join("\n");
+      trouxe.push("observações técnicas");
+    }
+    if (!trouxe.length) return { de: ant.data, titulo: ant.titulo, trouxe };
+    const { error } = await db.from("shows").update(up).eq("id", s.id);
+    if (error) throw error;
+    return { de: ant.data, titulo: ant.titulo, trouxe };
+  } catch (e) { console.error("daCasa", (e as Error).message); return null; }
+}
+
 Deno.serve(async (req) => {
   const _REQ = Date.now();
   _ACAO = ""; _USU = "";
@@ -214,7 +264,7 @@ Deno.serve(async (req) => {
     _USU = eu.nome;
     const admin = eu.papel === "admin";
     const P: any = await permDe(db, eu);
-    const NEC: Record<string, [string, number]> = { shows: ["agenda", 1], salvar_show: ["agenda", 2], excluir_show: ["agenda", 3], analisar: ["lancar", 1], aplicar: ["lancar", 1], mural_upload_url: ["mural", 2], mural_postar: ["mural", 2], mural_listar: ["mural", 1], contatos: ["contatos", 1], salvar_contato: ["contatos", 2], equipe: ["equipe", 1], perfis: ["equipe", 1], perfil_salvar: ["equipe", 1], perfil_excluir: ["equipe", 1], rider_get: ["rider", 1], rider_hist: ["rider", 1], rider_ia: ["rider", 2], rider_salvar: ["rider", 2], rider_restaurar: ["rider", 2], show_contatos: ["agenda", 2], show_alertas: ["agenda", 2] };
+    const NEC: Record<string, [string, number]> = { shows: ["agenda", 1], salvar_show: ["agenda", 2], excluir_show: ["agenda", 3], analisar: ["lancar", 1], aplicar: ["lancar", 1], rider_casa: ["lancar", 1], mural_upload_url: ["mural", 2], mural_postar: ["mural", 2], mural_listar: ["mural", 1], contatos: ["contatos", 1], salvar_contato: ["contatos", 2], equipe: ["equipe", 1], perfis: ["equipe", 1], perfil_salvar: ["equipe", 1], perfil_excluir: ["equipe", 1], rider_get: ["rider", 1], rider_hist: ["rider", 1], rider_ia: ["rider", 2], rider_salvar: ["rider", 2], rider_restaurar: ["rider", 2], show_contatos: ["agenda", 2], show_alertas: ["agenda", 2] };
     const nec = NEC[b.acao];
     if (nec && !admin && (P[nec[0]] || 0) < nec[1]) return out({ erro: "Seu perfil não tem acesso a isso" }, 403);
     if (b.acao === "gs" && !admin) {
@@ -289,9 +339,12 @@ Deno.serve(async (req) => {
         s.atualizado_em = new Date().toISOString();
         s.atualizado_por = eu.nome;
         s.cal_pendente = true;
+        const { data: ja } = await db.from("shows").select("id").eq("id", s.id).maybeSingle();
         const { error } = await db.from("shows").upsert(s);
         if (error) throw error;
-        return out({ ok: true });
+        // show novo: se já houve show na mesma casa, traz o que foi registrado lá
+        const da_casa = ja ? null : await daCasa(db, s);
+        return out({ ok: true, da_casa });
       }
 
       case "excluir_show": {
@@ -608,6 +661,30 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         const { error } = await db.from("shows").update({ alertas: l, atualizado_por: eu.nome, atualizado_em: new Date().toISOString() }).eq("id", b.id);
         if (error) throw error;
         return out({ ok: true, alertas: l });
+      }
+      // Rider da casa (PDF ou fotos) x o nosso rider: a IA lista só o que FALTA ou não bate, a partir do que está escrito nos dois
+      case "rider_casa": {
+        const { data: sh } = await db.from("shows").select("id,data,titulo,local,info").eq("id", String(b.show_id || "")).maybeSingle();
+        if (!sh) return out({ erro: "Escolha o show." }, 400);
+        IMGS = (Array.isArray(b.arquivos) ? b.arquivos : []).filter((i: any) => i && typeof i.b64 === "string" && i.b64.length < 12000000 && /^(image\/(jpeg|png|webp)|application\/pdf)$/.test(String(i.mime || ""))).slice(0, 4).map((i: any) => ({ mime: String(i.mime), b64: i.b64 }));
+        if (!IMGS.length) return out({ erro: "Mande o PDF ou a foto do rider da casa." }, 400);
+        const { data: rd } = await db.from("rider").select("dados").eq("id", "bzd").maybeSingle();
+        if (!rd || !rd.dados) return out({ erro: "O rider da banda ainda não está no app." }, 400);
+        const prompt = `Escreva com linguagem de gênero neutra e inclusiva. Você é da produção técnica da banda Benzadeus (Brasil).
+Show: ${sh.data} · ${sh.titulo} · ${sh.local || ""}.
+Os ARQUIVOS anexados são o rider técnico / ficha técnica da CASA (o que o local ou o fornecedor oferece). Leia tudo: PA, mesas (FOH e monitor), monitoração (in-ear, side, spot), microfones, direct box, pedestais, multicabo e vias, praticáveis, palco (medidas, pé-direito), energia, luz, LED, camarim, backline.
+Compare com o NOSSO RIDER (JSON abaixo: input list, saídas de monitor, bandejas e resumo de PA/luz/palco).
+Liste SÓ o que a casa NÃO atende ou não deixa claro, cada um como uma ação curta para a produção resolver antes do show (ex.: "Pedir 4 vias de in-ear a mais: a casa tem 8, precisamos de 12").
+Regras: use só o que está escrito nos arquivos e no nosso rider; nunca invente marca, modelo ou quantidade. Se a casa não cita um item que precisamos, é "confirmar com a casa". Quando a casa atende, não liste. Agrupe itens parecidos numa ação só. No máximo 12 ações, as mais importantes primeiro.
+setor de cada ação: "Técnica" (som, luz, palco, energia, backline) ou "Produção" (camarim, horários, logística).
+
+NOSSO RIDER:
+${JSON.stringify(rd.dados).slice(0, 20000)}
+
+Responda só JSON: {"casa":"nome da casa ou do fornecedor, se aparecer","resumo":"1 frase: o que a casa oferece de principal","atende":["até 6 pontos curtos que a casa atende"],"faltas":[{"acao":"ação curta, com o número quando houver","porque":"o que a casa tem x o que precisamos, curto","setor":"Técnica|Produção","tipo":"falta|confirmar"}]}`;
+        const r: any = await gemini(prompt);
+        const faltas = (Array.isArray(r && r.faltas) ? r.faltas : []).map((f: any) => ({ acao: String(f.acao || "").trim().slice(0, 160), porque: String(f.porque || "").trim().slice(0, 200), setor: f.setor === "Produção" ? "Produção" : "Técnica", tipo: f.tipo === "confirmar" ? "confirmar" : "falta" })).filter((f: any) => f.acao).slice(0, 12);
+        return out({ show: { id: sh.id, data: sh.data, titulo: sh.titulo }, casa: String((r && r.casa) || "").slice(0, 80), resumo: String((r && r.resumo) || "").slice(0, 300), atende: (Array.isArray(r && r.atende) ? r.atende : []).map(String).slice(0, 6), faltas, modelo: MODELO });
       }
       case "rider_get": {
         const { data } = await db.from("rider").select("dados,atualizado_em,atualizado_por").eq("id", "bzd").maybeSingle();
