@@ -9,10 +9,7 @@
   var HOME=!!document.getElementById('v-home');
   var AGENDA=!!document.getElementById('t-agenda');
 
-  /* 1. Modo consulta: quem não alimenta agenda nem checklist abre direto na Agenda */
-  if(HOME&&!ADM&&!pode('agenda',2)&&!pode('checklist',2)&&!/[?&]inicio=1/.test(location.search)&&!location.hash){
-    location.replace('agenda.html');return;
-  }
+  /* 1. Modo consulta removido em dez/2026: todo mundo abre no Início, que ficou simples */
 
   var BASE='https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/';
   function api(fn,acao,dados){return fetch(BASE+fn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({acao:acao,codigo:COD},dados||{}))}).then(function(r){return r.json();}).then(function(j){if(j&&j.erro)throw new Error(j.erro);return j;});}

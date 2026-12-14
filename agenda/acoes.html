@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="tema.css?v=20">
+<link rel="stylesheet" href="tema.css?v=21">
 <style>
 :root{--asf:#141311;--case:#1d1b18;--case2:#26231f;--reb:#38332b;--giz:#f3eee3;--poe:#a59d8e;--gaf:#fdbe00;--vd:#63d297;--lj:#ff9f43;--vm:#ff6161;--az:#7fb2ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -251,7 +251,12 @@ const setores = () => Object.keys(SETOR).filter((s) => ACOES.some((a) => a.setor
 const temas = () => Object.keys(TEMA).filter((t) => ACOES.some((a) => a.tema === t)).concat([...new Set(ACOES.map((a) => a.tema))].filter((t) => t && !TEMA[t]));
 
 function render() {
-  if (EU.papel === 'admin') { const nm = $('navMais2'); if (nm) nm.style.display = ''; }
+  { /* menu igual nas três telas: cada item segue o acesso da pessoa */
+    let pm = {}; try { pm = JSON.parse(localStorage.getItem('bzd_perm') || 'null') || EU.perm || {} } catch (e) {}
+    const D = { agenda: 2, lancar: 1, contatos: 1, checklist: 2, rider: 1, acoes: 1, mais: 0, equipe: 0 };
+    const ok = (k) => EU.papel === 'admin' || ((pm[k] ?? D[k]) || 0) >= 1;
+    document.querySelectorAll('#appNav a[data-k]').forEach((a) => { const k = a.dataset.k; if (k === 'inicio') return; a.style.display = (k === 'mais' ? ['mais', 'equipe', 'checklist', 'rider', 'acoes'].some(ok) : ok(k)) ? '' : 'none'; });
+  }
   const q = $('quem'); q.replaceChildren(el('b', null, EU.nome), document.createTextNode(EU.papel === 'admin' ? 'Admin' : (PERFIL[EU.perfil] || 'Equipe')));
   const m = $('main'); m.replaceChildren();
   const total = ACOES.length, n = (s) => ACOES.filter((a) => a.status === s).length, feitas = n('Concluído'), pct = total ? Math.round(100 * feitas / total) : 0;
@@ -526,7 +531,7 @@ async function exportar() {
 }
 carregar();
 </script>
-<div id="appNav"><a href="agenda.html"><i>📅</i>Agenda</a><a href="agenda.html#lancar"><i>➕</i>Lançar</a><a href="./" id="navIni"><i>🏠</i>Início</a><a href="agenda.html#mapa"><i>👥</i>Contatos</a><a href="agenda.html#mais" id="navMais2" style="display:none"><i>☰</i>Mais</a></div>
+<div id="appNav"><a href="./" id="navIni" data-k="inicio"><i>🏠</i>Início</a><a href="agenda.html" data-k="agenda"><i>📅</i>Agenda</a><a href="agenda.html#lancar" class="navMeio" data-k="lancar"><i>➕</i>Lançar</a><a href="agenda.html#mapa" data-k="contatos"><i>👥</i>Contatos</a><a href="agenda.html#mais" id="navMais2" data-k="mais" style="display:none"><i>☰</i>Mais</a></div>
 <script src="tema.js?v=14"></script>
 </body>
 </html>

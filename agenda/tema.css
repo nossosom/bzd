@@ -423,3 +423,25 @@ html body #ckFix .seg4 i,html body #ckFix #ckShow,html body #ckVol .vtit,html bo
 }
 html body #proxShow,html body #proxShow .prox,html body #proxShow .tx,html body .card.sh.bz>*{min-width:0}
 html body #proxShow .nm,html body .card.sh.bz .tt{overflow-wrap:anywhere}
+
+/* ---------- Organização limpa (dez/2026): botão do meio, Mais e Início ---------- */
+html body #appNav a.navMeio i, html body nav:not(#nav) button.navMeio i{height:46px!important;width:46px;margin:-18px auto 1px!important;border-radius:50%;background:var(--gaffer);align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.55),0 0 0 4px var(--asfalto,#141311)}
+html body #appNav a.navMeio i svg, html body nav:not(#nav) button.navMeio i svg{stroke:#141311!important;stroke-width:2.6!important;width:24px;height:24px}
+html body #appNav a.navMeio, html body nav:not(#nav) button.navMeio{color:var(--giz)!important}
+.mxl{padding:4px 0!important}
+.mxr{display:flex;flex-direction:column;gap:2px;padding:12px 40px 12px 14px;min-height:52px;color:var(--giz);text-decoration:none;position:relative;border-top:1px solid rgba(255,255,255,.07)}
+.mxl .mxr:first-child{border-top:0}
+.mxr b{font:700 17px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.02em}
+.mxr span,.hmLin .hmS{font-size:13px;color:var(--poeira)}
+.mxr::after,.hmLin::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--poeira)}
+.mxd>summary{cursor:pointer;list-style:none;font:700 17px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.02em;color:var(--giz);padding:4px 26px 4px 0;position:relative;min-height:32px;display:flex;align-items:center}
+.mxd>summary::-webkit-details-marker{display:none}
+.mxd>summary::after{content:"▾";position:absolute;right:2px;color:var(--poeira)}
+.mxd[open]>summary::after{content:"▴"}
+html body .mxd>.card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:12px 0 0!important}
+#hmMais{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.hmLin{display:flex;flex-direction:column;gap:2px;position:relative;padding:12px 40px 12px 14px;border:1px solid var(--rebite,#38332b);border-radius:14px;background:var(--case,#1d1b18);color:var(--giz);text-decoration:none}
+.hmLin .hmT{font:700 19px/1.15 "Barlow Condensed",sans-serif;overflow-wrap:anywhere}
+.hmLin .hmD{font:700 12px Inter,system-ui,sans-serif;letter-spacing:.06em;color:var(--gaffer);text-transform:uppercase}
+.hmSec{font:700 12px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--poeira);margin:8px 2px 0}
+html body #hmMais .hmAg{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:48px;margin-top:4px}
