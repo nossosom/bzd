@@ -68,7 +68,7 @@
       +'#hmHoje .hjL li{overflow-wrap:anywhere}#hmHoje .hmRx{flex:1 1 180px;min-width:0}#hmHoje .hmRs{white-space:normal}'
       +'#hmHoje .hjB{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}'
       +'#hmHoje .hjB a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:44px;padding:0 12px;border:1px solid var(--rebite,#38332b);border-radius:10px;color:var(--giz);text-decoration:none;font:600 14px Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}'
-      +'#hmHoje .hjB a:active{background:rgba(253,190,0,.1)}#hmHoje .hjB a:focus-visible{outline:2px solid var(--gaffer,#fdbe00);outline-offset:2px}';
+      +'body.bz-hoje #hmCkRow{display:none}#hmHoje .hjB a:active{background:rgba(253,190,0,.1)}#hmHoje .hjB a:focus-visible{outline:2px solid var(--gaffer,#fdbe00);outline-offset:2px}';
     document.head.appendChild(st);
   }
   function caixa(){
@@ -85,7 +85,7 @@
     if(j&&j.shows)J=j;j=J;
     var b=document.getElementById('hmHoje');
     var s=j&&pode()?doDia(j.shows):null;
-    if(!s){if(b)b.remove();return;}
+    if(!s){if(b)b.remove();document.body.classList.remove('bz-hoje');return;}
     css();b=caixa();if(!b)return;
     var L=linhas(s.info),H=horarios(s,L),C=contatos(s,L),loc=String(s.local||'').trim();
     var r='';
@@ -107,6 +107,8 @@
     var tit=(s.data===iso(new Date())?'Hoje':'Esta noite')+' · '+(s.titulo||'Show');
     var h='<div class="hmSec">'+esc(tit)+'</div><div class="hmList">'+r+'</div>';
     if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h;}
+    /* o checklist de hoje fica no roteiro; não repete em "Com você" */
+    document.body.classList.toggle('bz-hoje',!!(sit&&window.bzCkHtml));
   }
   document.addEventListener('click',function(e){
     var c=e.target.closest&&e.target.closest('#hjCk[data-ck]');if(!c||typeof window.go!=='function')return;
