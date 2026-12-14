@@ -54,6 +54,8 @@ async function registraPrazo(a: any, pd: string | null, pz: string, autor: strin
   const { error } = await sb.from('acao_evolucao').insert({ acao_id: a.id, autor, status_de: a.status, status_para: a.status, texto, fotos: [] });
   if (error) console.error('historico prazo', error.message);
 }
+// Setor de cada perfil: quando o responsável muda para alguém de outro setor, a ação vai junto (Artistas não muda o setor)
+const SETOR_DO_PERFIL: Record<string, string> = { tecnica: 'Técnica', producao: 'Produção', diretor_musical: 'Direção musical', banda: 'Banda' };
 // Responsável: quem o admin escolher; sem escolha, o padrão do setor (Técnica, Produção, Direção musical) ou "A definir"
 async function responsavelPara(setor: string, rid: any) {
   if (rid) {
@@ -478,11 +480,20 @@ Deno.serve(async (req) => {
       if ('prazo_data' in d) campos.prazo_data = pd; // app antigo em cache não apaga a data
       if (Array.isArray(d.fotos)) campos.fotos = limpaFotos(d.fotos);
       if (b.id) {
-        const { data: ant } = await sb.from('acoes').select('id,fotos,status,prazo,prazo_data,responsavel,responsavel_id').eq('id', b.id).maybeSingle();
+        const { data: ant } = await sb.from('acoes').select('id,fotos,status,prazo,prazo_data,responsavel,responsavel_id,setor').eq('id', b.id).maybeSingle();
+        // trocou o responsável e não mexeu no setor: a ação vai para o setor do novo dono
+        let foiPara = '';
+        if (ant && campos.responsavel_id && campos.responsavel_id !== ant.responsavel_id && campos.setor === ant.setor) {
+          const { data: dono } = await sb.from('equipe').select('perfil').eq('id', campos.responsavel_id).maybeSingle();
+          const s = dono ? SETOR_DO_PERFIL[dono.perfil || ''] : '';
+          if (s && s !== campos.setor && campos.setor !== 'Capas') { campos.setor = s; foiPara = s; }
+        }
         const { error } = await sb.from('acoes').update(campos).eq('id', b.id);
         if (error) throw error;
         if (ant) await registraPrazo(ant, 'prazo_data' in campos ? campos.prazo_data : (ant.prazo_data || null), campos.prazo, eu.nome);
         if (ant) await registraResp(ant, campos.responsavel, eu.nome);
+        if (ant && foiPara) await sb.from('acao_evolucao').insert({ acao_id: ant.id, autor: eu.nome, status_de: ant.status, status_para: ant.status, texto: 'Passou de ' + (ant.setor || 'sem setor') + ' para ' + foiPara + ', o setor de ' + campos.responsavel, fotos: [] });
+        if (ant && !foiPara && ant.setor && campos.setor !== ant.setor) await sb.from('acao_evolucao').insert({ acao_id: ant.id, autor: eu.nome, status_de: ant.status, status_para: ant.status, texto: 'Mudou o setor de ' + ant.setor + ' para ' + campos.setor, fotos: [] });
         if (ant && campos.fotos) { const fora = (ant.fotos || []).filter((f: string) => !campos.fotos.includes(f)); if (fora.length) await sb.storage.from('acoes').remove(fora); }
         return resp({ ok: true });
       }

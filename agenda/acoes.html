@@ -559,6 +559,14 @@ function abrir(a) {
   $('bExcluir').hidden = !a; $('bExcluirOk').hidden = true; $('sheet').hidden = false;
 }
 $('fSetor').onchange = () => opcoesResp($('fSetor').value, null);
+/* trocou o responsável: a ação vai para o setor dele (dá para voltar o setor na mão) */
+const SETOR_DO_PERFIL = { tecnica: 'Técnica', producao: 'Produção', diretor_musical: 'Direção musical', banda: 'Banda' };
+$('fResp').addEventListener('change', () => {
+  const p = PESSOAS.find((x) => String(x.id) === $('fResp').value), s = p && SETOR_DO_PERFIL[p.perfil];
+  if (!s || s === $('fSetor').value || $('fSetor').value === 'Capas') return;
+  const de = $('fSetor').value; $('fSetor').value = s; opcoesResp(s, p.id);
+  $('shMsg').textContent = 'Foi de ' + de + ' para ' + s + ', o setor de ' + p.nome + '.';
+});
 function abrirEvo(a) {
   EVA = a; $('eMsg').textContent = ''; $('eTit').textContent = a.acao;
   $('eInfo').replaceChildren(document.createTextNode('Responsável: '), el('b', null, a.responsavel || 'A definir'), document.createTextNode(' · Status: '), el('b', null, a.status));
