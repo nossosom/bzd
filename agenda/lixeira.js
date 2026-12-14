@@ -90,7 +90,7 @@
       var eu = (typeof EU !== 'undefined' && EU && EU.nome) || '';
       var L = (j.equipe || []).filter(function (p) { return p.ativo !== false && p.nome !== eu && p.papel !== 'admin'; }).sort(function (a, b) { return String(a.nome).localeCompare(String(b.nome), 'pt-BR'); });
       if (!L.length) { out.textContent = 'Ninguém da equipe para mostrar.'; return; }
-      out.innerHTML = L.map(function (p) { return '<button type="button" data-id="' + E(p.id) + '" data-nome="' + E(p.nome) + '"><span>' + E(p.nome) + '</span><small>' + E(p.cargo || p.perfil || '') + '</small></button>'; }).join('');
+      out.innerHTML = L.map(function (p) { return '<button type="button" data-id="' + E(p.id) + '" data-nome="' + E(p.nome) + '"><span>' + E(p.nome) + '</span><small>' + E(p.cargo || ({ tecnica: 'Técnica', producao: 'Produção', diretor_musical: 'Direção musical', banda: 'Banda' })[p.perfil] || p.perfil || '') + '</small></button>'; }).join('');
       out.querySelectorAll('button').forEach(function (b) {
         b.onclick = async function () {
           if (!window.bzComoEntrar) return;
