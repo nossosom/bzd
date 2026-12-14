@@ -8,7 +8,7 @@
   var PERM={admin:{},banda:{mais:0,acoes:1,mural:2,rider:1,agenda:1,equipe:0,lancar:0,contatos:1,checklist:2}}[perfil]||{};
   var papel=perfil==='admin'?'admin':'equipe';
   LS.setItem('bzd_cod','0000');LS.setItem('bzd_eu',JSON.stringify({nome:'Prévia',papel:papel,perm:PERM}));LS.setItem('bzd_perm',JSON.stringify(PERM));
-  if(navigator.serviceWorker){try{Object.defineProperty(navigator,'serviceWorker',{value:{register:function(){return Promise.resolve()},addEventListener:function(){},controller:null,ready:new Promise(function(){})}})}catch(e){}}
+  if(navigator.serviceWorker){try{Object.defineProperty(navigator,'serviceWorker',{value:{register:function(){return Promise.resolve()},addEventListener:function(){},controller:null,ready:Promise.resolve({pushManager:{getSubscription:function(){return Promise.resolve(null)}}})}})}catch(e){}}
   var d=function(n){return new Date(Date.now()-3*36e5+n*864e5).toISOString().slice(0,10)};
   var T=['Festival de Verão – Brasília/DF','Casa do Samba – Goiânia/GO','Aniversário da cidade – Formosa/GO','Teatro Nacional – Brasília/DF','Arena Sul – Uberlândia/MG','Clube do Choro – Brasília/DF'];
   var shows=T.map(function(t,i){return {id:'p'+i,data:d([2,5,9,13,20,27][i]),inicio:['21:00','22:30','20:00','19:00','23:00','18:00'][i],fim:'',titulo:t,local:t.split(' – ')[1],status:['CONFIRMADO','CONFIRMADO','A CONFIRMAR','CONFIRMADO','A CONFIRMAR','CONFIRMADO'][i],info:'Mesa de som: SIM\nPA: SIM\nHotel: Ibis Centro',hotel:'Ibis Centro',alertas:i===0?[{id:'a1',nivel:'aviso',texto:'Som da casa só chega às 16h.',quem:['Prévia'],por:'Artur',em:d(0)}]:[],contatos_evento:{},contatos_evento_det:{}}});
