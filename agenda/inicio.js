@@ -74,13 +74,15 @@
     var ac=document.getElementById('hmAcRow');
     if(vA){
       var a=TOPO.ac,av=TOPO.av,s;
-      if(av&&av.length)s='<em>'+esc(av[0].m)+'</em> · '+esc(av[0].t)+(av.length>1?' · e mais '+(av.length-1):'');
+      var atr=(a&&a.atr)||0;
+      if(atr)s='<em>'+atr+(atr===1?' sua atrasada':' suas atrasadas')+'</em> · toque para ver'+(a.minhas>atr?' · '+a.minhas+' com você':'');
+      else if(av&&av.length)s='<em>'+esc(av[0].m)+'</em> · '+esc(av[0].t)+(av.length>1?' · e mais '+(av.length-1):'');
       else if(!a)s='Ver e registrar';
       else if(!a.abertas)s='Nenhuma em aberto';
       else if(a.minhas)s='<b>'+a.minhas+'</b> com você · '+a.abertas+' em aberto';
       else s=a.abertas+' em aberto, nenhuma com você';
-      ac=linha('hmAcRow','acoes.html','Ações',s);
-      ac.classList.toggle('at',!!(av&&av.length));
+      ac=linha('hmAcRow',atr?'acoes.html#atrasadas':'acoes.html','Ações',s);
+      ac.classList.toggle('at',!!(atr||(av&&av.length)));
     }else if(ac)ac.remove();
     /* checklist do próximo show: primeira linha de "Com você" */
     var cr=document.getElementById('hmCkRow');
@@ -103,7 +105,8 @@
     if(c&&typeof window.go==='function'){e.preventDefault();var id=c.dataset.ck;if(id&&typeof window.setShow==='function'){try{window.setShow(id);}catch(x){}}window.go('checklist');return;}
     var a=e.target.closest&&e.target.closest('#hmMais [data-go]');if(!a)return;if(typeof window.go==='function'){e.preventDefault();window.go(a.dataset.go);}
   });
-  function acoesDe(j){if(!j||!j.acoes)return;var eu=j.eu||{};var ab=j.acoes.filter(function(x){return x.status!=='Concluído';});TOPO.ac={abertas:ab.length,minhas:ab.filter(function(x){return String(x.responsavel_id)===String(eu.id);}).length};try{localStorage.setItem('bzd_ini_acoes',JSON.stringify(TOPO.ac));}catch(e){}topo();}
+  function acoesDe(j){if(!j||!j.acoes)return;var eu=j.eu||{};var ab=j.acoes.filter(function(x){return x.status!=='Concluído';});var hj=hojeI(),mi=ab.filter(function(x){return String(x.responsavel_id)===String(eu.id);});TOPO.ac={abertas:ab.length,minhas:mi.length,atr:mi.filter(function(x){return x.prazo_data&&String(x.prazo_data)<hj;}).length};try{localStorage.setItem('bzd_ini_acoes',JSON.stringify(TOPO.ac));}catch(e){}topo();}
+  function hojeI(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
   window.addEventListener('bz-acoes',function(e){acoesDe(e.detail);});
   window.addEventListener('bz-avisos',function(e){TOPO.av=e.detail||[];topo();});if(window.BZ_AVISOS){TOPO.av=window.BZ_AVISOS;}
   if(window.BZ_ACOES_P)window.BZ_ACOES_P.then(acoesDe,function(){});

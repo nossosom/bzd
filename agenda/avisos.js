@@ -28,7 +28,7 @@
   /* 2. Avisos de ações: prazo em até 2 dias (ou vencido) e ação parada há 7+ dias */
   function avisos(){
     var P=window.BZ_ACOES_P=api('bzd-acoes','acoes_listar');
-    P.then(function(j){try{var eu0=j.eu||{},ab0=(j.acoes||[]).filter(function(x){return x.status!=='Concluído';});localStorage.setItem('bzd_ini_acoes',JSON.stringify({abertas:ab0.length,minhas:ab0.filter(function(x){return String(x.responsavel_id)===String(eu0.id);}).length}));}catch(e){}try{window.dispatchEvent(new CustomEvent('bz-acoes',{detail:j}));}catch(e){}},function(){});
+    P.then(function(j){try{var eu0=j.eu||{},ab0=(j.acoes||[]).filter(function(x){return x.status!=='Concluído';});var mi0=ab0.filter(function(x){return String(x.responsavel_id)===String(eu0.id);});localStorage.setItem('bzd_ini_acoes',JSON.stringify({abertas:ab0.length,minhas:mi0.length,atr:mi0.filter(function(x){return x.prazo_data&&String(x.prazo_data)<hoje;}).length}));}catch(e){}try{window.dispatchEvent(new CustomEvent('bz-acoes',{detail:j}));}catch(e){}},function(){});
     P.then(function(j){
       var eu=j.eu||{};var evo=j.evolucoes||[];
       var ult={};evo.forEach(function(e){var d=String(e.criado_em||'').slice(0,10);if(d&&(!ult[e.acao_id]||d>ult[e.acao_id]))ult[e.acao_id]=d;});

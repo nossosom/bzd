@@ -197,6 +197,12 @@ details[open]>summary .acV{transform:rotate(90deg)}
 .acTopLate{color:var(--vm);font-weight:600}
 .step.late .sd{color:var(--vm)}
 #fPrazoD{color-scheme:dark}
+.acPzB{font:inherit;font-weight:600;background:transparent;border:0;padding:6px 8px;margin:-6px -8px;min-height:34px;cursor:pointer;border-radius:8px;color:var(--gaf)}
+.acPzB.late{color:var(--vm);font-weight:700}.acPzB.soon{color:var(--lj);font-weight:700}.acPzB.vazio{color:var(--poe);font-weight:500}
+.acPzB:focus-visible{outline:2px solid var(--gaf);outline-offset:0}
+.acPzSeg{grid-template-columns:repeat(3,minmax(0,1fr))}
+.acOut{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}.acOut input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;color-scheme:dark}
+.acSem{color:var(--poe)}
 .acToast{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:1100;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;border-radius:12px;background:#2c2924;border:1px solid var(--reb);box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:14px;max-width:520px;margin:0 auto}
 .acToast[hidden]{display:none}.acToast span{flex:1;min-width:0}
 .acToastB{min-height:40px;padding:0 12px;border-radius:8px;border:0;background:transparent;color:var(--gaf);font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
@@ -284,7 +290,7 @@ const ST = { 'A fazer': '#ff6161', 'Em andamento': '#ff9f43', 'Concluído': '#63
 const ORD_ST = ['A fazer', 'Em andamento', 'Concluído'];
 const PERFIL = { tecnica: 'Equipe técnica', producao: 'Produção', artistas: 'Artistas', banda: 'Banda' };
 const ABERTO = {};
-let EU = null, ACOES = [], EVO = [], PESSOAS = [], RESP = {}, F = '', EDIT = null, EVA = null, FURL = {};
+let EU = null, ACOES = [], EVO = [], PESSOAS = [], RESP = {}, F = ({ '#atrasadas': '@late', '#comvoce': '@eu' })[location.hash] || '', EDIT = null, EVA = null, FURL = {};
 let FOT_ED = [], FOT_EV = []; const LOCAL = {};
 const $ = (id) => document.getElementById(id);
 // Prazo: data de verdade (prazo_data) quando houver; senão o combinado em texto
@@ -345,7 +351,7 @@ function render() {
   const top = el('section', 'acTop');
   const ln = el('div', 'acTopL'); const b1 = el('b', null, `${feitas} de ${total}`); ln.append(b1, document.createTextNode(total ? ` ${total===1?'concluída':'concluídas'}` : ' ações'));
   [['Em andamento', 'em andamento'], ['A fazer', 'a fazer']].forEach(([s, lb]) => { if (!n(s)) return; const x = el('span', 'acTopS'); const d = el('i'); d.style.background = ST[s]; x.append(d, document.createTextNode(`${n(s)} ${lb}`)); ln.appendChild(x); });
-  const nLate = ACOES.filter(atrasada).length;
+  const nLate = ACOES.filter(atrasada).length; if (F === '@late' && !nLate) F = '';
   if (nLate) { const x = el('span', 'acTopS acTopLate'); const d = el('i'); d.style.background = ST['A fazer']; x.append(d, document.createTextNode(`${nLate} ${nLate === 1 ? 'atrasada' : 'atrasadas'}`)); ln.appendChild(x); }
   const bar0 = el('div', 'acBar'); const bi = el('i'); bi.style.width = pct + '%'; bar0.appendChild(bi);
   const tb = el('div', 'acTb'); const xb = el('button', 'acTbB', '📤 Compartilhar'); xb.type = 'button'; xb.setAttribute('aria-label', 'Compartilhar resumo das ações'); xb.onclick = exportar; tb.appendChild(xb);
@@ -367,12 +373,18 @@ function render() {
     const cm = el('div', 'acM'); const pode = podeEvoluir(a);
     const stt = el(pode ? 'button' : 'span', 'acSt' + (pode ? ' acStB' : ''), a.status || 'A fazer'); stt.style.color = ST[a.status] || '#a59d8e'; cm.appendChild(stt);
     if (pode) { stt.type = 'button'; stt.setAttribute('aria-expanded', 'false'); stt.setAttribute('aria-label', `Status: ${a.status}. Tocar para mudar`);
-      stt.onclick = (ev) => { ev.stopPropagation(); const ja = body.querySelector('.acSeg'); document.querySelectorAll('.acSeg').forEach((x) => x.remove()); document.querySelectorAll('.acStB[aria-expanded="true"]').forEach((x) => x.setAttribute('aria-expanded', 'false')); if (ja) return;
+      stt.onclick = (ev) => { ev.stopPropagation(); const ja = body.querySelector('.acSeg:not(.acPzSeg)'); fechaSegs(); if (ja) return;
         const sg = el('div', 'acSeg'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', 'Mudar status');
         ORD_ST.forEach((s) => { const b = el('button', 'acSegB' + (s === a.status ? ' on' : ''), s); b.type = 'button'; b.setAttribute('aria-pressed', s === a.status); b.style.setProperty('--c', ST[s]); b.onclick = (e2) => { e2.stopPropagation(); mudaStatus(a, s); }; sg.appendChild(b); });
         sg.onclick = (e2) => e2.stopPropagation(); cm.after(sg); stt.setAttribute('aria-expanded', 'true'); }; }
     cm.appendChild(el('span', null, a.responsavel || 'A definir'));
-    const pz = pzInfo(a); if (pz) { const z = el('span', 'acPz' + (pz.c ? ' ' + pz.c : ''), (pz.c === 'late' ? '⚠ ' : '') + pz.t); if (pz.l) z.setAttribute('aria-label', pz.l); cm.appendChild(z); }
+    const pz = pzInfo(a);
+    if (EU.editaTudo && a.status !== 'Concluído') {
+      const z = el('button', 'acPz acPzB' + (pz && pz.c ? ' ' + pz.c : '') + (pz ? '' : ' vazio'), pz ? (pz.c === 'late' ? '⚠ ' : '') + pz.t : '+ Prazo'); z.type = 'button';
+      z.setAttribute('aria-expanded', 'false'); z.setAttribute('aria-label', (pz ? (pz.l || 'Prazo: ' + pz.t) : 'Sem prazo') + '. Tocar para mudar o prazo');
+      z.onclick = (ev) => { ev.stopPropagation(); const ja = body.querySelector('.acPzSeg'); fechaSegs(); if (ja) return; const sg = segPrazo(a); cm.after(sg); z.setAttribute('aria-expanded', 'true'); };
+      cm.appendChild(z);
+    } else if (pz) { const z = el('span', 'acPz' + (pz.c ? ' ' + pz.c : ''), (pz.c === 'late' ? '⚠ ' : '') + pz.t); if (pz.l) z.setAttribute('aria-label', pz.l); cm.appendChild(z); }
     if (a.tema) { const t = el('span', 'acTm'); const i = el('i'); i.style.background = TEMA[a.tema] || '#a59d8e'; t.append(i, document.createTextNode(a.tema)); cm.appendChild(t); }
     const evs = EVO.filter((e) => e.acao_id === a.id); if (evs.length) cm.appendChild(el('span', null, evs.length + (evs.length === 1 ? ' registro' : ' registros')));
     body.appendChild(cm);
@@ -436,6 +448,30 @@ function anel(pct, f, t) {
 const dt = (x) => new Date(x).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const podeEvoluir = (a) => EU.editaTudo || (a.responsavel_id && a.responsavel_id === EU.id);
 function filtra(t) { F = F === t ? '' : t; render(); }
+function fechaSegs() { document.querySelectorAll('.acSeg').forEach((x) => x.remove()); document.querySelectorAll('.acStB[aria-expanded="true"],.acPzB[aria-expanded="true"]').forEach((x) => x.setAttribute('aria-expanded', 'false')); }
+const isoMais = (n) => { const d = new Date(hojeISO() + 'T12:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+// texto que acompanha a data: mantém um combinado escrito à mão; senão vira dd/mm
+const notaPz = (a) => temPz(a) && !/^\d{1,2}\/\d{1,2}$/.test(a.prazo) && !(a.prazo_data && a.prazo === dm(a.prazo_data)) ? a.prazo : '';
+function segPrazo(a) {
+  const sg = el('div', 'acSeg acPzSeg'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', 'Mudar prazo'); sg.onclick = (e) => e.stopPropagation();
+  const dw = new Date(hojeISO() + 'T12:00').getDay(); let nf = (5 - dw + 7) % 7; if (nf <= 1) nf += 7;
+  const op = [['Hoje', isoMais(0)], ['Amanhã', isoMais(1)], ['sex ' + dm(isoMais(nf)), isoMais(nf)]];
+  op.forEach(([lb, iso]) => { const b = el('button', 'acSegB' + (a.prazo_data === iso ? ' on' : ''), lb); b.type = 'button'; b.style.setProperty('--c', 'var(--gaf)'); b.setAttribute('aria-pressed', a.prazo_data === iso); b.onclick = () => mudaPrazo(a, iso); sg.appendChild(b); });
+  const ob = el('label', 'acSegB acOut'); ob.append(document.createTextNode('Outra data')); const inp = el('input'); inp.type = 'date'; inp.setAttribute('aria-label', 'Escolher outra data'); if (a.prazo_data) inp.value = a.prazo_data;
+  inp.onchange = () => { if (inp.value) mudaPrazo(a, inp.value); }; inp.onclick = (e) => { e.stopPropagation(); try { inp.showPicker(); } catch (x) {} }; ob.appendChild(inp); sg.appendChild(ob);
+  if (a.prazo_data) { const sb = el('button', 'acSegB acSem', 'Sem data'); sb.type = 'button'; sb.onclick = () => mudaPrazo(a, null); sg.appendChild(sb); }
+  return sg;
+}
+async function mudaPrazo(a, iso, volta) {
+  const ant = { prazo: a.prazo, prazo_data: a.prazo_data || null };
+  const nt = volta ? volta.prazo : (notaPz(a) || (iso ? dm(iso) : 'A definir')), nd = volta ? volta.prazo_data : iso;
+  if ((ant.prazo_data || null) === (nd || null) && ant.prazo === nt) { render(); return; }
+  a.prazo = nt; a.prazo_data = nd; render();
+  const nm = a.acao.length > 38 ? a.acao.slice(0, 36) + '…' : a.acao;
+  aviso(volta ? `${nm}: prazo voltou ao anterior.` : `${nm}: prazo ${nd ? pzTxt(a).toLowerCase() : 'sem data'}.`, volta ? null : () => mudaPrazo(a, null, ant));
+  try { await api('acao_prazo', { id: a.id, prazo: nt, prazo_data: nd }); await carregar(); }
+  catch (e) { a.prazo = ant.prazo; a.prazo_data = ant.prazo_data; render(); aviso('Não foi salvo: ' + e.message); }
+}
 let TOT = null;
 function aviso(txt, desfazer) {
   let t = $('acToast'); if (!t) { t = el('div', 'acToast'); t.id = 'acToast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }

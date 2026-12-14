@@ -170,6 +170,16 @@ Deno.serve(async (req) => {
       return resp({ ok: true });
     }
 
+    // Prazo rápido no cartão (hoje, amanhã, sexta, outra data ou sem data): só quem edita ações
+    if (b.acao === 'acao_prazo') {
+      if (!isAdmin(eu)) return resp({ erro: 'Por enquanto só o admin muda o prazo' });
+      const pd = /^\d{4}-\d{2}-\d{2}$/.test(String(b.prazo_data || '')) ? String(b.prazo_data) : null;
+      const pz = String(b.prazo || '').trim().slice(0, 120) || 'A definir';
+      const { error } = await sb.from('acoes').update({ prazo_data: pd, prazo: pz, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }).eq('id', b.id);
+      if (error) throw error;
+      return resp({ ok: true });
+    }
+
     if (b.acao === 'acao_salvar') {
       if (!isAdmin(eu)) return resp({ erro: 'Por enquanto só o admin cria e edita ações' });
       const d = b.dados || {};
