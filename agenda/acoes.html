@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+<style id="bzAbreCss">@font-face{font-family:Marcador;src:url(fontes/marcador.woff2) format('woff2');font-display:block}@media (prefers-reduced-motion:no-preference){html.bzAbre::before{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:radial-gradient(120% 80% at 50% 30%,#3a3e41,#25282a);animation:bzAbreF .9s ease-in forwards}html.bzAbre::after{content:"BZD";position:fixed;left:50%;top:44%;width:220px;margin-left:-110px;z-index:2147483647;pointer-events:none;box-sizing:border-box;padding:14px 0 10px;text-align:center;font:64px/1 Marcador,'Arial Black',sans-serif;letter-spacing:.04em;color:#1c1a17;background:#ece0bf;box-shadow:0 6px 14px rgba(0,0,0,.45);clip-path:polygon(0 6%,2% 0,5% 5%,8% 1%,92% 0,95% 5%,98% 0,100% 7%,99% 50%,100% 93%,97% 100%,94% 95%,91% 100%,9% 100%,5% 94%,2% 100%,0 94%,1% 50%);animation:bzAbreT .9s cubic-bezier(.23,1,.32,1) forwards}@keyframes bzAbreF{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}@keyframes bzAbreT{0%{opacity:0;transform:translateY(-40px) rotate(-14deg) scale(1.15)}35%{opacity:1;transform:translateY(0) rotate(-4deg) scale(1)}45%{transform:rotate(-4deg) scaleY(.92) scaleX(1.04)}55%,75%{opacity:1;transform:rotate(-3deg)}100%{opacity:0;transform:rotate(-3deg) translateY(-8px);visibility:hidden}}}</style><script>try{if(!sessionStorage.bzAbriu&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('bzAbre');sessionStorage.bzAbriu=1;setTimeout(function(){document.documentElement.classList.remove('bzAbre')},1000)}}catch(e){}</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BZD · Ações</title>
@@ -11,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="tema.css?v=32">
+<link rel="stylesheet" href="tema.css?v=33">
 <style>
 :root{--asf:#2b2e31;--case:#25282a;--case2:#34383b;--reb:#4c5156;--giz:#ecede8;--poe:#a9aeae;--gaf:#ffd21a;--vd:#63d297;--lj:#ff9f43;--vm:#ff6161;--az:#7fb2ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -637,7 +639,7 @@ addEventListener('keydown', (e) => { if ($('lbx').hidden) return; if (e.key === 
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) passa(dx < 0 ? 1 : -1); else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.4) fecharLbx(false); }, { passive: true }); })();
 
 async function exportar() {
-  try { await document.fonts.ready; } catch (e) {}
+  try { await document.fonts.ready; await window.bzCanvas.pronto(); } catch (e) {}
   // cada tela já nasce em 1080 x 1920 (tela cheia no celular); cartões nunca são cortados
   const W = 760, K = 1080 / 760, P = 40, PH = Math.round(W * 16 / 9), RODA = 70, LIM = PH - P - RODA;
   const FS = 'Arquivo, Arquivo, sans-serif', FI = 'Arquivo, system-ui, sans-serif';
@@ -652,19 +654,17 @@ async function exportar() {
   let logo = null; try { const im = new Image(); im.src = 'logo.png'; await im.decode(); logo = im; } catch (e) {}
   const pags = []; let c, y;
   const rr = (x, yy, w, h, r) => { c.beginPath(); c.moveTo(x + r, yy); c.arcTo(x + w, yy, x + w, yy + h, r); c.arcTo(x + w, yy + h, x, yy + h, r); c.arcTo(x, yy + h, x, yy, r); c.arcTo(x, yy, x + w, yy, r); c.closePath(); };
-  const card = (x, yy, w, h) => { rr(x, yy, w, h, 28); c.fillStyle = 'rgba(255,255,255,.05)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.10)'; c.lineWidth = 2; c.stroke(); };
+  const card = (x, yy, w, h) => { rr(x, yy, w, h, 10); c.fillStyle = 'rgba(255,255,255,.05)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.10)'; c.lineWidth = 2; c.stroke(); };
   const novaTela = (primeira) => {
     const cv = document.createElement('canvas'); cv.width = 1080; cv.height = Math.round(PH * K); c = cv.getContext('2d'); c.scale(K, K); pags.push({ cv, c });
-    c.fillStyle = '#2b2e31'; c.fillRect(0, 0, W, PH);
-    let g = c.createRadialGradient(80, -40, 10, 80, -40, 900); g.addColorStop(0, 'rgba(255,210,26,.28)'); g.addColorStop(1, 'rgba(255,210,26,0)'); c.fillStyle = g; c.fillRect(0, 0, W, PH);
-    g = c.createRadialGradient(W + 60, 200, 10, W + 60, 200, 800); g.addColorStop(0, 'rgba(127,178,255,.16)'); g.addColorStop(1, 'rgba(127,178,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, PH);
+    window.bzCanvas.fundo(c, W, PH);
     y = P; const L = primeira ? 84 : 60;
     if (logo) { c.save(); rr(P, y, L, L, 16); c.clip(); c.drawImage(logo, P, y, L, L); c.restore(); }
-    c.fillStyle = '#ffd21a'; c.font = '700 ' + (primeira ? 24 : 20) + 'px ' + FI; c.fillText('BENZADEUS · PLANO DE AÇÃO', P + L + 24, y + (primeira ? 32 : 24));
-    c.fillStyle = '#ecede8'; c.font = '800 ' + (primeira ? 54 : 40) + 'px ' + FS; c.fillText('Status das ações', P + L + 24, y + (primeira ? 84 : 60));
+    c.fillStyle = '#a9aeae'; c.font = '700 ' + (primeira ? 22 : 18) + 'px ' + FI; c.fillText('BENZADEUS · PLANO DE AÇÃO', P + L + 24, y + (primeira ? 26 : 20));
+    window.bzCanvas.rotulo(c, 'Status das ações', P + L + 20, y + (primeira ? 38 : 28), primeira ? 40 : 28, -1.5);
     if (primeira) { c.fillStyle = '#a9aeae'; c.font = '500 22px ' + FI; c.fillText(data, P + L + 24, y + 118); y += 160; } else y += 100;
   };
-  const titulo = (s, cont) => { const cfg = SETOR[s] || { c: '#a9aeae' }; y += 20; c.fillStyle = cfg.c; c.fillRect(P, y + 8, 30, 5); c.font = '800 38px ' + FS; c.fillText(s.toUpperCase() + (cont ? ' (cont.)' : ''), P + 44, y + 24); y += 40; };
+  const titulo = (s, cont) => { const cfg = SETOR[s] || { c: '#a9aeae' }; y += 20; c.fillStyle = cfg.c; c.fillRect(P, y + 8, 30, 5); c.font = '38px Marcador, ' + FS; c.fillText(s.toUpperCase() + (cont ? ' (cont.)' : ''), P + 44, y + 24); y += 40; };
   // tela 1: resumo
   novaTela(true);
   card(P, y, W - 2 * P, 540);
@@ -672,7 +672,7 @@ async function exportar() {
   if (pct) { c.strokeStyle = '#ffd21a'; c.lineCap = 'round'; c.beginPath(); c.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * pct / 100); c.stroke(); c.lineCap = 'butt'; }
   c.fillStyle = '#ecede8'; c.font = '800 76px ' + FS; c.textAlign = 'center'; c.fillText(pct + '%', cx, cy + 18); c.fillStyle = '#a9aeae'; c.font = '500 20px ' + FI; c.fillText(feitas + ' de ' + total + ' concluídas', cx, cy + 52); c.textAlign = 'left';
   const bx = P + 24, bw = (W - 2 * P - 48 - 2 * 16) / 3;
-  ORD_ST.forEach((s, i) => { const x = bx + i * (bw + 16), yy = y + 310; rr(x, yy, bw, 190, 22); c.fillStyle = '#25282a'; c.fill(); c.fillStyle = ST[s]; rr(x, yy, bw, 8, 4); c.fill();
+  ORD_ST.forEach((s, i) => { const x = bx + i * (bw + 16), yy = y + 310; rr(x, yy, bw, 190, 8); c.fillStyle = '#25282a'; c.fill(); c.fillStyle = ST[s]; rr(x, yy, bw, 8, 4); c.fill();
     c.fillStyle = '#ecede8'; c.font = '800 84px ' + FS; c.fillText(String(n(s)), x + 22, yy + 110); c.fillStyle = '#a9aeae'; c.font = '600 22px ' + FI; c.fillText(s === 'Concluído' ? 'Concluídas' : s, x + 22, yy + 156); });
   y += 580;
   c.fillStyle = '#ffd21a'; c.fillRect(P, y + 2, 30, 5); c.fillStyle = '#a9aeae'; c.font = '700 22px ' + FI; c.fillText('PROGRESSO POR SETOR', P + 44, y + 12); y += 44;
@@ -745,6 +745,6 @@ carregar().then(abreHash);
 pushEstado();
 </script>
 <div id="appNav"><a href="./" id="navIni" data-k="inicio"><i>🏠</i>Início</a><a href="agenda.html" data-k="agenda"><i>📅</i>Agenda</a><a href="agenda.html#lancar" class="navMeio" data-k="lancar"><i>➕</i>Lançar</a><a href="acoes.html" data-k="acoes" class="navAc on"><i>✅</i>Ações</a><a href="agenda.html#mapa" data-k="contatos" class="navCt"><i>👥</i>Contatos</a><a href="agenda.html#mais" id="navMais2" data-k="mais" style="display:none"><i>☰</i>Mais</a></div>
-<script src="tema.js?v=19"></script><script src="busca.js?v=3"></script>
+<script src="tema.js?v=20"></script><script src="busca.js?v=3"></script>
 </body>
 </html>

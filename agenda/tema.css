@@ -78,7 +78,7 @@ html body #v-home .tiles #instHome:not(#x){grid-column:1/-1;order:9;min-height:4
 .prox .al.avi{background:rgba(255,159,67,.12);border:1px solid rgba(255,159,67,.45)}
 .prox .al .alx{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .prox .al .alm{font:700 12px Arquivo,system-ui,sans-serif;color:var(--poeira)}
-.prox .al .alv{font:700 11px Arquivo,system-ui,sans-serif;background:#ffd21a;color:#111;border-radius:6px;padding:2px 6px}
+.prox .al .alv{font:700 11px Arquivo,system-ui,sans-serif;background:#ffd21a;color:var(--marca);border-radius:6px;padding:2px 6px}
 
 /* ---------- Status: ponto + texto ---------- */
 html body .card.sh.bz .chip{margin:0!important;border:0!important;padding:0!important;background:none!important}
@@ -724,3 +724,18 @@ html body #v-home .tiles #proxShow:not(#x){border-bottom-left-radius:0!important
 .acL .ln{font:400 21px/1.1 Marcador,Arquivo,sans-serif!important;color:var(--fita)!important}
 html body .acNova{background:var(--fita)!important;color:var(--marca)!important;border-color:transparent!important;box-shadow:0 2px 0 #8f8670!important;border-radius:6px!important}
 html body .acCh button.on,html body .chips button.on,html body .pill.on{background:var(--fita)!important;color:var(--marca)!important;border-color:transparent!important}
+/* Contratante (link por show) no padrão fita */
+html body .bz-conf-h b{font:400 19px/1.2 Marcador,Arquivo,sans-serif!important;color:var(--fita)!important;letter-spacing:.01em}
+html body .bz-conf-novo{background:var(--fita)!important;color:var(--marca)!important;border:0!important;border-radius:0!important;clip-path:var(--rasgoL);padding:12px 14px!important}
+html body .bz-conf-est{font:500 13px/1.4 Arquivo,system-ui,sans-serif;color:var(--ledLaranja);padding:8px 10px;border:1px dashed rgba(255,159,67,.5);border-radius:6px}
+html body .bz-conf-mini{display:flex;gap:8px;flex-wrap:wrap}
+html body .bz-conf-mini .mini{min-height:44px;flex:1}
+html body .bz-conf-x{color:var(--ledVerm)!important}
+
+/* Avisos de sem sinal / offline como fita (padrão do app todo) */
+html body.bzd-off::after,#semSinal,header .off{background:var(--fita)!important;color:var(--marca)!important;border-radius:0!important;clip-path:var(--rasgo);font:700 11px/1.2 Arquivo,system-ui,sans-serif!important;letter-spacing:.05em;text-transform:uppercase;padding:5px 11px!important;transform:rotate(-1.5deg);box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.spin{border-color:currentColor;border-right-color:transparent}
+/* Telas vazias: bilhete escrito à caneta, com borda tracejada (mesmo padrão em todas as telas) */
+.bz-vazio,div.vazio{border:1.5px dashed rgba(236,224,191,.3)!important;border-radius:4px!important;background:rgba(0,0,0,.12)!important;padding:16px 14px!important;text-align:center;font:17px/1.35 Marcador,Arquivo,sans-serif!important;color:var(--fita)!important;letter-spacing:.01em}
+/* Títulos das folhas que abrem por cima (voos, pasta, painel, roteiro): mesma letra de caneta dos títulos das telas */
+html body .bzPa h3,html body .bzVo h3,html body .bzHi summary,html body .bzVF h2,html body .bzP-top h2{font-family:Marcador,Arquivo,sans-serif!important;font-weight:400!important;letter-spacing:.01em!important;text-transform:none!important;color:var(--fita)!important}

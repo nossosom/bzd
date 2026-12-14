@@ -79,6 +79,34 @@ function telKey(t: any) {
 function nomeKey(t: any) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim(); }
 const _ENC = new TextEncoder();
 let _HK: CryptoKey | null = null;
+// link do contratante: versão 0 é o link antigo; cada "cancelar" faz o próximo envio usar outra versão
+async function tokForm(id: string, v: number) { return await assinar(v ? id + ":" + v : id); }
+const EQ_FORM: [string, string][] = [["Mesa de som", "mesa"], ["Multicabo", "multicabo"], ["Monitores", "monitores"], ["Side fill", "sidefill"], ["Corpo de bateria", "corpo"], ["Ferragens de bateria", "ferragens"], ["Praticáveis", "praticaveis"], ["Luz", "luz"], ["Gerador", "gerador"], ["Camarim", "camarim"]];
+function eqDoInfo(info: string) {
+  const o: Record<string, string> = {}; const t = String(info || "");
+  for (const [n] of EQ_FORM) {
+    const m = t.match(new RegExp("^[ \\t]*" + n + "[ \\t]*:[ \\t]*(.+?)[ \\t]*$", "mi"));
+    if (!m) continue; const v = m[1].trim();
+    o[n] = /^s(im)?$/i.test(v) ? "SIM" : /^n[ãa]o$/i.test(v) ? "NÃO" : (n === "Mesa de som" ? v.slice(0, 60) : "");
+  }
+  return o;
+}
+// o que ainda falta da parte do contratante (sem expor nada interno: só itens combinados com ele)
+function faltaForm(s: any) {
+  const falta: { k: string; n: string }[] = [], ok: string[] = [];
+  if (s.inicio) ok.push("Horário do show: " + s.inicio + (s.fim ? " às " + s.fim : "")); else falta.push({ k: "inicio", n: "Horário do show" });
+  if (/passagem/i.test(String(s.info || ""))) ok.push("Passagem de som"); else falta.push({ k: "passagem_ini", n: "Horário da passagem de som" });
+  if (String(s.local || "").trim()) ok.push("Endereço"); else falta.push({ k: "endereco", n: "Endereço completo" });
+  const tec = ((s.contatos_evento || {}).tecnico); if ((Array.isArray(tec) ? tec.length : tec)) ok.push("Contato do técnico da casa"); else falta.push({ k: "ct_nome", n: "Contato do técnico da casa" });
+  const eq = eqDoInfo(s.info);
+  for (const [n, k] of EQ_FORM) {
+    const v = eq[n];
+    if (!v) falta.push({ k, n });
+    else ok.push(v === "SIM" ? n + " (a casa tem)" : v === "NÃO" ? n + " (a casa não tem)" : n + ": " + v);
+  }
+  return { falta, ok };
+}
+
 async function assinar(id: string) {
   if (!_HK) _HK = await crypto.subtle.importKey("raw", _ENC.encode("bzd-form:" + (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "")), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = new Uint8Array(await crypto.subtle.sign("HMAC", _HK, _ENC.encode(String(id))));
@@ -308,10 +336,16 @@ Deno.serve(async (req) => {
     if ((falhas || 0) >= 10) return out({ erro: "Muitas tentativas com código errado. Espere 15 minutos." }, 429);
     if (b.acao === "form_ver" || b.acao === "form_enviar") {
       const id = String(b.show_id || ""), t = String(b.t || "");
-      if (!id || !t || t !== await assinar(id)) { await db.from("login_falhas").insert({ ip, funcao: "form" }); return out({ erro: "Link inválido. Peça um novo link para a produção." }, 403); }
-      const { data: s } = await db.from("shows").select("id,data,titulo,inicio,fim,local,hotel,status").eq("id", id).maybeSingle();
+      const { data: fl } = id ? await db.from("form_links").select("versao,cancelado").eq("show_id", id).maybeSingle() : { data: null };
+      if (!id || !t || t !== await tokForm(id, (fl && fl.versao) || 0)) { await db.from("login_falhas").insert({ ip, funcao: "form" }); return out({ erro: "Este link não vale mais. Peça um novo para a produção do Benzadeus." }, 403); }
+      if (fl && fl.cancelado) return out({ erro: "Este link foi cancelado pela produção. Peça um novo para a produção do Benzadeus." }, 410);
+      const { data: s } = await db.from("shows").select("id,data,titulo,inicio,fim,local,status,info,contatos_evento").eq("id", id).maybeSingle();
       if (!s || s.status === "EXCLUIDO") return out({ erro: "Show não encontrado." }, 404);
-      if (b.acao === "form_ver") return out({ show: { data: s.data, titulo: s.titulo, inicio: s.inicio || "", fim: s.fim || "", local: s.local || "" } });
+      if (b.acao === "form_ver") {
+        const { data: ult } = await db.from("mural").select("criado_em").eq("show_id", id).eq("autor", FORM_AUTOR).order("criado_em", { ascending: false }).limit(1);
+        const F = faltaForm(s);
+        return out({ show: { data: s.data, titulo: s.titulo, inicio: s.inicio || "", fim: s.fim || "", local: s.local || "" }, falta: F.falta, ok: F.ok, respondido: (ult && ult[0] && ult[0].criado_em) || "" });
+      }
       const texto = textoForm(b.resp);
       if (texto.split("\n").length < 2) return out({ erro: "Preencha pelo menos um campo." }, 400);
       const { error } = await db.from("mural").insert({ show_id: id, autor: FORM_AUTOR, texto, tipo: "texto" });
@@ -333,10 +367,23 @@ Deno.serve(async (req) => {
     }
 
     switch (b.acao) {
-      case "form_link": {
+      case "form_link": case "form_cancelar": case "form_estado": {
         if (!admin && (P.agenda || 0) < 2) return out({ erro: "Seu perfil não tem acesso a isso" }, 403);
         if (!b.id) return out({ erro: "Falta o show" }, 400);
-        return out({ t: await assinar(String(b.id)) });
+        const sid = String(b.id);
+        const { data: fl } = await db.from("form_links").select("versao,cancelado").eq("show_id", sid).maybeSingle();
+        if (b.acao === "form_estado") return out({ existe: !!fl, cancelado: !!(fl && fl.cancelado) });
+        if (b.acao === "form_cancelar") {
+          const { error } = await db.from("form_links").upsert({ show_id: sid, versao: (fl && fl.versao) || 0, cancelado: true, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome });
+          if (error) throw error;
+          await hGravar(sid, eu.nome, [{ campo: "link do contratante", para: "cancelado" }]);
+          return out({ ok: true });
+        }
+        // enviar: se o link estava cancelado, nasce um novo (o antigo continua sem valer)
+        const v = fl ? (fl.cancelado ? fl.versao + 1 : fl.versao) : 0;
+        if (!fl || fl.cancelado) { const { error } = await db.from("form_links").upsert({ show_id: sid, versao: v, cancelado: false, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }); if (error) throw error; }
+        if (fl && fl.cancelado) await hGravar(sid, eu.nome, [{ campo: "link do contratante", para: "novo link" }]);
+        return out({ t: await tokForm(sid, v) });
       }
 
       case "login":

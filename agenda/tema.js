@@ -301,3 +301,45 @@ window.bzCkHtml=function(t){
   function liga(){if(!document.body)return setTimeout(liga,50);new MutationObserver(olha).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});}
   liga();
 })();
+
+/* Imagens geradas (PNG/PDF) no mesmo padrão Fita crepe: fundo de painel, fita rasgada e letra de caneta */
+(function () {
+  var R = [[0,.06],[.02,0],[.05,.05],[.08,.01],[.92,0],[.95,.05],[.98,0],[1,.07],[.99,.5],[1,.93],[.97,1],[.94,.95],[.91,1],[.09,1],[.05,.94],[.02,1],[0,.94],[.01,.5]];
+  var C = { painel:'#3a3e41', sulco:'#25282a', fundo:'#2b2e31', fita:'#ece0bf', marca:'#1c1a17', caneta:'#1f4fa8', risco:'#b3201a', led:'#ffd21a', verde:'#63d297', laranja:'#ff9f43', verm:'#ff6b5e', giz:'#ecede8', poe:'#a9aeae' };
+  function fundo(c, W, H) {
+    c.fillStyle = C.fundo; c.fillRect(0, 0, W, H);
+    var g = c.createRadialGradient(W * .5, 0, 10, W * .5, 0, Math.max(W, H)); g.addColorStop(0, 'rgba(58,62,65,.9)'); g.addColorStop(1, 'rgba(37,40,42,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.save(); c.globalAlpha = .05; c.strokeStyle = '#fff'; c.lineWidth = 1; for (var y = 3; y < H; y += 6) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y + ((y * 7) % 5) - 2); c.stroke(); } c.restore();
+  }
+  function fita(c, x, y, w, h, rot, cor) {
+    c.save(); c.translate(x + w / 2, y + h / 2); c.rotate((rot || 0) * Math.PI / 180);
+    c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 10; c.shadowOffsetY = 4;
+    c.fillStyle = cor || C.fita; c.beginPath(); R.forEach(function (p, i) { var px = -w / 2 + p[0] * w, py = -h / 2 + p[1] * h; i ? c.lineTo(px, py) : c.moveTo(px, py); }); c.closePath(); c.fill();
+    c.restore();
+  }
+  function rotulo(c, txt, x, y, px, rot, cor, tinta) {
+    c.save(); c.font = px + 'px Marcador, "Arquivo", sans-serif'; var w = c.measureText(txt).width + px * .9, h = px * 1.45;
+    fita(c, x, y, w, h, rot || 0, cor); c.translate(x + w / 2, y + h / 2); c.rotate((rot || 0) * Math.PI / 180);
+    c.fillStyle = tinta || C.marca; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, 0, px * .06); c.restore(); return { w: w, h: h };
+  }
+  function pronto() { try { return document.fonts.load('40px Marcador'); } catch (e) { return Promise.resolve(); } }
+  window.bzCanvas = { cor: C, fundo: fundo, fita: fita, rotulo: rotulo, pronto: pronto };
+})();
+
+/* Avisos (alert) como fita colada na parte de baixo da tela, no padrão do app. confirm() continua nativo porque precisa esperar a resposta. */
+(function () {
+  if (window.bzAvisoFita) return; window.bzAvisoFita = 1;
+  var st = document.createElement('style');
+  st.textContent = '#bzNota{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147483000;width:min(92vw,440px);box-sizing:border-box;transform:translateX(-50%) rotate(-.8deg);background:var(--fita,#ece0bf);color:var(--marca,#1c1a17);clip-path:var(--rasgoL);padding:14px 52px 14px 16px;font:600 15px/1.4 Arquivo,system-ui,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.5);white-space:pre-line;overflow-wrap:anywhere}' +
+    '#bzNota button{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-width:44px;min-height:44px;border:0;background:none;color:inherit;font:22px/1 Marcador,Arquivo,sans-serif;cursor:pointer}';
+  (document.head || document.documentElement).appendChild(st);
+  var tm;
+  window.alert = function (m) {
+    var n = document.getElementById('bzNota');
+    if (!n) { n = document.createElement('div'); n.id = 'bzNota'; n.setAttribute('role', 'alert'); n.innerHTML = '<span></span><button type="button" aria-label="Fechar aviso">✕</button>'; n.lastChild.onclick = function () { fecha(); }; (document.body || document.documentElement).appendChild(n); }
+    n.firstChild.textContent = String(m == null ? '' : m); n.hidden = false;
+    if (window.bzFita) try { window.bzFita(n, 'cola'); } catch (e) {}
+    clearTimeout(tm); tm = setTimeout(fecha, Math.max(4500, String(m || '').length * 70));
+    function fecha() { clearTimeout(tm); var x = document.getElementById('bzNota'); if (!x) return; if (window.bzFita) { try { window.bzFita(x, 'rasga'); } catch (e) {} setTimeout(function () { x.remove(); }, 380); } else x.remove(); }
+  };
+})();

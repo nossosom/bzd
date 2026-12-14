@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+<style id="bzAbreCss">@font-face{font-family:Marcador;src:url(fontes/marcador.woff2) format('woff2');font-display:block}@media (prefers-reduced-motion:no-preference){html.bzAbre::before{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:radial-gradient(120% 80% at 50% 30%,#3a3e41,#25282a);animation:bzAbreF .9s ease-in forwards}html.bzAbre::after{content:"BZD";position:fixed;left:50%;top:44%;width:220px;margin-left:-110px;z-index:2147483647;pointer-events:none;box-sizing:border-box;padding:14px 0 10px;text-align:center;font:64px/1 Marcador,'Arial Black',sans-serif;letter-spacing:.04em;color:#1c1a17;background:#ece0bf;box-shadow:0 6px 14px rgba(0,0,0,.45);clip-path:polygon(0 6%,2% 0,5% 5%,8% 1%,92% 0,95% 5%,98% 0,100% 7%,99% 50%,100% 93%,97% 100%,94% 95%,91% 100%,9% 100%,5% 94%,2% 100%,0 94%,1% 50%);animation:bzAbreT .9s cubic-bezier(.23,1,.32,1) forwards}@keyframes bzAbreF{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}@keyframes bzAbreT{0%{opacity:0;transform:translateY(-40px) rotate(-14deg) scale(1.15)}35%{opacity:1;transform:translateY(0) rotate(-4deg) scale(1)}45%{transform:rotate(-4deg) scaleY(.92) scaleX(1.04)}55%,75%{opacity:1;transform:rotate(-3deg)}100%{opacity:0;transform:rotate(-3deg) translateY(-8px);visibility:hidden}}}</style><script>try{if(!sessionStorage.bzAbriu&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('bzAbre');sessionStorage.bzAbriu=1;setTimeout(function(){document.documentElement.classList.remove('bzAbre')},1000)}}catch(e){}</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BZD</title>
@@ -17,7 +19,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 Arquivo,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:1001;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
-header .lg{width:42px;height:42px;border-radius:10px;cursor:pointer}header b{font-family:"Arquivo";font-weight:800;font-size:26px;letter-spacing:.05em;color:var(--tx);text-transform:uppercase}.off{display:none;font-size:11px;color:#111;background:var(--ac);border-radius:99px;padding:2px 8px;font-weight:700}body.offline .off{display:inline-block}header span{color:var(--mut);font-size:13px;margin-left:auto}
+header .lg{width:42px;height:42px;border-radius:10px;cursor:pointer}header b{font-family:"Arquivo";font-weight:800;font-size:26px;letter-spacing:.05em;color:var(--tx);text-transform:uppercase}.off{display:none;font-size:11px;color:var(--marca);background:var(--ac);border-radius:99px;padding:2px 8px;font-weight:700}body.offline .off{display:inline-block}header span{color:var(--mut);font-size:13px;margin-left:auto}
 main{padding:12px 14px;max-width:720px;margin:auto}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#1e2022;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:1000}
 nav button{flex:1;background:none;border:0;color:var(--mut);padding:10px 0 8px;font-size:12px}nav button i{display:block;font-style:normal;font-size:20px}
@@ -40,7 +42,7 @@ label{display:block;color:var(--mut);font-size:13px;margin:12px 0 4px}
 .login{max-width:340px;margin:18vh auto;text-align:center}.login h1{color:var(--fita);font-family:Marcador,'Arquivo';font-weight:400;font-size:56px;margin:0 0 6px;letter-spacing:2px}
 .login input{text-align:center;font-size:28px;letter-spacing:10px}
 a{color:var(--ac)}.wa{float:right;text-decoration:none;font-size:13px}
-.spin{display:inline-block;width:16px;height:16px;border:2px solid #111;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px}@keyframes s{to{transform:rotate(360deg)}}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px}@keyframes s{to{transform:rotate(360deg)}}
 .hide{display:none!important}
 .eqg{color:var(--mut);font:700 12px Arquivo;text-transform:uppercase;letter-spacing:.05em;margin:14px 0 4px}.eqr{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}.eqr .n{flex:1;font-size:14px}.eqr button{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:9px;padding:7px 14px;font:700 13px Arquivo,system-ui;min-width:58px}.eqr button.s.on{background:#12291e;border-color:var(--ok);color:var(--ok)}.eqr button.x.on{background:#33161a;border-color:var(--warn);color:var(--warn)}.eqbox{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:14px}.eqbox>.tt{font-family:'Arquivo';font-weight:800;font-size:20px;letter-spacing:.04em;text-transform:uppercase;color:var(--ac)}.eqg .ga{float:right;text-transform:none;letter-spacing:0;font-weight:600}.eqg .ga a{color:var(--mut);margin-left:10px;cursor:pointer;text-decoration:underline}.svbar{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;gap:8px;background:var(--card);padding:10px 0 2px;margin-top:8px}.svbar .btn{margin-top:0}.eql{font-size:12px;color:var(--mut);margin:8px 0 4px}
 .eqv{display:flex;flex-wrap:wrap;gap:6px}.eqv span{font-size:13px;padding:5px 10px;border-radius:99px;border:1px solid var(--line)}.eqv .s{color:var(--ok);border-color:var(--ok)}.eqv .x{color:var(--warn);border-color:var(--warn)}
@@ -103,7 +105,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .alQs button[aria-pressed=true]{background:#ffd21a;border-color:#ffd21a;color:#17130a;font-weight:700}
 .cevAdd{margin-top:8px}.cevAdd summary{cursor:pointer;color:#ffd21a;font-weight:700;padding:8px 2px;list-style:none}.cevRoles{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 </style>
-<link rel="stylesheet" href="tema.css?v=32">
+<link rel="stylesheet" href="tema.css?v=33">
 <script src="telas.js?v=4"></script>
 </head>
 <body>
@@ -282,7 +284,7 @@ function render(){SHOWS.forEach(normTit);SHOWS.sort((a,b)=>ordKey(a).localeCompa
     <div class="row"><span class="dt">${DS[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}</span><span class="tt">${esc(s.titulo)}</span><span class="chip ${esc(s.status)}" data-id="${esc(s.id)}">${esc(s.status||'A CONFIRMAR')}</span><span class="ar">›</span></div>
     <div class="sub">${[s.inicio&&s.fim?esc(hF(s.inicio))+'–'+esc(hF(s.fim)):s.inicio?esc(hF(s.inicio)):s.fim?'até '+esc(hF(s.fim)):'horário a definir',esc(s.local||'')].filter(Boolean).join(' · ')}</div>${alCard(s)}${eqResumo(s)}
     </div>`}
-  $('t-agenda').innerHTML=(PAS.length?`<div id="agPas" style="padding-top:4px">${hp}</div>`:'')+`<div id="agHoje"></div><button class="btn sec" style="margin:6px 0 4px" onclick="aba('rota')">🗺️ Mapa e distâncias da agenda</button>`+(h||'<div class="sub">Nenhum show futuro.</div>')+'<div style="height:70vh"></div>';
+  $('t-agenda').innerHTML=(PAS.length?`<div id="agPas" style="padding-top:4px">${hp}</div>`:'')+`<div id="agHoje"></div><button class="btn sec" style="margin:6px 0 4px" onclick="aba('rota')">🗺️ Mapa e distâncias da agenda</button>`+(h||'<div class="sub bz-vazio">Nenhum show futuro. Toque em Lançar para colar a mensagem do contratante.</div>')+'<div style="height:70vh"></div>';
   if(!$('t-agenda').classList.contains('hide')&&!window._agPos){window._agPos=1;irHoje()}}
 // ===== Casa repetida: herda informações do último show no mesmo local =====
 const casaKey=s=>String(s.titulo||'').replace(/\[[^\]]*\]/g,'').split(/\s[–—-]\s/)[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -587,12 +589,19 @@ function fonesDe(t){const out=[],vis=new Set();const re=/(?:\+?55\s?)?\(?\b(\d{2
     if(nome.length>40)nome=nome.slice(-40);out.push({nome:nome||'Contato',num,txt:m[0].trim()})}return out}
 function confQuando(iso){const d=new Date(iso);return isNaN(d)?'':String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' às '+String(d.getHours()).padStart(2,'0')+'h'+String(d.getMinutes()).padStart(2,'0')}
 function confCard(s){if(!pode('agenda',2))return '';
-  return `<div class="card bz-conf" data-id="${esc(s.id)}"><div class="bz-conf-h"><b>Confirmação do contratante</b><span>O contratante ou o técnico da casa preenche horários, endereço, contato do técnico e o que a casa tem (palco, mesa, multicabo, bateria, luz).</span></div>${s.form_novo?`<div class="bz-conf-novo"><span>📋 O contratante respondeu em ${esc(confQuando(s.form_novo))}. As respostas estão no mural deste show.</span><button type="button" class="btn" onclick="muReler('${esc(s.id)}',this)">Aplicar no show</button></div>`:''}<button type="button" class="btn sec" onclick="formPedir('${esc(s.id)}',this)">🔗 Enviar formulário ao contratante</button></div>`}
-async function formPedir(id,btn){const s=SHOWS.find(x=>x.id===id);if(!s)return;const t0=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Gerando link…'}
-  try{const j=await api('form_link',{id});const url=location.origin+location.pathname.replace(/[^\/]*$/,'')+'confirmar.html?s='+encodeURIComponent(id)+'&t='+encodeURIComponent(j.t);const d=new Date(s.data+'T12:00:00');
-    const msg='Olá! Tudo bem? Para fecharmos a parte técnica do show do Benzadeus em '+d.getDate()+' de '+d.toLocaleDateString('pt-BR',{month:'long'})+' ('+(s.titulo||'show')+'), pode preencher as informações clicando aqui: obrigado\n'+url;
+  setTimeout(()=>formEstado(s.id),0);
+  return `<div class="card bz-conf" data-id="${esc(s.id)}"><div class="bz-conf-h"><b>Contratante</b><span>Mande o link para o contratante ou o técnico da casa. Ele vê só o que ainda falta da parte dele neste show e responde ali mesmo. Contatos, valores e o que é interno da equipe não aparecem.</span></div>${s.form_novo?`<div class="bz-conf-novo"><span>O contratante respondeu em ${esc(confQuando(s.form_novo))}. As respostas estão no mural deste show.</span><button type="button" class="btn" onclick="muReler('${esc(s.id)}',this)">Aplicar no show</button></div>`:''}<div class="bz-conf-est" id="fe_${esc(s.id)}" hidden></div><button type="button" class="btn sec" onclick="formPedir('${esc(s.id)}',this)">🔗 Mandar link ao contratante</button><div class="bz-conf-mini"><button type="button" class="mini" onclick="formPedir('${esc(s.id)}',this,1)">Copiar link</button><button type="button" class="mini bz-conf-x" id="fx_${esc(s.id)}" hidden onclick="formCancelar('${esc(s.id)}',this)">Cancelar link</button></div></div>`}
+async function formEstado(id){try{const j=await api('form_estado',{id});const e=$('fe_'+id),x=$('fx_'+id);if(e){e.hidden=!j.cancelado;e.textContent=j.cancelado?'Link cancelado. Quem tem o link antigo não consegue mais abrir; ao mandar de novo, sai um link novo.':''}if(x)x.hidden=!j.existe||j.cancelado}catch(e){}}
+function formUrl(id,t){return location.origin+location.pathname.replace(/[^\/]*$/,'')+'confirmar.html?s='+encodeURIComponent(id)+'&t='+encodeURIComponent(t)}
+function formMsg(s,url){const d=new Date(s.data+'T12:00:00');return 'Olá! Tudo bem? Para fecharmos a parte técnica do show do Benzadeus em '+d.getDate()+' de '+d.toLocaleDateString('pt-BR',{month:'long'})+' ('+(s.titulo||'show')+'), neste link você vê o que ainda falta da sua parte e já pode responder por ali. Obrigado!\n'+url}
+async function formPedir(id,btn,copiar){const s=SHOWS.find(x=>x.id===id);if(!s)return;const t0=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Gerando link…'}
+  try{const j=await api('form_link',{id});const url=formUrl(id,j.t);formEstado(id);
+    if(copiar){await navigator.clipboard.writeText(url);if(btn){btn.textContent='Link copiado';window.bzFita&&bzFita(btn,'cola');setTimeout(()=>{btn.textContent=t0},1800)}return}
+    const msg=formMsg(s,url);
     if(navigator.share)await navigator.share({text:msg}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')}
-  catch(e){alert(e.message||'Não consegui gerar o link.')}finally{if(btn){btn.disabled=false;btn.textContent=t0}}}
+  catch(e){alert(e.message||'Não consegui gerar o link. Verifique a internet e tente de novo.')}finally{if(btn){btn.disabled=false;if(!copiar)btn.textContent=t0}}}
+async function formCancelar(id,btn){if(!confirm('Cancelar o link do contratante? Quem já tem o link não vai mais conseguir abrir. Se precisar, é só mandar de novo: sai um link novo.'))return;btn.disabled=true;
+  try{await api('form_cancelar',{id});await formEstado(id)}catch(e){alert(e.message||'Não consegui cancelar. Tente de novo.')}finally{btn.disabled=false}}
 /* ===== Alertas de exceção do show (algo fora do normal: alguém não vai, troca de função…) ===== */
 let ALEQ=(()=>{try{return JSON.parse(ls('bzd_eqn')||'[]')}catch(e){return []}})(),AL_ED=null;
 const AL_NV={critico:['🚨','Crítico'],aviso:['⚠️','Aviso']};
@@ -653,7 +662,7 @@ function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;$('t-show')
   ${ultimoCard(s)}
 </div>
 <div class="shPane" data-p="con">
-${(()=>{const h=ctEvHtml(s)+(fs.length?`<div class="sec">Contatos do show</div><div class="card" style="padding:0">${fs.map(f=>`<div class="pc"><div class="nm">${esc(f.nome)}</div><div class="sub">${esc(f.txt)}</div>${botoes(f.num)}</div>`).join('')}</div>`:'');return h.trim()||'<div class="card sub">Nenhum contato deste show ainda.</div>'})()}
+${(()=>{const h=ctEvHtml(s)+(fs.length?`<div class="sec">Contatos do show</div><div class="card" style="padding:0">${fs.map(f=>`<div class="pc"><div class="nm">${esc(f.nome)}</div><div class="sub">${esc(f.txt)}</div>${botoes(f.num)}</div>`).join('')}</div>`:'');return h.trim()||'<div class="card sub bz-vazio">Nenhum contato deste show ainda.</div>'})()}
 </div>
 <div class="shPane" data-p="mur">
   ${pode('lancar')?`<a class="card shCk" href="#" onclick="lcDoShow('${esc(s.id)}');return false"><b>Lançar com a IA neste show</b><span>Mensagem do WhatsApp, conversa exportada ou print</span></a>`:''}
@@ -817,7 +826,7 @@ function rIni(){const d=new Date(),w=(d.getDay()+6)%7,a=new Date(d);a.setDate(d.
 function rShows(){rIni();const de=$('rDe').value,ate=$('rAte').value;return SHOWS.filter(s=>s.data>=de&&s.data<=ate&&!/ENSAIO|LEMBRETE|GRAVA|MEDIA|R[ÁA]DIO/i.test((s.status||'')+' '+(s.titulo||''))).sort((a,b)=>a.data<b.data?-1:1)}
 function rDt(d){return d.slice(8,10)+'/'+d.slice(5,7)}
 const rV=v=>v==='SIM'?'<b style="color:var(--ok)">SIM</b>':v==='NÃO'?'<b style="color:var(--warn)">NÃO</b>':'<span style="color:var(--mut)">—</span>';
-function relEq(){const L=rShows();if(!L.length)return $('rOut').innerHTML='<div class="sub" style="margin-top:10px">Nenhum show no período.</div>';let cb=0,mc=0,ms=0,nm=0,txt='Relatório BZD '+rDt($('rDe').value)+' a '+rDt($('rAte').value)+'\n';const lev=[];
+function relEq(){const L=rShows();if(!L.length)return $('rOut').innerHTML='<div class="sub bz-vazio" style="margin-top:10px">Nenhum show no período.</div>';let cb=0,mc=0,ms=0,nm=0,txt='Relatório BZD '+rDt($('rDe').value)+' a '+rDt($('rAte').value)+'\n';const lev=[];
   const rM=v=>!v?'<span style="color:var(--mut)">—</span>':v==='NÃO'?'<b style="color:var(--warn)">NÃO</b>':v==='SIM'?'<b style="color:var(--ok)">SIM</b>':'<b style="color:var(--ok)">'+esc(v)+'</b>';
   const rows=L.map(s=>{const E=eqEf(s),o=E.o,c=o['Corpo de bateria']||'',m=o['Multicabo']||'',me=o['Mesa de som']||'';if(c==='SIM')cb++;if(m==='SIM')mc++;if(me&&me!=='NÃO')ms++;if(!c||!m||!me)nm++;
     const lv=[];if(c==='NÃO')lv.push('bateria (corpo)');if(m==='NÃO')lv.push('multicabo');if(me==='NÃO')lv.push('mesa de som');if(lv.length)lev.push({s:s,lv:lv});
@@ -850,8 +859,8 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=19"></script><script src="avisos.js?v=13"></script><script src="casas.js?v=3"></script><script src="busca.js?v=3"></script><script src="roteiro.js?v=4"></script><script src="painel.js?v=2"></script><script src="pasta.js?v=3"></script><script src="voos.js?v=6"></script>
-<script src="extras.js?v=5"></script>
+<script src="tema.js?v=20"></script><script src="avisos.js?v=14"></script><script src="casas.js?v=4"></script><script src="busca.js?v=3"></script><script src="roteiro.js?v=5"></script><script src="painel.js?v=2"></script><script src="pasta.js?v=3"></script><script src="voos.js?v=7"></script>
+<script src="extras.js?v=6"></script>
 <script src="mural-eq.js?v=10"></script>
 </body>
 </html>

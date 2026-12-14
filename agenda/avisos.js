@@ -122,7 +122,7 @@
     return api('bzd','form_link',{id:sh.id}).then(function(j){
       var url=location.origin+location.pathname.replace(/[^\/]*$/,'')+'confirmar.html?s='+encodeURIComponent(sh.id)+'&t='+encodeURIComponent(j.t);
       var d=new Date(sh.data+'T12:00:00');
-      var msg='Olá! Tudo bem? Para fecharmos a parte técnica do show do Benzadeus em '+d.getDate()+' de '+MESES[d.getMonth()]+' ('+(sh.titulo||'show')+'), pode preencher as informações clicando aqui: obrigado\n'+url;
+      var msg='Olá! Tudo bem? Para fecharmos a parte técnica do show do Benzadeus em '+d.getDate()+' de '+MESES[d.getMonth()]+' ('+(sh.titulo||'show')+'), neste link você vê o que ainda falta da sua parte e já pode responder por ali. Obrigado!\n'+url;
       if(navigator.share)return navigator.share({text:msg}).catch(function(){});
       window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
     }).catch(function(e){alert(e.message||'Não consegui gerar o link.');}).finally(function(){if(btn){btn.disabled=false;btn.textContent=t0;}});
@@ -135,7 +135,7 @@
     var velho=tela.querySelector('.bz-conf');if(velho&&velho.dataset.id===id)return;if(velho)velho.remove();
     var lista=(typeof SHOWS!=='undefined'&&SHOWS)||[];var sh=lista.find(function(x){return x.id===id;});if(!sh)return;
     var box=document.createElement('div');box.className='card bz-conf';box.dataset.id=id;
-    var novo=sh.form_novo?'<div class="bz-conf-novo"><span>📋 O contratante respondeu em '+esc(quando(sh.form_novo))+'. As respostas estão no mural deste show.</span><button type="button" class="btn" data-a="aplicar">Aplicar no show</button></div>':'';
+    var novo=sh.form_novo?'<div class="bz-conf-novo"><span>O contratante respondeu em '+esc(quando(sh.form_novo))+'. As respostas estão no mural deste show.</span><button type="button" class="btn" data-a="aplicar">Aplicar no show</button></div>':'';
     box.innerHTML='<div class="bz-conf-h"><b>Confirmação do contratante</b><span>O contratante ou o técnico da casa preenche horários, endereço, contato do técnico e o que a casa tem (palco, mesa, multicabo, bateria, luz).</span></div>'+novo+'<button type="button" class="btn sec" data-a="pedir">🔗 Enviar formulário ao contratante</button>';
     box.querySelector('[data-a=pedir]').addEventListener('click',function(){pedir(sh,this);});
     var ap=box.querySelector('[data-a=aplicar]');if(ap)ap.addEventListener('click',function(){if(typeof muReler==='function')muReler(id,this);});
