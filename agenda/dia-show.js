@@ -102,9 +102,11 @@
       r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">'+esc(c.nome||c.papel||'Contato')+'</span><span class="hmRs">'+esc([c.nome?c.papel:'',c.tel].filter(Boolean).join(' · '))+'</span></span>'
         +(d?'<span class="hjB"><a href="tel:'+(c.tel.trim().charAt(0)==='+'?'+':'')+d+'" aria-label="Ligar para '+esc(c.nome||c.papel)+'">Ligar</a>'+(w?'<a href="'+w+'" target="_blank" rel="noopener" aria-label="WhatsApp de '+esc(c.nome||c.papel)+'">WhatsApp</a>':'')+'</span>':'')+'</div>';});
     if(!C.length)r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Contatos da casa</span><span class="hmRs"><em>Nenhum registrado neste show</em></span></span></div>';
+    if(window.bzRoteiro)r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Mandar o roteiro</span><span class="hmRs">Horários, endereço e contatos prontos para o grupo</span></span><span class="hjB"><a href="#" data-rot="'+esc(s.id)+'">WhatsApp</a></span></div>';
     var tit=(s.data===iso(new Date())?'Hoje':'Esta noite')+' · '+(s.titulo||'Show');
     var h='<div class="hmSec">'+esc(tit)+'</div><div class="hmList">'+r+'</div>';
     if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h;}
+    b.onclick=function(e){var a=e.target.closest('[data-rot]');if(!a)return;e.preventDefault();if(window.bzRoteiro)bzRoteiro(s);};
   }
 
   try{var c=JSON.parse(localStorage.getItem(K)||'null');if(c&&c.shows)desenha(c);}catch(e){}
