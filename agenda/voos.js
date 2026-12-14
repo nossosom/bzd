@@ -76,15 +76,6 @@
     '.bzVF .msg.er{color:#ff7b7b}',
     '.bzVF .rodape{position:sticky;bottom:0;padding-top:12px;background:linear-gradient(transparent,var(--bg,#0d0d0f) 30%)}',
     '.bzVF .rodape .bzVo-b{width:100%}',
-    /* Início */
-    '#bzCe{text-align:left;margin:16px 0 4px}',
-    '#bzCe .hmSec{margin-bottom:6px}',
-    '.bzCe-r{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--card,#1b1a18);border:1px solid var(--gaffer,#fdbe00);color:inherit;text-decoration:none;margin-bottom:8px}',
-    '.bzCe-r .ic{flex-shrink:0;font-size:24px}',
-    '.bzCe-r .tx{flex:1;min-width:0}',
-    '.bzCe-r .t{display:block;font-weight:700;font-size:16px;line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}',
-    '.bzCe-r .s{display:block;font-size:13px;color:var(--mut,#aaa);line-height:1.4;font-variant-numeric:tabular-nums}',
-    '.bzCe-r .ab{flex-shrink:0;font-weight:800;color:var(--gaffer,#fdbe00);font-size:14px}',
     '@media (hover:hover) and (pointer:fine){.bzVo-b:hover{border-color:var(--gaffer,#fdbe00)}}'
   ].join('');
   document.head.appendChild(css);
@@ -341,17 +332,26 @@
   /* ---------- Início: o cartão de embarque da própria pessoa ---------- */
   function vale(c) { var t = c.partida ? Date.parse(c.data + 'T' + c.partida + ':00-03:00') + 3 * 36e5 : Date.parse(c.data + 'T23:59:00-03:00'); return !isNaN(t) && Date.now() < t; }
   function inicio(it) {
-    var t = document.querySelector('#v-home .tiles'); if (!t) return;
-    var l = (it || []).filter(vale), box = document.getElementById('bzCe');
-    if (!l.length) { if (box) box.remove(); return; }
-    var h = '<div class="hmSec">' + (l.length === 1 ? 'Seu cartão de embarque' : 'Seus cartões de embarque') + '</div>' + l.map(function (c) {
-      var s = [dTx(c.data), hTx(c.partida), c.assento ? 'assento ' + c.assento : ''].filter(Boolean).join(' · ');
-      return '<a class="bzCe-r" ' + (c.url ? 'href="' + E(c.url) + '" target="_blank" rel="noopener"' : 'href="#" onclick="return false"') + '><span class="ic" aria-hidden="true">✈️</span><span class="tx"><span class="t">' + E(c.numero + (c.origem || c.destino ? ' · ' + rota(c.origem, c.destino) : '')) + '</span><span class="s">' + E(s) + '</span></span><span class="ab">' + (c.url ? 'Abrir' : 'Sem sinal') + '</span></a>';
-    }).join('');
-    if (!box) { box = document.createElement('div'); box.id = 'bzCe'; }
-    if (box.dataset.h !== h) { box.dataset.h = h; box.innerHTML = h; }
-    /* logo abaixo do bloco do próximo show, ocupando a largura toda */
-    if (t.nextElementSibling !== box) t.parentNode.insertBefore(box, t.nextSibling);
+    if (!document.getElementById('v-home') || typeof window.bzPendL !== 'function') return;
+    var l = (it || []).filter(vale);
+    if (!l.length) { Array.prototype.slice.call(document.querySelectorAll('.bzCeRow')).forEach(function (el) { el.remove(); }); return; }
+    var L = window.bzPendL(); if (!L) return;
+    var ids = {};
+    l.forEach(function (c) {
+      var id = 'bzCe-' + c.id; ids[id] = 1;
+      var el = document.getElementById(id);
+      if (!el) { el = document.createElement('a'); el.id = id; el.className = 'hmRow bzCeRow'; el.rel = 'noopener'; }
+      if (c.url) { el.href = c.url; el.target = '_blank'; } else { el.href = '#'; el.removeAttribute('target'); }
+      var sub = [rota(c.origem, c.destino), dTx(c.data), hTx(c.partida), c.assento ? 'assento ' + c.assento : ''].filter(Boolean).join(' · ') + (c.url ? '' : ' · abra com internet');
+      var h = '<span class="hmRx"><span class="hmRt">✈️ Cartão de embarque · ' + E(c.numero) + '</span><span class="hmRs">' + E(sub) + '</span></span>';
+      if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+    });
+    Array.prototype.slice.call(L.querySelectorAll('.bzCeRow')).forEach(function (el) { if (!ids[el.id]) el.remove(); });
+    /* depois do checklist e das Ações, que o Início mantém no topo de "Com você" */
+    var ref = null;['hmCkRow', 'hmAcRow'].forEach(function (k) { var x = document.getElementById(k); if (x && x.parentNode === L) ref = x; });
+    var antes = ref ? ref.nextSibling : L.firstChild;
+    l.forEach(function (c) { var el = document.getElementById('bzCe-' + c.id); if (el !== antes) L.insertBefore(el, antes); antes = el.nextSibling; });
+    var box = document.getElementById('hmPend'); if (box) box.hidden = false;
   }
   async function meus() {
     if (!document.getElementById('v-home') || !ls('bzd_cod')) return;
