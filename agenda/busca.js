@@ -7,7 +7,7 @@
   var F = 'https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/';
   var MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   var aqui = location.pathname.split('/').pop() || 'index.html';
-  var naAgenda = aqui === 'agenda.html', nasAcoes = aqui === 'acoes.html';
+  var naAgenda = /agenda\.html$/.test(aqui), nasAcoes = /acoes\.html$/.test(aqui);
 
   function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function nz(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim(); }
