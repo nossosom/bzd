@@ -537,3 +537,20 @@ html body.is-home header{padding-left:16px!important;padding-right:16px!importan
 .ckBar.ok i{background:var(--verde,#63d297)}
 .ckDep{font:500 12px/1.35 Inter,system-ui,sans-serif;color:var(--poeira,#a59d8e)}
 @media (prefers-reduced-motion:no-preference){.ckBar i{transition:width .4s cubic-bezier(.23,1,.32,1)}}
+/* Checklist do show: uma linha tocável por etapa (abre o checklist direto nela) */
+.shCkE{padding:0!important;overflow:hidden}
+.ckEtH{display:flex;flex-direction:column;gap:2px;padding:14px 16px 10px}
+.ckEtH b{font:700 18px/1.2 "Barlow Condensed",sans-serif;color:var(--giz,#f3eee3)}
+.ckEtH span{font:500 13px/1.35 Inter,system-ui,sans-serif;color:var(--poeira,#a59d8e);font-variant-numeric:tabular-nums}
+.ckEtH span b{font:700 13px/1.35 Inter,system-ui,sans-serif;color:var(--giz,#f3eee3)}
+.ckEtH .ok{color:var(--verde,#63d297)}
+a.ckEt{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 40px 0 16px;position:relative;border-top:1px solid var(--rebite,#38332b);color:var(--poeira,#a59d8e);text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+a.ckEt::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--poeira,#a59d8e)}
+.ckEtN{flex:0 0 112px;font:600 14px/1.2 Inter,system-ui,sans-serif;white-space:nowrap}
+a.ckEt .ckBar{flex:1 1 auto;min-width:0;max-width:none}
+.ckEtC{flex-shrink:0;min-width:48px;text-align:right;font:600 13px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a.ckEt.at{background:color-mix(in oklab,var(--gaffer,#fdbe00) 9%,transparent);color:var(--giz,#f3eee3)}
+a.ckEt.at .ckEtN{font-weight:700}
+a.ckEt.ok .ckEtC{color:var(--verde,#63d297)}
+a.ckEt:active{background:color-mix(in oklab,var(--giz,#f3eee3) 8%,transparent)}
+@media (hover:hover) and (pointer:fine){a.ckEt:hover{background:color-mix(in oklab,var(--giz,#f3eee3) 5%,transparent)}}
