@@ -12,7 +12,7 @@
   var css = document.createElement('style');
   css.textContent = [
     '.bzVoz{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}',
-    '.bzVoz .vLed{flex-shrink:0;width:12px;height:12px;border-radius:50%;background:var(--sulco,#25282a);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}',
+    '.bzVoz .vLed{flex-shrink:0;width:12px;height:12px;border-radius:50%;background:var(--sulco,#22201d);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}',
     '.bzVoz.on{background:var(--fita,#ece0bf)!important;color:var(--marca,#1c1a17)!important;border-color:var(--ledVerm,#ff6b5e)!important}',
     '.bzVoz.on .vLed{background:var(--ledVerm,#ff6b5e);box-shadow:0 0 10px var(--ledVerm,#ff6b5e)}',
     '.bzVoz .vT{font-variant-numeric:tabular-nums}',
