@@ -507,6 +507,7 @@ html body #v-home #hmMais{display:block;margin-top:20px}
 .hmRs em{font-style:normal;font-weight:600;color:#ffb877}
 .hmRow.at .hmRt::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff9f43;margin-left:8px;vertical-align:middle}
 .hmRow .bz-pl-dt{flex-shrink:0}
+.hmRow.ok .hmRs{color:var(--verde)}
 .hmRow.hmAg{min-height:48px;font:600 14px Inter,system-ui,sans-serif;color:var(--gaffer)}
 .hmRow.hmAg::after{color:var(--gaffer)}
 /* o que falta alimentar, recolhido dentro de "Com você" */

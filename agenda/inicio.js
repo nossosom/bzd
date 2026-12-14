@@ -1,4 +1,4 @@
-/* BZD — Início: próximo show no topo (com contagem e checklist), "Com você" e "Próximos shows". Não muda quem vê o quê. */
+/* BZD — Início: próximo show no topo (com contagem), "Com você" (checklist, Ações, o que falta alimentar) e "Próximos shows". Não muda quem vê o quê. */
 (function(){
   if(!document.getElementById('v-home'))return;
   var PDEF={agenda:2,lancar:1,mural:2,contatos:1,checklist:2,rider:1,acoes:1,mais:0,equipe:0};
@@ -66,21 +66,7 @@
     var t=document.querySelector('#v-home .tiles');if(!t)return;
     var old=document.getElementById('hmDuo');if(old)old.remove();
     var pid=proxId(),vC=pode('checklist'),vA=pode('acoes');
-    /* checklist do próximo show, colado no cartão dele */
-    var ck=document.getElementById('hmCk');
-    if(vC&&pid){
-      var sit=ckSit(TOPO.ck,pid),sub;
-      if(!sit)sub='Conferir o equipamento deste show';
-      else if(sit.fim)sub='Tudo conferido ✓';
-      else if(sit.done===0&&sit.et==='ida-origem')sub='Ainda não começou · '+sit.total+' itens';
-      else sub='Faltam <b>'+sit.falta+'</b> de '+sit.total+' · '+esc(sit.lbl);
-      if(!ck){ck=document.createElement('a');ck.id='hmCk';ck.className='hmCk';ck.href='#checklist';}
-      ck.dataset.ck=pid;ck.classList.toggle('ok',!!(sit&&sit.fim));
-      var hc='<span class="hmCkT">Checklist</span><span class="hmCkS">'+sub+'</span>';
-      if(ck.dataset.h!==hc){ck.dataset.h=hc;ck.innerHTML=hc;}
-      var px=document.getElementById('proxShow'),cd=document.getElementById('bzCd');var dep=(cd&&cd.previousElementSibling===px)?cd:px;
-      if(dep&&dep.parentNode===t&&dep.nextElementSibling!==ck)t.insertBefore(ck,dep.nextSibling);
-    }else if(ck)ck.remove();
+    var ck0=document.getElementById('hmCk');if(ck0)ck0.remove();
     /* Com você */
     var L=pendL();if(!L)return;
     var ac=document.getElementById('hmAcRow');
@@ -93,11 +79,21 @@
       else s=a.abertas+' em aberto, nenhuma com você';
       ac=linha('hmAcRow','acoes.html','Ações',s);
       ac.classList.toggle('at',!!(av&&av.length));
-      if(L.firstChild!==ac)L.insertBefore(ac,L.firstChild);
     }else if(ac)ac.remove();
+    /* checklist do próximo show: primeira linha de "Com você" */
     var cr=document.getElementById('hmCkRow');
-    if(vC&&!pid){cr=linha('hmCkRow','#checklist','Checklist','Conferir o equipamento','');if(cr.parentNode!==L)L.appendChild(cr);}
-    else if(cr)cr.remove();
+    if(vC){
+      var sit=ckSit(TOPO.ck,pid),sub;
+      if(!pid)sub='Conferir o equipamento';
+      else if(!sit)sub='Próximo show: conferir o equipamento';
+      else if(sit.fim)sub='Próximo show: tudo conferido ✓';
+      else if(sit.done===0&&sit.et==='ida-origem')sub='Próximo show: ainda não começou · '+sit.total+' itens';
+      else sub='Próximo show: faltam <b>'+sit.falta+'</b> de '+sit.total+' · '+esc(sit.lbl);
+      cr=linha('hmCkRow','#checklist','Checklist',sub,pid);
+      cr.classList.toggle('ok',!!(sit&&sit.fim));
+    }else if(cr)cr.remove();
+    /* ordem: Checklist, Ações e depois o que falta alimentar */
+    [vC?cr:null,vA?ac:null].filter(Boolean).forEach(function(el,i){if(L.children[i]!==el)L.insertBefore(el,L.children[i]||null);});
     document.getElementById('hmPend').hidden=!L.children.length;
   }
   window.bzTopo=function(){topo();};
@@ -112,7 +108,7 @@
   if(window.BZ_ACOES_P)window.BZ_ACOES_P.then(acoesDe,function(){});
   window.addEventListener('bz-login',function(e){var j=e.detail||{};ST.papel=j.papel||ST.papel;if(j.perm)ST.perm=j.perm;ST.tem=true;menu();lista();});
   menu();
-  (function(){var px=document.getElementById('proxShow');if(px&&window.MutationObserver)new MutationObserver(function(){topo();}).observe(px,{attributes:true,attributeFilter:['href','style']});var t=document.querySelector('#v-home .tiles');if(t&&window.MutationObserver)new MutationObserver(function(){var ck=document.getElementById('hmCk'),cd=document.getElementById('bzCd');if(ck&&cd&&cd.previousElementSibling===px&&cd.nextElementSibling!==ck)topo();}).observe(t,{childList:true});})();
+  (function(){var px=document.getElementById('proxShow');if(px&&window.MutationObserver)new MutationObserver(function(){topo();}).observe(px,{attributes:true,attributeFilter:['href','style']});})();
   try{var c=JSON.parse(localStorage.getItem('bzd_ini_shows')||'null');if(c&&c.shows)lista(c);}catch(e){}
   if(!ultimo)lista(null);
   if(window.BZ_SHOWS_P)window.BZ_SHOWS_P.then(function(j){if(j&&j.shows)setTimeout(function(){lista(j);},50);}).catch(function(){});
