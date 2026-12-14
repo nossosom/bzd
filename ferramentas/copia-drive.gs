@@ -4,14 +4,16 @@
    - Guarda só as últimas 8 semanas; as mais antigas vão para a lixeira.
    - O script só enxerga os arquivos que ele mesmo criou no Drive (permissão drive.file).
    Para ligar: abra este script, escolha a função "instalar" e toque em Executar (só uma vez).
-   A senha abaixo fica só aqui e no banco do app. Nunca coloque este arquivo com a senha no git. */
-var SENHA = 'COLE_A_SENHA_AQUI';
+   Antes de executar, troque SEU_CODIGO abaixo pelo seu código de acesso do app BZD (o de administrador).
+   O código fica só neste script, no seu Drive. Nunca coloque este arquivo com o código no git. */
+var CODIGO = 'SEU_CODIGO';
 var API = 'https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd';
 var PASTA = 'BZD – cópias de segurança';
 var GUARDAR = 8;
 
 /* liga a cópia semanal e já faz a primeira */
 function instalar() {
+  if (!CODIGO || CODIGO === 'SEU_CODIGO') throw new Error('Troque SEU_CODIGO, no começo do script, pelo seu código de acesso do app BZD e salve antes de executar.');
   ScriptApp.getProjectTriggers().forEach(function (t) {
     if (t.getHandlerFunction() === 'copiar') ScriptApp.deleteTrigger(t);
   });
@@ -32,8 +34,7 @@ function copiar() {
   var r = UrlFetchApp.fetch(API, {
     method: 'post',
     contentType: 'application/json',
-    payload: JSON.stringify({ acao: 'copia_drive' }),
-    headers: { 'x-bzd-copia': SENHA },
+    payload: JSON.stringify({ acao: 'backup_baixar', codigo: CODIGO }),
     muteHttpExceptions: true
   });
   var txt = r.getContentText();

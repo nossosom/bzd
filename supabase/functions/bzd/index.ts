@@ -295,13 +295,6 @@ Deno.serve(async (req) => {
   try {
     const b = await req.json();
     _ACAO = String(b.acao || "");
-    if (b.acao === "copia_drive") {
-      /* cópia semanal no Google Drive do Artur (script dele, ferramentas/copia-drive.gs); a senha fica só no banco e no script dele */
-      const { data: c } = await db.from("bzd_config").select("valor").eq("chave", "copia_drive").maybeSingle();
-      if (!c || !c.valor || String(c.valor).length < 32 || req.headers.get("x-bzd-copia") !== c.valor) return out({ erro: "não" }, 403);
-      const k = await copiaBZD();
-      return k ? out(k) : out({ erro: "Ainda não há cópia" }, 404);
-    }
     if (b.acao === "cron_cartoes") {
       const { data: c } = await db.from("bzd_config").select("valor").eq("chave", "cron_atrasadas").maybeSingle();
       if (!c || !c.valor || req.headers.get("x-bzd-cron") !== c.valor) return out({ erro: "não" }, 403);
