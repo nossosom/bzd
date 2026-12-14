@@ -1,0 +1,112 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BZD prévia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Archivo+Narrow:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+:root{--painel:#3a3e41;--painel2:#2f3235;--sulco:#272a2c;--fita:#ece0bf;--fita2:#e2d3ab;--marca:#1c1a17;--verm:#c8261e;--azul:#1f4fa8;--led:#ffd21a;--txt:#e7e8e4;--mut:#a3a8a8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--painel);color:var(--txt);font:500 16px/1.45 'Archivo Narrow',sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;padding-bottom:84px;background:
+ repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),
+ linear-gradient(var(--painel),var(--painel2))}
+.tInicio .show,.tShow .inicio{display:none}
+header{display:flex;align-items:center;gap:12px;padding:14px 18px 10px}
+.logo{font:24px/1 'Permanent Marker';color:var(--fita);transform:rotate(-3deg)}
+h1{font:700 22px/1.1 'Archivo Narrow';letter-spacing:.01em}
+.busca{margin:6px 18px 18px;display:flex;gap:10px;align-items:center;padding:11px 14px;background:var(--sulco);border-radius:6px;color:var(--mut);box-shadow:inset 0 2px 3px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.05)}
+.ic{width:20px;height:20px;flex-shrink:0}
+/* fita crepe */
+.fita{position:relative;background:var(--fita);color:var(--marca);padding:12px 16px;
+ clip-path:polygon(0 4%,3% 0,6% 6%,9% 1%,91% 0,94% 5%,97% 0,100% 6%,99% 50%,100% 94%,97% 100%,93% 95%,90% 100%,10% 100%,6% 94%,3% 100%,0 95%,1% 50%);
+ background-image:linear-gradient(90deg,rgba(0,0,0,.035),transparent 20%,transparent 80%,rgba(0,0,0,.04)),repeating-linear-gradient(0deg,rgba(0,0,0,.02) 0 1px,transparent 1px 4px)}
+.mk{font-family:'Permanent Marker',cursive;font-weight:400}
+.hero{margin:4px 14px 26px;transform:rotate(-1.2deg);padding:18px 20px 20px}
+.hero .quando{font:20px/1 'Permanent Marker';color:var(--azul)}
+.hero h2{font:34px/1.02 'Permanent Marker';margin:8px 0 6px;letter-spacing:.01em}
+.hero .onde{font-weight:600;font-size:17px}
+.hero .linha{display:flex;align-items:center;gap:16px;margin-top:12px;font-weight:600}
+.circ{position:relative;color:var(--verm);font:18px/1 'Permanent Marker';padding:4px 8px}
+.circ svg{position:absolute;inset:-8px -10px;width:calc(100% + 20px);height:calc(100% + 16px);overflow:visible}
+.ok{display:inline-flex;gap:6px;align-items:center}.ok i{width:9px;height:9px;border-radius:50%;background:#2f8f4e;box-shadow:0 0 0 2px rgba(47,143,78,.25)}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:0 18px 10px}
+.sec h3{font:700 19px/1.2 'Archivo Narrow';color:var(--txt)}
+.sec a{color:var(--led);font-weight:600;font-size:15px;text-decoration:none}
+/* faixa de canais (scribble strip) */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 14px 28px}
+.canal{background:var(--sulco);border-radius:6px;padding:10px 8px 12px;box-shadow:inset 0 2px 4px rgba(0,0,0,.5);text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:10px;min-width:0}
+.canal .fita{padding:8px 8px 9px;text-align:center}
+.canal .d{font:30px/1 'Permanent Marker'}.canal .s{font:600 14px/1 'Archivo Narrow';margin-top:3px}
+.canal .n{font-weight:600;font-size:15px;line-height:1.2;color:var(--txt)}
+.canal .c{font-size:14px;color:var(--mut)}
+.canal .led{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+.canal .led i{width:8px;height:8px;border-radius:50%;background:#555;box-shadow:inset 0 1px 1px rgba(0,0,0,.5)}
+.canal .led.on i{background:var(--led);box-shadow:0 0 8px var(--led)}
+.canal .led.am i{background:#ff8a1a;box-shadow:0 0 8px #ff8a1a}
+.voce{margin:0 14px 18px;display:flex;flex-direction:column;gap:14px}
+.voce .fita{display:flex;gap:12px;align-items:center;text-decoration:none}
+.voce .fita:nth-child(odd){transform:rotate(.6deg)}.voce .fita:nth-child(even){transform:rotate(-.5deg)}
+.voce b{display:block;font:20px/1.1 'Permanent Marker'}
+.voce span{font-weight:500;font-size:15px}
+.voce .ic{width:24px;height:24px}
+.risco{position:relative;color:var(--verm);font-weight:700}
+.risco:after{content:"";position:absolute;left:-2px;right:-2px;bottom:-3px;height:5px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1 4C20 1 40 5 60 2s30 2 38 1' stroke='%23c8261e' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+/* botões de console */
+.nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--painel2);box-shadow:0 -1px 0 rgba(255,255,255,.05),0 -8px 20px rgba(0,0,0,.25)}
+.ni{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 7px;border-radius:7px;background:linear-gradient(#4a4e52,#3c4044);box-shadow:0 2px 0 #1f2123,inset 0 1px 0 rgba(255,255,255,.12);color:#cfd2cf;text-decoration:none;font-size:13px;font-weight:600}
+.ni:before{content:"";width:16px;height:4px;border-radius:2px;background:#2a2c2e;box-shadow:inset 0 1px 1px rgba(0,0,0,.6);margin-bottom:2px}
+.ni.on:before{background:var(--led);box-shadow:0 0 8px var(--led)}
+.ni.lan{background:linear-gradient(#e9dcb8,#d9c99c);color:var(--marca);box-shadow:0 2px 0 #8e8064,inset 0 1px 0 rgba(255,255,255,.5)}
+.ni.lan:before{background:var(--verm);box-shadow:none}
+.badge{position:absolute;top:4px;right:8px;background:var(--verm);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+/* show */
+.topo{display:flex;align-items:center;gap:10px;padding:14px 14px 6px;color:var(--mut);font-weight:600}
+.titulo{margin:6px 14px 18px;transform:rotate(-.8deg);padding:16px 18px}
+.titulo .quando{font:18px/1 'Permanent Marker';color:var(--azul)}
+.titulo h2{font:31px/1.05 'Permanent Marker';margin:6px 0 4px}
+.titulo p{font-weight:600}
+.abas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 14px 20px}
+.aba{padding:9px 0 8px;text-align:center;border-radius:7px;background:linear-gradient(#4a4e52,#3c4044);box-shadow:0 2px 0 #1f2123;font-weight:600;font-size:15px;color:#cfd2cf}
+.aba.on{background:var(--fita);color:var(--marca);box-shadow:0 2px 0 #8e8064}
+.bloco{margin:0 18px 22px}
+.bloco h4{font:700 15px/1.2 'Archivo Narrow';color:var(--mut);margin-bottom:10px}
+.tempo{display:grid;grid-template-columns:64px 1fr;row-gap:0;position:relative}
+.tempo div{padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.1)}
+.tempo .h{font:22px/1.1 'Permanent Marker';color:var(--fita)}
+.tempo .t{font-weight:600;font-size:17px}.tempo .t small{display:block;color:var(--mut);font-weight:500;font-size:14px}
+.pend{display:flex;flex-direction:column;gap:12px}
+.pend .fita{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pend .fita:nth-child(1){transform:rotate(-.6deg)}.pend .fita:nth-child(2){transform:rotate(.5deg)}
+.tag{font:16px/1 'Permanent Marker'}
+.pessoa{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.1)}
+.pessoa b{font-weight:600;font-size:17px;display:block}.pessoa span{color:var(--mut);font-size:14px}
+.redondo{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#4a4e52,#3c4044);box-shadow:0 2px 0 #1f2123;color:var(--led)}
+</style></head>
+<body><script>document.body.className=(new URLSearchParams(location.search).get('t')==='show')?'tShow':'tInicio'</script><main class="inicio">
+<header><span class="logo">BZD</span><h1>Início</h1></header>
+<div class="busca"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>Buscar show, casa, contato ou ação</div>
+<a class="fita hero" href="#"><div class="quando">qua 16/12, 20h</div><h2>Camarote Boa Viagem</h2><div class="onde">Recife/PE</div>
+<div class="linha"><span class="ok"><i></i>confirmado</span><span class="circ">faltam 2 dias<svg viewBox="0 0 120 40" preserveAspectRatio="none"><path d="M10 22C8 8 60 2 100 8s18 22-20 26S6 38 14 16" fill="none" stroke="#c8261e" stroke-width="2.2" stroke-linecap="round"/></svg></span></div></a>
+<div class="sec"><h3>Próximos shows</h3><a href="#">Agenda inteira</a></div>
+<div class="strip">
+<a class="canal" href="#"><div class="fita"><div class="d">16</div><div class="s">qua</div></div><div class="n">Festival de Verão</div><div class="c">Brasília/DF, 21h</div><div class="led on"><i></i>confirmado</div></a>
+<a class="canal" href="#"><div class="fita"><div class="d">19</div><div class="s">sáb</div></div><div class="n">Casa do Samba</div><div class="c">Goiânia/GO, 22h30</div><div class="led on"><i></i>confirmado</div></a>
+<a class="canal" href="#"><div class="fita"><div class="d">23</div><div class="s">qua</div></div><div class="n">Aniversário da cidade</div><div class="c">Formosa/GO, 20h</div><div class="led am"><i></i>a confirmar</div></a>
+</div>
+<div class="sec"><h3>Com você</h3></div>
+<div class="voce">
+<a class="fita" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></svg><div><b>Checklist do voo</b><span>Ida, origem: 0 de 42 conferidos</span></div></a>
+<a class="fita" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/><path d="M19 13v6H5V5h9"/></svg><div><b>Ações</b><span><span class="risco">1 atrasada</span> e 3 com você</span></div></a>
+<a class="fita" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l18-6-4 12-5-4-3 4v-6z"/></svg><div><b>Cartão de embarque G3 1450</b><span>GRU para BSB, qua 16/12 10h30, assento 12C</span></div></a>
+</div><nav class="nav"><a class="ni on" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Início</span></a><a class="ni" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Agenda</span></a><a class="ni lan" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Lançar</span></a><a class="ni" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/><path d="M19 13v6H5V5h9"/></svg><span>Ações</span><b class="badge">3</b></a><a class="ni" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Mais</span></a></nav></main><main class="show">
+<div class="topo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Agenda</div>
+<div class="fita titulo"><div class="quando">qua 16/12, 20h</div><h2>Camarote Boa Viagem</h2><p>Recife/PE, confirmado</p></div>
+<div class="abas"><span class="aba on">Resumo</span><span class="aba">Técnica</span><span class="aba">Equipe</span><span class="aba">Viagem</span></div>
+<div class="bloco"><h4>Horários</h4><div class="tempo">
+<div class="h">16h</div><div class="t">Chegada da equipe<small>Portão de carga, Rua dos Navegantes</small></div>
+<div class="h">17h30</div><div class="t">Passagem de som<small>PA da casa, mesa Yamaha CL5</small></div>
+<div class="h">20h</div><div class="t">Show<small>1h30, até 21h30</small></div></div></div>
+<div class="bloco"><h4>Falta resolver</h4><div class="pend">
+<div class="fita"><span><b class="tag">Equipamentos a marcar</b><br>Pedir backline de bateria à casa</span><span class="risco">até 15/12</span></div>
+<div class="fita"><span><b class="tag">Rider da casa</b><br>Chegou, falta conferir o mapa de palco</span></div></div></div>
+<div class="bloco"><h4>Contatos</h4>
+<div class="pessoa"><span><b>Marina Albuquerque</b><span>Produção da casa</span></span><a class="redondo" href="#" aria-label="Ligar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h4l1 5-3 2a11 11 0 006 6l2-3 5 1v4a2 2 0 01-2 2A17 17 0 014 5a2 2 0 012-2z"/></svg></a></div>
+<div class="pessoa"><span><b>Diego Paiva</b><span>Técnico de PA</span></span><a class="redondo" href="#" aria-label="Ligar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h4l1 5-3 2a11 11 0 006 6l2-3 5 1v4a2 2 0 01-2 2A17 17 0 014 5a2 2 0 012-2z"/></svg></a></div></div>
+<nav class="nav"><a class="ni" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Início</span></a><a class="ni on" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Agenda</span></a><a class="ni lan" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Lançar</span></a><a class="ni" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/><path d="M19 13v6H5V5h9"/></svg><span>Ações</span><b class="badge">3</b></a><a class="ni" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Mais</span></a></nav></main></body></html>

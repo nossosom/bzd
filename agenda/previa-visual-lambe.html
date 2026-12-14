@@ -1,0 +1,103 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BZD prévia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
+:root{--muro:#c9c4ba;--amar:#ffe500;--rosa:#ff4f9a;--verde:#35cf6b;--lar:#ff7a1a;--papel:#f7f5ef;--tinta:#000;--mut:#3d3d3d}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{color:var(--tinta);font:500 16px/1.45 'Libre Franklin',sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;padding-bottom:82px;background:
+ radial-gradient(circle at 30% 40%,rgba(0,0,0,.05) 0 1px,transparent 2px) 0 0/7px 7px,
+ radial-gradient(circle at 70% 20%,rgba(255,255,255,.25) 0 1px,transparent 2px) 0 0/11px 11px,var(--muro)}
+.tInicio .show,.tShow .inicio{display:none}
+.sl{font-family:'Alfa Slab One',serif;font-weight:400}
+.ic{width:20px;height:20px;flex-shrink:0}
+.rasgo{clip-path:polygon(0 1%,8% 0,15% 2%,26% 0,38% 1.5%,51% 0,63% 2%,74% 0,86% 1.5%,100% 0,99.5% 30%,100% 62%,99% 100%,88% 98.5%,77% 100%,64% 98%,52% 100%,40% 98.5%,27% 100%,14% 98%,0 100%,.6% 60%)}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
+header .sl{font-size:28px;line-height:1;background:var(--tinta);color:var(--amar);padding:4px 8px 2px}
+header h1{font:800 18px/1 'Libre Franklin'}
+.busca{margin:6px 16px 16px;display:flex;gap:10px;align-items:center;padding:11px 14px;background:var(--papel);border:2px solid var(--tinta);color:var(--mut);font-weight:600}
+/* cartaz */
+.cartaz{display:block;text-decoration:none;color:var(--tinta);margin:0 12px 22px;background:var(--amar);padding:20px 18px 22px;transform:rotate(-1deg);
+ background-image:radial-gradient(rgba(0,0,0,.06) 1px,transparent 1.2px);background-size:4px 4px}
+.cartaz .dia{font:74px/.85 'Alfa Slab One';letter-spacing:-.01em;text-shadow:3px 2px 0 var(--rosa)}
+.cartaz .dia small{font-size:30px;margin-left:6px}
+.cartaz h2{font:38px/.98 'Alfa Slab One';margin:14px 0 10px;text-wrap:balance}
+.cartaz .faixa{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cartaz .faixa span{background:var(--tinta);color:var(--amar);font-weight:800;font-size:15px;padding:4px 9px}
+.cartaz .faixa .falta{background:var(--rosa);color:var(--tinta)}
+.cartaz .rod{margin-top:12px;font-weight:700;font-size:15px;border-top:3px solid var(--tinta);padding-top:8px;display:flex;justify-content:space-between}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:0 16px 10px}
+.sec h3{font:24px/1 'Alfa Slab One'}
+.sec a{color:var(--tinta);font-weight:800;font-size:15px}
+/* mural de cartazinhos */
+.mural{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 12px 26px}
+.mini{display:flex;flex-direction:column;text-decoration:none;color:var(--tinta);padding:10px 9px 12px;min-width:0}
+.mini:nth-child(1){background:var(--rosa);transform:rotate(1.2deg)}
+.mini:nth-child(2){background:var(--verde);transform:rotate(-1deg)}
+.mini:nth-child(3){background:var(--papel);transform:rotate(.8deg)}
+.mini .d{font:40px/.9 'Alfa Slab One'}.mini .s{font-weight:800;font-size:14px;margin-bottom:8px}
+.mini b{font-weight:800;font-size:15px;line-height:1.15}.mini span{font-size:14px;font-weight:500;margin-top:4px}
+.mini .ac{margin-top:6px;align-self:flex-start;background:var(--tinta);color:var(--papel);font-size:12px;font-weight:700;padding:2px 6px}
+.voce{margin:0 12px 16px;display:flex;flex-direction:column;gap:10px}
+.voce a{display:flex;gap:12px;align-items:center;background:var(--papel);padding:12px 14px;text-decoration:none;color:var(--tinta);border-left:8px solid var(--tinta)}
+.voce a:nth-child(2){border-left-color:var(--rosa)}
+.voce b{display:block;font-weight:800;font-size:17px;line-height:1.2}
+.voce span{font-size:14px;color:var(--mut)}
+.voce em{font-style:normal;background:var(--rosa);color:var(--tinta);font-weight:800;padding:0 4px}
+.voce .ic{width:26px;height:26px}
+.nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--tinta);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.ni{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:#bdbdbd;text-decoration:none;font-size:13px;font-weight:700}
+.ni.on{color:var(--amar)}
+.ni.lan{color:var(--tinta)}.ni.lan .ic{width:42px;height:42px;padding:9px;background:var(--amar);margin-top:-22px;transform:rotate(-4deg);box-shadow:3px 3px 0 var(--rosa)}
+.ni.lan span{color:#bdbdbd}
+.badge{position:absolute;top:0;right:20%;background:var(--rosa);color:var(--tinta);font-size:11px;font-weight:800;min-width:18px;height:18px;display:grid;place-items:center}
+/* show */
+.topo{display:flex;align-items:center;gap:8px;padding:14px 14px 10px;font-weight:800}
+.cartaz.mid{background:var(--verde)}
+.cartaz.mid .dia{font-size:56px;text-shadow:3px 2px 0 var(--amar)}
+.abas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 12px 18px}
+.aba{text-align:center;padding:8px 0;font-weight:800;font-size:15px;background:var(--papel);border:2px solid var(--tinta)}
+.aba.on{background:var(--tinta);color:var(--amar)}
+.bloco{margin:0 12px 18px;background:var(--papel);padding:14px 16px}
+.bloco h4{font:22px/1 'Alfa Slab One';margin-bottom:8px}
+.hr{display:grid;grid-template-columns:72px minmax(0,1fr);padding:9px 0;border-top:2px solid var(--tinta)}
+.hr b{font:24px/1 'Alfa Slab One'}
+.hr span{font-weight:700;line-height:1.25}.hr small{display:block;font-weight:500;color:var(--mut);font-size:14px}
+.pd{padding:10px 0;border-top:2px solid var(--tinta)}.pd b{display:block;font-weight:800}.pd span{font-size:14px;color:var(--mut)}
+.pd mark{background:var(--rosa);font-weight:800;padding:0 4px;font-size:14px}
+.pessoa{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:2px solid var(--tinta)}
+.pessoa b{display:block;font-weight:800}.pessoa span{font-size:14px;color:var(--mut)}
+.lig{width:42px;height:42px;display:grid;place-items:center;background:var(--amar);color:var(--tinta);border:2px solid var(--tinta)}
+</style></head>
+<body><script>document.body.className=(new URLSearchParams(location.search).get('t')==='show')?'tShow':'tInicio'</script><main class="inicio">
+<header><span class="sl">BZD</span><h1>Início</h1></header>
+<div class="busca"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>Buscar show, casa, contato ou ação</div>
+<a class="cartaz rasgo" href="#"><div class="dia">16<small>DEZ</small></div><h2>Camarote Boa Viagem</h2>
+<div class="faixa"><span>QUA, 20H</span><span>RECIFE/PE</span><span class="falta">FALTAM 2 DIAS</span></div>
+<div class="rod"><span>Confirmado</span><span>Equipamentos a marcar</span></div></a>
+<div class="sec"><h3>Próximos shows</h3><a href="#">Agenda inteira</a></div>
+<div class="mural">
+<a class="mini rasgo" href="#"><span class="d">16</span><span class="s">qua</span><b>Festival de Verão</b><span>Brasília/DF, 21h</span></a>
+<a class="mini rasgo" href="#"><span class="d">19</span><span class="s">sáb</span><b>Casa do Samba</b><span>Goiânia/GO, 22h30</span></a>
+<a class="mini rasgo" href="#"><span class="d">23</span><span class="s">qua</span><b>Aniversário da cidade</b><span>Formosa/GO, 20h</span><span class="ac">a confirmar</span></a>
+</div>
+<div class="sec"><h3>Com você</h3></div>
+<div class="voce">
+<a href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></svg><div><b>Checklist do voo</b><span>Ida, origem: 0 de 42 conferidos</span></div></a>
+<a href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/><path d="M19 13v6H5V5h9"/></svg><div><b>Ações</b><span><em>1 atrasada</em> e 3 com você</span></div></a>
+<a href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l18-6-4 12-5-4-3 4v-6z"/></svg><div><b>Cartão de embarque G3 1450</b><span>GRU para BSB, qua 16/12 10h30, assento 12C</span></div></a>
+</div><nav class="nav"><a class="ni on" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Início</span></a><a class="ni" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Agenda</span></a><a class="ni lan" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Lançar</span></a><a class="ni" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/><path d="M19 13v6H5V5h9"/></svg><span>Ações</span><b class="badge">3</b></a><a class="ni" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Mais</span></a></nav></main><main class="show">
+<div class="topo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Agenda</div>
+<div class="cartaz mid rasgo"><div class="dia">16<small>DEZ</small></div><h2>Camarote Boa Viagem</h2>
+<div class="faixa"><span>QUA, 20H</span><span>RECIFE/PE</span><span>CONFIRMADO</span></div></div>
+<div class="abas"><span class="aba on">Resumo</span><span class="aba">Técnica</span><span class="aba">Equipe</span><span class="aba">Viagem</span></div>
+<div class="bloco"><h4>Horários</h4>
+<div class="hr"><b>16h</b><span>Chegada da equipe<small>Portão de carga, Rua dos Navegantes</small></span></div>
+<div class="hr"><b>17h30</b><span>Passagem de som<small>PA da casa, mesa Yamaha CL5</small></span></div>
+<div class="hr"><b>20h</b><span>Show<small>1h30, até 21h30</small></span></div></div>
+<div class="bloco"><h4>Falta resolver</h4>
+<div class="pd"><b>Equipamentos a marcar</b><span>Pedir backline de bateria à casa</span> <mark>até 15/12</mark></div>
+<div class="pd"><b>Rider da casa</b><span>Chegou, falta conferir o mapa de palco</span></div></div>
+<div class="bloco"><h4>Contatos</h4>
+<div class="pessoa"><span><b>Marina Albuquerque</b><span>Produção da casa</span></span><a class="lig" href="#" aria-label="Ligar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h4l1 5-3 2a11 11 0 006 6l2-3 5 1v4a2 2 0 01-2 2A17 17 0 014 5a2 2 0 012-2z"/></svg></a></div>
+<div class="pessoa"><span><b>Diego Paiva</b><span>Técnico de PA</span></span><a class="lig" href="#" aria-label="Ligar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h4l1 5-3 2a11 11 0 006 6l2-3 5 1v4a2 2 0 01-2 2A17 17 0 014 5a2 2 0 012-2z"/></svg></a></div></div>
+<nav class="nav"><a class="ni" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Início</span></a><a class="ni on" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Agenda</span></a><a class="ni lan" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Lançar</span></a><a class="ni" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/><path d="M19 13v6H5V5h9"/></svg><span>Ações</span><b class="badge">3</b></a><a class="ni" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Mais</span></a></nav></main></body></html>

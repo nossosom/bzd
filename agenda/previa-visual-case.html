@@ -1,0 +1,109 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BZD prévia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+:root{--lam:#7b1d18;--lam2:#5e1511;--alu1:#eef0f2;--alu2:#aeb3b9;--alu3:#7d838a;--papel:#fbfaf6;--tinta:#1a1a1a;--spray:#f4efe4;--amar:#f2c230;--verde:#2e8a52;--lar:#d9661a;--mut:#e4b9b3}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{color:var(--spray);font:500 16px/1.45 'IBM Plex Sans Condensed',sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;padding-bottom:86px;background:
+ radial-gradient(circle at 25% 25%,rgba(0,0,0,.18) 0 1px,transparent 1.5px) 0 0/6px 6px,
+ radial-gradient(circle at 75% 75%,rgba(255,255,255,.05) 0 1px,transparent 1.5px) 0 0/6px 6px,
+ linear-gradient(170deg,var(--lam),var(--lam2))}
+.tInicio .show,.tShow .inicio{display:none}
+.st{font-family:'Saira Stencil One',sans-serif;font-weight:400;letter-spacing:.02em}
+.ic{width:20px;height:20px;flex-shrink:0}
+/* perfil de alumínio */
+.alu{background:linear-gradient(180deg,var(--alu1),var(--alu2) 45%,var(--alu3) 55%,var(--alu2));}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:54px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+header .st{font-size:26px;color:#3a3d41;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+header h1{font:700 17px/1 'IBM Plex Sans Condensed';color:#2c2f33}
+.busca{margin:16px 16px 6px;display:flex;gap:10px;align-items:center;padding:11px 14px;background:rgba(0,0,0,.28);color:var(--mut);box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}
+/* nome pintado no case */
+.spray{padding:22px 18px 8px;position:relative}
+.spray .data{font:58px/.9 'Saira Stencil One';color:var(--amar);text-shadow:0 0 6px rgba(242,194,48,.35)}
+.spray .data small{font-size:26px;display:block;margin-top:4px}
+.spray h2{font:40px/.98 'Saira Stencil One';color:var(--spray);margin:12px 0 8px;text-shadow:0 0 5px rgba(244,239,228,.3),0 0 1px rgba(244,239,228,.6);text-wrap:balance}
+.spray p{font-size:17px;font-weight:600}
+.spray .linha{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.selo{display:inline-flex;align-items:center;gap:6px;background:var(--papel);color:var(--tinta);font-weight:700;font-size:14px;padding:4px 10px}
+.selo i{width:9px;height:9px;border-radius:50%;background:var(--verde)}
+.selo.al{background:var(--amar)}
+/* porta-etiqueta: moldura de alumínio com papel */
+.etq{position:relative;display:block;text-decoration:none;color:var(--tinta);background:var(--papel);border:6px solid transparent;
+ border-image:linear-gradient(180deg,var(--alu1),var(--alu3),var(--alu2)) 1;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.etq:before,.etq:after{content:"";position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#8b9096);}
+.etq:before{left:-6.5px}.etq:after{right:-6.5px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:26px 16px 10px}
+.sec h3{font:24px/1 'Saira Stencil One';color:var(--spray)}
+.sec a{color:var(--amar);font-weight:700;text-decoration:none;font-size:15px}
+.lista{margin:0 16px;display:flex;flex-direction:column;gap:12px}
+.show1{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:stretch}
+.show1 .dia{background:var(--tinta);color:var(--papel);text-align:center;padding:8px 0}
+.show1 .dia b{display:block;font:32px/1 'Saira Stencil One'}.show1 .dia span{font-size:13px;font-weight:600}
+.show1 .tx{padding:9px 12px;min-width:0}
+.show1 .tx b{display:block;font-size:17px;font-weight:700;line-height:1.2}
+.show1 .tx span{font-size:14px;color:#5a5650}
+.show1 .tx .ac{color:var(--lar);font-weight:700}
+.voce .etq{display:flex;gap:12px;align-items:center;padding:12px 14px}
+.voce .etq .ic{width:26px;height:26px;color:var(--lam)}
+.voce b{display:block;font-size:17px;font-weight:700;line-height:1.2}
+.voce span{font-size:14px;color:#5a5650}
+.voce em{font-style:normal;color:#b0201a;font-weight:700}
+/* trava de case = menu */
+.nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 10px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -3px 0 rgba(0,0,0,.25);background:linear-gradient(180deg,var(--alu1),var(--alu2) 45%,var(--alu3) 55%,var(--alu2))}
+.ni{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:#3b3f44;text-decoration:none;font-size:13px;font-weight:700}
+.ni.on{color:var(--lam)}
+.ni.on:after{content:"";position:absolute;bottom:-2px;width:26px;height:3px;background:var(--lam)}
+.ni.lan .ic{width:40px;height:40px;padding:9px;margin-top:-20px;background:var(--amar);color:var(--tinta);border:3px solid #6d737a;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.badge{position:absolute;top:0;right:18%;background:var(--lam);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center}
+/* show */
+.topo{display:flex;align-items:center;gap:8px;padding:0 14px;height:50px;color:#2c2f33;font-weight:700}
+.abas{display:grid;grid-template-columns:repeat(4,1fr);margin:6px 16px 18px;border:3px solid #9aa0a6;background:rgba(0,0,0,.25)}
+.aba{text-align:center;padding:9px 0;font-weight:700;font-size:15px;color:var(--mut)}
+.aba.on{background:var(--papel);color:var(--tinta)}
+.bloco{margin:0 16px 18px}
+.bloco h4{font:22px/1 'Saira Stencil One';margin-bottom:10px;color:var(--spray)}
+.horas .etq{padding:4px 14px}
+.hr{display:grid;grid-template-columns:70px minmax(0,1fr);padding:9px 0;border-bottom:1px solid #e3ded2}
+.hr:last-child{border:0}
+.hr b{font:24px/1 'Saira Stencil One';color:var(--lam)}
+.hr span{font-weight:700;font-size:16px;line-height:1.25}.hr small{display:block;font-weight:500;color:#5a5650;font-size:14px}
+.pend{display:flex;flex-direction:column;gap:10px}
+.pend .etq{padding:11px 14px;border-left-width:6px}
+.pend b{display:block;font-weight:700}.pend span{font-size:14px;color:#5a5650}
+.pend .prazo{display:inline-block;margin-top:6px;background:var(--amar);color:var(--tinta);font-size:13px;font-weight:700;padding:2px 8px}
+.pessoa{display:flex;justify-content:space-between;align-items:center;padding:11px 14px}
+.pessoa b{display:block;font-weight:700}.pessoa span{font-size:14px;color:#5a5650}
+.lig{width:42px;height:42px;display:grid;place-items:center;background:var(--tinta);color:var(--amar)}
+</style></head>
+<body><script>document.body.className=(new URLSearchParams(location.search).get('t')==='show')?'tShow':'tInicio'</script><main class="inicio">
+<header class="alu"><span class="st">BZD</span><h1>Início</h1></header>
+<div class="busca"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>Buscar show, casa, contato ou ação</div>
+<a class="spray" href="#" style="display:block;text-decoration:none;color:inherit"><div class="data">16 DEZ<small>QUA, 20H</small></div><h2>CAMAROTE BOA VIAGEM</h2><p>Recife/PE. Faltam 2 dias.</p>
+<div class="linha"><span class="selo"><i></i>Confirmado</span><span class="selo al">Equipamentos a marcar</span></div></a>
+<div class="sec"><h3>PRÓXIMOS</h3><a href="#">Agenda inteira</a></div>
+<div class="lista">
+<a class="etq show1" href="#"><div class="dia"><b>16</b><span>qua</span></div><div class="tx"><b>Festival de Verão</b><span>Brasília/DF, 21h</span></div></a>
+<a class="etq show1" href="#"><div class="dia"><b>19</b><span>sáb</span></div><div class="tx"><b>Casa do Samba</b><span>Goiânia/GO, 22h30</span></div></a>
+<a class="etq show1" href="#"><div class="dia"><b>23</b><span>qua</span></div><div class="tx"><b>Aniversário da cidade</b><span>Formosa/GO, 20h, <span class="ac">a confirmar</span></span></div></a>
+</div>
+<div class="sec"><h3>COM VOCÊ</h3></div>
+<div class="lista voce">
+<a class="etq" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></svg><div><b>Checklist do voo</b><span>Ida, origem: 0 de 42 conferidos</span></div></a>
+<a class="etq" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/><path d="M19 13v6H5V5h9"/></svg><div><b>Ações</b><span><em>1 atrasada</em> e 3 com você</span></div></a>
+<a class="etq" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l18-6-4 12-5-4-3 4v-6z"/></svg><div><b>Cartão de embarque G3 1450</b><span>GRU para BSB, qua 16/12 10h30, assento 12C</span></div></a>
+</div><nav class="nav"><a class="ni on" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Início</span></a><a class="ni" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Agenda</span></a><a class="ni lan" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Lançar</span></a><a class="ni" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/><path d="M19 13v6H5V5h9"/></svg><span>Ações</span><b class="badge">3</b></a><a class="ni" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Mais</span></a></nav></main><main class="show">
+<div class="topo alu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Agenda</div>
+<div class="spray"><div class="data" style="font-size:44px">16 DEZ<small>QUA, 20H</small></div><h2>CAMAROTE BOA VIAGEM</h2><p>Recife/PE</p>
+<div class="linha"><span class="selo"><i></i>Confirmado</span></div></div>
+<div class="abas"><span class="aba on">Resumo</span><span class="aba">Técnica</span><span class="aba">Equipe</span><span class="aba">Viagem</span></div>
+<div class="bloco horas"><h4>HORÁRIOS</h4><div class="etq">
+<div class="hr"><b>16H</b><span>Chegada da equipe<small>Portão de carga, Rua dos Navegantes</small></span></div>
+<div class="hr"><b>17H30</b><span>Passagem de som<small>PA da casa, mesa Yamaha CL5</small></span></div>
+<div class="hr"><b>20H</b><span>Show<small>1h30, até 21h30</small></span></div></div></div>
+<div class="bloco"><h4>FALTA RESOLVER</h4><div class="pend">
+<div class="etq"><b>Equipamentos a marcar</b><span>Pedir backline de bateria à casa</span><br><span class="prazo">até 15/12</span></div>
+<div class="etq"><b>Rider da casa</b><span>Chegou, falta conferir o mapa de palco</span></div></div></div>
+<div class="bloco"><h4>CONTATOS</h4><div class="pend">
+<div class="etq pessoa"><span><b>Marina Albuquerque</b><span>Produção da casa</span></span><a class="lig" href="#" aria-label="Ligar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h4l1 5-3 2a11 11 0 006 6l2-3 5 1v4a2 2 0 01-2 2A17 17 0 014 5a2 2 0 012-2z"/></svg></a></div>
+<div class="etq pessoa"><span><b>Diego Paiva</b><span>Técnico de PA</span></span><a class="lig" href="#" aria-label="Ligar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h4l1 5-3 2a11 11 0 006 6l2-3 5 1v4a2 2 0 01-2 2A17 17 0 014 5a2 2 0 012-2z"/></svg></a></div></div></div>
+<nav class="nav"><a class="ni" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Início</span></a><a class="ni on" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Agenda</span></a><a class="ni lan" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Lançar</span></a><a class="ni" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/><path d="M19 13v6H5V5h9"/></svg><span>Ações</span><b class="badge">3</b></a><a class="ni" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Mais</span></a></nav></main></body></html>
