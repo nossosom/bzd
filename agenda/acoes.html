@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="tema.css?v=30">
+<link rel="stylesheet" href="tema.css?v=31">
 <style>
 :root{--asf:#141311;--case:#1d1b18;--case2:#26231f;--reb:#38332b;--giz:#f3eee3;--poe:#a59d8e;--gaf:#fdbe00;--vd:#63d297;--lj:#ff9f43;--vm:#ff6161;--az:#7fb2ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -360,7 +360,7 @@ function render() {
   const tb = el('div', 'acTb'); const xb = el('button', 'acTbB', '📤 Compartilhar'); xb.type = 'button'; xb.setAttribute('aria-label', 'Compartilhar resumo das ações'); xb.onclick = exportar; tb.appendChild(xb);
   if (PUSH_OK && PUSH && ACOES.some((a) => a.responsavel_id && a.responsavel_id === EU.id)) {
     const pb = el('button', 'acTbB acPush ' + PUSH, PUSH === 'on' ? '🔔 Aviso 9h ✓' : PUSH === 'bloq' ? '🔕 Aviso 9h' : '🔔 Aviso 9h'); pb.type = 'button';
-    pb.setAttribute('aria-label', PUSH === 'on' ? 'Aviso das suas atrasadas às 9h está ligado. Tocar para desligar' : PUSH === 'bloq' ? 'Notificações bloqueadas neste celular' : 'Ligar aviso das suas ações atrasadas, todo dia às 9h');
+    pb.setAttribute('aria-label', PUSH === 'on' ? 'Aviso das 9h está ligado. Tocar para desligar' : PUSH === 'bloq' ? 'Notificações bloqueadas neste celular' : 'Ligar aviso das suas ações atrasadas ou que vencem no dia, todo dia às 9h');
     pb.onclick = () => PUSH === 'on' ? pushDesligar() : PUSH === 'bloq' ? aviso('As notificações deste site estão bloqueadas no celular. Libere em Configurações do site, Notificações, e toque de novo.') : pushLigar();
     tb.appendChild(pb);
   }
@@ -703,7 +703,7 @@ async function pushLigar() {
     const r = await navigator.serviceWorker.ready; const { chave } = await api('push_chave');
     let sb = await r.pushManager.getSubscription(); if (!sb) sb = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(chave) });
     await api('push_inscrever', { endpoint: sb.endpoint }); PUSH = 'on'; render();
-    aviso('Aviso ligado. Todo dia às 9h, se alguma ação sua passar do prazo, ele chega aqui.');
+    aviso('Aviso ligado. Todo dia às 9h, se alguma ação sua atrasar ou vencer no dia, ele chega aqui.');
   } catch (e) { aviso('Não consegui ligar o aviso: ' + e.message); }
 }
 async function pushDesligar() {

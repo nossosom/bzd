@@ -112,9 +112,16 @@ async function enviarPush(endpoint: string) {
 }
 const hojeBR = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 function textoAviso(lista: any[]) {
-  const n = lista.length;
-  const nomes = lista.slice(0, 3).map((a) => a.acao.length > 40 ? a.acao.slice(0, 38) + '…' : a.acao).join(' · ');
-  return { titulo: n === 1 ? '1 ação sua passou do prazo' : `${n} ações suas passaram do prazo`, texto: nomes + (n > 3 ? ` e mais ${n - 3}` : ''), url: 'acoes.html#atrasadas' };
+  const hj = hojeBR();
+  const atr = lista.filter((a) => a.prazo_data < hj), vh = lista.filter((a) => a.prazo_data === hj);
+  const pl = (n: number, um: string, v: string) => n === 1 ? um : v.replace('N', String(n));
+  let titulo: string;
+  if (atr.length && vh.length) titulo = `${pl(atr.length, '1 ação sua atrasada', 'N ações suas atrasadas')} e ${pl(vh.length, '1 vence hoje', 'N vencem hoje')}`;
+  else if (atr.length) titulo = pl(atr.length, '1 ação sua passou do prazo', 'N ações suas passaram do prazo');
+  else titulo = pl(vh.length, '1 ação sua vence hoje', 'N ações suas vencem hoje');
+  const ord = [...atr, ...vh], n = ord.length;
+  const nomes = ord.slice(0, 3).map((a) => a.acao.length > 40 ? a.acao.slice(0, 38) + '…' : a.acao).join(' · ');
+  return { titulo, texto: nomes + (n > 3 ? ` e mais ${n - 3}` : ''), url: atr.length ? 'acoes.html#atrasadas' : 'acoes.html#comvoce' };
 }
 async function guardaEEnvia(i: any, aviso: any) {
   await sb.from('push_inscricoes').update({ aviso }).eq('id', i.id);
@@ -129,7 +136,7 @@ async function avisoAtrasadas() {
   const ids = [...new Set(ins.map((i: any) => i.equipe_id))];
   const { data: ativos } = await sb.from('equipe').select('id').in('id', ids).eq('ativo', true);
   const ok = new Set((ativos || []).map((x: any) => x.id));
-  const { data: ac } = await sb.from('acoes').select('id,acao,responsavel_id,prazo_data,status').in('responsavel_id', ids).neq('status', 'Concluído').lt('prazo_data', hojeBR()).order('prazo_data');
+  const { data: ac } = await sb.from('acoes').select('id,acao,responsavel_id,prazo_data,status').in('responsavel_id', ids).neq('status', 'Concluído').lte('prazo_data', hojeBR()).order('prazo_data');
   const por: Record<number, any[]> = {};
   (ac || []).forEach((a: any) => (por[a.responsavel_id] ||= []).push(a));
   let enviados = 0;
@@ -206,7 +213,7 @@ Deno.serve(async (req) => {
       const { data: i, error } = await sb.from('push_inscricoes').upsert({ equipe_id: eu.id, endpoint: ep }, { onConflict: 'endpoint' }).select('id,endpoint').single();
       if (error) throw error;
       // Confirmação na hora, para a pessoa ver que chegou
-      const st = await guardaEEnvia(i, { titulo: 'Aviso das atrasadas ligado', texto: 'Todo dia às 9h, se alguma ação sua passar do prazo, o aviso chega aqui.', url: 'acoes.html' });
+      const st = await guardaEEnvia(i, { titulo: 'Aviso das atrasadas ligado', texto: 'Todo dia às 9h, se alguma ação sua atrasar ou vencer no dia, o aviso chega aqui.', url: 'acoes.html' });
       return resp({ ok: true, teste: st });
     }
     if (b.acao === 'push_cancelar') {

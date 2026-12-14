@@ -28,7 +28,7 @@
   /* 2. Avisos de ações: prazo em até 2 dias (ou vencido) e ação parada há 7+ dias */
   function avisos(){
     var P=window.BZ_ACOES_P=api('bzd-acoes','acoes_listar');
-    P.then(function(j){try{var eu0=j.eu||{},ab0=(j.acoes||[]).filter(function(x){return x.status!=='Concluído';});var mi0=ab0.filter(function(x){return String(x.responsavel_id)===String(eu0.id);});localStorage.setItem('bzd_ini_acoes',JSON.stringify({abertas:ab0.length,minhas:mi0.length,atr:mi0.filter(function(x){return x.prazo_data&&String(x.prazo_data)<hoje;}).length}));}catch(e){}try{window.dispatchEvent(new CustomEvent('bz-acoes',{detail:j}));}catch(e){}},function(){});
+    P.then(function(j){try{var eu0=j.eu||{},ab0=(j.acoes||[]).filter(function(x){return x.status!=='Concluído';});var mi0=ab0.filter(function(x){return String(x.responsavel_id)===String(eu0.id);});localStorage.setItem('bzd_ini_acoes',JSON.stringify({abertas:ab0.length,minhas:mi0.length,atr:mi0.filter(function(x){return x.prazo_data&&String(x.prazo_data)<hoje;}).length}));}catch(e){}try{if(HOME)pushFaixa(mi0.length);}catch(e){}try{window.dispatchEvent(new CustomEvent('bz-acoes',{detail:j}));}catch(e){}},function(){});
     P.then(function(j){
       var eu=j.eu||{};var evo=j.evolucoes||[];
       var ult={};evo.forEach(function(e){var d=String(e.criado_em||'').slice(0,10);if(d&&(!ult[e.acao_id]||d>ult[e.acao_id]))ult[e.acao_id]=d;});
@@ -47,6 +47,34 @@
       var box=document.createElement('a');box.id='bzAvisos';box.href='acoes.html';box.className='bz-aviso';
       box.innerHTML='<span class="bz-av-ic" aria-hidden="true">'+lst.length+'</span><span class="bz-av-tx"><b>'+(lst.length===1?'1 ação sua precisa de atenção':lst.length+' ações suas precisam de atenção')+'</b>'+
         lst.slice(0,2).map(function(x){return '<span><em>'+esc(x.m)+'</em> · '+esc(x.t)+'</span>';}).join('')+(lst.length>2?'<span>e mais '+(lst.length-2)+'</span>':'')+'</span><span class="bz-av-ar" aria-hidden="true">›</span>';
+      inserir(box);
+    }).catch(function(){});
+  }
+
+
+  /* 2b. Faixa no Início para ligar o aviso das 9h: só para quem tem ações suas, aparece até ligar ou fechar (não volta) */
+  var PUSH_K='bzd_push_faixa';
+  function u8(b){var s=atob((b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(s,function(c){return c.charCodeAt(0);});}
+  function pushFaixa(n){
+    if(!n||document.getElementById('bzPush'))return;
+    try{if(localStorage.getItem(PUSH_K))return;}catch(e){}
+    if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window)||Notification.permission==='denied')return;
+    navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription();}).then(function(sb){
+      if(sb||document.getElementById('bzPush'))return;
+      var box=document.createElement('div');box.id='bzPush';box.className='bz-aviso bz-push';box.setAttribute('role','region');box.setAttribute('aria-label','Aviso das 9h');
+      box.innerHTML='<span class="bz-av-ic" aria-hidden="true">🔔</span><span class="bz-av-tx"><b>Suas ações no celular, às 9h</b><span>Um aviso por dia, só se alguma ação sua atrasar ou vencer no dia.</span></span><button type="button" class="bz-ps-on">Ligar</button><button type="button" class="bz-ps-x" aria-label="Fechar e não mostrar de novo">×</button>';
+      var fim=function(txt){try{localStorage.setItem(PUSH_K,'1');}catch(e){}if(!txt){box.remove();return;}box.querySelector('.bz-av-tx').innerHTML='<b>'+txt+'</b>';box.querySelectorAll('button').forEach(function(b){b.remove();});setTimeout(function(){box.remove();},4000);};
+      box.querySelector('.bz-ps-x').onclick=function(){fim('');};
+      box.querySelector('.bz-ps-on').onclick=function(){
+        var bt=this;bt.disabled=true;bt.textContent='Ligando…';
+        Notification.requestPermission().then(function(pm){
+          if(pm!=='granted'){fim(pm==='denied'?'As notificações ficaram bloqueadas. Dá para liberar nas configurações do site.':'');throw 0;}
+          return Promise.all([navigator.serviceWorker.ready,api('bzd-acoes','push_chave')]);
+        }).then(function(x){var r=x[0];return r.pushManager.getSubscription().then(function(sb){return sb||r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(x[1].chave)});});
+        }).then(function(sb){return api('bzd-acoes','push_inscrever',{endpoint:sb.endpoint});
+        }).then(function(){fim('Aviso ligado ✓ Chegou uma notificação de teste.');
+        }).catch(function(e){if(e===0)return;bt.disabled=false;bt.textContent='Ligar';var t=box.querySelector('.bz-av-tx span');if(t)t.textContent='Não consegui ligar agora. Tente de novo ou use o botão 🔔 Aviso 9h em Ações.';});
+      };
       inserir(box);
     }).catch(function(){});
   }
