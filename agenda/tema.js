@@ -167,6 +167,17 @@
   },true);
 })();
 
+/* Checklist: texto da etapa atual, barra de progresso e as etapas que faltam depois (Início e show) */
+window.bzCkHtml=function(t){
+  if(!t)return '';
+  if(t.fim)return '<span class="ckTx ok">Tudo conferido, ida e volta ✓</span><span class="ckBar ok" role="img" aria-label="Tudo conferido"><i style="width:100%"></i></span>';
+  var L=['Ida · Origem','Ida · Destino','Volta · Origem','Volta · Destino'],k=L.indexOf(t.lbl),rest=k<0?[]:L.slice(k+1);
+  var pct=t.total?Math.round(t.done/t.total*100):0;
+  var tx=(t.done===0&&k===0)?'Ida · Origem: ainda não começou · '+t.total+' itens':t.lbl+': faltam <b>'+t.falta+'</b> de '+t.total;
+  return '<span class="ckTx">'+tx+'</span><span class="ckBar" role="img" aria-label="'+pct+'% conferido nesta etapa"><i style="width:'+pct+'%"></i></span>'+
+    (rest.length?'<span class="ckDep">Depois: '+(rest.length>1?rest.slice(0,-1).join(', ')+' e '+rest[rest.length-1]:rest[0])+'</span>':'');
+};
+
 /* Contagem animada até o próximo show (Início) */
 (function(){
   var segs=null;
@@ -210,11 +221,14 @@
       segs.forEach(function(s){s.parentNode.hidden=true;});return;
     }
     box.classList.remove('msg');
-    var s=Math.floor(ms/1000),v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];
+    /* a mais de um dia: só os dias; no dia do show: horas e minutos */
+    var pd=String(el.dataset.data).split('-'),hj=new Date();hj.setHours(0,0,0,0);
+    var dd=Math.round((new Date(+pd[0],+pd[1]-1,+pd[2])-hj)/864e5);
+    var s=Math.floor(ms/1000),v=[dd,Math.floor(s/3600),Math.floor(s%3600/60),0];
     segs.forEach(function(b,i){
-      var mostra=!(i===0&&v[0]===0)&&!(i===3&&v[0]>0)&&!(a.temHora===false&&i>0);
+      var mostra=dd>0?i===0:(i===2||(i===1&&v[1]>0));
       b.parentNode.hidden=!mostra;
-      var txt=i===0?String(v[i]):String(v[i]).padStart(2,'0');
+      var txt=i===0?String(v[i]):(i===1?String(v[i]):String(v[i]).padStart(2,'0'));
       if(b.firstChild.nodeValue!==txt){b.firstChild.nodeValue=txt;b.classList.remove('tk');void b.offsetWidth;b.classList.add('tk');}
     });
     var un=segs[0].nextSibling;var ut=v[0]===1?'dia':'dias';if(un.firstChild.nodeValue!==ut)un.firstChild.nodeValue=ut;

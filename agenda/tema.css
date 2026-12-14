@@ -522,3 +522,18 @@ html body #v-home #hmMais{display:block;margin-top:20px}
 #v-home .hmInst{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:16px 0 4px;padding:0;background:none;border:0;color:var(--gaffer);font:600 14px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #v-home .hmInst[style*="none"]{display:none}
 @media (hover:hover) and (pointer:fine){.hmRow:hover,.hmCk:hover{background:rgba(253,190,0,.05)}}
+
+/* Acabamento do Início (dez/2026): margem dos lados, datas em contorno, checklist com barra, títulos legíveis, contagem simples */
+html body.is-home main{padding:8px 16px 24px!important}
+html body.is-home header{padding-left:16px!important;padding-right:16px!important}
+.bz-pl-dt{background:none!important;color:var(--gaffer,#fdbe00)!important;border:1.5px solid var(--gaffer,#fdbe00);box-sizing:border-box}
+.hmSec,#v-home .hmSec{font:800 22px/1.1 "Barlow Condensed",sans-serif;letter-spacing:0;text-transform:none;color:var(--giz,#f3eee3);margin:0 2px 10px}
+.ckRow .hmRs,a.shCk .ckBox{white-space:normal;overflow:visible;display:flex;flex-direction:column;gap:6px}
+.ckTx{font:500 14px/1.35 Inter,system-ui,sans-serif;color:var(--poeira,#a59d8e);font-variant-numeric:tabular-nums}
+.ckTx b{color:var(--giz,#f3eee3);font-weight:700}
+.ckTx.ok{color:var(--verde,#63d297)}
+.ckBar{display:block;height:6px;border-radius:3px;background:var(--rebite,#38332b);overflow:hidden;max-width:260px}
+.ckBar i{display:block;height:100%;border-radius:3px;background:var(--gaffer,#fdbe00)}
+.ckBar.ok i{background:var(--verde,#63d297)}
+.ckDep{font:500 12px/1.35 Inter,system-ui,sans-serif;color:var(--poeira,#a59d8e)}
+@media (prefers-reduced-motion:no-preference){.ckBar i{transition:width .4s cubic-bezier(.23,1,.32,1)}}

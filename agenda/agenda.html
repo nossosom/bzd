@@ -103,7 +103,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .alQs button[aria-pressed=true]{background:#fdbe00;border-color:#fdbe00;color:#17130a;font-weight:700}
 .cevAdd{margin-top:8px}.cevAdd summary{cursor:pointer;color:#fdbe00;font-weight:700;padding:8px 2px;list-style:none}.cevRoles{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 </style>
-<link rel="stylesheet" href="tema.css?v=28">
+<link rel="stylesheet" href="tema.css?v=29">
 <script src="telas.js?v=3"></script>
 </head>
 <body>
@@ -222,7 +222,7 @@ function icsCopiar(bt){const u=bt.dataset.u;const ok=()=>{bt.textContent='Link c
 let CK=(()=>{try{return JSON.parse(ls('bzd_ck')||'null')}catch(e){return null}})();
 const CKET=['ida-origem','ida-destino','volta-origem','volta-destino'],CKETL={'ida-origem':'Ida · Origem','ida-destino':'Ida · Destino','volta-origem':'Volta · Origem','volta-destino':'Volta · Destino'};
 function ckSit(id){if(!CK||!CK.total||!CK.por)return null;const o=CK.por[id];if(o===undefined&&!(id in CK.por)){const s=SHOWS.find(x=>String(x.id)===String(id));if(!s||s.data<new Date(Date.now()-3*36e5-2*864e5).toISOString().slice(0,10))return null}const m=o||{};for(const e of CKET){const d=Math.min(m[e]||0,CK.total);if(d<CK.total)return{lbl:CKETL[e],done:d,total:CK.total,falta:CK.total-d}}return{fim:1,total:CK.total}}
-function ckLinha(id){const t=ckSit(id);let sub='Conferir o equipamento na ida e na volta';if(t)sub=t.fim?'Tudo conferido, ida e volta':(t.done===0&&t.lbl===CKETL['ida-origem']?`Ainda não começou · ${t.total} itens`:`Faltam <b>${t.falta}</b> de ${t.total} · ${t.lbl}`);return `<b>Checklist deste show</b><span>${sub}</span>`}
+function ckLinha(id){const t=ckSit(id);let sub='Conferir o equipamento na ida e na volta';if(t)sub=window.bzCkHtml?window.bzCkHtml(t):(t.fim?'Tudo conferido, ida e volta':(t.done===0&&t.lbl===CKETL['ida-origem']?`Ainda não começou · ${t.total} itens`:`Faltam <b>${t.falta}</b> de ${t.total} · ${t.lbl}`));return `<b>Checklist deste show</b><span class="ckBox">${sub}</span>`}
 function temMais(){return ['mais','equipe','checklist','rider','acoes','contatos'].some(k=>pode(k))}
 function aplicaPerm(){const b=document.body;PAREAS.forEach(([k,,nv])=>{for(let n=1;n<nv.length;n++)b.classList.toggle('sem-'+k+n,!pode(k,n))})}
 const $=id=>document.getElementById(id);
@@ -800,7 +800,7 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=17"></script><script src="avisos.js?v=10"></script><script src="casas.js?v=2"></script>
+<script src="tema.js?v=18"></script><script src="avisos.js?v=10"></script><script src="casas.js?v=2"></script>
 <script src="extras.js?v=4"></script>
 <script src="mural-eq.js?v=10"></script>
 </body>

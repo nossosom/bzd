@@ -87,11 +87,10 @@
     if(vC){
       var sit=ckSit(TOPO.ck,pid),sub;
       if(!pid)sub='Conferir o equipamento';
-      else if(!sit)sub='Próximo show: conferir o equipamento';
-      else if(sit.fim)sub='Próximo show: tudo conferido ✓';
-      else if(sit.done===0&&sit.et==='ida-origem')sub='Próximo show: ainda não começou · '+sit.total+' itens';
-      else sub='Próximo show: faltam <b>'+sit.falta+'</b> de '+sit.total+' · '+esc(sit.lbl);
-      cr=linha('hmCkRow','#checklist','Checklist',sub,pid);
+      else if(!sit||!window.bzCkHtml)sub='Conferir o equipamento deste show';
+      else sub=window.bzCkHtml(sit);
+      cr=linha('hmCkRow','#checklist',pid?'Checklist do próximo show':'Checklist',sub,pid);
+      cr.classList.add('ckRow');
       cr.classList.toggle('ok',!!(sit&&sit.fim));
     }else if(cr)cr.remove();
     /* ordem: Checklist, Ações e depois o que falta alimentar */
