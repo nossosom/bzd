@@ -512,12 +512,18 @@ async function mudaStatus(a, novo, desf) {
 }
 function opcoesResp(setor, atual) {
   const sel = $('fResp'); const fixo = RESP[setor];
-  $('lResp').hidden = !!fixo; $('rFixo').innerHTML = '';
-  if (fixo) { const b = el('b', null, fixo); $('rFixo').append(document.createTextNode('Responsável: '), b); return; }
+  /* o setor sugere um responsável (Técnica, Produção, Direção musical), mas dá para trocar por qualquer pessoa */
+  $('lResp').hidden = false; $('rFixo').innerHTML = '';
   const perf = setor === 'Capas' ? 'artistas' : setor === 'Banda' ? 'banda' : null;
   const lista = PESSOAS.filter((p) => !perf || p.perfil === perf);
-  sel.replaceChildren(new Option('A definir', ''), ...lista.map((p) => new Option(p.nome, p.id)));
-  sel.value = atual ? String(atual) : '';
+  const GR = [['tecnica', 'Técnica'], ['producao', 'Produção'], ['diretor_musical', 'Direção musical'], ['artistas', 'Artistas'], ['banda', 'Banda']];
+  const grupos = GR.map(([k, n]) => { const ps = lista.filter((p) => p.perfil === k); if (!ps.length) return null; const g = document.createElement('optgroup'); g.label = n; ps.forEach((p) => g.appendChild(new Option(p.nome, p.id))); return g; }).filter(Boolean);
+  const resto = lista.filter((p) => !GR.some(([k]) => k === p.perfil));
+  if (resto.length) { const g = document.createElement('optgroup'); g.label = 'Outros'; resto.forEach((p) => g.appendChild(new Option(p.nome, p.id))); grupos.push(g); }
+  sel.replaceChildren(new Option('A definir', ''), ...grupos);
+  const pad = fixo ? PESSOAS.find((p) => p.nome === fixo) : null;
+  sel.value = atual ? String(atual) : (pad ? String(pad.id) : '');
+  if (atual && sel.value !== String(atual)) { const a0 = ACOES.find((x) => String(x.responsavel_id) === String(atual)); sel.appendChild(new Option(a0 ? a0.responsavel : 'Atual', atual)); sel.value = String(atual); }
 }
 function abrir(a) {
   EDIT = a ? a.id : null; $('shMsg').textContent = ''; $('shTit').textContent = a ? 'Editar ação' : 'Nova ação';
@@ -538,7 +544,7 @@ function abrirEvo(a) {
   const evs = EVO.filter((e) => e.acao_id === a.id);
   $('eHist').replaceChildren(...(evs.length ? evs.map((e, i) => { const pzE = ehPz(e); const x = el('div', pzE ? 'ev evPz' : 'ev'); const m = el('div', 'evm'); m.append(el('b', null, e.autor || ''), document.createTextNode(' · ' + dt(e.criado_em)));
     if (e.status_de !== e.status_para) { const t = el('span', 'stb', e.status_para); t.style.background = ST[e.status_para] || '#a59d8e'; t.style.cursor = 'default'; m.appendChild(t); }
-    const tx = el('div', pzE ? 'evPzT' : null); if (pzE) { tx.insertAdjacentHTML('beforeend', CAL); tx.appendChild(el('span', null, e.texto)); } else tx.textContent = e.texto; x.append(m, tx);
+    const tx = el('div', pzE ? 'evPzT' : null); if (pzE) { tx.insertAdjacentHTML('beforeend', /^Mudou o responsável/.test(e.texto || '') ? PES : CAL); tx.appendChild(el('span', null, e.texto)); } else tx.textContent = e.texto; x.append(m, tx);
     if ((e.fotos || []).length) { const fw = el('div', 'evfotos'); e.fotos.forEach((f, k) => fw.appendChild(miniatura(e.fotos, k, false, null, 'Evolução de ' + (e.autor || '') + ' · ' + dt(e.criado_em)))); x.appendChild(fw); }
     return x; }) : [el('div', 'vazio', 'Nenhum registro ainda.')]));
   $('evo').hidden = false;
@@ -700,7 +706,8 @@ async function exportar() {
   for (const fx of fs) { const u = URL.createObjectURL(fx); const ln = document.createElement('a'); ln.href = u; ln.download = fx.name; document.body.appendChild(ln); ln.click(); ln.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); await new Promise((r) => setTimeout(r, 400)); }
 }
 // Trocas de prazo no histórico: ícone de calendário e separadas do que foi feito
-const ehPz = (e) => e.status_de === e.status_para && /^(Mudou o prazo|Desfez a troca de prazo)/.test(e.texto || '');
+const ehPz = (e) => e.status_de === e.status_para && /^(Mudou o prazo|Desfez a troca de prazo|Mudou o responsável)/.test(e.texto || '');
+const PES = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
 const CAL = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
 // Aviso das atrasadas às 9h: notificação do próprio app, ligada por cada pessoa no celular dela
 const PUSH_OK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;

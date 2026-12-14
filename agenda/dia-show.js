@@ -1,5 +1,5 @@
 /* BZD — Início no dia do show: "Roteiro de hoje" logo abaixo do próximo show.
-   Horários, endereço com rota, hotel, contatos da casa e o que falta no checklist.
+   Horários, endereço com rota, hotel e contatos da casa. O checklist continua só em "Com você", aberto quando a equipe quiser.
    Usa a cópia guardada do Início (bzd_ini_shows), então abre mesmo sem sinal. */
 (function(){
   if(!document.getElementById('v-home'))return;
@@ -68,7 +68,7 @@
       +'#hmHoje .hjL li{overflow-wrap:anywhere}#hmHoje .hmRx{flex:1 1 180px;min-width:0}#hmHoje .hmRs{white-space:normal}'
       +'#hmHoje .hjB{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}'
       +'#hmHoje .hjB a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:44px;padding:0 12px;border:1px solid var(--rebite,#38332b);border-radius:10px;color:var(--giz);text-decoration:none;font:600 14px Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}'
-      +'body.bz-hoje #hmCkRow{display:none}#hmHoje .hjB a:active{background:rgba(253,190,0,.1)}#hmHoje .hjB a:focus-visible{outline:2px solid var(--gaffer,#fdbe00);outline-offset:2px}';
+      +'#hmHoje .hjB a:active{background:rgba(253,190,0,.1)}#hmHoje .hjB a:focus-visible{outline:2px solid var(--gaffer,#fdbe00);outline-offset:2px}';
     document.head.appendChild(st);
   }
   function caixa(){
@@ -85,7 +85,7 @@
     if(j&&j.shows)J=j;j=J;
     var b=document.getElementById('hmHoje');
     var s=j&&pode()?doDia(j.shows):null;
-    if(!s){if(b)b.remove();document.body.classList.remove('bz-hoje');return;}
+    if(!s){if(b)b.remove();return;}
     css();b=caixa();if(!b)return;
     var L=linhas(s.info),H=horarios(s,L),C=contatos(s,L),loc=String(s.local||'').trim();
     var r='';
@@ -102,21 +102,14 @@
       r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">'+esc(c.nome||c.papel||'Contato')+'</span><span class="hmRs">'+esc([c.nome?c.papel:'',c.tel].filter(Boolean).join(' · '))+'</span></span>'
         +(d?'<span class="hjB"><a href="tel:'+(c.tel.trim().charAt(0)==='+'?'+':'')+d+'" aria-label="Ligar para '+esc(c.nome||c.papel)+'">Ligar</a>'+(w?'<a href="'+w+'" target="_blank" rel="noopener" aria-label="WhatsApp de '+esc(c.nome||c.papel)+'">WhatsApp</a>':'')+'</span>':'')+'</div>';});
     if(!C.length)r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Contatos da casa</span><span class="hmRs"><em>Nenhum registrado neste show</em></span></span></div>';
-    var sit=window.bzCkSit?window.bzCkSit(j.ck,s.id):null;
-    if(sit&&window.bzCkHtml)r+='<a class="hmRow ckRow'+(sit.fim?' ok':'')+'" id="hjCk" href="#checklist" data-ck="'+esc(s.id)+'"><span class="hmRx"><span class="hmRt">Checklist de hoje</span><span class="hmRs">'+window.bzCkHtml(sit)+'</span></span></a>';
     var tit=(s.data===iso(new Date())?'Hoje':'Esta noite')+' · '+(s.titulo||'Show');
     var h='<div class="hmSec">'+esc(tit)+'</div><div class="hmList">'+r+'</div>';
     if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h;}
-    /* o checklist de hoje fica no roteiro; não repete em "Com você" */
-    document.body.classList.toggle('bz-hoje',!!(sit&&window.bzCkHtml));
   }
-  document.addEventListener('click',function(e){
-    var c=e.target.closest&&e.target.closest('#hjCk[data-ck]');if(!c||typeof window.go!=='function')return;
-    e.preventDefault();try{if(typeof window.setShow==='function')window.setShow(c.dataset.ck);}catch(x){}window.go('checklist');
-  });
+
   try{var c=JSON.parse(localStorage.getItem(K)||'null');if(c&&c.shows)desenha(c);}catch(e){}
   if(window.BZ_SHOWS_P)window.BZ_SHOWS_P.then(function(j){if(j&&j.shows)setTimeout(function(){desenha(j);},80);}).catch(function(){});
-  /* a cada 10 min, para sumir quando o show acabar e acompanhar o checklist */
+  /* a cada 10 min, para sumir quando o show acabar */
   setInterval(function(){desenha(null);},6e5);
   window.addEventListener('bz-login',function(){desenha(null);});
 })();

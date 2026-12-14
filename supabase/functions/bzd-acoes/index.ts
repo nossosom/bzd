@@ -53,17 +53,24 @@ async function registraPrazo(a: any, pd: string | null, pz: string, autor: strin
   const { error } = await sb.from('acao_evolucao').insert({ acao_id: a.id, autor, status_de: a.status, status_para: a.status, texto, fotos: [] });
   if (error) console.error('historico prazo', error.message);
 }
+// Responsável: quem o admin escolher; sem escolha, o padrão do setor (Técnica, Produção, Direção musical) ou "A definir"
 async function responsavelPara(setor: string, rid: any) {
+  if (rid) {
+    const { data } = await sb.from('equipe').select('id,nome,perfil,ativo').eq('id', rid).maybeSingle();
+    if (data && data.ativo !== false && (setor !== 'Capas' || data.perfil === 'artistas')) return { responsavel_id: data.id, responsavel: data.nome };
+  }
   const fixo = RESP_SETOR[setor];
   if (fixo) {
     const { data } = await sb.from('equipe').select('id,nome').eq('nome', fixo).maybeSingle();
     return data ? { responsavel_id: data.id, responsavel: data.nome } : { responsavel_id: null, responsavel: fixo };
   }
-  if (rid) {
-    const { data } = await sb.from('equipe').select('id,nome,perfil').eq('id', rid).maybeSingle();
-    if (data && (setor !== 'Capas' || data.perfil === 'artistas')) return { responsavel_id: data.id, responsavel: data.nome };
-  }
   return { responsavel_id: null, responsavel: 'A definir' };
+}
+async function registraResp(a: any, novo: string, autor: string) {
+  const antes = String(a.responsavel || 'A definir'), depois = String(novo || 'A definir');
+  if (antes === depois) return;
+  const { error } = await sb.from('acao_evolucao').insert({ acao_id: a.id, autor, status_de: a.status, status_para: a.status, texto: 'Mudou o responsável de ' + antes + ' para ' + depois, fotos: [] });
+  if (error) console.error('historico responsavel', error.message);
 }
 
 // Fotos das ações: bucket privado "acoes"; o app só manda caminhos que o próprio servidor gerou
@@ -323,7 +330,7 @@ Deno.serve(async (req) => {
       const acoes = (data || []).filter((a) => podeVer(eu, a.setor) || a.responsavel_id === eu.id);
       const ids = acoes.map((a) => a.id);
       const { data: ev } = ids.length ? await sb.from('acao_evolucao').select('id,acao_id,criado_em,autor,status_de,status_para,texto,fotos').in('acao_id', ids).order('criado_em', { ascending: false }) : { data: [] };
-      const { data: pessoas } = await sb.from('equipe').select('id,nome,perfil').eq('ativo', true).in('perfil', ['artistas', 'banda']).order('nome');
+      const { data: pessoas } = await sb.from('equipe').select('id,nome,perfil').eq('ativo', true).not('perfil', 'is', null).order('nome');
       const paths = [...new Set([...acoes.flatMap((a: any) => a.fotos || []), ...(ev || []).flatMap((e: any) => e.fotos || [])])];
       const fotosUrl = paths.length ? await assinar(paths) : {};
       return resp({ eu: me, acoes, evolucoes: ev || [], pessoas: pessoas || [], respSetor: RESP_SETOR, fotosUrl });
@@ -404,10 +411,11 @@ Deno.serve(async (req) => {
       if ('prazo_data' in d) campos.prazo_data = pd; // app antigo em cache não apaga a data
       if (Array.isArray(d.fotos)) campos.fotos = limpaFotos(d.fotos);
       if (b.id) {
-        const { data: ant } = await sb.from('acoes').select('id,fotos,status,prazo,prazo_data').eq('id', b.id).maybeSingle();
+        const { data: ant } = await sb.from('acoes').select('id,fotos,status,prazo,prazo_data,responsavel,responsavel_id').eq('id', b.id).maybeSingle();
         const { error } = await sb.from('acoes').update(campos).eq('id', b.id);
         if (error) throw error;
         if (ant) await registraPrazo(ant, 'prazo_data' in campos ? campos.prazo_data : (ant.prazo_data || null), campos.prazo, eu.nome);
+        if (ant) await registraResp(ant, campos.responsavel, eu.nome);
         if (ant && campos.fotos) { const fora = (ant.fotos || []).filter((f: string) => !campos.fotos.includes(f)); if (fora.length) await sb.storage.from('acoes').remove(fora); }
         return resp({ ok: true });
       }
