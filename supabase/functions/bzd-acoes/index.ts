@@ -40,6 +40,19 @@ const podeVer = (u: any, setor: string) => {
   return l.includes(setor);
 };
 
+// Texto do prazo para o histórico: data dd/mm (com o combinado, se houver) ou o combinado
+function descPrazo(pd: string | null, pz: string | null) {
+  const t = String(pz || '').trim();
+  if (pd) { const d = pd.slice(8, 10) + '/' + pd.slice(5, 7); return t && t !== 'A definir' && t !== d ? d + ' (' + t + ')' : d; }
+  return t && t !== 'A definir' ? t : 'sem prazo';
+}
+async function registraPrazo(a: any, pd: string | null, pz: string, autor: string, desfazer = false) {
+  const antes = descPrazo(a.prazo_data || null, a.prazo), depois = descPrazo(pd, pz);
+  if (antes === depois) return;
+  const texto = desfazer ? 'Desfez a troca de prazo (voltou para ' + depois + ')' : 'Mudou o prazo de ' + antes + ' para ' + depois;
+  const { error } = await sb.from('acao_evolucao').insert({ acao_id: a.id, autor, status_de: a.status, status_para: a.status, texto, fotos: [] });
+  if (error) console.error('historico prazo', error.message);
+}
 async function responsavelPara(setor: string, rid: any) {
   const fixo = RESP_SETOR[setor];
   if (fixo) {
@@ -170,13 +183,18 @@ Deno.serve(async (req) => {
       return resp({ ok: true });
     }
 
-    // Prazo rápido no cartão (hoje, amanhã, sexta, outra data ou sem data): só quem edita ações
+    // Prazo rápido no cartão (hoje, amanhã, sexta, outra data ou sem data): admin ou o responsável pela própria ação.
+    // Toda troca de prazo fica no histórico da ação, com quem mudou e quando.
     if (b.acao === 'acao_prazo') {
-      if (!isAdmin(eu)) return resp({ erro: 'Por enquanto só o admin muda o prazo' });
+      const { data: a } = await sb.from('acoes').select('id,setor,status,prazo,prazo_data,responsavel_id').eq('id', b.id).maybeSingle();
+      if (!a || !(podeVer(eu, a.setor) || a.responsavel_id === eu.id)) return resp({ erro: 'Sem acesso a esta ação' });
+      if (!isAdmin(eu) && a.responsavel_id !== eu.id) return resp({ erro: 'Só o responsável pela ação (ou o admin) muda o prazo' });
       const pd = /^\d{4}-\d{2}-\d{2}$/.test(String(b.prazo_data || '')) ? String(b.prazo_data) : null;
       const pz = String(b.prazo || '').trim().slice(0, 120) || 'A definir';
-      const { error } = await sb.from('acoes').update({ prazo_data: pd, prazo: pz, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }).eq('id', b.id);
+      if ((a.prazo_data || null) === pd && (a.prazo || 'A definir') === pz) return resp({ ok: true });
+      const { error } = await sb.from('acoes').update({ prazo_data: pd, prazo: pz, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }).eq('id', a.id);
       if (error) throw error;
+      await registraPrazo(a, pd, pz, eu.nome, !!b.desfazer);
       return resp({ ok: true });
     }
 
@@ -190,9 +208,10 @@ Deno.serve(async (req) => {
       if ('prazo_data' in d) campos.prazo_data = pd; // app antigo em cache não apaga a data
       if (Array.isArray(d.fotos)) campos.fotos = limpaFotos(d.fotos);
       if (b.id) {
-        const { data: ant } = await sb.from('acoes').select('fotos').eq('id', b.id).maybeSingle();
+        const { data: ant } = await sb.from('acoes').select('id,fotos,status,prazo,prazo_data').eq('id', b.id).maybeSingle();
         const { error } = await sb.from('acoes').update(campos).eq('id', b.id);
         if (error) throw error;
+        if (ant) await registraPrazo(ant, 'prazo_data' in campos ? campos.prazo_data : (ant.prazo_data || null), campos.prazo, eu.nome);
         if (ant && campos.fotos) { const fora = (ant.fotos || []).filter((f: string) => !campos.fotos.includes(f)); if (fora.length) await sb.storage.from('acoes').remove(fora); }
         return resp({ ok: true });
       }

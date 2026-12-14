@@ -379,7 +379,7 @@ function render() {
         sg.onclick = (e2) => e2.stopPropagation(); cm.after(sg); stt.setAttribute('aria-expanded', 'true'); }; }
     cm.appendChild(el('span', null, a.responsavel || 'A definir'));
     const pz = pzInfo(a);
-    if (EU.editaTudo && a.status !== 'Concluído') {
+    if (podeEvoluir(a) && a.status !== 'Concluído') {
       const z = el('button', 'acPz acPzB' + (pz && pz.c ? ' ' + pz.c : '') + (pz ? '' : ' vazio'), pz ? (pz.c === 'late' ? '⚠ ' : '') + pz.t : '+ Prazo'); z.type = 'button';
       z.setAttribute('aria-expanded', 'false'); z.setAttribute('aria-label', (pz ? (pz.l || 'Prazo: ' + pz.t) : 'Sem prazo') + '. Tocar para mudar o prazo');
       z.onclick = (ev) => { ev.stopPropagation(); const ja = body.querySelector('.acPzSeg'); fechaSegs(); if (ja) return; const sg = segPrazo(a); cm.after(sg); z.setAttribute('aria-expanded', 'true'); };
@@ -469,7 +469,7 @@ async function mudaPrazo(a, iso, volta) {
   a.prazo = nt; a.prazo_data = nd; render();
   const nm = a.acao.length > 38 ? a.acao.slice(0, 36) + '…' : a.acao;
   aviso(volta ? `${nm}: prazo voltou ao anterior.` : `${nm}: prazo ${nd ? pzTxt(a).toLowerCase() : 'sem data'}.`, volta ? null : () => mudaPrazo(a, null, ant));
-  try { await api('acao_prazo', { id: a.id, prazo: nt, prazo_data: nd }); await carregar(); }
+  try { await api('acao_prazo', { id: a.id, prazo: nt, prazo_data: nd, desfazer: !!volta }); await carregar(); }
   catch (e) { a.prazo = ant.prazo; a.prazo_data = ant.prazo_data; render(); aviso('Não foi salvo: ' + e.message); }
 }
 let TOT = null;
