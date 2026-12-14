@@ -219,7 +219,8 @@ Deno.serve(async (req) => {
     const b = req.method === 'GET' ? { acao: q.get('acao'), token: q.get('token') } as any : await req.json();
     const cod = String(b.codigo || '').trim();
     _ACAO = String(b.acao || '');
-    const ip = (req.headers.get('x-forwarded-for') || req.headers.get('cf-connecting-ip') || '').split(',')[0].trim() || '?';
+    // IP real: o da Cloudflare não pode ser forjado pelo cabeçalho X-Forwarded-For
+    const ip = (req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip') || (req.headers.get('x-forwarded-for') || '').split(',').pop() || '').trim() || '?';
     // quem está pedindo: já começa a buscar junto com a contagem de tentativas (um pedido a menos na espera)
     const euP: any = cod ? Promise.resolve(sb.from('equipe').select('id,nome,papel,perfil,ativo,perm').eq('codigo', cod).eq('ativo', true).maybeSingle()) : Promise.resolve({ data: null });
     const { count: falhas } = await sb.from('login_falhas').select('id', { count: 'exact', head: true }).eq('ip', ip).gte('quando', new Date(Date.now() - 15 * 60e3).toISOString());
@@ -307,8 +308,16 @@ Deno.serve(async (req) => {
       return resp({ ok: true, acao: a.acao });
     }
     if (!cod) return resp({ erro: 'Código inválido' });
-    const { data: eu } = await euP;
+    let { data: eu } = await euP;
     if (!eu) { await sb.from('login_falhas').insert({ ip, funcao: 'bzd-acoes' }); return resp({ erro: 'Código inválido' }); }
+    // "Ver como": só o admin, só para olhar
+    if (b.como != null && b.como !== '') {
+      if (eu.papel !== 'admin') return resp({ erro: 'Só o admin usa o modo ver como.' });
+      const { data: alvo } = await sb.from('equipe').select('id,nome,papel,perfil,ativo,perm').eq('id', Number(b.como)).eq('ativo', true).maybeSingle();
+      if (!alvo) return resp({ erro: 'Essa pessoa não está mais ativa na equipe.' });
+      if (!['acoes_listar', 'acoes_buscar', 'push_chave'].includes(String(b.acao))) return resp({ erro: 'Você está vendo o app como ' + alvo.nome + '. Neste modo nada é salvo. Saia do modo para mexer.' });
+      eu = alvo;
+    }
     eu._p = await permDe(eu);
     const me = { id: eu.id, nome: eu.nome, papel: eu.papel, perfil: eu.perfil || '', editaTudo: isAdmin(eu), veTudo: isAdmin(eu) || (eu._p.acoes || 0) >= 2, nivel: eu._p.acoes || 0 };
 
@@ -360,9 +369,11 @@ Deno.serve(async (req) => {
     // Conversa na ação: quem vê a ação escreve; quem for marcado com @ (e também vê a ação) recebe aviso do app
     if (b.acao === 'acao_conversar' || b.acao === 'mensagem_apagar') {
       if (b.acao === 'mensagem_apagar') {
-        const { data: m } = await sb.from('acao_mensagens').select('id,autor_id').eq('id', Number(b.id)).maybeSingle();
+        const { data: m } = await sb.from('acao_mensagens').select('*').eq('id', Number(b.id)).maybeSingle();
         if (!m) return resp({ erro: 'Mensagem não encontrada' });
         if (m.autor_id !== eu.id && !isAdmin(eu)) return resp({ erro: 'Só quem escreveu (ou o admin) apaga a mensagem' });
+        const { data: ax } = await sb.from('acoes').select('acao').eq('id', m.acao_id).maybeSingle();
+        await sb.from('lixeira').insert({ tipo: 'mensagem', rotulo: ('Mensagem em “' + ((ax && ax.acao) || 'ação') + '”: ' + String(m.texto || '')).slice(0, 200), dados: m, apagado_por: eu.nome });
         const { error } = await sb.from('acao_mensagens').delete().eq('id', m.id);
         if (error) throw error;
         return resp({ ok: true });
@@ -484,12 +495,17 @@ Deno.serve(async (req) => {
 
     if (b.acao === 'acao_excluir') {
       if (!isAdmin(eu)) return resp({ erro: 'Só o admin exclui ações' });
-      const { data: a } = await sb.from('acoes').select('fotos').eq('id', b.id).maybeSingle();
-      const { data: evf } = await sb.from('acao_evolucao').select('fotos').eq('acao_id', b.id);
+      const { data: a } = await sb.from('acoes').select('*').eq('id', b.id).maybeSingle();
+      if (!a) return resp({ erro: 'Ação não encontrada' });
+      const { data: evf } = await sb.from('acao_evolucao').select('*').eq('acao_id', b.id);
+      const { data: msg } = await sb.from('acao_mensagens').select('*').eq('acao_id', b.id);
+      // Lixeira: guarda a ação, a evolução, as conversas e as fotos por 30 dias (as fotos voltam para o mesmo lugar)
+      const fotos = [...(a.fotos || []), ...(evf || []).flatMap((e: any) => e.fotos || [])].filter((f: any) => typeof f === 'string' && f);
+      const arqs: any[] = [];
+      for (const f of fotos) { const em = 'lixeira/' + Date.now() + '-' + f; const { error: me } = await sb.storage.from('acoes').move(f, em); arqs.push({ b: 'acoes', de: f, em: me ? null : em }); }
+      await sb.from('lixeira').insert({ tipo: 'acao', rotulo: String(a.acao || 'Ação').slice(0, 200), dados: { acao: a, evolucoes: evf || [], mensagens: msg || [] }, arquivos: arqs, apagado_por: eu.nome });
       const { error } = await sb.from('acoes').delete().eq('id', b.id);
       if (error) throw error;
-      const fora = [...((a && a.fotos) || []), ...(evf || []).flatMap((e: any) => e.fotos || [])];
-      if (fora.length) await sb.storage.from('acoes').remove(fora);
       return resp({ ok: true });
     }
 

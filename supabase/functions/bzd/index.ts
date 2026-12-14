@@ -301,8 +301,48 @@ async function limparCartoes() {
   const ontem = Date.now() - 86400e3;
   const vel = (tmp || []).filter((o: any) => Number(String(o.name).split("-")[0]) < ontem).map((o: any) => "tmp/" + o.name);
   if (vel.length) await db.storage.from("bzd-cartoes").remove(vel);
-  return { ok: true, cartoes: cams.length, temporarios: vel.length };
+  const lixeira = await limparLixeira();
+  return { ok: true, cartoes: cams.length, temporarios: vel.length, lixeira };
 }
+
+// IP de quem chama: o da Cloudflare (cf-connecting-ip) não pode ser forjado; o X-Forwarded-For pode
+function ipDe(req: Request) { return (req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || (req.headers.get("x-forwarded-for") || "").split(",").pop() || "").trim() || "?"; }
+
+/* ===== Lixeira: o que é apagado fica 30 dias e pode ser recuperado ===== */
+const LIX_DIAS = 30;
+async function lixo(tipo: string, rotulo: string, show_id: string | null, dados: any, arqs: { b: string; p: string }[], autor: string) {
+  const mov: any[] = [];
+  for (const a of arqs || []) {
+    if (!a || !a.p) continue;
+    const em = "lixeira/" + Date.now() + "-" + String(a.p).replace(/^lixeira\//, "");
+    const { error } = await db.storage.from(a.b).move(a.p, em);
+    mov.push({ b: a.b, de: a.p, em: error ? null : em });
+  }
+  await db.from("lixeira").insert({ tipo, rotulo: String(rotulo || "").slice(0, 200), show_id, dados, arquivos: mov, apagado_por: autor });
+}
+function podeRestaurar(l: any, eu: any, admin: boolean, P: any) {
+  if (admin) return true;
+  const ag = P.agenda || 0, d = l.dados || {};
+  if (l.tipo === "show") return ag >= 3;
+  if (l.tipo === "pasta") return ag >= 3 || (ag >= 2 && d.autor === eu.nome);
+  if (l.tipo === "viagem") return ag >= 2;
+  if (l.tipo === "mural") return ag >= 3 || d.autor === eu.nome;
+  if (l.tipo === "perfil") return (P.equipe || 0) >= 1;
+  if (l.tipo === "mensagem") return d.autor_id === eu.id;
+  return false; // ação: só o admin (como para apagar)
+}
+async function limparLixeira() {
+  const ate = new Date(Date.now() - LIX_DIAS * 86400e3).toISOString();
+  const { data: vl } = await db.from("lixeira").select("id,arquivos").lt("apagado_em", ate).limit(500);
+  const porB: Record<string, string[]> = {};
+  for (const l of (vl || []) as any[]) for (const a of l.arquivos || []) if (a && a.em) (porB[a.b] = porB[a.b] || []).push(a.em);
+  for (const bk of Object.keys(porB)) await db.storage.from(bk).remove(porB[bk]);
+  if ((vl || []).length) await db.from("lixeira").delete().in("id", (vl || []).map((l: any) => l.id));
+  return (vl || []).length;
+}
+
+/* ===== Ver como outra pessoa (só o admin, só leitura) ===== */
+const SO_LER = new Set(["login", "shows", "mural_listar", "contatos", "buscar", "pasta_listar", "show_hist", "cartoes_meus", "cartoes_todos", "rider_get", "rider_hist", "perfis", "equipe", "gs", "lixeira_listar", "form_estado"]);
 
 Deno.serve(async (req) => {
   const _REQ = Date.now();
@@ -314,7 +354,7 @@ Deno.serve(async (req) => {
       const u = new URL(req.url);
       // "ping" do agendador (pg_cron): mantém a função acordada, sem tocar no banco
       if (u.searchParams.get("ping")) return new Response("ok");
-      const ip0 = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "").split(",")[0].trim() || "?";
+      const ip0 = ipDe(req);
       const { count: f0 } = await db.from("login_falhas").select("id", { count: "exact", head: true }).eq("ip", ip0).gte("quando", new Date(Date.now() - 15 * 60e3).toISOString());
       if ((f0 || 0) >= 10) return new Response("Muitas tentativas. Espere 15 minutos.", { status: 429 });
       if (u.searchParams.get("ics")) return await icsFeed(u.searchParams.get("ics") || "", u.searchParams.get("t") || "", ip0);
@@ -329,7 +369,7 @@ Deno.serve(async (req) => {
       if (!c || !c.valor || req.headers.get("x-bzd-cron") !== c.valor) return out({ erro: "não" }, 403);
       return out(await limparCartoes());
     }
-    const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "").split(",")[0].trim() || "?";
+    const ip = ipDe(req);
     const desde = new Date(Date.now() - 15 * 60e3).toISOString();
     // as duas consultas saem juntas (uma ida e volta a menos em toda chamada)
     const euP = (b.acao === "form_ver" || b.acao === "form_enviar") ? null : db.from("equipe").select("*").eq("codigo", String(b.codigo || "")).eq("ativo", true).maybeSingle().then((r: any) => r);
@@ -353,13 +393,25 @@ Deno.serve(async (req) => {
       if (error) throw error;
       return out({ ok: true });
     }
-    const { data: eu } = await (euP as any);
+    let { data: eu } = await (euP as any);
     if (!eu) { await db.from("login_falhas").insert({ ip, funcao: "bzd" }); return out({ erro: "Código inválido" }, 401); }
     _USU = eu.nome;
+    let COMO: any = null;
+    if (b.como != null && b.como !== "") {
+      if (eu.papel !== "admin") return out({ erro: "Só o admin usa o modo ver como." }, 403);
+      const { data: alvo } = await db.from("equipe").select("*").eq("id", Number(b.como)).eq("ativo", true).maybeSingle();
+      if (!alvo) return out({ erro: "Essa pessoa não está mais ativa na equipe." }, 404);
+      const escreve = !SO_LER.has(b.acao) || (b.acao === "equipe" && (b.editar || b.novo)) || (b.acao === "gs" && !["getData", "getMarks", "getAgenda"].includes(b.fn));
+      if (escreve) return out({ erro: "Você está vendo o app como " + alvo.nome + ". Neste modo nada é salvo. Saia do modo para mexer." }, 403);
+      _USU = eu.nome + " como " + alvo.nome;
+      COMO = { id: alvo.id, nome: alvo.nome };
+      eu = alvo;
+    }
     const admin = eu.papel === "admin";
     const P: any = await permDe(db, eu);
     const NEC: Record<string, [string, number]> = { shows: ["agenda", 1], salvar_show: ["agenda", 2], excluir_show: ["agenda", 3], analisar: ["lancar", 1], aplicar: ["lancar", 1], rider_casa: ["lancar", 1], mural_upload_url: ["mural", 2], mural_postar: ["mural", 2], mural_listar: ["mural", 1], contatos: ["contatos", 1], salvar_contato: ["contatos", 2], equipe: ["equipe", 1], perfis: ["equipe", 1], perfil_salvar: ["equipe", 1], perfil_excluir: ["equipe", 1], rider_get: ["rider", 1], rider_hist: ["rider", 1], rider_ia: ["rider", 2], rider_salvar: ["rider", 2], rider_restaurar: ["rider", 2], show_contatos: ["agenda", 2], show_alertas: ["agenda", 2] };
     Object.assign(NEC, { voz: ["lancar", 1], casa_ficha_salvar: ["agenda", 2] });
+    // lixeira: cada item confere quem pode recuperar (mesma regra de quem pode apagar)
     Object.assign(NEC, { pasta_listar: ["agenda", 1], pasta_upload_url: ["agenda", 2], pasta_salvar: ["agenda", 2], pasta_link: ["agenda", 2], pasta_excluir: ["agenda", 2], show_hist: ["agenda", 1], voos_ler: ["agenda", 2], voos_salvar: ["agenda", 2], voo_excluir: ["agenda", 2], cartoes_todos: ["agenda", 1] });
     const nec = NEC[b.acao];
     if (nec && !admin && (P[nec[0]] || 0) < nec[1]) return out({ erro: "Seu perfil não tem acesso a isso" }, 403);
@@ -389,7 +441,7 @@ Deno.serve(async (req) => {
       }
 
       case "login":
-        return out({ nome: eu.nome, papel: eu.papel, perfil: eu.perfil || "", perm: P });
+        return out({ nome: eu.nome, papel: eu.papel, perfil: eu.perfil || "", perm: P, ...(COMO ? { como: COMO } : {}) });
 
       case "ics_link": {
         if (!admin && (P.agenda || 0) < 1) return out({ erro: "Seu perfil não tem acesso a isso" }, 403);
@@ -464,6 +516,8 @@ Deno.serve(async (req) => {
       case "excluir_show": {
         if (!admin && P.agenda < 3) return out({ erro: "Só admin" }, 403);
         if (!b.id) return out({ erro: "Falta o id do show" }, 400);
+        const { data: sx } = await db.from("shows").select("id,data,titulo,status").eq("id", b.id).maybeSingle();
+        if (sx && sx.status !== "EXCLUIDO") await lixo("show", sx.titulo || "Show", sx.id, { status: sx.status, data: sx.data, titulo: sx.titulo }, [], eu.nome);
         const { error } = await db.from("shows").update({ status: "EXCLUIDO", atualizado_por: eu.nome, atualizado_em: new Date().toISOString() }).eq("id", b.id);
         if (error) throw error;
         await hGravar(String(b.id), eu.nome, [{ campo: "excluido" }]);
@@ -703,7 +757,7 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         const { data: a } = await db.from("show_arquivos").select("*").eq("id", Number(b.id)).maybeSingle();
         if (!a) return out({ erro: "Arquivo não encontrado" }, 404);
         if (!admin && (P.agenda || 0) < 3 && a.autor !== eu.nome) return out({ erro: "Só quem adicionou ou o admin pode apagar" }, 403);
-        if (a.caminho) await db.storage.from("bzd-pastas").remove([a.caminho]);
+        await lixo("pasta", a.nome || "Arquivo", a.show_id, a, a.caminho ? [{ b: "bzd-pastas", p: a.caminho }] : [], eu.nome);
         const { error } = await db.from("show_arquivos").delete().eq("id", a.id);
         if (error) throw error;
         return out({ ok: true });
@@ -859,6 +913,7 @@ Responda só JSON: {"voos":[{"meio":"aviao","cia":"","numero":"ex.: G3 1234 ou v
         const cams = (cs || []).map((c: any) => c.caminho).filter(Boolean);
         if (cams.length) await db.storage.from("bzd-cartoes").remove(cams);
         if ((cs || []).length) await db.from("cartoes").delete().eq("voo_id", v.id);
+        await lixo("viagem", [({ aviao: "Avião", onibus: "Ônibus", van: "Van" } as any)[v.meio] || "Viagem", v.cia, v.numero, (v.origem || "") + " → " + (v.destino || "")].filter(Boolean).join(" · "), v.show_id, v, [], eu.nome);
         const { error } = await db.from("voos").delete().eq("id", v.id);
         if (error) throw error;
         if (v.show_id) await hGravar(v.show_id, eu.nome, [{ campo: "voo_excluido", de: `${v.numero || ({ onibus: "ônibus", van: "van" } as any)[v.meio] || "viagem"} ${v.origem || ""}→${v.destino || ""}` }]);
@@ -930,8 +985,8 @@ Responda só JSON: {"voos":[{"meio":"aviao","cia":"","numero":"ex.: G3 1234 ou v
     case "mural_apagar": {
       const { data: mm } = await db.from("mural").select("*").eq("id", b.id).maybeSingle();
       if (!mm) return out({ erro: "Mensagem não encontrada" }, 404);
-      if (!admin && P.agenda < 3 && mm.autor !== eu.nome) return out({ erro: "Só quem postou ou o admin pode apagar" }, 403);
-      if (mm.arquivo) await db.storage.from("mural").remove([mm.arquivo]);
+      if (!admin && (P.agenda || 0) < 3 && mm.autor !== eu.nome) return out({ erro: "Só quem postou ou o admin pode apagar" }, 403);
+      await lixo("mural", String(mm.texto || (mm.arquivo ? "Foto ou arquivo" : "Mensagem")).slice(0, 120), mm.show_id || null, mm, mm.arquivo ? [{ b: "mural", p: mm.arquivo }] : [], eu.nome);
       const { error } = await db.from("mural").delete().eq("id", b.id);
       if (error) throw error;
       return out({ ok: true });
@@ -955,7 +1010,7 @@ Responda só JSON: {"voos":[{"meio":"aviao","cia":"","numero":"ex.: G3 1234 ou v
       }
 
       case "contatos": {
-        const q = String(b.q || "").trim();
+        const q = String(b.q || "").replace(/[,()%*\\:"]/g, " ").trim().slice(0, 80);
         const lim = Math.min(Number(b.limite) || 50, 8000);
         const todos: any[] = [];
         for (let de = 0; de < lim; de += 1000) {
@@ -1106,6 +1161,43 @@ Responda só JSON: {"voos":[{"meio":"aviao","cia":"","numero":"ex.: G3 1234 ou v
         return out(res);
       }
       // Rider da casa (PDF ou fotos) x o nosso rider: a IA lista só o que FALTA ou não bate, a partir do que está escrito nos dois
+      case "lixeira_listar": {
+        const desde = new Date(Date.now() - LIX_DIAS * 86400e3).toISOString();
+        const { data } = await db.from("lixeira").select("id,tipo,rotulo,show_id,dados,apagado_por,apagado_em").gte("apagado_em", desde).order("apagado_em", { ascending: false }).limit(300);
+        const L = ((data || []) as any[]).filter((l) => podeRestaurar(l, eu, admin, P));
+        const ids = [...new Set(L.map((l) => l.show_id).filter(Boolean))];
+        const { data: ss } = ids.length ? await db.from("shows").select("id,data,titulo").in("id", ids) : { data: [] };
+        const SM: any = {}; for (const s of (ss || []) as any[]) SM[s.id] = s;
+        return out({ dias: LIX_DIAS, itens: L.map((l) => ({ id: l.id, tipo: l.tipo, rotulo: l.rotulo, apagado_por: l.apagado_por, apagado_em: l.apagado_em, show: l.show_id && SM[l.show_id] ? { id: l.show_id, data: SM[l.show_id].data, titulo: SM[l.show_id].titulo } : null })) });
+      }
+      case "lixeira_restaurar": {
+        const { data: l } = await db.from("lixeira").select("*").eq("id", Number(b.id)).maybeSingle();
+        if (!l || Date.parse(l.apagado_em) < Date.now() - LIX_DIAS * 86400e3) return out({ erro: "Isso já saiu da lixeira." }, 404);
+        if (!podeRestaurar(l, eu, admin, P)) return out({ erro: "Seu perfil não pode recuperar isso." }, 403);
+        for (const a of l.arquivos || []) if (a && a.em) await db.storage.from(a.b).move(a.em, a.de);
+        const d = l.dados || {};
+        let er: any = null;
+        if (l.tipo === "show") {
+          ({ error: er } = await db.from("shows").update({ status: d.status || "A CONFIRMAR", atualizado_por: eu.nome, atualizado_em: new Date().toISOString() }).eq("id", l.show_id).eq("status", "EXCLUIDO"));
+        } else if (l.tipo === "pasta") ({ error: er } = await db.from("show_arquivos").upsert(d));
+        else if (l.tipo === "viagem") ({ error: er } = await db.from("voos").upsert(d));
+        else if (l.tipo === "mural") ({ error: er } = await db.from("mural").upsert(d));
+        else if (l.tipo === "perfil") ({ error: er } = await db.from("perfis").upsert(d));
+        else if (l.tipo === "mensagem") {
+          const { data: ax } = await db.from("acoes").select("id").eq("id", d.acao_id).maybeSingle();
+          if (!ax) return out({ erro: "A ação dessa mensagem foi apagada. Recupere a ação primeiro." }, 409);
+          ({ error: er } = await db.from("acao_mensagens").upsert(d));
+        }
+        else if (l.tipo === "acao") {
+          ({ error: er } = await db.from("acoes").upsert(d.acao));
+          if (!er && (d.evolucoes || []).length) ({ error: er } = await db.from("acao_evolucao").upsert(d.evolucoes));
+          if (!er && (d.mensagens || []).length) ({ error: er } = await db.from("acao_mensagens").upsert(d.mensagens));
+        }
+        if (er) throw er;
+        await db.from("lixeira").delete().eq("id", l.id);
+        if (l.show_id) await hGravar(String(l.show_id), eu.nome, [{ campo: "recuperado", para: (l.tipo === "show" ? "o show" : l.rotulo).slice(0, 200) }]);
+        return out({ ok: true, tipo: l.tipo, show_id: l.show_id || null });
+      }
       case "casa_ficha_salvar": {
         const chave = String(b.chave || "").trim();
         if (!/^[a-z0-9 ]{2,120}$/.test(chave)) return out({ erro: "Casa inválida." }, 400);
@@ -1221,6 +1313,8 @@ Responda só JSON: {"casa":"nome da casa ou do fornecedor, se aparecer","resumo"
       case "perfil_excluir": {
         const { count } = await db.from("equipe").select("id", { count: "exact", head: true }).eq("perfil", b.chave);
         if (count) return out({ erro: "Tem " + count + " pessoa(s) nesse perfil. Mude o perfil delas antes." }, 400);
+        const { data: pfx } = await db.from("perfis").select("*").eq("chave", b.chave).maybeSingle();
+        if (pfx) await lixo("perfil", "Perfil " + (pfx.nome || pfx.chave), null, pfx, [], eu.nome);
         await db.from("perfis").delete().eq("chave", b.chave);
         const { data } = await db.from("perfis").select("*").order("ordem");
         return out({ perfis: data || [] });
@@ -1231,7 +1325,7 @@ Responda só JSON: {"casa":"nome da casa ou do fornecedor, se aparecer","resumo"
         if (!admin && P.equipe < 1) return out({ erro: "Sem acesso" }, 403);
         if (b.editar && b.editar.id) {
           const e = b.editar, up = {};
-          if (!admin) { const { data: alvo } = await db.from("equipe").select("papel").eq("id", e.id).maybeSingle(); if (alvo && alvo.papel === "admin") return out({ erro: "Só o admin edita o admin" }, 403); }
+          if (!admin) { const { data: alvo } = await db.from("equipe").select("papel").eq("id", e.id).maybeSingle(); if (alvo && alvo.papel === "admin") return out({ erro: "Só o admin edita o admin" }, 403); if (Number(e.id) === eu.id) { delete e.perm; delete e.perfil; } }
           for (const k of ["nome", "cargo", "perfil", "codigo", "ativo", "perm", "telefone"]) if (k in e) up[k] = typeof e[k] === "string" ? e[k].trim() || null : e[k];
           if ("codigo" in up && !up.codigo) delete up.codigo;
           if ("nome" in up && !up.nome) delete up.nome;
@@ -1240,11 +1334,11 @@ Responda só JSON: {"casa":"nome da casa ou do fornecedor, se aparecer","resumo"
         }
         if (b.novo) {
           if (!admin) b.novo.papel = "equipe";
-          const { error } = await db.from("equipe").upsert(b.novo, { onConflict: "codigo" });
+          const { error } = admin ? await db.from("equipe").upsert(b.novo, { onConflict: "codigo" }) : await db.from("equipe").insert(b.novo);
           if (error) throw error;
         }
         const { data } = await db.from("equipe").select("*").order("nome");
-        return out({ equipe: data });
+        return out({ equipe: admin ? data : (data || []).map((x: any) => x.papel === "admin" ? { ...x, codigo: null } : x) });
       }
 
       case "sync_pendentes": {
