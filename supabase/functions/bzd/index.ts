@@ -1,5 +1,6 @@
 // BZD – função servidor (Supabase Edge Function "bzd")
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { PDFDocument } from "npm:pdf-lib@1.17.1";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const GEMINI = Deno.env.get("GEMINI_API_KEY") || "";
@@ -223,6 +224,48 @@ async function daCasa(db: any, s: any) {
   } catch (e) { console.error("daCasa", (e as Error).message); return null; }
 }
 
+// ---------- Histórico do show ("quem mudou o quê") ----------
+const HCAMPOS = ["data", "inicio", "fim", "titulo", "local", "status", "hotel", "transporte", "info"];
+function hLinhas(t: any) { return String(t || "").split("\n").map((l) => l.trim()).filter(Boolean); }
+function hDiff(velho: any, novo: any) {
+  const r: { campo: string; de: string; para: string }[] = [];
+  for (const c of HCAMPOS) {
+    if (!(c in novo)) continue;
+    const a = String(velho?.[c] ?? "").trim(), n = String(novo[c] ?? "").trim();
+    if (a === n) continue;
+    if (c === "info") {
+      const A = hLinhas(a), N = hLinhas(n), sa = new Set(A), sn = new Set(N);
+      const tir = A.filter((l) => !sn.has(l)), pos = N.filter((l) => !sa.has(l));
+      if (!tir.length && !pos.length) continue;
+      r.push({ campo: c, de: tir.slice(0, 4).map((l) => l.slice(0, 140)).join("\n"), para: pos.slice(0, 4).map((l) => l.slice(0, 140)).join("\n") });
+    } else r.push({ campo: c, de: a.slice(0, 200), para: n.slice(0, 200) });
+  }
+  return r;
+}
+async function hGravar(show_id: string, quem: string, linhas: { campo: string; de?: string; para?: string }[]) {
+  if (!show_id || !linhas.length) return;
+  try { await db.from("show_hist").insert(linhas.map((l) => ({ show_id, quem, campo: l.campo, de: l.de ?? null, para: l.para ?? null }))); } catch (_) { /* histórico nunca derruba a gravação */ }
+}
+
+// ---------- Voos e cartões de embarque ----------
+const CARTAO_TIPOS = /^(application\/pdf|image\/(jpeg|png|webp))$/;
+function vooNum(t: any) { return String(t || "").toUpperCase().replace(/\s+/g, "").replace(/^([A-Z0-9]{2})0*(\d)/, "$1$2").slice(0, 12); }
+function hhmm(t: any) { const m = String(t || "").match(/(\d{1,2})[:hH](\d{2})/); return m ? m[1].padStart(2, "0") + ":" + m[2] : ""; }
+function b64bytes(s: string) { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+async function limparCartoes() {
+  const lim = hojeBR(-7);
+  const { data: velhos } = await db.from("cartoes").select("id,caminho").lt("data", lim).limit(500);
+  const cams = (velhos || []).map((c: any) => c.caminho).filter(Boolean);
+  if (cams.length) await db.storage.from("bzd-cartoes").remove(cams);
+  if ((velhos || []).length) await db.from("cartoes").delete().in("id", (velhos || []).map((c: any) => c.id));
+  // arquivos lidos e não salvos (mais de 1 dia)
+  const { data: tmp } = await db.storage.from("bzd-cartoes").list("tmp", { limit: 1000 });
+  const ontem = Date.now() - 86400e3;
+  const vel = (tmp || []).filter((o: any) => Number(String(o.name).split("-")[0]) < ontem).map((o: any) => "tmp/" + o.name);
+  if (vel.length) await db.storage.from("bzd-cartoes").remove(vel);
+  return { ok: true, cartoes: cams.length, temporarios: vel.length };
+}
+
 Deno.serve(async (req) => {
   const _REQ = Date.now();
   _ACAO = ""; _USU = "";
@@ -243,6 +286,11 @@ Deno.serve(async (req) => {
   try {
     const b = await req.json();
     _ACAO = String(b.acao || "");
+    if (b.acao === "cron_cartoes") {
+      const { data: c } = await db.from("bzd_config").select("valor").eq("chave", "cron_atrasadas").maybeSingle();
+      if (!c || !c.valor || req.headers.get("x-bzd-cron") !== c.valor) return out({ erro: "não" }, 403);
+      return out(await limparCartoes());
+    }
     const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "").split(",")[0].trim() || "?";
     const desde = new Date(Date.now() - 15 * 60e3).toISOString();
     // as duas consultas saem juntas (uma ida e volta a menos em toda chamada)
@@ -267,7 +315,7 @@ Deno.serve(async (req) => {
     const admin = eu.papel === "admin";
     const P: any = await permDe(db, eu);
     const NEC: Record<string, [string, number]> = { shows: ["agenda", 1], salvar_show: ["agenda", 2], excluir_show: ["agenda", 3], analisar: ["lancar", 1], aplicar: ["lancar", 1], rider_casa: ["lancar", 1], mural_upload_url: ["mural", 2], mural_postar: ["mural", 2], mural_listar: ["mural", 1], contatos: ["contatos", 1], salvar_contato: ["contatos", 2], equipe: ["equipe", 1], perfis: ["equipe", 1], perfil_salvar: ["equipe", 1], perfil_excluir: ["equipe", 1], rider_get: ["rider", 1], rider_hist: ["rider", 1], rider_ia: ["rider", 2], rider_salvar: ["rider", 2], rider_restaurar: ["rider", 2], show_contatos: ["agenda", 2], show_alertas: ["agenda", 2] };
-    Object.assign(NEC, { pasta_listar: ["agenda", 1], pasta_upload_url: ["agenda", 2], pasta_salvar: ["agenda", 2], pasta_link: ["agenda", 2], pasta_excluir: ["agenda", 2] });
+    Object.assign(NEC, { pasta_listar: ["agenda", 1], pasta_upload_url: ["agenda", 2], pasta_salvar: ["agenda", 2], pasta_link: ["agenda", 2], pasta_excluir: ["agenda", 2], show_hist: ["agenda", 1], voos_ler: ["agenda", 2], voos_salvar: ["agenda", 2], voo_excluir: ["agenda", 2], cartoes_todos: ["agenda", 1] });
     const nec = NEC[b.acao];
     if (nec && !admin && (P[nec[0]] || 0) < nec[1]) return out({ erro: "Seu perfil não tem acesso a isso" }, 403);
     if (b.acao === "gs" && !admin) {
@@ -329,8 +377,10 @@ Deno.serve(async (req) => {
           }
           return { total: await cnt, por };
         })();
-        const [, eqNomes, ck] = await Promise.all([pMural, pEq, pCk]);
-        return out({ shows: lista, eqNomes, ck });
+        // voos dos shows listados (localizador só para quem edita a agenda)
+        const pVoos = db.from("voos").select("id,show_id,cia,numero,origem,destino,data,partida,chegada,localizador,pessoas").gte("data", desde).order("data").order("partida").then((r: any) => (r.data || []).map((v: any) => (admin || (P.agenda || 0) >= 3) ? v : { ...v, localizador: undefined }));
+        const [, eqNomes, ck, voos] = await Promise.all([pMural, pEq, pCk, pVoos]);
+        return out({ shows: lista, eqNomes, ck, voos });
       }
 
       case "salvar_show": {
@@ -342,9 +392,10 @@ Deno.serve(async (req) => {
         s.atualizado_em = new Date().toISOString();
         s.atualizado_por = eu.nome;
         s.cal_pendente = true;
-        const { data: ja } = await db.from("shows").select("id").eq("id", s.id).maybeSingle();
+        const { data: ja } = await db.from("shows").select("*").eq("id", s.id).maybeSingle();
         const { error } = await db.from("shows").upsert(s);
         if (error) throw error;
+        await hGravar(s.id, eu.nome, ja ? hDiff(ja, s) : [{ campo: "criado", para: String(s.titulo || "").slice(0, 200) }]);
         // show novo: se já houve show na mesma casa, traz o que foi registrado lá
         const da_casa = ja ? null : await daCasa(db, s);
         return out({ ok: true, da_casa });
@@ -355,6 +406,7 @@ Deno.serve(async (req) => {
         if (!b.id) return out({ erro: "Falta o id do show" }, 400);
         const { error } = await db.from("shows").update({ status: "EXCLUIDO", atualizado_por: eu.nome, atualizado_em: new Date().toISOString() }).eq("id", b.id);
         if (error) throw error;
+        await hGravar(String(b.id), eu.nome, [{ campo: "excluido" }]);
         return out({ ok: true });
       }
 
@@ -541,6 +593,7 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         const nome = String(b.nome || nomeArq).trim().slice(0, 140) || nomeArq;
         const { data, error } = await db.from("show_arquivos").insert({ show_id: String(b.show_id), nome, tipo: String(obj.metadata?.mimetype || b.tipo || "").slice(0, 100), tamanho: tam, caminho: cam, restrito: !!b.restrito, autor: eu.nome }).select("id").single();
         if (error) throw error;
+        if (!b.restrito) await hGravar(String(b.show_id), eu.nome, [{ campo: "pasta", para: nome }]);
         return out({ ok: true, id: data.id });
       }
       case "pasta_link": {
@@ -551,6 +604,7 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         const nome = String(b.nome || "").trim().slice(0, 140) || (/drive\.google\.com|docs\.google\.com/.test(u.hostname) ? "Arquivo no Google Drive" : u.hostname);
         const { data, error } = await db.from("show_arquivos").insert({ show_id: String(b.show_id), nome, tipo: "link", tamanho: 0, link: u.toString().slice(0, 2000), restrito: !!b.restrito, autor: eu.nome }).select("id").single();
         if (error) throw error;
+        if (!b.restrito) await hGravar(String(b.show_id), eu.nome, [{ campo: "pasta", para: nome }]);
         return out({ ok: true, id: data.id });
       }
       case "pasta_excluir": {
@@ -560,6 +614,187 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         if (a.caminho) await db.storage.from("bzd-pastas").remove([a.caminho]);
         const { error } = await db.from("show_arquivos").delete().eq("id", a.id);
         if (error) throw error;
+        return out({ ok: true });
+      }
+
+      case "show_hist": {
+        if (!b.show_id) return out({ erro: "Falta o show" }, 400);
+        const { data, error } = await db.from("show_hist").select("id,quem,quando,campo,de,para").eq("show_id", String(b.show_id)).order("quando", { ascending: false }).limit(80);
+        if (error) throw error;
+        return out({ itens: data || [] });
+      }
+
+      case "voos_ler": {
+        const arqs = (Array.isArray(b.arquivos) ? b.arquivos : []).filter((i: any) => i && typeof i.b64 === "string" && CARTAO_TIPOS.test(String(i.mime || ""))).slice(0, 8);
+        if (arqs.reduce((a: number, i: any) => a + i.b64.length, 0) > 18e6) return out({ erro: "Os arquivos juntos passaram do limite. Mande em duas vezes." }, 400);
+        const texto = String(b.texto || "").slice(0, 60000);
+        if (!arqs.length && !texto.trim()) return out({ erro: "Mande o e-mail da passagem, o PDF ou os cartões de embarque." }, 400);
+        const pags = await Promise.all(arqs.map(async (a: any) => {
+          if (a.mime !== "application/pdf") return 1;
+          try { return (await PDFDocument.load(b64bytes(a.b64), { ignoreEncryption: true })).getPageCount(); } catch (_) { return 1; }
+        }));
+        IMGS = arqs.map((a: any) => ({ mime: String(a.mime), b64: a.b64 }));
+        const [{ data: eq }, { data: shs }, { data: nomes }] = await Promise.all([
+          db.from("equipe").select("id,nome").eq("ativo", true).order("nome"),
+          db.from("shows").select("id,data,titulo,local,status").gte("data", hojeBR(-2)).lte("data", hojeBR(200)).order("data"),
+          db.from("voo_nomes").select("chave,pessoa_id"),
+        ]);
+        const equipe = (eq || []).filter((e: any) => !/^sync\b/i.test(e.nome || ""));
+        const vivos = (shs || []).filter((x: any) => x.status !== "EXCLUIDO");
+        const prompt = `Você lê passagens aéreas e cartões de embarque para a produção da banda Benzadeus (Brasil). Hoje é ${hojeBR()}.
+${arqs.map((a: any, i: number) => `Arquivo ${i + 1}: ${a.mime === "application/pdf" ? "PDF com " + pags[i] + " página(s)" : "imagem"}${a.nome ? " (" + String(a.nome).slice(0, 80) + ")" : ""}`).join("\n") || "Sem arquivos."}
+${texto.trim() ? "TEXTO COLADO (e-mail ou mensagem):\n" + texto : ""}
+
+TAREFA:
+1. voos: cada trecho de voo (um voo por número e data), com todos os passageiros desse trecho, como estão impressos. Inclua também os voos que aparecem só nos cartões de embarque.
+2. cartoes: só documentos que são CARTÃO DE EMBARQUE (boarding pass, tem código de barras ou QR e nome de um passageiro). E-ticket, recibo ou confirmação de reserva NÃO é cartão. Um item por cartão: arquivo (1, 2…), página do PDF onde está (1 para imagem), passageiro, voo, data, partida e assento.
+3. show_id: o show da AGENDA para o qual é a viagem (o voo de ida costuma ser no dia do show ou 1 a 2 dias antes; o de volta, no dia seguinte). Se não der para saber, null.
+Horários em HH:MM no horário local impresso. Origem e destino em código IATA (ex.: BSB, GRU) quando houver, senão a cidade.
+
+AGENDA:
+${vivos.map((x: any) => `- id=${x.id} | ${x.data} | ${x.titulo} | ${x.local || ""}`).join("\n") || "(vazia)"}
+
+Responda só JSON: {"voos":[{"cia":"","numero":"ex.: G3 1234","origem":"","destino":"","data":"AAAA-MM-DD","partida":"HH:MM","chegada":"HH:MM","localizador":"","passageiros":["NOME COMO IMPRESSO"]}],"cartoes":[{"arquivo":1,"pagina":1,"passageiro":"","numero":"","origem":"","destino":"","data":"AAAA-MM-DD","partida":"HH:MM","assento":""}],"show_id":null}`;
+        const r: any = await gemini(prompt);
+        const NOM: Record<string, number> = Object.fromEntries((nomes || []).map((n: any) => [n.chave, n.pessoa_id]));
+        const toks = (t: string) => nomeKey(t).replace(/\(.*?\)/g, " ").split(/[^a-z0-9]+/).filter((w) => w.length >= 4);
+        const EQT = equipe.map((e: any) => ({ id: e.id, t: new Set(toks(e.nome)) }));
+        const acha = (p: string) => {
+          const k = nomeKey(p);
+          if (NOM[k] && equipe.some((e: any) => e.id === NOM[k])) return { id: NOM[k], certeza: "aprendido" };
+          const tp = toks(p), hits = EQT.filter((e) => tp.some((w) => e.t.has(w)));
+          return hits.length === 1 ? { id: hits[0].id, certeza: "nome" } : { id: null, certeza: "" };
+        };
+        const dOk = (d: any) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || "")) ? String(d) : "";
+        const voos = (Array.isArray(r?.voos) ? r.voos : []).map((v: any) => ({
+          cia: String(v.cia || "").slice(0, 40), numero: vooNum(v.numero), origem: String(v.origem || "").slice(0, 40), destino: String(v.destino || "").slice(0, 40),
+          data: dOk(v.data), partida: hhmm(v.partida), chegada: hhmm(v.chegada), localizador: String(v.localizador || "").slice(0, 20),
+          passageiros: (Array.isArray(v.passageiros) ? v.passageiros : []).map((p: any) => String(p || "").trim().slice(0, 80)).filter(Boolean).slice(0, 30),
+        })).filter((v: any) => v.numero && v.data).map((v: any) => ({ ...v, passageiros: v.passageiros.map((p: string) => ({ nome: p, pessoa_id: acha(p).id })) }));
+        // guarda os arquivos que têm cartão, por até 1 dia, até alguém confirmar
+        const tmpDe: Record<number, string> = {};
+        const cartoes: any[] = [];
+        for (const c of (Array.isArray(r?.cartoes) ? r.cartoes : []).slice(0, 40)) {
+          const ai = Number(c.arquivo) - 1;
+          if (!(ai >= 0 && ai < arqs.length)) continue;
+          if (!tmpDe[ai]) {
+            const a = arqs[ai], ext = a.mime === "application/pdf" ? "pdf" : a.mime.split("/")[1];
+            const cam = "tmp/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "-" + ai + "." + ext;
+            const { error } = await db.storage.from("bzd-cartoes").upload(cam, b64bytes(a.b64), { contentType: a.mime });
+            if (error) continue;
+            tmpDe[ai] = cam;
+          }
+          const m = acha(String(c.passageiro || ""));
+          cartoes.push({ tmp: tmpDe[ai], arquivo: ai + 1, pagina: Math.min(Math.max(1, Number(c.pagina) || 1), pags[ai]), passageiro: String(c.passageiro || "").slice(0, 80), numero: vooNum(c.numero), origem: String(c.origem || "").slice(0, 40), destino: String(c.destino || "").slice(0, 40), data: dOk(c.data), partida: hhmm(c.partida), assento: String(c.assento || "").slice(0, 8), pessoa_id: m.id, certeza: m.certeza });
+        }
+        const sid = vivos.some((x: any) => x.id === r?.show_id) ? r.show_id : null;
+        return out({ voos, cartoes, show_id: sid, equipe, shows: vivos.map((x: any) => ({ id: x.id, data: x.data, titulo: x.titulo })) });
+      }
+
+      case "voos_salvar": {
+        const show_id = b.show_id ? String(b.show_id) : null;
+        const { data: eq } = await db.from("equipe").select("id,nome").eq("ativo", true);
+        const EQ: Record<number, string> = Object.fromEntries((eq || []).map((e: any) => [e.id, e.nome]));
+        const dOk = (d: any) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || "")) ? String(d) : "";
+        const salvos: any[] = [];
+        const guarda = async (v: any) => {
+          const numero = vooNum(v.numero), data = dOk(v.data);
+          if (!numero || !data) return null;
+          const pessoas = [...new Set((Array.isArray(v.pessoas) ? v.pessoas : []).map(Number))].filter((id: any) => EQ[id]).map((id: any) => ({ id, nome: EQ[id] }));
+          let ja: any = salvos.find((x) => x.numero === numero && x.data === data);
+          if (!ja) { const { data: ex } = await db.from("voos").select("*").eq("numero", numero).eq("data", data).limit(1); ja = (ex || [])[0] || null; }
+          if (ja) {
+            const ps = [...(ja.pessoas || [])]; for (const p of pessoas) if (!ps.some((q: any) => q.id === p.id)) ps.push(p);
+            const upd: any = { pessoas: ps };
+            for (const k of ["cia", "origem", "destino", "partida", "chegada", "localizador"]) if (!ja[k] && v[k]) upd[k] = String(v[k]).slice(0, 40);
+            if (!ja.show_id && show_id) upd.show_id = show_id;
+            const { data: up, error } = await db.from("voos").update(upd).eq("id", ja.id).select("*").single();
+            if (error) throw error;
+            const i = salvos.findIndex((x) => x.id === up.id); if (i >= 0) salvos[i] = up; else salvos.push(up);
+            return up;
+          }
+          const { data: novo, error } = await db.from("voos").insert({ show_id, numero, data, cia: String(v.cia || "").slice(0, 40), origem: String(v.origem || "").slice(0, 40), destino: String(v.destino || "").slice(0, 40), partida: hhmm(v.partida), chegada: hhmm(v.chegada), localizador: String(v.localizador || "").slice(0, 20), pessoas, criado_por: eu.nome }).select("*").single();
+          if (error) throw error;
+          salvos.push(novo);
+          return novo;
+        };
+        const aprende = async (nome: any, pid: any) => { const ch = nomeKey(nome); if (ch && EQ[Number(pid)]) await db.from("voo_nomes").upsert({ chave: ch, pessoa_id: Number(pid), atualizado_em: new Date().toISOString() }); };
+        for (const v of (Array.isArray(b.voos) ? b.voos : []).slice(0, 12)) {
+          const ps = (Array.isArray(v.passageiros) ? v.passageiros : []).filter((p: any) => p && EQ[Number(p.pessoa_id)]);
+          for (const p of ps) await aprende(p.nome, p.pessoa_id);
+          await guarda({ ...v, pessoas: ps.map((p: any) => Number(p.pessoa_id)) });
+        }
+        let nc = 0;
+        const usados = new Set<string>();
+        for (const c of (Array.isArray(b.cartoes) ? b.cartoes : []).slice(0, 40)) {
+          const pid = Number(c.pessoa_id), tmp = String(c.tmp || "");
+          if (!EQ[pid] || !/^tmp\/[\w.-]+$/.test(tmp)) continue;
+          usados.add(tmp);
+          const voo = await guarda({ ...c, pessoas: [pid] });
+          const data = dOk(c.data) || voo?.data;
+          if (!data) continue;
+          const { data: blob, error: e1 } = await db.storage.from("bzd-cartoes").download(tmp);
+          if (e1 || !blob) continue;
+          let bytes: Uint8Array = new Uint8Array(await blob.arrayBuffer());
+          let tipo = tmp.endsWith(".pdf") ? "application/pdf" : (blob.type || "image/jpeg");
+          if (tipo === "application/pdf") {
+            try {
+              const src = await PDFDocument.load(bytes, { ignoreEncryption: true }), n = src.getPageCount();
+              if (n > 1) { const pg = Math.min(Math.max(1, Number(c.pagina) || 1), n) - 1; const nv = await PDFDocument.create(); const [cp] = await nv.copyPages(src, [pg]); nv.addPage(cp); bytes = await nv.save(); }
+            } catch (_) { /* PDF que não abre: guarda inteiro */ }
+          }
+          const ext = tipo === "application/pdf" ? "pdf" : (tipo.split("/")[1] || "jpg");
+          const cam = `c/${pid}/${data}-${vooNum(c.numero) || "voo"}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+          const { error: e2 } = await db.storage.from("bzd-cartoes").upload(cam, bytes, { contentType: tipo });
+          if (e2) continue;
+          await db.from("cartoes").insert({ voo_id: voo?.id || null, show_id: voo?.show_id || show_id, pessoa_id: pid, pessoa_nome: EQ[pid], numero: vooNum(c.numero) || voo?.numero || "", origem: String(c.origem || voo?.origem || "").slice(0, 40), destino: String(c.destino || voo?.destino || "").slice(0, 40), data, partida: hhmm(c.partida) || voo?.partida || "", assento: String(c.assento || "").slice(0, 8), caminho: cam, tipo, criado_por: eu.nome });
+          nc++;
+          await aprende(c.passageiro, pid);
+        }
+        if (usados.size) await db.storage.from("bzd-cartoes").remove([...usados]);
+        const hs = show_id || salvos.find((v) => v.show_id)?.show_id;
+        if (hs) await hGravar(hs, eu.nome, salvos.map((v) => ({ campo: "voo", para: `${v.numero} ${v.origem || ""}→${v.destino || ""} ${String(v.data).split("-").reverse().slice(0, 2).join("/")} ${v.partida || ""} · ${(v.pessoas || []).length} pessoa(s)` })).concat(nc ? [{ campo: "cartoes", para: String(nc) }] : []));
+        return out({ ok: true, voos: salvos.length, cartoes: nc });
+      }
+
+      case "voo_excluir": {
+        const { data: v } = await db.from("voos").select("*").eq("id", Number(b.id)).maybeSingle();
+        if (!v) return out({ erro: "Voo não encontrado" }, 404);
+        const { data: cs } = await db.from("cartoes").select("id,caminho").eq("voo_id", v.id);
+        const cams = (cs || []).map((c: any) => c.caminho).filter(Boolean);
+        if (cams.length) await db.storage.from("bzd-cartoes").remove(cams);
+        if ((cs || []).length) await db.from("cartoes").delete().eq("voo_id", v.id);
+        const { error } = await db.from("voos").delete().eq("id", v.id);
+        if (error) throw error;
+        if (v.show_id) await hGravar(v.show_id, eu.nome, [{ campo: "voo_excluido", de: `${v.numero} ${v.origem || ""}→${v.destino || ""}` }]);
+        return out({ ok: true });
+      }
+
+      case "cartoes_meus":
+      case "cartoes_todos": {
+        let qb = db.from("cartoes").select("id,voo_id,show_id,pessoa_id,pessoa_nome,numero,origem,destino,data,partida,assento,caminho,tipo").order("data").order("partida");
+        if (b.acao === "cartoes_meus") qb = qb.eq("pessoa_id", eu.id).gte("data", hojeBR(-1));
+        else {
+          // todos os cartões de um voo ou show: só o admin, e só quando pede
+          if (!admin) return out({ erro: "Só o admin vê os cartões das outras pessoas" }, 403);
+          if (b.voo_id) qb = qb.eq("voo_id", Number(b.voo_id)); else if (b.show_id) qb = qb.eq("show_id", String(b.show_id)); else return out({ erro: "Falta o voo" }, 400);
+        }
+        const { data, error } = await qb.limit(60);
+        if (error) throw error;
+        const itens: any[] = data || [];
+        if (itens.length) {
+          const { data: su } = await db.storage.from("bzd-cartoes").createSignedUrls(itens.map((c) => c.caminho), 6 * 3600);
+          const mp: Record<string, string> = {}; (su || []).forEach((x: any) => { if (x.path && x.signedUrl) mp[x.path] = x.signedUrl; });
+          itens.forEach((c) => { c.url = mp[c.caminho] || null; delete c.caminho; });
+        }
+        return out({ itens });
+      }
+      case "cartao_excluir": {
+        const { data: c } = await db.from("cartoes").select("*").eq("id", Number(b.id)).maybeSingle();
+        if (!c) return out({ erro: "Cartão não encontrado" }, 404);
+        if (!admin && c.pessoa_id !== eu.id) return out({ erro: "Só a própria pessoa ou o admin" }, 403);
+        await db.storage.from("bzd-cartoes").remove([c.caminho]);
+        await db.from("cartoes").delete().eq("id", c.id);
         return out({ ok: true });
       }
 
@@ -620,6 +855,7 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         const { error } = await db.from("shows").update({ info, ...(_end ? { local: _end } : {}), ...(_mudaTit ? { titulo: _tit, cal_pendente: true } : {}), atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }).eq("id", show_id);
         if (error) throw error;
         if (entrada_id) await db.from("entradas").update({ aplicado: true, show_id, resumo: registro }).eq("id", entrada_id);
+        await hGravar(show_id, eu.nome, [{ campo: "lancar", para: hLinhas(registro).slice(0, 4).map((l) => l.slice(0, 140)).join("\n") }, ...(_mudaTit ? [{ campo: "titulo", de: s.titulo, para: _tit }] : []), ...(_end ? [{ campo: "local", para: _end }] : [])]);
         return out({ ok: true });
       }
 
@@ -854,6 +1090,15 @@ Responda só JSON: {"casa":"nome da casa ou do fornecedor, se aparecer","resumo"
         const { data, error } = await db.rpc("bzd_backup");
         if (error) throw error;
         return out({ ok: true, id: data });
+      }
+      case "backup_baixar": {
+        if (!admin) return out({ erro: "Só admin" }, 403);
+        const { data, error } = await db.from("backups").select("id,quando,dados").order("id", { ascending: false }).limit(1).maybeSingle();
+        if (error) throw error;
+        if (!data) return out({ erro: "Ainda não há cópia" }, 404);
+        const d: any = {};
+        for (const [k, v] of Object.entries(data.dados || {})) if (!/^(fin_|mc_)/.test(k)) d[k] = v;
+        return out({ app: "BZD", quando: data.quando, tabelas: d });
       }
       case "perfis": {
         const { data } = await db.from("perfis").select("*").order("ordem");
