@@ -114,8 +114,8 @@ input:focus,textarea:focus{box-shadow:0 0 0 4px rgba(255,210,26,.15);background:
 .ja summary{min-height:28px;cursor:pointer;font-weight:600;color:var(--poe)}
 .ja ul{margin:6px 0 2px;padding-left:18px;font-size:14px}
 .ja li{margin:2px 0}
-.fld.falta>label::after,.it.falta>span::after{content:"falta";display:inline-block;margin-left:8px;padding:1px 7px;font:700 11px Arquivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;background:var(--fita);color:var(--risco,#b3201a);clip-path:var(--rasgo);vertical-align:2px}
-.fld.falta.ok>label::after,.it.falta:has(.sn[data-v="sim"],.sn[data-v="nao"])>span::after{content:none}
+.fld.falta>label::after,.it.falta>span:not(.sn)::after{content:"falta";display:inline-block;margin-left:8px;padding:1px 7px;font:700 11px Arquivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;background:var(--fita);color:var(--risco,#b3201a);clip-path:var(--rasgo);vertical-align:2px}
+.fld.falta.ok>label::after,.it.falta:has(.sn[data-v="sim"],.sn[data-v="nao"])>span:not(.sn)::after{content:none}
 
 @font-face{font-family:Arquivo;src:url(fontes/arquivo.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:Marcador;src:url(fontes/marcador.woff2) format("woff2");font-weight:400;font-display:swap}
