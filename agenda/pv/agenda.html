@@ -103,7 +103,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .alQs button[aria-pressed=true]{background:#ffd21a;border-color:#ffd21a;color:#17130a;font-weight:700}
 .cevAdd{margin-top:8px}.cevAdd summary{cursor:pointer;color:#ffd21a;font-weight:700;padding:8px 2px;list-style:none}.cevRoles{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 </style>
-<link rel="stylesheet" href="tema.css?v=31">
+<link rel="stylesheet" href="tema.css?v=32">
 <script src="telas.js?v=3"></script>
 </head>
 <body>
@@ -291,7 +291,7 @@ const temEq=o=>Object.keys(o).length>0;
 function eqEf(s){const o=eqLer(s.info);if(temEq(o))return{o,de:null};const u=ultimoNaCasa(s);const ou=u?eqLer(u.info):{};return temEq(ou)?{o:ou,de:u}:{o,de:null}}
 async function usarUltimo(id){const s={...SHOWS.find(x=>x.id===id)},u=ultimoNaCasa(s);if(!u)return;const o={...eqLer(u.info),...eqLer(s.info)};const ms=o['Mesa de som'];const L=(ms?['Mesa de som: '+ms]:[]).concat(EQN.filter(n=>o[n]).map(n=>n+': '+o[n]));const nt=eqTirar(u.info).trim(),mt=eqTirar(s.info).trim();
   s.info=(L.length?'Equipamentos do contratante:\n'+L.join('\n')+'\n\n':'')+(mt?mt+'\n\n':'')+(nt&&!mt.includes(nt)?'— Do último show aqui ('+rDt(u.data)+') —\n'+nt:'');
-  try{await api('salvar_show',{show:s});await carregar();abrirShow(id)}catch(e){alert(e.message)}}
+  try{await api('salvar_show',{show:s});await carregar();abrirShow(id);setTimeout(()=>window.bzFita&&bzFita(document.querySelector('.shTop h2'),'cola'),60)}catch(e){alert(e.message)}}
 function ultimoCard(s){const u=ultimoNaCasa(s);if(!u)return '';const nt=eqTirar(u.info).trim();const mt=eqTirar(s.info);if(nt&&mt.includes(nt.slice(0,80)))return '';
   return `<div class="sec">↺ Último show neste local · ${rDt(u.data)}/${u.data.slice(2,4)}</div><div class="card"><div class="sub" style="margin-bottom:6px">${esc(u.titulo)} (${esc(u.status||'')})</div>${nt?`<div class="txi">${esc(nt)}</div>`:''}<button class="mini" onclick="usarUltimo('${esc(s.id)}')">📥 Copiar para este show</button> <button class="mini" onclick="abrirShow('${esc(u.id)}')">Abrir</button></div>`}
 function eqResumo(s){const E=eqEf(s),o=E.o;const mi=mesaInf(o['Mesa de som']);const sim=EQN.filter(n=>o[n]==='SIM').length+(mi.sn==='SIM'&&!mi.mod?1:0),ms=mi.mod,nao=EQN.filter(n=>o[n]==='NÃO').length+(mi.sn==='NÃO'?1:0);
@@ -450,7 +450,7 @@ function editar(id,eq,tit){const s=SHOWS.find(x=>x.id===id);document.body.classL
 function horaNoTitulo(t,ini,fim){t=String(t||'');const H='\\d{1,2}(?:[:hH]\\d{0,2})';const nova=ini?(ini+(fim?'–'+fim:'')):'';
   const rf=new RegExp('('+H+')\\s*[–—-]\\s*('+H+'|\\d{1,2})(?![\\d/])');if(rf.test(t))return nova?t.replace(rf,nova):t.replace(new RegExp('\\s*[,·]?\\s*'+rf.source),'').replace(/\(\s*,\s*/,'(').replace(/\(\s*\)/,'').trim();
   const r1=new RegExp('(^|[\\s(])(\\d{1,2}[hH]\\d{0,2}|\\d{1,2}:\\d{2})(?![\\d/])');if(r1.test(t))return nova?t.replace(r1,(m,p)=>p+nova):t;return t}
-async function salvar(id){const s={...SHOWS.find(x=>x.id===id)};s.inicio=$('ei').value;s.fim=$('ef').value;s.status=(pode('agenda',3)&&$('es'))?$('es').value:(SHOWS.find(x=>x.id===id)||{}).status;s.local=$('el').value;s.hotel=$('eh').value;s.transporte=$('et').value;if(!EQS['Multicabo']&&typeof eqInterp==='function'){const g=eqInterp($('ex').value);if(g['Multicabo'])EQS['Multicabo']=g['Multicabo']}{const k=EQN.filter(n=>EQS[n]);const ms=EQS['Mesa de som'];const L=(ms?['Mesa de som: '+ms]:[]).concat(k.map(n=>n+': '+EQS[n]));s.info=(L.length?'Equipamentos do contratante:\n'+L.join('\n')+'\n\n':'')+eqTirar($('ex').value).trim()};{const t=$('eTt');const v=t?t.value.trim().replace(/\s+/g,' '):'';if(v)s.titulo=v}normTit(s);{const b=$('bSalvar');if(b){b.disabled=true;b.innerHTML='<span class="spin"></span> Salvando…'}}const o0=SHOWS.find(x=>x.id===id)||{};if((s.inicio||'')!==(o0.inicio||'')||(s.fim||'')!==(o0.fim||''))s.titulo=s.titulo;try{await api('salvar_show',{show:s});await carregar();abrirShow(id)}catch(e){const b=$('bSalvar');if(b){b.disabled=false;b.textContent='Salvar'}alert(e instanceof TypeError?'Sem internet agora. Tente salvar quando o sinal voltar.':e.message)}}
+async function salvar(id){const s={...SHOWS.find(x=>x.id===id)};s.inicio=$('ei').value;s.fim=$('ef').value;s.status=(pode('agenda',3)&&$('es'))?$('es').value:(SHOWS.find(x=>x.id===id)||{}).status;s.local=$('el').value;s.hotel=$('eh').value;s.transporte=$('et').value;if(!EQS['Multicabo']&&typeof eqInterp==='function'){const g=eqInterp($('ex').value);if(g['Multicabo'])EQS['Multicabo']=g['Multicabo']}{const k=EQN.filter(n=>EQS[n]);const ms=EQS['Mesa de som'];const L=(ms?['Mesa de som: '+ms]:[]).concat(k.map(n=>n+': '+EQS[n]));s.info=(L.length?'Equipamentos do contratante:\n'+L.join('\n')+'\n\n':'')+eqTirar($('ex').value).trim()};{const t=$('eTt');const v=t?t.value.trim().replace(/\s+/g,' '):'';if(v)s.titulo=v}normTit(s);{const b=$('bSalvar');if(b){b.disabled=true;b.innerHTML='<span class="spin"></span> Salvando…'}}const o0=SHOWS.find(x=>x.id===id)||{};if((s.inicio||'')!==(o0.inicio||'')||(s.fim||'')!==(o0.fim||''))s.titulo=s.titulo;try{await api('salvar_show',{show:s});await carregar();abrirShow(id);setTimeout(()=>window.bzFita&&bzFita(document.querySelector('.shTop h2'),'cola'),60)}catch(e){const b=$('bSalvar');if(b){b.disabled=false;b.textContent='Salvar'}alert(e instanceof TypeError?'Sem internet agora. Tente salvar quando o sinal voltar.':e.message)}}
 
 function limparConversa(x){x=String(x||'').replace(/\r/g,'').replace(/[\u200e\u200f\u202a-\u202e]/g,'');const L=x.split('\n');if(L.length<15)return x;
   const re=/^\[?(\d{1,2})\/(\d{1,2})\/(\d{2,4})[ ,]/;const lim=new Date(Date.now()-60*864e5);let keep=true;const out=[];
@@ -850,7 +850,7 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=18"></script><script src="avisos.js?v=13"></script><script src="casas.js?v=3"></script><script src="busca.js?v=2"></script><script src="roteiro.js?v=3"></script><script src="painel.js?v=1"></script><script src="pasta.js?v=2"></script><script src="voos.js?v=5"></script>
+<script src="tema.js?v=19"></script><script src="avisos.js?v=13"></script><script src="casas.js?v=3"></script><script src="busca.js?v=2"></script><script src="roteiro.js?v=3"></script><script src="painel.js?v=1"></script><script src="pasta.js?v=2"></script><script src="voos.js?v=5"></script>
 <script src="extras.js?v=4"></script>
 <script src="mural-eq.js?v=10"></script>
 </body>
