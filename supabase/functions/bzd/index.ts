@@ -86,6 +86,15 @@ async function assinar(id: string) {
 }
 // ===== Agenda assinável (.ics): o celular puxa os shows sozinho, por um link pessoal assinado =====
 const ICS_BASE = "https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd";
+/* última cópia diária do banco, só com as tabelas do BZD (sem finanças e Mercado) */
+async function copiaBZD() {
+  const { data, error } = await db.from("backups").select("id,quando,dados").order("id", { ascending: false }).limit(1).maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const d: any = {};
+  for (const [k, v] of Object.entries(data.dados || {})) if (!/^(fin_|mc_)/.test(k)) d[k] = v;
+  return { app: "BZD", quando: data.quando, tabelas: d };
+}
 async function icsToken(eu: any) { return await assinar("ics:" + eu.id + ":" + (eu.codigo || "")); }
 function icsTxt(v: unknown) { return String(v ?? "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
 function icsDobra(l: string) { const enc = new TextEncoder(); const o: string[] = []; let cur = "", n = 0; for (const ch of l) { const b = enc.encode(ch).length; if (n + b > 73) { o.push(cur); cur = " "; n = 1; } cur += ch; n += b; } o.push(cur); return o.join("\r\n"); }
@@ -286,6 +295,13 @@ Deno.serve(async (req) => {
   try {
     const b = await req.json();
     _ACAO = String(b.acao || "");
+    if (b.acao === "copia_drive") {
+      /* cópia semanal no Google Drive do Artur (script dele, ferramentas/copia-drive.gs); a senha fica só no banco e no script dele */
+      const { data: c } = await db.from("bzd_config").select("valor").eq("chave", "copia_drive").maybeSingle();
+      if (!c || !c.valor || String(c.valor).length < 32 || req.headers.get("x-bzd-copia") !== c.valor) return out({ erro: "não" }, 403);
+      const k = await copiaBZD();
+      return k ? out(k) : out({ erro: "Ainda não há cópia" }, 404);
+    }
     if (b.acao === "cron_cartoes") {
       const { data: c } = await db.from("bzd_config").select("valor").eq("chave", "cron_atrasadas").maybeSingle();
       if (!c || !c.valor || req.headers.get("x-bzd-cron") !== c.valor) return out({ erro: "não" }, 403);
@@ -1093,12 +1109,8 @@ Responda só JSON: {"casa":"nome da casa ou do fornecedor, se aparecer","resumo"
       }
       case "backup_baixar": {
         if (!admin) return out({ erro: "Só admin" }, 403);
-        const { data, error } = await db.from("backups").select("id,quando,dados").order("id", { ascending: false }).limit(1).maybeSingle();
-        if (error) throw error;
-        if (!data) return out({ erro: "Ainda não há cópia" }, 404);
-        const d: any = {};
-        for (const [k, v] of Object.entries(data.dados || {})) if (!/^(fin_|mc_)/.test(k)) d[k] = v;
-        return out({ app: "BZD", quando: data.quando, tabelas: d });
+        const c = await copiaBZD();
+        return c ? out(c) : out({ erro: "Ainda não há cópia" }, 404);
       }
       case "perfis": {
         const { data } = await db.from("perfis").select("*").order("ordem");
