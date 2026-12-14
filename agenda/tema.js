@@ -305,10 +305,10 @@ window.bzCkHtml=function(t){
 /* Imagens geradas (PNG/PDF) no mesmo padrão Fita crepe: fundo de painel, fita rasgada e letra de caneta */
 (function () {
   var R = [[0,.06],[.02,0],[.05,.05],[.08,.01],[.92,0],[.95,.05],[.98,0],[1,.07],[.99,.5],[1,.93],[.97,1],[.94,.95],[.91,1],[.09,1],[.05,.94],[.02,1],[0,.94],[.01,.5]];
-  var C = { painel:'#36312d', sulco:'#22201d', fundo:'#282521', fita:'#ece0bf', marca:'#1c1a17', caneta:'#1f4fa8', risco:'#b3201a', led:'#f4a525', verde:'#63d297', laranja:'#ff9f43', verm:'#ff6b5e', giz:'#eeebe7', poe:'#bcac9b' };
+  var C = { painel:'#504033', sulco:'#332921', fundo:'#3b3026', fita:'#ece0bf', marca:'#1c1a17', caneta:'#1f4fa8', risco:'#b3201a', led:'#f1dda8', verde:'#63d297', laranja:'#ff9f43', verm:'#ff6b5e', giz:'#f0eae5', poe:'#c4a993' };
   function fundo(c, W, H) {
     c.fillStyle = C.fundo; c.fillRect(0, 0, W, H);
-    var g = c.createRadialGradient(W * .5, 0, 10, W * .5, 0, Math.max(W, H)); g.addColorStop(0, 'rgba(54,49,45,.9)'); g.addColorStop(1, 'rgba(34,32,29,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    var g = c.createRadialGradient(W * .5, 0, 10, W * .5, 0, Math.max(W, H)); g.addColorStop(0, 'rgba(80,64,51,.9)'); g.addColorStop(1, 'rgba(51,41,33,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
     c.save(); c.globalAlpha = .05; c.strokeStyle = '#fff'; c.lineWidth = 1; for (var y = 3; y < H; y += 6) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y + ((y * 7) % 5) - 2); c.stroke(); } c.restore();
   }
   function fita(c, x, y, w, h, rot, cor) {

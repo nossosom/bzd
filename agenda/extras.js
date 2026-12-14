@@ -24,7 +24,7 @@
   if(document.readyState==='complete')instalar();else addEventListener('load',instalar);
 
   /* ---------- Imagem no visual do app ---------- */
-  var K={bg:'#282521',case:'#22201d',reb:'#47413b',giz:'#eeebe7',poe:'#bcac9b',gaf:'#ece0bf',verde:'#63d297',lar:'#ff9f43',azul:'#7fb2ff',verm:'#ff6b5e'};
+  var K={bg:'#3b3026',case:'#332921',reb:'#695443',giz:'#f0eae5',poe:'#c4a993',gaf:'#ece0bf',verde:'#63d297',lar:'#ff9f43',azul:'#7fb2ff',verm:'#ff6b5e'};
   var W=1080,P=56,BC='',IN='Arquivo,system-ui,sans-serif',BCF='Marcador,"Arquivo",sans-serif';
   function corSt(s){s=String(s||'').toUpperCase();return /CONFIRMADO|^ON$/.test(s)?K.verde:/NEGOCIANDO|RESERVADO/.test(s)?K.lar:/PARTICIPA/.test(s)?K.azul:K.poe;}
   function linhas(ctx,txt,max){var out=[];String(txt||'').split('\n').forEach(function(par){var w=par.split(' '),l='';if(!par.trim()){out.push('');return;}
