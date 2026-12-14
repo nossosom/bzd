@@ -68,7 +68,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .sem-mural2 #shMural>:not(#muLista){display:none!important}
 .sem-mural1 #shMural,.sem-mural1 .sec:has(+#shMural),.sem-mural1 .shTabs [data-p=mur],.sem-checklist1 .shCk{display:none!important}
 .sem-lancar1 nav button[data-t="lancar"],.sem-contatos1 nav button[data-t="contatos"],.sem-agenda1 nav button[data-t="agenda"]{display:none!important}
-.sem-mais1 .mxRel,.sem-mais1 #lcNovo,.sem-checklist1 .mx-ck,.sem-rider1 .mx-rd,.sem-acoes1 .mx-ac{display:none!important}
+.sem-mais1 .mxRel,.sem-mais1 #lcNovo,.sem-checklist1 .mx-ck,.sem-rider1 .mx-rd,.sem-acoes1 .mx-ac,.sem-agenda1 .mx-cal,.sem-agenda1 #icsBox{display:none!important}
 #mxEq:not(:has(>.card:not(.hide))),#mxAdm:not(:has(>.card:not(.hide))){display:none!important}
 .pfa{display:flex;flex-direction:column;gap:3px;margin-top:8px}.pfa select{margin:0}.pfx{font-size:12px;color:#fdbe00}
 .cev{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:2px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}.cev:last-child{border-bottom:0}
@@ -159,6 +159,8 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
         <a class="mxr mx-ck" href="./#checklist"><b>Checklist</b><span>Conferir o equipamento na ida e na volta</span></a>
         <a class="mxr mx-rd" href="./#rider"><b>Rider, input e bandejas</b><span>Canais, vias, bandejas e rider técnico</span></a>
         <a class="mxr mx-ac" href="acoes.html"><b>Ações</b><span>Tarefas da equipe por setor</span></a>
+        <a class="mxr mx-cal" href="#" onclick="icsAbrir();return false"><b>Agenda no calendário do celular</b><span>Os shows aparecem e se atualizam sozinhos na agenda do celular</span></a>
+        <div id="icsBox" class="hide" style="padding:4px 14px 12px"></div>
       </div>
       <style>
 .eqWa{flex-shrink:0;width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#25D366;color:#08260f;text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.23,1,.32,1)}
@@ -205,6 +207,15 @@ const PDEF={agenda:2,lancar:1,mural:2,contatos:1,checklist:2,rider:1,acoes:1,mai
 const PAREAS=[['agenda','Agenda',['Sem acesso','Ver','Editar shows','Editar + status e excluir']],['lancar','Lançar',['Sem acesso','Usar']],['mural','Mural dos shows',['Sem acesso','Ver','Ver e postar']],['contatos','Contatos',['Sem acesso','Ver','Ver e editar']],['checklist','Checklist',['Sem acesso','Ver','Ver e marcar']],['rider','Rider, input e bandejas',['Sem acesso','Ver','Ver e editar (com IA)']],['acoes','Ações',['Sem acesso','Só setores escolhidos','Ver todas','Ver e editar todas']],['mais','Mais (relatórios e ferramentas)',['Sem acesso','Acesso']],['equipe','Equipe, perfis e acessos',['Sem acesso','Gerenciar']]];
 const SETORES=['Produção','Técnica','Direção musical','Banda','Capas'];
 function pode(k,n=1){if(!EU)return false;if(EU.papel==='admin')return true;const p=EU.perm||PDEF;return ((p[k]??PDEF[k])||0)>=n}
+async function icsAbrir(){const b=$('icsBox');if(!b.classList.contains('hide')&&b.innerHTML){b.classList.add('hide');return}b.classList.remove('hide');b.innerHTML='<span class="sub"><span class="spin"></span> Gerando seu link…</span>';
+  try{const r=await api('ics_link');const u=r.url,w=u.replace(/^https:/,'webcal:');const g='https://calendar.google.com/calendar/render?cid='+encodeURIComponent(w);
+  b.innerHTML='<div class="sub" style="margin-bottom:8px">Assine uma vez e os shows entram no calendário do celular. Mudou horário ou local no app, o calendário atualiza sozinho (o Google pode levar algumas horas).</div>'
+  +'<a class="btn" style="display:flex;justify-content:center;text-decoration:none" href="'+esc(g)+'" target="_blank" rel="noopener">Adicionar no Google Agenda (Android)</a>'
+  +'<a class="btn sec" style="display:flex;justify-content:center;text-decoration:none" href="'+esc(w)+'">Adicionar no Calendário do iPhone</a>'
+  +'<button class="btn sec" onclick="icsCopiar(this)" data-u="'+esc(u)+'">Copiar link</button>'
+  +'<div class="sub" style="margin-top:6px;font-size:12px">O link é só seu: não repasse. Se o seu código de acesso mudar, este link para de funcionar e é só gerar de novo aqui.</div>'}
+  catch(e){b.innerHTML='<span class="sub">'+esc(e instanceof TypeError?'Sem internet agora.':e.message)+'</span>'}}
+function icsCopiar(bt){const u=bt.dataset.u;const ok=()=>{bt.textContent='Link copiado';setTimeout(()=>bt.textContent='Copiar link',2500)};if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,()=>prompt('Copie o link:',u));else prompt('Copie o link:',u)}
 function temMais(){return ['mais','equipe','checklist','rider','acoes'].some(k=>pode(k))}
 function aplicaPerm(){const b=document.body;PAREAS.forEach(([k,,nv])=>{for(let n=1;n<nv.length;n++)b.classList.toggle('sem-'+k+n,!pode(k,n))})}
 const $=id=>document.getElementById(id);
