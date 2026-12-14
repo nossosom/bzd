@@ -1,5 +1,0 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>teste</title><pre id="o">...</pre><script>
-(async()=>{const o=[];o.push('sw '+('serviceWorker' in navigator),'push '+('PushManager' in window),'notif '+('Notification' in window),'secure '+isSecureContext);
-try{await navigator.serviceWorker.register('sw.js');o.push('register ok');const r=await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error('ready timeout')),8000))]);o.push('ready ok '+r.scope);o.push('pm '+!!r.pushManager);const s=await r.pushManager.getSubscription();o.push('sub '+!!s);o.push('perm '+(window.Notification&&Notification.permission))}catch(e){o.push('erro '+e.message)}
-document.getElementById('o').textContent=o.join('\n')})();
-</script></html>
