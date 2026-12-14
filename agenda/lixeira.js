@@ -3,7 +3,8 @@
   if (window.bzLixOk) return; window.bzLixOk = 1;
   var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var TIPO = { show: 'Show', pasta: 'Arquivo da pasta', viagem: 'Viagem', mural: 'Mural', perfil: 'Perfil de acesso', acao: 'Ação', mensagem: 'Conversa de ação' };
-  var dm = function (d) { var p = String(d || '').slice(0, 10).split('-'); return p.length === 3 ? p[2] + '/' + p[1] : ''; };
+  // data do show (AAAA-MM-DD) ou momento em que foi apagado (com hora): sempre no horário de Brasília
+  var dm = function (d) { d = String(d || ''); if (d.length > 10) { try { return new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }); } catch (e) {} } var p = d.slice(0, 10).split('-'); return p.length === 3 ? p[2] + '/' + p[1] : ''; };
   var plural = function (n, a, b) { return n + ' ' + (n === 1 ? a : b); };
   function chama(acao, dados) { return typeof api === 'function' ? api(acao, dados || {}) : Promise.reject(new Error('Abra pela Agenda.')); }
 
@@ -89,7 +90,7 @@
       var eu = (typeof EU !== 'undefined' && EU && EU.nome) || '';
       var L = (j.equipe || []).filter(function (p) { return p.ativo !== false && p.nome !== eu && p.papel !== 'admin'; }).sort(function (a, b) { return String(a.nome).localeCompare(String(b.nome), 'pt-BR'); });
       if (!L.length) { out.textContent = 'Ninguém da equipe para mostrar.'; return; }
-      out.innerHTML = L.map(function (p) { return '<button type="button" data-id="' + E(p.id) + '" data-nome="' + E(p.nome) + '"><span>' + E(p.nome) + '</span><small>' + E(p.perfil || p.cargo || '') + '</small></button>'; }).join('');
+      out.innerHTML = L.map(function (p) { return '<button type="button" data-id="' + E(p.id) + '" data-nome="' + E(p.nome) + '"><span>' + E(p.nome) + '</span><small>' + E(p.cargo || p.perfil || '') + '</small></button>'; }).join('');
       out.querySelectorAll('button').forEach(function (b) {
         b.onclick = async function () {
           if (!window.bzComoEntrar) return;
