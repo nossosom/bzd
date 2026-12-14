@@ -467,3 +467,6 @@ a.shCk::after{content:"›";position:absolute;right:16px;top:50%;transform:trans
 .hmBig.ok .hmBs{color:var(--verde)}
 .hmBig:active{transform:scale(.98)}
 @media (max-width:340px){.hmDuo{grid-template-columns:1fr}}
+html body #v-home .tiles>.bz-aviso,html body #v-home .tiles>#bzPainel{grid-column:1/-1}
+html body .shd .shTop.bz .shTabs{grid-column:1/-1;grid-row:auto}
+.shTabs button{flex:1 1 0;min-width:0;min-height:44px}

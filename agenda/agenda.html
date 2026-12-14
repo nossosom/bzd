@@ -67,6 +67,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .sem-agenda2 [onclick^="editar("],.sem-agenda2 [onclick^="usarUltimo("],.sem-agenda2 [onclick^="muReler("],.sem-agenda2 [onclick^="autoEq("],.sem-agenda2 [onclick^="muDesfazer("]{display:none!important}
 .sem-mural2 #shMural>:not(#muLista){display:none!important}
 .sem-mural1 #shMural,.sem-mural1 .sec:has(+#shMural),.sem-mural1 .shTabs [data-p=mur],.sem-checklist1 .shCkL{display:none!important}
+#t-show[data-aba]:not([data-aba=res]) .alAdd{display:none}
 .sem-lancar1 nav button[data-t="lancar"],.sem-contatos1 nav button[data-t="contatos"],.sem-agenda1 nav button[data-t="agenda"]{display:none!important}
 .sem-mais1 .mxRel,.sem-mais1 #lcNovo,.sem-checklist1 .mx-ck,.sem-rider1 .mx-rd,.sem-acoes1 .mx-ac,.sem-agenda1 .mx-cal,.sem-agenda1 #icsBox{display:none!important}
 #mxEq:not(:has(>.card:not(.hide))),#mxAdm:not(:has(>.card:not(.hide))){display:none!important}
@@ -102,7 +103,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .alQs button[aria-pressed=true]{background:#fdbe00;border-color:#fdbe00;color:#17130a;font-weight:700}
 .cevAdd{margin-top:8px}.cevAdd summary{cursor:pointer;color:#fdbe00;font-weight:700;padding:8px 2px;list-style:none}.cevRoles{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 </style>
-<link rel="stylesheet" href="tema.css?v=23">
+<link rel="stylesheet" href="tema.css?v=24">
 <script src="telas.js?v=3"></script>
 </head>
 <body>
@@ -259,7 +260,7 @@ function render(){SHOWS.forEach(normTit);SHOWS.sort((a,b)=>ordKey(a).localeCompa
   for(const s of SHOWS.filter(s=>s.data>=hoje)){const d=new Date(s.data+'T12:00:00');const mm=MES[d.getMonth()]+' '+d.getFullYear();if(mm!==m){m=mm;h+=`<div class="mes">${mm}${mm===mesAtual?`<span class="mq">${QTD(SHOWS.filter(x=>mesDe(x)===mm))} no mês</span>`:''}</div>`}
     h+=`<div class="card sh ${s.data===hoje?'hoje':''}" id="c-${esc(s.id)}" onclick="abrirShow('${esc(s.id)}')">
     <div class="row"><span class="dt">${DS[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}</span><span class="tt">${esc(s.titulo)}</span><span class="chip ${esc(s.status)}" data-id="${esc(s.id)}">${esc(s.status||'A CONFIRMAR')}</span><span class="ar">›</span></div>
-    <div class="sub">${[s.inicio&&s.fim?esc(hF(s.inicio))+'–'+esc(hF(s.fim)):s.inicio?esc(hF(s.inicio))+' · fim a definir':s.fim?'início a definir · fim '+esc(hF(s.fim)):'horário a definir',esc(s.local||'')].filter(Boolean).join(' · ')}</div>${alCard(s)}${eqResumo(s)}
+    <div class="sub">${[s.inicio&&s.fim?esc(hF(s.inicio))+'–'+esc(hF(s.fim)):s.inicio?esc(hF(s.inicio)):s.fim?'até '+esc(hF(s.fim)):'horário a definir',esc(s.local||'')].filter(Boolean).join(' · ')}</div>${alCard(s)}${eqResumo(s)}
     </div>`}
   $('t-agenda').innerHTML=(PAS.length?`<div id="agPas" style="padding-top:4px">${hp}</div>`:'')+`<div id="agHoje"></div><button class="btn sec" style="margin:6px 0 4px" onclick="aba('rota')">🗺️ Mapa e distâncias da agenda</button>`+(h||'<div class="sub">Nenhum show futuro.</div>')+'<div style="height:70vh"></div>';
   if(!$('t-agenda').classList.contains('hide')&&!window._agPos){window._agPos=1;irHoje()}}
@@ -612,7 +613,7 @@ ${(()=>{const h=ctEvHtml(s)+(fs.length?`<div class="sec">Contatos do show</div><
   <div class="sec">Mural</div><div class="card" id="shMural"><textarea id="muTx" placeholder="Escreva algo para a equipe…" style="min-height:70px"></textarea><input type="file" id="muArq" accept="image/*,video/*" multiple style="display:none" onchange="muSel(this.files);this.value=''"><div id="muPrev"></div><button class="btn sec" onclick="$('muArq').click()">📎 Foto / vídeo</button><button class="btn" id="muBt" onclick="muPostar('${esc(s.id)}')">Enviar</button><button class="btn sec" onclick="muReler('${esc(s.id)}',this)">🔄 Reler mural e atualizar o show</button><div id="muLista" style="margin-top:10px"><span class="sub">Carregando…</span></div></div>
 </div>`;
   aba('show');shAba(SHTAB.id===id?SHTAB.p:'res');SHTAB.id=id;legShow(s);MUARQ=[];muCarregar(s.id)}
-function shAba(p){const t=$('t-show');if(!t)return;if(p==='mur'&&!pode('mural'))p='res';SHTAB.p=p;t.querySelectorAll('.shPane').forEach(x=>x.classList.toggle('hide',x.dataset.p!==p));t.querySelectorAll('.shTabs button').forEach(b=>{const on=b.dataset.p===p;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});const tp=t.querySelector('.shTop');if(tp&&tp.getBoundingClientRect().top<=0)scrollTo(0,0)}
+function shAba(p){const t=$('t-show');if(!t)return;if(p==='mur'&&!pode('mural'))p='res';SHTAB.p=p;t.dataset.aba=p;t.querySelectorAll('.shPane').forEach(x=>x.classList.toggle('hide',x.dataset.p!==p));t.querySelectorAll('.shTabs button').forEach(b=>{const on=b.dataset.p===p;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});const tp=t.querySelector('.shTop');if(tp&&tp.getBoundingClientRect().top<=0)scrollTo(0,0)}
 function locTog(){const b=$('locBox');if(!b)return;const ab=b.classList.toggle('hide');const t=$('locSeta');if(t)t.textContent=(ab?'▾':'▴')+' deslocamento e trajetos'}
 let MUARQ=[];
 function muSel(fs){for(const f of [...fs]){if(MUARQ.length>=6)break;if(/^video/.test(f.type)&&f.size>50*1024*1024){alert('O vídeo "'+f.name+'" passa de 50 MB. Mande um mais curto.');continue}MUARQ.push(f)}muPrevR()}
@@ -797,7 +798,7 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=14"></script><script src="avisos.js?v=9"></script><script src="casas.js?v=2"></script>
+<script src="tema.js?v=15"></script><script src="avisos.js?v=9"></script><script src="casas.js?v=2"></script>
 <script src="extras.js?v=4"></script>
 <script src="mural-eq.js?v=10"></script>
 </body>

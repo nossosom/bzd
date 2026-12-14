@@ -772,9 +772,12 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         };
         switch (b.fn) {
           case "getData": {
-            const { data: it } = await db.from("itens").select("*").order("ordem");
-            const { data: sh } = await db.from("shows").select("id,data,titulo,alertas").order("data");
-            return out({ r: { items: (it || []).map((i: any) => ({ cat: i.cat, name: i.nome, id: i.id, fixo: i.fixo })), shows: (sh || []).map((s: any) => ({ id: s.id, date: s.data, name: s.titulo, alertas: Array.isArray(s.alertas) ? s.alertas : [] })), marks: await marks(), user: { email: eu.nome, nome: eu.nome, canEdit: true }, pends: await pends() } });
+            const [it, sh, mk, pd] = await Promise.all([
+              db.from("itens").select("*").order("ordem").then((r: any) => r.data),
+              db.from("shows").select("id,data,titulo,alertas").or("status.is.null,status.neq.EXCLUIDO").order("data").then((r: any) => r.data),
+              marks(), pends(),
+            ]);
+            return out({ r: { items: (it || []).map((i: any) => ({ cat: i.cat, name: i.nome, id: i.id, fixo: i.fixo })), shows: (sh || []).map((s: any) => ({ id: s.id, date: s.data, name: s.titulo, alertas: Array.isArray(s.alertas) ? s.alertas : [] })), marks: mk, user: { email: eu.nome, nome: eu.nome, canEdit: true }, pends: pd } });
           }
           case "getMarks": return out({ r: await marks() });
           case "setMark": {

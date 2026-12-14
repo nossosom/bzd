@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="tema.css?v=23">
+<link rel="stylesheet" href="tema.css?v=24">
 <style>
 :root{--asf:#141311;--case:#1d1b18;--case2:#26231f;--reb:#38332b;--giz:#f3eee3;--poe:#a59d8e;--gaf:#fdbe00;--vd:#63d297;--lj:#ff9f43;--vm:#ff6161;--az:#7fb2ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -264,7 +264,7 @@ function render() {
   // Topo
   const hero = el('section', 'glass hero'); const ring = el('div', 'ring'); ring.innerHTML = anel(pct, feitas, total);
   const tx = el('div'); tx.append(el('div', 'tit', EU.veTudo || EU.editaTudo ? 'Ações da equipe' : 'Ações do meu setor'),
-    el('p', 'lead', total ? `${total} ações: ${feitas} concluídas, ${n('Em andamento')} em andamento e ${n('A fazer')} a fazer.` : 'Nenhuma ação para o seu perfil ainda.'));
+    el('p', 'lead', total ? `${total} ${total===1?'ação':'ações'}: ${feitas} ${feitas===1?'concluída':'concluídas'}, ${n('Em andamento')} em andamento e ${n('A fazer')} a fazer.` : 'Nenhuma ação para o seu perfil ainda.'));
   const pills = el('div', 'pills'); ORD_ST.forEach((s) => { const p = el('div', 'pill'); const d = el('span', null, '●'); d.style.color = ST[s]; p.append(d, document.createTextNode(' ' + (s === 'Concluído' ? 'Concluídas' : s) + ' '), el('b', null, String(n(s)))); pills.appendChild(p); });
   tx.appendChild(pills); const xb = el('button', 'btn pri', 'Exportar resumo'); xb.type = 'button'; xb.style.cssText = 'margin-top:14px;background:#fdbe00;border-color:#fdbe00;color:#141311'; xb.onclick = exportar; tx.appendChild(xb); hero.append(ring, tx); m.appendChild(hero);
 
@@ -532,6 +532,6 @@ async function exportar() {
 carregar();
 </script>
 <div id="appNav"><a href="./" id="navIni" data-k="inicio"><i>🏠</i>Início</a><a href="agenda.html" data-k="agenda"><i>📅</i>Agenda</a><a href="agenda.html#lancar" class="navMeio" data-k="lancar"><i>➕</i>Lançar</a><a href="agenda.html#mapa" data-k="contatos"><i>👥</i>Contatos</a><a href="agenda.html#mais" id="navMais2" data-k="mais" style="display:none"><i>☰</i>Mais</a></div>
-<script src="tema.js?v=14"></script>
+<script src="tema.js?v=15"></script>
 </body>
 </html>
