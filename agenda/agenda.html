@@ -54,6 +54,7 @@ body.editando nav{display:none}body.editando .svbar{bottom:env(safe-area-inset-b
 .rsHor .rsH1{display:flex;align-items:baseline;gap:10px;font-size:17px;margin-bottom:4px}.rsHor .rsH1 span{font:700 12px Arquivo;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);min-width:44px}.rsHor .rsH1 b{font-variant-numeric:tabular-nums}
 .rsHl{padding:6px 0;border-top:1px dashed var(--line);font-size:14.5px;line-height:1.4;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .rsLoc{font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;margin-bottom:8px}.rsEnd .acts{margin:0 0 8px}
+.bzFi-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0;font-size:14px;line-height:1.45}.bzFi-dl dt{font:700 12px/1.6 Arquivo;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}.bzFi-dl dd{margin:0;overflow-wrap:anywhere}.bzFi-q{margin:10px 0 0}.bzFi-l{display:block;font:700 12px/1.6 Arquivo;text-transform:uppercase;letter-spacing:.05em;margin-top:8px}.bzFi-l textarea{display:block;width:100%;margin-top:4px;font:16px/1.45 inherit;text-transform:none;letter-spacing:0;min-height:56px}.bzFi-bt{display:flex;gap:8px;margin-top:8px}.bzFi-bt .btn{flex:1;margin:0}.bzFi-m:empty{display:none}
 .rsCn{font:700 17px/1.3 Arquivo;overflow-wrap:anywhere}.rsCl{margin:8px 0 6px;font-size:14px;line-height:1.45}.rsCl div{padding:3px 0;border-top:1px dashed var(--line);overflow-wrap:anywhere}
 .rsFim{margin-top:26px;padding-top:6px;border-top:2px dashed var(--line)}.rsAcs{display:flex;flex-direction:column;gap:8px}.rsAcs .btn{margin:0;width:100%}
 .ctHb{display:block;margin-top:8px}.ctH{margin-top:8px;padding:10px 12px 8px;background:var(--fita);color:var(--marca);clip-path:var(--rasgoL);transform:rotate(-.3deg)}.ctH .sub{color:var(--marca);opacity:.85}
@@ -273,7 +274,7 @@ function aba(t){document.body.classList.remove('editando');if(t==='mais')setTime
 document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{if(b.dataset.t==='lancar')LC_SHOW=null;aba(b.dataset.t)});
 
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],DS=['dom','seg','ter','qua','qui','sex','sáb'];
-async function carregar(q){const ant=ls('bzd_cache');try{const j=await api('shows',{todos:true}),n=j.shows;comSinal();if(Array.isArray(j.voos)){const vs=JSON.stringify(j.voos);if(vs!==ls('bzd_voos')){ls('bzd_voos',vs);dispatchEvent(new Event('bzvoos'))}}if(Array.isArray(j.eqNomes)){ALEQ=j.eqNomes;ls('bzd_eqn',JSON.stringify(ALEQ))}const ckS=JSON.stringify(j.ck||null),ckMud=ckS!==ls('bzd_ck');if(ckMud){CK=j.ck||null;ls('bzd_ck',ckS)}const nv=JSON.stringify(n);if(q&&nv===ant&&!ckMud)return false;ls('bzd_cache',nv);SHOWS=n}catch(e){semSinal(e);if(q&&ant)return false;SHOWS=JSON.parse(ant||'[]')}render();return true}
+async function carregar(q){const ant=ls('bzd_cache');try{const j=await api('shows',{todos:true}),n=j.shows;comSinal();if(Array.isArray(j.voos)){const vs=JSON.stringify(j.voos);if(vs!==ls('bzd_voos')){ls('bzd_voos',vs);dispatchEvent(new Event('bzvoos'))}}if(Array.isArray(j.fichas)){const fs=JSON.stringify(j.fichas);if(fs!==ls('bzd_fichas')){ls('bzd_fichas',fs);dispatchEvent(new Event('bzfichas'))}}if(Array.isArray(j.eqNomes)){ALEQ=j.eqNomes;ls('bzd_eqn',JSON.stringify(ALEQ))}const ckS=JSON.stringify(j.ck||null),ckMud=ckS!==ls('bzd_ck');if(ckMud){CK=j.ck||null;ls('bzd_ck',ckS)}const nv=JSON.stringify(n);if(q&&nv===ant&&!ckMud)return false;ls('bzd_cache',nv);SHOWS=n}catch(e){semSinal(e);if(q&&ant)return false;SHOWS=JSON.parse(ant||'[]')}render();return true}
 /* horário no padrão do app: 21h, 21h30 */
 function hF(v){v=String(v||'').trim();const m=v.match(/^(\d{1,2})(?:[:hH](\d{2})?)?(?:hs?|hrs?)?$/i);if(!m)return v;const h=+m[1],mi=m[2]&&m[2]!=='00'?m[2]:'';return h+'h'+mi}
 const HRX='\\d{1,2}(?:[:hH]\\d{0,2})';
@@ -345,7 +346,7 @@ function cevCt(s,k,cid){const det=(s.contatos_evento_det||{})[k];const l=Array.i
 function ctEvHtml(s){const ce=s.contatos_evento||{};const ed=pode('agenda',2);const tem=CEV.filter(([k])=>cevIds(ce,k).length);
   if(!CONT&&ed){carregarContatos().then(()=>{const el=$('ctEv');const x=SHOWS.find(y=>y.id===s.id);if(el&&x)el.outerHTML=ctEvHtml(x)});}
   const pessoa=(k,rot,cid)=>{const c=cevCt(s,k,cid);const w=c&&ctTel(c.telefone);const ref=c?[c.funcao,c.empresa].filter(Boolean).join(' · '):'';const nm=c?esc(c.nome):rot;
-    return `<div class="cep"><div class="cn">${c?esc(c.nome):'<span class="sub">Carregando…</span>'}${ref?`<div class="sub">${esc(ref)}</div>`:''}</div><div class="cb">${w?`<a href="tel:+${w}" aria-label="Ligar para ${nm}">📞</a><a href="https://wa.me/${w}" target="_blank" aria-label="WhatsApp de ${nm}">💬</a>`:''}${ed?`<button onclick='ctEvAbrir(${JSON.stringify(s.id)},"${k}",${JSON.stringify(cid)})' aria-label="Editar ou trocar ${nm}">✏️</button>`:''}</div></div>`};
+    return `<div class="cep"><div class="cn">${c?esc(c.nome):'<span class="sub">Carregando…</span>'}${ref?`<div class="sub">${esc(ref)}</div>`:''}</div><div class="cb">${w?`<a href="tel:+${w}" aria-label="Ligar para ${nm}">📞</a><a href="https://wa.me/${w}" target="_blank" aria-label="WhatsApp de ${nm}">💬</a><button onclick='vcfEv(${JSON.stringify(s.id)},"${k}",${JSON.stringify(cid)})' aria-label="Salvar ${nm} nos contatos do celular" title="Salvar no celular">📇</button>`:''}${ed?`<button onclick='ctEvAbrir(${JSON.stringify(s.id)},"${k}",${JSON.stringify(cid)})' aria-label="Editar ou trocar ${nm}">✏️</button>`:''}</div></div>`};
   const linha=([k,rot])=>{const l=cevIds(ce,k);if(!l.length)return '';
     return `<div class="cev"><div class="cr">${rot}${l.length>1?` <span class="cq">${l.length}</span>`:''}</div>${l.map(cid=>pessoa(k,rot,cid)).join('')}${ed?`<button class="cevMais" onclick="ctEvAbrir('${esc(s.id)}','${k}')">➕ Outra pessoa em ${rot}</button>`:''}</div>`};
   if(!tem.length&&!ed)return '';
@@ -484,10 +485,15 @@ async function rcComparar(){const id=$('rcShow').value;if(!id)return aviso('rcMs
 function rcResultado(){const r=RCR;if(!r)return;$('rcMais').classList.add('hide');$('rcBt').classList.add('hide');$('rcX').textContent='Fechar';const adm=pode('acoes',3);const F=r.faltas||[];
   let h=`<div class="sub" style="margin-top:12px">${esc(r.resumo||'')}</div>`;
   if((r.atende||[]).length)h+=`<details style="margin-top:8px"><summary>A casa atende (${r.atende.length})</summary><ul class="sub">${r.atende.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`;
+  const rf=r.ficha||{},rfOk=['pa','mesa','monitores','energia','outros'].some(k=>String(rf[k]||'').trim());
+  if(rfOk&&pode('agenda',2)&&window.bzFichaSalvar)h+=`<button class="btn sec" id="rcFi" style="margin-top:10px" onclick="rcFicha()">📋 Salvar na ficha da casa</button>`;
   if(!F.length)h+=`<div class="sub" style="margin-top:10px">Nada faltando em relação ao nosso rider.</div>`;
   else h+=`<div class="tt" style="margin-top:12px">Falta ou precisa confirmar (${F.length})</div>`+F.map((f,i)=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)"><input type="checkbox" class="rcCk" data-i="${i}" checked style="width:22px;height:22px;flex-shrink:0;margin-top:2px"${adm?'':' disabled'}><span style="min-width:0"><b>${esc(f.acao)}</b>${f.tipo==='confirmar'?' <span class="sub">(confirmar)</span>':''}<br><span class="sub">${esc(f.porque||'')} · ${esc(f.setor)}</span></span></label>`).join('')
     +(adm?`<button class="btn" id="rcCriar" onclick="rcCriar()">Criar as ações marcadas</button>`:`<div class="sub" style="margin-top:8px">Quem cuida das Ações transforma isso em ação.</div>`)+`<button class="btn sec" onclick="rcCopiar()">Copiar a lista</button>`;
   $('rcRes').innerHTML=h}
+/* o que o rider da casa diz vai para a ficha técnica da casa (campo vazio no rider mantém o que já estava salvo) */
+async function rcFicha(){const r=RCR,s=SHOWS.find(x=>x.id===r.show.id)||r.show,b=$('rcFi');const k=bzCasaChave(s),ant=bzFichaDe(s)||{};const d={};['pa','mesa','monitores','energia','outros'].forEach(c=>{d[c]=String((r.ficha||{})[c]||'').trim()||String(ant[c]||'')});
+  b.disabled=true;b.innerHTML='<span class="spin"></span> Salvando…';try{await bzFichaSalvar(k,bzCasaNome(s),d,'rider da casa');b.textContent='✓ Ficha da casa atualizada';if(window.bzFita)bzFita(b,'cola')}catch(e){b.disabled=false;b.textContent='📋 Salvar na ficha da casa';aviso('rcMsg',e instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':e.message,'er')}}
 function rcTxt(){const r=RCR,s=SHOWS.find(x=>x.id===r.show.id)||r.show;return '*Rider da casa · '+(s.titulo||'')+' ('+rDt(s.data)+')*\n'+(r.faltas||[]).map(f=>'• '+f.acao+(f.porque?' ('+f.porque+')':'')).join('\n')}
 function rcCopiar(){const t=rcTxt();if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard.writeText(t).then(()=>aviso('rcMsg','Lista copiada.','ok'),()=>{})}
 async function rcCriar(){const r=RCR,s=SHOWS.find(x=>x.id===r.show.id)||r.show;const sel=[...document.querySelectorAll('.rcCk:checked')].map(c=>r.faltas[+c.dataset.i]);if(!sel.length)return aviso('rcMsg','Marque pelo menos uma.','er');const b=$('rcCriar');b.disabled=true;b.innerHTML='<span class="spin"></span> Criando…';
@@ -595,13 +601,17 @@ async function salvarCt(id){const ant=id?CONT.find(x=>x.id===id)||{}:{};const c=
   try{const r=await api('salvar_contato',{contato:c});const i=CONT.findIndex(x=>x.id===r.contato.id);if(i>=0)CONT[i]=r.contato;else CONT.push(r.contato);ls('bzd_cont',JSON.stringify(CONT));
     $('ctForm').classList.add('hide');$('busca').value=r.contato.nome;rMapa();}
   catch(e){$('cfS').textContent='Salvar';aviso('cfM',e instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':e.message,'er')}}
-async function vcf(id){const c=CONT.find(x=>x.id===id);if(!c)return;const n=telBR(c.telefone);const nome=String(c.nome).replace(/\s*\(sem nome salvo\)/i,'').trim();
+async function vcf(id){const c=(CONT||[]).find(x=>x.id===id);if(c)return vcfDe(c)}
+function vcfEv(id,k,cid){const s=SHOWS.find(x=>x.id===id);const c=s&&cevCt(s,k,cid);if(c)vcfDe(c,s)}
+/* salva o contato na agenda do celular: Android baixa o .vcf (abre Contatos); iPhone abre a ficha com "Criar contato" */
+async function vcfDe(c,s){const n=telBR(c.telefone);const nome=String(c.nome).replace(/\s*\(sem nome salvo\)/i,'').trim();
   const q=t=>String(t||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/([,;])/g,'\\$1');
   const v=['BEGIN:VCARD','VERSION:3.0','FN:'+q(nome),'N:'+q(nome)+';;;;',n?'TEL;TYPE=CELL:+'+n:'',c.empresa?'ORG:'+q(c.empresa):'',c.funcao?'TITLE:'+q(c.funcao):'',
-    'NOTE:'+q([c.area,c.cidade,c.notas,'BZD'].filter(Boolean).join(' · ')),'CATEGORIES:BZD','END:VCARD'].filter(Boolean).join('\r\n');
+    'NOTE:'+q([c.area,c.cidade,c.notas,s?'Show '+(s.titulo||'')+' '+rDt(s.data):'','BZD'].filter(Boolean).join(' · ')),'CATEGORIES:BZD','END:VCARD'].filter(Boolean).join('\r\n');
   const f=new File([v],nome.replace(/[^\w\- ]+/g,'').trim().slice(0,40)+'.vcf',{type:'text/vcard'});
-  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nome});return}}catch(e){if(e&&e.name==='AbortError')return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),andr=/Android/i.test(navigator.userAgent);
+  if(!andr&&!ios)try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nome});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);if(!ios)a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 function limparMapa(){$('busca').value='';$('fUf').value='';$('fTipo').value='';AREA='';contatos()}
 function fonesDe(t){const out=[],vis=new Set();const re=/(?:\+?55\s?)?\(?\b(\d{2})\)?\s?(9?\d{4})[-\s.]?(\d{4})\b/g;let m;
   while((m=re.exec(t))){const num='55'+m[1]+m[2]+m[3];if(vis.has(num))continue;vis.add(num);
@@ -689,6 +699,7 @@ function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;$('t-show')
   </div>
 </div>
 <div class="shPane" data-p="tec" id="shTec">
+  ${window.bzFichaCard?bzFichaCard(s):''}
   ${eqVer(s)}
   ${confCard(s)}
   ${ckCard(s.id)}
@@ -901,7 +912,7 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=21"></script><script src="avisos.js?v=15"></script><script src="casas.js?v=6"></script><script src="busca.js?v=4"></script><script src="roteiro.js?v=5"></script><script src="painel.js?v=2"></script><script src="pasta.js?v=3"></script><script src="voos.js?v=9"></script><script src="voz.js?v=3"></script>
+<script src="tema.js?v=21"></script><script src="avisos.js?v=15"></script><script src="casas.js?v=7"></script><script src="busca.js?v=4"></script><script src="roteiro.js?v=5"></script><script src="painel.js?v=2"></script><script src="pasta.js?v=3"></script><script src="voos.js?v=9"></script><script src="voz.js?v=3"></script>
 <script src="extras.js?v=6"></script>
 <script src="mural-eq.js?v=10"></script>
 </body>

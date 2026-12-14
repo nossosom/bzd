@@ -359,7 +359,7 @@ Deno.serve(async (req) => {
     const admin = eu.papel === "admin";
     const P: any = await permDe(db, eu);
     const NEC: Record<string, [string, number]> = { shows: ["agenda", 1], salvar_show: ["agenda", 2], excluir_show: ["agenda", 3], analisar: ["lancar", 1], aplicar: ["lancar", 1], rider_casa: ["lancar", 1], mural_upload_url: ["mural", 2], mural_postar: ["mural", 2], mural_listar: ["mural", 1], contatos: ["contatos", 1], salvar_contato: ["contatos", 2], equipe: ["equipe", 1], perfis: ["equipe", 1], perfil_salvar: ["equipe", 1], perfil_excluir: ["equipe", 1], rider_get: ["rider", 1], rider_hist: ["rider", 1], rider_ia: ["rider", 2], rider_salvar: ["rider", 2], rider_restaurar: ["rider", 2], show_contatos: ["agenda", 2], show_alertas: ["agenda", 2] };
-    Object.assign(NEC, { voz: ["lancar", 1] });
+    Object.assign(NEC, { voz: ["lancar", 1], casa_ficha_salvar: ["agenda", 2] });
     Object.assign(NEC, { pasta_listar: ["agenda", 1], pasta_upload_url: ["agenda", 2], pasta_salvar: ["agenda", 2], pasta_link: ["agenda", 2], pasta_excluir: ["agenda", 2], show_hist: ["agenda", 1], voos_ler: ["agenda", 2], voos_salvar: ["agenda", 2], voo_excluir: ["agenda", 2], cartoes_todos: ["agenda", 1] });
     const nec = NEC[b.acao];
     if (nec && !admin && (P[nec[0]] || 0) < nec[1]) return out({ erro: "Seu perfil não tem acesso a isso" }, 403);
@@ -437,8 +437,10 @@ Deno.serve(async (req) => {
         })();
         // voos dos shows listados (localizador só para quem edita a agenda)
         const pVoos = db.from("voos").select("id,show_id,meio,cia,numero,origem,destino,data,partida,chegada,localizador,pessoas").gte("data", desde).order("data").order("partida").then((r: any) => (r.data || []).map((v: any) => (admin || (P.agenda || 0) >= 3) ? v : { ...v, localizador: undefined }));
-        const [, eqNomes, ck, voos] = await Promise.all([pMural, pEq, pCk, pVoos]);
-        return out({ shows: lista, eqNomes, ck, voos });
+        // ficha técnica de cada casa (o que o local oferece)
+        const pFichas = db.from("casa_fichas").select("chave,nome,pa,mesa,monitores,energia,outros,fonte,atualizado_por,atualizado_em").then((r: any) => r.data || []);
+        const [, eqNomes, ck, voos, fichas] = await Promise.all([pMural, pEq, pCk, pVoos, pFichas]);
+        return out({ shows: lista, eqNomes, ck, voos, fichas });
       }
 
       case "salvar_show": {
@@ -1104,6 +1106,16 @@ Responda só JSON: {"voos":[{"meio":"aviao","cia":"","numero":"ex.: G3 1234 ou v
         return out(res);
       }
       // Rider da casa (PDF ou fotos) x o nosso rider: a IA lista só o que FALTA ou não bate, a partir do que está escrito nos dois
+      case "casa_ficha_salvar": {
+        const chave = String(b.chave || "").trim();
+        if (!/^[a-z0-9 ]{2,120}$/.test(chave)) return out({ erro: "Casa inválida." }, 400);
+        const f = b.ficha || {};
+        const campo = (k: string) => String(f[k] || "").replace(/\r/g, "").trim().slice(0, 800);
+        const row = { chave, nome: String(b.nome || "").trim().slice(0, 120), pa: campo("pa"), mesa: campo("mesa"), monitores: campo("monitores"), energia: campo("energia"), outros: campo("outros"), fonte: String(b.fonte || "").trim().slice(0, 120), atualizado_por: eu.nome, atualizado_em: new Date().toISOString() };
+        const { data, error } = await db.from("casa_fichas").upsert(row).select("*").single();
+        if (error) throw error;
+        return out({ ok: true, ficha: data });
+      }
       case "rider_casa": {
         const { data: sh } = await db.from("shows").select("id,data,titulo,local,info").eq("id", String(b.show_id || "")).maybeSingle();
         if (!sh) return out({ erro: "Escolha o show." }, 400);
@@ -1122,10 +1134,14 @@ setor de cada ação: "Técnica" (som, luz, palco, energia, backline) ou "Produ�
 NOSSO RIDER:
 ${JSON.stringify(rd.dados).slice(0, 20000)}
 
-Responda só JSON: {"casa":"nome da casa ou do fornecedor, se aparecer","resumo":"1 frase: o que a casa oferece de principal","atende":["até 6 pontos curtos que a casa atende"],"faltas":[{"acao":"ação curta, com o número quando houver","porque":"o que a casa tem x o que precisamos, curto","setor":"Técnica|Produção","tipo":"falta|confirmar"}]}`;
+Também monte a FICHA da casa só com o que está escrito nos arquivos (marca, modelo e quantidade como aparecem; campo vazio quando o arquivo não fala): pa (sistema de PA, subs, processador), mesa (mesas de FOH e monitor), monitores (in-ear, side, spots, vias), energia (voltagem, quadro, gerador), outros (palco, microfones, backline, luz, camarim, o que mais for útil).
+
+Responda só JSON: {"casa":"nome da casa ou do fornecedor, se aparecer","resumo":"1 frase: o que a casa oferece de principal","ficha":{"pa":"","mesa":"","monitores":"","energia":"","outros":""},"atende":["até 6 pontos curtos que a casa atende"],"faltas":[{"acao":"ação curta, com o número quando houver","porque":"o que a casa tem x o que precisamos, curto","setor":"Técnica|Produção","tipo":"falta|confirmar"}]}`;
         const r: any = await gemini(prompt);
         const faltas = (Array.isArray(r && r.faltas) ? r.faltas : []).map((f: any) => ({ acao: String(f.acao || "").trim().slice(0, 160), porque: String(f.porque || "").trim().slice(0, 200), setor: f.setor === "Produção" ? "Produção" : "Técnica", tipo: f.tipo === "confirmar" ? "confirmar" : "falta" })).filter((f: any) => f.acao).slice(0, 12);
-        return out({ show: { id: sh.id, data: sh.data, titulo: sh.titulo }, casa: String((r && r.casa) || "").slice(0, 80), resumo: String((r && r.resumo) || "").slice(0, 300), atende: (Array.isArray(r && r.atende) ? r.atende : []).map(String).slice(0, 6), faltas, modelo: MODELO });
+        const fr = (r && r.ficha) || {};
+        const ficha = Object.fromEntries(["pa", "mesa", "monitores", "energia", "outros"].map((k) => [k, String(fr[k] || "").trim().slice(0, 800)]));
+        return out({ show: { id: sh.id, data: sh.data, titulo: sh.titulo }, ficha, casa: String((r && r.casa) || "").slice(0, 80), resumo: String((r && r.resumo) || "").slice(0, 300), atende: (Array.isArray(r && r.atende) ? r.atende : []).map(String).slice(0, 6), faltas, modelo: MODELO });
       }
       case "rider_get": {
         const { data } = await db.from("rider").select("dados,atualizado_em,atualizado_por").eq("id", "bzd").maybeSingle();
