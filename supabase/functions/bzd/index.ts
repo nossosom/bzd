@@ -662,6 +662,41 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         if (error) throw error;
         return out({ ok: true, alertas: l });
       }
+      // Busca geral: shows, casas e contatos que o perfil já pode ver (as ações vêm da função bzd-acoes)
+      case "buscar": {
+        const nz = (t: any) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const q = nz(b.q).replace(/\s+/g, " ").trim().slice(0, 60);
+        if (q.length < 2) return out({ shows: [], casas: [], contatos: [] });
+        const tk = q.split(" ").filter(Boolean), dq = q.replace(/\D/g, "");
+        const bate = (txt: string, tel?: any) => tk.every((t) => txt.includes(t)) || (dq.length >= 4 && String(tel || "").replace(/\D/g, "").includes(dq));
+        const res: any = { shows: [], casas: [], contatos: [] };
+        const hj = hojeBR(0);
+        if (admin || (P.agenda || 0) >= 1) {
+          const { data: ss } = await db.from("shows").select("id,data,titulo,local,status,inicio").neq("status", "EXCLUIDO").order("data", { ascending: false }).limit(5000);
+          const ach = (ss || []).filter((s: any) => bate(nz(s.titulo + " " + (s.local || "") + " " + s.data.split("-").reverse().join("/"))));
+          const fut = ach.filter((s: any) => s.data >= hj).sort((a: any, c: any) => a.data.localeCompare(c.data));
+          const pas = ach.filter((s: any) => s.data < hj);
+          res.shows = [...fut, ...pas].slice(0, 8).map((s: any) => ({ id: s.id, data: s.data, titulo: s.titulo, local: s.local, status: s.status, inicio: s.inicio }));
+          // casas: pelo nome da casa (antes de " – "), com quantos shows, o último e o próximo
+          const G: Record<string, any> = {};
+          for (const s of (ss || []) as any[]) {
+            if (/^(ENSAIO|LEMBRETES)$/i.test(s.status || "")) continue;
+            const k = casaKey(s.titulo); if (k.length < 2 || CASA_GENERICA.test(k)) continue;
+            const nome = String(s.titulo || "").replace(/\[[^\]]*\]/g, "").split(/\s[–—-]\s/);
+            const g = G[k] || (G[k] = { k, nome: nome[0].trim(), cidade: (nome[1] || "").trim(), n: 0, ultimo: null, proximo: null });
+            g.n++;
+            if (s.data < hj) { if (!g.ultimo || s.data > g.ultimo) g.ultimo = s.data; } else if (!g.proximo || s.data < g.proximo) g.proximo = s.data;
+          }
+          res.casas = Object.values(G).filter((g: any) => bate(nz(g.nome + " " + g.cidade))).sort((a: any, c: any) => c.n - a.n).slice(0, 6);
+        }
+        if (admin || (P.contatos || 0) >= 1) {
+          let qb = db.from("contatos").select("id,nome,funcao,empresa,cidade,telefone,grupo").order("nome").limit(8000);
+          if (!admin && (P.contatos || 0) < 2) qb = qb.or("grupo.is.null,grupo.neq.celular");
+          const { data: cs } = await qb;
+          res.contatos = (cs || []).filter((c: any) => bate(nz([c.nome, c.funcao, c.empresa, c.cidade].join(" ")), c.telefone)).slice(0, 8).map((c: any) => ({ id: c.id, nome: c.nome, funcao: c.funcao, empresa: c.empresa, cidade: c.cidade, telefone: c.telefone }));
+        }
+        return out(res);
+      }
       // Rider da casa (PDF ou fotos) x o nosso rider: a IA lista só o que FALTA ou não bate, a partir do que está escrito nos dois
       case "rider_casa": {
         const { data: sh } = await db.from("shows").select("id,data,titulo,local,info").eq("id", String(b.show_id || "")).maybeSingle();

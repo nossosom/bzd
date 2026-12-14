@@ -76,6 +76,8 @@
     box.querySelector('.bz-cs-volta').addEventListener('click',function(){aberta=null;desenhar();});
     box.querySelectorAll('.bz-cs-hist [data-id]').forEach(function(b){b.addEventListener('click',function(){if(typeof abrirShow==='function')abrirShow(b.dataset.id);});});
   }
+  /* busca geral: abre a ficha de uma casa (k) ou volta para a lista de contatos (k vazio) */
+  window.bzAbrirCasa=function(k){modo=k?'casas':'contatos';aberta=k||null;aplicar();};
   new MutationObserver(function(){if(!tela.classList.contains('hide')){barra();if(modo==='casas'&&!document.querySelector('#bzCasas > *'))desenhar();}}).observe(tela,{attributes:true,attributeFilter:['class']});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',barra);else barra();
 })();
