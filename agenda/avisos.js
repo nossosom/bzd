@@ -105,6 +105,7 @@
     box.innerHTML='<div class="bz-conf-h"><b>Confirmação do contratante</b><span>O contratante ou o técnico da casa preenche horários, endereço, contato do técnico e o que a casa tem (palco, mesa, multicabo, bateria, luz).</span></div>'+novo+'<button type="button" class="btn sec" data-a="pedir">🔗 Enviar formulário ao contratante</button>';
     box.querySelector('[data-a=pedir]').addEventListener('click',function(){pedir(sh,this);});
     var ap=box.querySelector('[data-a=aplicar]');if(ap)ap.addEventListener('click',function(){if(typeof muReler==='function')muReler(id,this);});
+    var tec=tela.querySelector('#shTec');if(tec){var ck=tec.querySelector('.shCk');tec.insertBefore(box,ck||null);return;}
     var acts=tela.querySelector('.acts');var ref=acts||tela.querySelector('.shTop');
     if(ref&&ref.parentNode)ref.parentNode.insertBefore(box,ref.nextSibling);else tela.insertBefore(box,tela.firstChild);
   }

@@ -90,7 +90,7 @@ window.muEq=async function(id,tx,inf0){try{if(typeof pode==='function'&&!pode('a
   if(Object.keys(sug).length||extra){const ms=o['Mesa de som'];const L=(ms?['Mesa de som: '+ms]:[]).concat(EQN.filter(k=>o[k]).map(k=>k+': '+o[k]));novo.info=(L.length?'Equipamentos do contratante:\n'+L.join('\n')+'\n\n':'')+(resto+extra).trim()}
   await api('salvar_show',{show:novo});
   window.__muAnt={id,show:{...s}};await carregar();abrirShow(id);
-  const el=$('shMural');if(el){el.insertAdjacentHTML('afterbegin','<div class="msg ok" id="muAuto" style="margin:0 0 10px">🤖 Atualizei pelo mural: '+mud.map(([k,v])=>'<b>'+esc(k)+'</b>: '+esc(rot(v))).join(' · ')+' · <a href="#" style="color:inherit" onclick="muDesfazer();return false">desfazer</a></div>');
+  if(typeof shAba==='function')shAba('mur');const el=$('shMural');if(el){el.insertAdjacentHTML('afterbegin','<div class="msg ok" id="muAuto" style="margin:0 0 10px">🤖 Atualizei pelo mural: '+mud.map(([k,v])=>'<b>'+esc(k)+'</b>: '+esc(rot(v))).join(' · ')+' · <a href="#" style="color:inherit" onclick="muDesfazer();return false">desfazer</a></div>');
     const hd=document.querySelector('.shTop')||document.querySelector('header');setTimeout(()=>scrollTo(0,el.getBoundingClientRect().top+scrollY-(hd?hd.getBoundingClientRect().bottom:80)-8),30)}
   return true}catch(e){console.warn('muEq',e);return false}};
 window.muDesfazer=async function(){const a=window.__muAnt;if(!a)return;const s=SHOWS.find(x=>x.id===a.id);if(!s)return;try{await api('salvar_show',{show:{...s,...a.show}});window.__muAnt=null;await carregar();abrirShow(a.id)}catch(e){alert(e.message)}};

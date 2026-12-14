@@ -66,7 +66,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 #stMenu{position:fixed;z-index:500;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.7);min-width:170px}#stMenu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx);font:600 14px Inter,system-ui;padding:10px 12px;border-radius:8px}#stMenu button.on{background:var(--card2);color:var(--ac)}#stMenu button.cf{background:#12291e;color:#9fe3bb;margin-bottom:4px}
 .sem-agenda2 [onclick^="editar("],.sem-agenda2 [onclick^="usarUltimo("],.sem-agenda2 [onclick^="muReler("],.sem-agenda2 [onclick^="autoEq("],.sem-agenda2 [onclick^="muDesfazer("]{display:none!important}
 .sem-mural2 #shMural>:not(#muLista){display:none!important}
-.sem-mural1 #shMural,.sem-mural1 .sec:has(+#shMural){display:none!important}
+.sem-mural1 #shMural,.sem-mural1 .sec:has(+#shMural),.sem-mural1 .shTabs [data-p=mur],.sem-checklist1 .shCk{display:none!important}
 .sem-lancar1 nav button[data-t="lancar"],.sem-contatos1 nav button[data-t="contatos"],.sem-agenda1 nav button[data-t="agenda"]{display:none!important}
 .sem-mais1 .mxRel,.sem-mais1 #lcNovo,.sem-checklist1 .mx-ck,.sem-rider1 .mx-rd,.sem-acoes1 .mx-ac{display:none!important}
 #mxEq:not(:has(>.card:not(.hide))),#mxAdm:not(:has(>.card:not(.hide))){display:none!important}
@@ -102,7 +102,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .alQs button[aria-pressed=true]{background:#fdbe00;border-color:#fdbe00;color:#17130a;font-weight:700}
 .cevAdd{margin-top:8px}.cevAdd summary{cursor:pointer;color:#fdbe00;font-weight:700;padding:8px 2px;list-style:none}.cevRoles{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 </style>
-<link rel="stylesheet" href="tema.css?v=21">
+<link rel="stylesheet" href="tema.css?v=22">
 <script src="telas.js?v=3"></script>
 </head>
 <body>
@@ -564,27 +564,35 @@ async function alSalvar(apagar){if(!AL_ED)return;const {id,aid}=AL_ED;const s=SH
   catch(e){if(bt)bt.disabled=false;aviso('alM',e.message==='Failed to fetch'?'Não consegui salvar. Verifique a internet e tente de novo.':e.message,'er')}}
 /* texto do alerta para o WhatsApp */
 function alZap(s){const l=alLista(s);if(!l.length)return '';return '\n\n'+l.map(a=>(a.nivel==='critico'?'🚨':'⚠️')+' *ATENÇÃO:* '+a.texto+((a.quem||[]).length?'\n   _Afeta: '+a.quem.join(', ')+'_':'')).join('\n')}
+let SHTAB={id:null,p:'res'};
 function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;$('t-show').dataset.id=id;const d=new Date(s.data+'T12:00:00');
   const dia=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
   const loc=(s.local&&!/indefinid/i.test(s.local))?s.local:s.titulo;const qy=encodeURIComponent(loc);
   const fs=fonesDe(s.info||'');const cid=nrm(String(loc).split(/[\/\-–,]/)[0]);
   const cc=(CONT||JSON.parse(ls('bzd_cont')||'[]')).filter(c=>cid&&nrm(c.cidade).startsWith(cid)&&!fs.some(f=>f.num===telBR(c.telefone))).slice(0,12);
   $('t-show').innerHTML=`<div class="shTop"><button class="bk" onclick="aba('agenda')">‹ Voltar à agenda</button><button class="edTop" onclick="editar('${esc(s.id)}',0,1)" aria-label="Editar show (nome, horário, local…)">✏️ Editar</button>
-  <h2>${esc(s.titulo)}</h2><div class="shDt">${esc(dia)}${s.inicio?` · ${esc(hF(s.inicio))}${s.fim?'–'+esc(hF(s.fim)):''}`:''}</div></div>${alShow(s)}<div class="kv"><span>Local</span><b onclick="locTog()" style="cursor:pointer">${esc(s.local||'—')} <span id="locSeta" style="font-size:12px;color:var(--ac);white-space:nowrap">▾ deslocamento e trajetos</span></b><span>Status</span><b><span class="chip ${esc(s.status)}" data-id="${esc(s.id)}" style="margin:0">${esc(s.status||'A CONFIRMAR')}</span></b>${s.hotel?`<span>Hotel</span><b>${esc(s.hotel)}</b>`:''}${s.transporte?`<span>Transporte</span><b>${esc(s.transporte)}</b>`:''}</div>
+  <h2>${esc(s.titulo)}</h2><div class="shDt">${esc(dia)}${s.inicio?` · ${esc(hF(s.inicio))}${s.fim?'–'+esc(hF(s.fim)):''}`:''}</div><div class="shTabs" role="tablist"><button type="button" role="tab" data-p="res" onclick="shAba('res')">Resumo</button><button type="button" role="tab" data-p="tec" onclick="shAba('tec')">Técnica</button><button type="button" role="tab" data-p="con" onclick="shAba('con')">Contatos</button><button type="button" role="tab" data-p="mur" onclick="shAba('mur')">Mural</button></div></div>${alShow(s)}
+<div class="shPane" data-p="res"><div class="kv"><span>Local</span><b onclick="locTog()" style="cursor:pointer">${esc(s.local||'—')} <span id="locSeta" style="font-size:12px;color:var(--ac);white-space:nowrap">▾ deslocamento e trajetos</span></b><span>Status</span><b><span class="chip ${esc(s.status)}" data-id="${esc(s.id)}" style="margin:0">${esc(s.status||'A CONFIRMAR')}</span></b>${s.hotel?`<span>Hotel</span><b>${esc(s.hotel)}</b>`:''}${s.transporte?`<span>Transporte</span><b>${esc(s.transporte)}</b>`:''}</div>
   <div id="locBox" class="hide" style="margin:6px 0 12px"><div class="sec">Deslocamento</div><div class="card" id="shLeg"><span class="sub">Calculando distância…</span></div>
   <div class="sec">Trajetos</div><div class="card" id="shTraj"><div class="chips" style="flex-wrap:wrap;margin-top:0">${trajChips(s)}</div>
   <label>De</label><input id="tjDe" placeholder="Ex.: Aeroporto de Salvador, Minha localização…"><label>Para</label><input id="tjPara" placeholder="Ex.: hotel, local do show, endereço…">
   <button class="btn sec" onclick="calcTraj()">Calcular trajeto</button><div id="tjRes"></div></div></div>
   <div class="acts"><a class="wz" href="https://waze.com/ul?q=${qy}&navigate=yes" target="_blank">🚗 Waze</a><a class="wa2" href="#" onclick="zapShow('${esc(s.id)}');return false">💬 WhatsApp</a></div>
-  ${confCard(s)}
+  <div class="sec">Informações</div><div class="card" id="shInfo"><div class="txi">${esc(eqTirar(s.info))||'<span class="sub">Sem informações ainda.</span>'}</div><button class="mini" onclick="editar('${esc(s.id)}')">✏️ Editar</button>${s.atualizado_por?`<span class="sub" style="margin-left:8px;font-size:12px">por ${esc(s.atualizado_por)}</span>`:''}</div>${pode('agenda',3)?`<button class="btn sec" style="margin-top:18px;color:var(--warn);border-color:var(--warn)" onclick="excluirShow('${esc(s.id)}')">🗑️ Excluir show</button>`:''}</div>
+<div class="shPane" data-p="tec" id="shTec">
   ${eqVer(s)}
-  ${ctEvHtml(s)}
+  ${confCard(s)}
+  <a class="card shCk" href="./?show=${encodeURIComponent(s.id)}#checklist"><b>Checklist deste show</b><span>Conferir o equipamento na ida e na volta</span></a>
   ${ultimoCard(s)}
-  ${fs.length?`<div class="sec">Contatos do show</div><div class="card" style="padding:0">${fs.map(f=>`<div class="pc"><div class="nm">${esc(f.nome)}</div><div class="sub">${esc(f.txt)}</div>${botoes(f.num)}</div>`).join('')}</div>`:''}
-  
+</div>
+<div class="shPane" data-p="con">
+${(()=>{const h=ctEvHtml(s)+(fs.length?`<div class="sec">Contatos do show</div><div class="card" style="padding:0">${fs.map(f=>`<div class="pc"><div class="nm">${esc(f.nome)}</div><div class="sub">${esc(f.txt)}</div>${botoes(f.num)}</div>`).join('')}</div>`:'');return h.trim()||'<div class="card sub">Nenhum contato deste show ainda.</div>'})()}
+</div>
+<div class="shPane" data-p="mur">
   <div class="sec">Mural</div><div class="card" id="shMural"><textarea id="muTx" placeholder="Escreva algo para a equipe…" style="min-height:70px"></textarea><input type="file" id="muArq" accept="image/*,video/*" multiple style="display:none" onchange="muSel(this.files);this.value=''"><div id="muPrev"></div><button class="btn sec" onclick="$('muArq').click()">📎 Foto / vídeo</button><button class="btn" id="muBt" onclick="muPostar('${esc(s.id)}')">Enviar</button><button class="btn sec" onclick="muReler('${esc(s.id)}',this)">🔄 Reler mural e atualizar o show</button><div id="muLista" style="margin-top:10px"><span class="sub">Carregando…</span></div></div>
-  <div class="sec">Informações</div><div class="card" id="shInfo"><div class="txi">${esc(eqTirar(s.info))||'<span class="sub">Sem informações ainda.</span>'}</div><button class="mini" onclick="editar('${esc(s.id)}')">✏️ Editar</button>${s.atualizado_por?`<span class="sub" style="margin-left:8px;font-size:12px">por ${esc(s.atualizado_por)}</span>`:''}</div>${pode('agenda',3)?`<button class="btn sec" style="margin-top:18px;color:var(--warn);border-color:var(--warn)" onclick="excluirShow('${esc(s.id)}')">🗑️ Excluir show</button>`:''}`;
-  aba('show');legShow(s);MUARQ=[];muCarregar(s.id)}
+</div>`;
+  aba('show');shAba(SHTAB.id===id?SHTAB.p:'res');SHTAB.id=id;legShow(s);MUARQ=[];muCarregar(s.id)}
+function shAba(p){const t=$('t-show');if(!t)return;if(p==='mur'&&!pode('mural'))p='res';SHTAB.p=p;t.querySelectorAll('.shPane').forEach(x=>x.classList.toggle('hide',x.dataset.p!==p));t.querySelectorAll('.shTabs button').forEach(b=>{const on=b.dataset.p===p;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});const tp=t.querySelector('.shTop');if(tp&&tp.getBoundingClientRect().top<=0)scrollTo(0,0)}
 function locTog(){const b=$('locBox');if(!b)return;const ab=b.classList.toggle('hide');const t=$('locSeta');if(t)t.textContent=(ab?'▾':'▴')+' deslocamento e trajetos'}
 let MUARQ=[];
 function muSel(fs){for(const f of [...fs]){if(MUARQ.length>=6)break;if(/^video/.test(f.type)&&f.size>50*1024*1024){alert('O vídeo "'+f.name+'" passa de 50 MB. Mande um mais curto.');continue}MUARQ.push(f)}muPrevR()}
@@ -769,8 +777,8 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=14"></script><script src="avisos.js?v=7"></script><script src="casas.js?v=2"></script>
+<script src="tema.js?v=14"></script><script src="avisos.js?v=8"></script><script src="casas.js?v=2"></script>
 <script src="extras.js?v=4"></script>
-<script src="mural-eq.js?v=8"></script>
+<script src="mural-eq.js?v=9"></script>
 </body>
 </html>

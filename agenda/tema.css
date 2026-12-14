@@ -445,3 +445,14 @@ html body .mxd>.card{background:none!important;border:0!important;box-shadow:non
 .hmLin .hmD{font:700 12px Inter,system-ui,sans-serif;letter-spacing:.06em;color:var(--gaffer);text-transform:uppercase}
 .hmSec{font:700 12px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--poeira);margin:8px 2px 0}
 html body #hmMais .hmAg{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:48px;margin-top:4px}
+/* Show em 4 abas */
+.shTabs{display:flex;gap:4px;margin:10px 0 0;background:var(--case,#1d1b18);border:1px solid var(--rebite,#38332b);border-radius:12px;padding:3px}
+.shTabs button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;color:var(--poeira);font:600 13.5px Inter,system-ui,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.shTabs button.on{background:var(--gaffer);color:#141311}
+.shTabs button:focus-visible{outline:2px solid var(--gaffer);outline-offset:2px}
+.shPane[data-p=mur]>.sec:first-child{display:none}
+a.shCk{display:flex;flex-direction:column;gap:2px;position:relative;padding-right:40px!important;color:var(--giz);text-decoration:none}
+a.shCk b{font:700 18px/1.2 "Barlow Condensed",sans-serif}
+a.shCk span{font-size:13px;color:var(--poeira)}
+a.shCk::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--poeira)}
+@media (max-width:360px){.shTabs button{font-size:12px}}
