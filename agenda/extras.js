@@ -24,8 +24,8 @@
   if(document.readyState==='complete')instalar();else addEventListener('load',instalar);
 
   /* ---------- Imagem no visual do app ---------- */
-  var K={bg:'#141311',case:'#1d1b18',reb:'#38332b',giz:'#f3eee3',poe:'#a59d8e',gaf:'#fdbe00',verde:'#63d297',lar:'#ff9f43',azul:'#7fb2ff',verm:'#ff6161'};
-  var W=1080,P=56,BC='800 ',IN='Inter,system-ui,sans-serif',BCF='"Barlow Condensed",sans-serif';
+  var K={bg:'#2b2e31',case:'#25282a',reb:'#4c5156',giz:'#ecede8',poe:'#a9aeae',gaf:'#ffd21a',verde:'#63d297',lar:'#ff9f43',azul:'#7fb2ff',verm:'#ff6161'};
+  var W=1080,P=56,BC='800 ',IN='Arquivo,system-ui,sans-serif',BCF='"Arquivo",sans-serif';
   function corSt(s){s=String(s||'').toUpperCase();return /CONFIRMADO|^ON$/.test(s)?K.verde:/NEGOCIANDO|RESERVADO/.test(s)?K.lar:/PARTICIPA/.test(s)?K.azul:K.poe;}
   function linhas(ctx,txt,max){var out=[];String(txt||'').split('\n').forEach(function(par){var w=par.split(' '),l='';if(!par.trim()){out.push('');return;}
     w.forEach(function(p){var t=l?l+' '+p:p;if(ctx.measureText(t).width>max&&l){out.push(l);l=p;}else l=t;});out.push(l);});return out;}
@@ -33,7 +33,7 @@
     ctx.moveTo(-w/2+w*.03,-h/2);ctx.lineTo(w/2-w*.03,-h/2+h*.04);ctx.lineTo(w/2,0);ctx.lineTo(w/2-w*.04,h/2);ctx.lineTo(-w/2+w*.04,h/2-h*.04);ctx.lineTo(-w/2,-h*.02);ctx.closePath();ctx.fill();
     ctx.fillStyle='#17130a';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font=BC+Math.round(h*.52)+'px '+BCF;ctx.fillText(dia,0,h*.12);
     ctx.font='700 '+Math.round(h*.2)+'px '+BCF;ctx.fillText(sem,0,h*.38);ctx.restore();}
-  function fundo(ctx,H){ctx.fillStyle=K.bg;ctx.fillRect(0,0,W,H);var g=ctx.createRadialGradient(W*.88,-60,10,W*.88,-60,W*.9);g.addColorStop(0,'rgba(253,190,0,.18)');g.addColorStop(1,'rgba(253,190,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+  function fundo(ctx,H){ctx.fillStyle=K.bg;ctx.fillRect(0,0,W,H);var g=ctx.createRadialGradient(W*.88,-60,10,W*.88,-60,W*.9);g.addColorStop(0,'rgba(255,210,26,.18)');g.addColorStop(1,'rgba(255,210,26,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
   function logo(){return new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src='logo.png';});}
   /* desenha e devolve a altura usada */
   function desenhar(ctx,spec,lg){var y=P;

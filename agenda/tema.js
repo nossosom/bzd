@@ -255,3 +255,49 @@ window.bzCkHtml=function(t){
   ob.observe(document.documentElement,{childList:true,subtree:true});
   setTimeout(function(){contado=true;ob.disconnect();},8000);
 })();
+
+/* Fita crepe: fita colando quando salva ou confirma, fita rasgando quando apaga ou desfaz.
+   Curto (até 0,5 s), só transform e opacidade, respeita "reduzir movimento"; vibração curta no Android. */
+(function(){
+  var mq=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+  var ult=0;
+  function fx(el,tipo){
+    if(!el||!el.getBoundingClientRect||!document.body)return;
+    var agora=Date.now();if(agora-ult<250)return;ult=agora;
+    try{if(navigator.vibrate&&!mq.matches)navigator.vibrate(tipo==='rasga'?[10,40,14]:14);}catch(e){}
+    if(mq.matches)return;
+    var r=el.getBoundingClientRect();if(r.width<8||r.bottom<0||r.top>innerHeight)return;
+    var w=Math.round(Math.min(Math.max(r.width*.42,70),170));
+    var d=document.createElement('div');d.className='bzFx bzFx-'+tipo;d.setAttribute('aria-hidden','true');
+    d.style.left=Math.round(Math.max(4,Math.min(innerWidth-w-4,r.left+r.width/2-w/2)))+'px';
+    d.style.top=Math.round(Math.max(2,r.top-8))+'px';d.style.width=w+'px';
+    if(tipo==='rasga')d.innerHTML='<i></i><i></i>';
+    document.body.appendChild(d);setTimeout(function(){d.remove();},560);
+    var k='bzFxA-'+tipo;el.classList.remove('bzFxA-cola','bzFxA-rasga');void el.offsetWidth;el.classList.add(k);
+    setTimeout(function(){el.classList.remove(k);},520);
+  }
+  window.bzFita=fx;
+  var APAGA=/apagar|excluir|remover|tirar|desfazer|descartar|cancelar o|limpar/i;
+  /* o que a pessoa tocou por último, para a fita rasgar em cima dele */
+  var tocado=null;
+  document.addEventListener('pointerdown',function(e){var t=e.target;tocado=t&&t.closest?(t.closest('.card,.hmRow,.hmLin,.item,.acC,.alc,.eqr,.ev,li,tr,[data-id]')||t):null;},true);
+  var c0=window.confirm;
+  window.confirm=function(m){var ok=c0.apply(window,arguments);if(ok&&APAGA.test(String(m||'')))fx(tocado,'rasga');return ok;};
+  /* Desfazer */
+  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('button');if(!b)return;
+    if(/^\s*desfazer/i.test(b.textContent||''))fx(b.closest('[role=status],.acToast,.msg')||b,'rasga');
+    else if(b.closest('.item'))setTimeout(function(){var it=b.closest('.item');if(it&&it.classList.contains('ck'))fx(it.querySelector('.box')||it,'cola');},60);
+  },true);
+  document.addEventListener('click',function(e){var it=e.target&&e.target.closest&&e.target.closest('.item');if(!it||e.target.closest('button'))return;
+    setTimeout(function(){if(it.isConnected&&it.classList.contains('ck'))fx(it.querySelector('.box')||it,'cola');},60);},true);
+  /* mensagens de sucesso e o aviso das Ações */
+  function olha(muts){
+    for(var i=0;i<muts.length;i++){var m=muts[i];
+      if(m.type==='attributes'){var t=m.target;if(t.id==='acToast'&&!t.hidden)fx(t,/voltou|desfe|apag|exclu|remov/i.test(t.textContent||'')?'rasga':'cola');continue;}
+      for(var j=0;j<m.addedNodes.length;j++){var n=m.addedNodes[j];
+        if(n.nodeType!==1||!n.classList)continue;if(n.classList.contains('msg')&&n.classList.contains('ok'))fx(n,'cola');else if(n.parentNode&&n.parentNode.id==='acToast'&&!n.parentNode.hidden&&n.tagName==='SPAN')fx(n.parentNode,/voltou|desfe|apag|exclu|remov/i.test(n.textContent||'')?'rasga':'cola');}
+    }
+  }
+  function liga(){if(!document.body)return setTimeout(liga,50);new MutationObserver(olha).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});}
+  liga();
+})();

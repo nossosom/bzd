@@ -21,13 +21,13 @@
   css.textContent = [
     '.bzB-bt{flex-shrink:0;width:44px;height:44px;border-radius:12px;border:1px solid var(--line,#333);background:transparent;color:var(--tx,#eee);font-size:19px;display:grid;place-items:center;cursor:pointer;margin-left:auto;-webkit-tap-highlight-color:transparent;touch-action:manipulation}',
     '.bzB-bt+#quem,.bzB-bt+.quem{margin-left:0}',
-    '.bzB-campo{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0 0 12px;padding:0 14px;border-radius:14px;border:1px solid var(--line,#333);background:var(--card,#1b1a18);color:var(--mut,#aaa);font:400 15px/1.3 inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}',
+    '.bzB-campo{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0 0 12px;padding:0 14px;border-radius:14px;border:1px solid var(--line,#333);background:var(--card,#232628);color:var(--mut,#aaa);font:400 15px/1.3 inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}',
     '.bzB-campo b{font-size:18px;color:var(--tx,#eee);font-weight:400;flex-shrink:0}',
-    '.bzB{position:fixed;inset:0;z-index:100000;background:var(--bg,#121110);color:var(--tx,#eee);display:flex;flex-direction:column;height:100dvh;overscroll-behavior:contain}',
+    '.bzB{position:fixed;inset:0;z-index:100000;background:var(--bg,#1e2022);color:var(--tx,#eee);display:flex;flex-direction:column;height:100dvh;overscroll-behavior:contain}',
     '.bzB[hidden]{display:none}',
     '.bzB-top{display:flex;gap:8px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));border-bottom:1px solid var(--line,#333)}',
-    '.bzB-top input{flex:1;min-width:0;height:46px;border-radius:12px;border:1px solid var(--line,#444);background:var(--card,#1b1a18);color:var(--tx,#eee);font-size:16px;padding:0 14px;caret-color:var(--gaffer,#fdbe00)}',
-    '.bzB-top input:focus{outline:2px solid var(--gaffer,#fdbe00);outline-offset:1px}',
+    '.bzB-top input{flex:1;min-width:0;height:46px;border-radius:12px;border:1px solid var(--line,#444);background:var(--card,#232628);color:var(--tx,#eee);font-size:16px;padding:0 14px;caret-color:var(--gaffer,#ffd21a)}',
+    '.bzB-top input:focus{outline:2px solid var(--gaffer,#ffd21a);outline-offset:1px}',
     '.bzB-x{flex-shrink:0;height:46px;padding:0 12px;border:0;background:transparent;color:var(--tx,#eee);font-size:15px;cursor:pointer}',
     '.bzB-res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px max(14px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}',
     '.bzB-av{color:var(--mut,#aaa);font-size:14px;line-height:1.5;padding:14px 2px}',
@@ -37,13 +37,13 @@
     '.bzB-it a.bzB-ab:active{opacity:.6}',
     '.bzB-n{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere}',
     '.bzB-s{display:block;font-size:13px;line-height:1.35;color:var(--mut,#aaa);margin-top:2px;font-variant-numeric:tabular-nums}',
-    '.bzB-dt{flex-shrink:0;width:44px;text-align:center;font:700 13px/1.15 inherit;color:var(--gaffer,#fdbe00);font-variant-numeric:tabular-nums}',
+    '.bzB-dt{flex-shrink:0;width:44px;text-align:center;font:700 13px/1.15 inherit;color:var(--gaffer,#ffd21a);font-variant-numeric:tabular-nums}',
     '.bzB-dt small{display:block;font-weight:400;color:var(--mut,#aaa);font-size:11px;text-transform:uppercase}',
     '.bzB-ac{flex-shrink:0;display:flex;gap:6px}',
     '.bzB-ac a{min-width:44px;height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line,#444);color:var(--tx,#eee);text-decoration:none;display:grid;place-items:center;font-size:13px}',
     '.bzB-st{flex-shrink:0;font-size:12px;white-space:nowrap;color:var(--mut,#aaa)}',
-    '.bzB mark{background:none;color:var(--gaffer,#fdbe00);font-weight:700}',
-    '@media (hover:hover) and (pointer:fine){.bzB-it a.bzB-ab:hover .bzB-n{text-decoration:underline}.bzB-bt:hover,.bzB-campo:hover{border-color:var(--gaffer,#fdbe00)}}'
+    '.bzB mark{background:none;color:var(--gaffer,#ffd21a);font-weight:700}',
+    '@media (hover:hover) and (pointer:fine){.bzB-it a.bzB-ab:hover .bzB-n{text-decoration:underline}.bzB-bt:hover,.bzB-campo:hover{border-color:var(--gaffer,#ffd21a)}}'
   ].join('\n');
   document.head.appendChild(css);
 
