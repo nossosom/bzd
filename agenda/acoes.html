@@ -187,6 +187,7 @@ html body .acL .card.acC{background:transparent;border:0;border-top:1px solid va
 .acC:focus-visible{outline:2px solid var(--gaf);outline-offset:2px;border-radius:8px}
 .acB{flex:1;min-width:0}
 .acC .ct{font-size:15.5px;font-weight:500;line-height:1.35}
+.acCod{display:inline-block;margin-right:7px;padding:1px 6px 0;border-radius:3px;background:var(--fita,#ece0bf);color:var(--marca,#1c1a17);font:400 13px/1.35 Marcador,Arquivo,sans-serif;letter-spacing:.03em;transform:rotate(-1.5deg);vertical-align:1px;white-space:nowrap}
 .acM{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px;font-size:13px;color:var(--poe)}
 .acSt{font-weight:700}.acPz{color:var(--gaf);font-weight:600}
 .acTm{display:inline-flex;align-items:center;gap:5px}.acTm i{width:7px;height:7px;border-radius:50%;flex-shrink:0}
@@ -417,7 +418,7 @@ function render() {
   const cartao = (a) => {
     const c = el('div', 'card ed acC'); c.tabIndex = 0; c.setAttribute('role', 'button'); const d = el('div', 'sdot'); d.style.background = ST[a.status] || '#a9aeae';
     c.onclick = () => abrirEvo(a); c.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrirEvo(a); } };
-    const body = el('div', 'acB'); body.appendChild(el('div', 'ct', a.acao));
+    const body = el('div', 'acB'); { const ct = el('div', 'ct'); if (a.codigo) ct.appendChild(el('span', 'acCod', a.codigo)); ct.appendChild(document.createTextNode(a.acao)); body.appendChild(ct); }
     const cm = el('div', 'acM'); const pode = podeEvoluir(a);
     const stt = el(pode ? 'button' : 'span', 'acSt' + (pode ? ' acStB' : ''), a.status || 'A fazer'); stt.style.color = ST[a.status] || '#a9aeae'; cm.appendChild(stt);
     if (pode) { stt.type = 'button'; stt.setAttribute('aria-expanded', 'false'); stt.setAttribute('aria-label', `Status: ${a.status}. Tocar para mudar`);
@@ -568,7 +569,7 @@ $('fResp').addEventListener('change', () => {
   $('shMsg').textContent = 'Foi de ' + de + ' para ' + s + ', o setor de ' + p.nome + '.';
 });
 function abrirEvo(a) {
-  EVA = a; $('eMsg').textContent = ''; $('eTit').textContent = a.acao;
+  EVA = a; $('eMsg').textContent = ''; $('eTit').textContent = (a.codigo ? a.codigo + ' · ' : '') + a.acao;
   $('eInfo').replaceChildren(document.createTextNode('Responsável: '), el('b', null, a.responsavel || 'A definir'), document.createTextNode(' · Status: '), el('b', null, a.status));
   { const pz = pzInfo(a); if (pz) { $('eInfo').append(document.createTextNode(' · Prazo: '), el('b', null, pz.t)); if (a.prazo_data && temPz(a) && a.prazo !== dm(a.prazo_data)) $('eInfo').append(document.createTextNode(' (' + a.prazo + ')')); } }
   const pode = podeEvoluir(a); $('eForm').hidden = !pode; $('eSalvar').hidden = !pode; $('eEditar').hidden = !EU.editaTudo;
@@ -821,6 +822,6 @@ carregar().then(abreHash);
 pushEstado();
 </script>
 <div id="appNav"><a href="./" id="navIni" data-k="inicio"><i>🏠</i>Início</a><a href="agenda.html" data-k="agenda"><i>📅</i>Agenda</a><a href="agenda.html#lancar" class="navMeio" data-k="lancar"><i>➕</i>Lançar</a><a href="acoes.html" data-k="acoes" class="navAc on"><i>✅</i>Ações</a><a href="agenda.html#mapa" data-k="contatos" class="navCt"><i>👥</i>Contatos</a><a href="agenda.html#mais" id="navMais2" data-k="mais" style="display:none"><i>☰</i>Mais</a></div>
-<script src="tema.js?v=21"></script><script src="busca.js?v=4"></script>
+<script src="tema.js?v=21"></script><script src="busca.js?v=5"></script>
 </body>
 </html>

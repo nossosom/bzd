@@ -35,10 +35,13 @@
     return out;
   }
   var HOR=/(chegad|montag|desmont|passagem|soundcheck|sound check|\balô\b|camarim|abertura|show às|show as|in[íi]cio|t[ée]rmino|libera[çc][ãa]o|carga|descarga)/i;
+  /* montagem estimada: 2 h antes do show, só se ninguém escreveu a montagem */
+  function montEst(s){if(/montag/i.test(String(s.info||'').split(/—\s*Do último show aqui/i)[0]))return '';var m=String(s.inicio||'').match(/(\d{1,2})(?:[:hH](\d{2}))?/);if(!m)return '';var t=((+m[1]*60+(+(m[2]||0))-120)%1440+1440)%1440,h=Math.floor(t/60),mi=t%60;return h+'h'+(mi?('0'+mi).slice(-2):'');}
   function horarios(s,L){
     var r=[];
     var hi=hora(s.inicio),hf=hora(s.fim);
     if(hi||hf)r.push('Show '+(hi||'?')+(hf?'–'+hf:''));
+    var me=montEst(s);if(me)r.push('Montagem '+me+' (estimada)');
     L.forEach(function(l){if(HOR.test(l)&&!/^contato/i.test(l)&&l.length<=140&&r.length<7)r.push(l.replace(/^[-•*]\s*/,''));});
     return r;
   }
@@ -67,8 +70,8 @@
       +'#hmHoje .hmRow.hj:active{background:none}#hmHoje .hjL{margin:4px 0 0;padding:0;list-style:none;font:500 14px/1.45 Arquivo,system-ui,sans-serif;color:var(--giz);font-variant-numeric:tabular-nums}'
       +'#hmHoje .hjL li{overflow-wrap:anywhere}#hmHoje .hmRx{flex:1 1 180px;min-width:0}#hmHoje .hmRs{white-space:normal}'
       +'#hmHoje .hjB{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}'
-      +'#hmHoje .hjB a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:44px;padding:0 12px;border:1px solid var(--rebite,#3d454e);border-radius:10px;color:var(--giz);text-decoration:none;font:600 14px Arquivo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}'
-      +'#hmHoje .hjB a:active{background:rgba(72,176,250,.1)}#hmHoje .hjB a:focus-visible{outline:2px solid var(--gaffer,#48b0fa);outline-offset:2px}';
+      +'#hmHoje .hjB a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:44px;padding:0 12px;border:1px solid var(--rebite,#695443);border-radius:10px;color:var(--giz);text-decoration:none;font:600 14px Arquivo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}'
+      +'#hmHoje .hjB a:active{background:rgba(241,221,168,.1)}#hmHoje .hjB a:focus-visible{outline:2px solid var(--gaffer,#f1dda8);outline-offset:2px}';
     document.head.appendChild(st);
   }
   function caixa(){

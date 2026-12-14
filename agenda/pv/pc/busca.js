@@ -36,6 +36,7 @@
     '.bzB-it a.bzB-ab{flex:1;min-width:0;color:inherit;text-decoration:none;display:block;-webkit-tap-highlight-color:transparent}',
     '.bzB-it a.bzB-ab:active{opacity:.6}',
     '.bzB-n{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere}',
+    '.bzB-cod{display:inline-block;padding:0 5px;border-radius:3px;background:var(--fita,#ece0bf);color:var(--marca,#1c1a17);font:400 12px/1.4 Marcador,sans-serif;white-space:nowrap}',
     '.bzB-s{display:block;font-size:13px;line-height:1.35;color:var(--mut,#a2a9b2);margin-top:2px;font-variant-numeric:tabular-nums}',
     '.bzB-dt{flex-shrink:0;width:44px;text-align:center;font:700 13px/1.15 inherit;color:var(--gaffer,#48b0fa);font-variant-numeric:tabular-nums}',
     '.bzB-dt small{display:block;font-weight:400;color:var(--mut,#a2a9b2);font-size:11px;text-transform:uppercase}',
@@ -106,7 +107,7 @@
       shows: fut.concat(pas).slice(0, 8),
       casas: Object.keys(G).map(function (k) { return G[k]; }).filter(function (g) { return bate(g.nome + ' ' + g.cidade); }).sort(function (a, b) { return b.n - a.n; }).slice(0, 6),
       contatos: cs.slice(0, 8),
-      acoes: ac.filter(function (a) { return bate([a.acao, a.responsavel, a.tema, a.setor].join(' ')); }).slice(0, 8)
+      acoes: ac.filter(function (a) { return bate([a.acao, a.responsavel, a.tema, a.setor, a.codigo, '#' + (a.codigo || ''), String(a.codigo || '').replace('-', '')].join(' ')); }).slice(0, 8)
     };
   }
 
@@ -164,7 +165,7 @@
     if (R.acoes && R.acoes.length) {
       h += '<h3>Ações</h3>' + R.acoes.map(function (a) {
         var sub = [a.responsavel, a.prazo_data ? 'prazo ' + dt(a.prazo_data) : a.prazo || ''].filter(Boolean).join(' · ');
-        return '<div class="bzB-it"><a class="bzB-ab" href="acoes.html#acao-' + encodeURIComponent(a.id) + '" data-acao="' + E(a.id) + '"><span class="bzB-n">' + marca(a.acao, q) + '</span>' + (sub ? '<span class="bzB-s">' + E(sub) + '</span>' : '') + '</a><span class="bzB-st">' + E(a.status || '') + '</span></div>';
+        return '<div class="bzB-it"><a class="bzB-ab" href="acoes.html#acao-' + encodeURIComponent(a.id) + '" data-acao="' + E(a.id) + '"><span class="bzB-n">' + (a.codigo ? '<b class="bzB-cod">' + E(a.codigo) + '</b> ' : '') + marca(a.acao, q) + '</span>' + (sub ? '<span class="bzB-s">' + E(sub) + '</span>' : '') + '</a><span class="bzB-st">' + E(a.status || '') + '</span></div>';
       }).join('');
     }
     if (!/<h3>/.test(h)) h += modo === 'busca' ? '<div class="bzB-av">Buscando…</div>' : '<div class="bzB-av">Nada encontrado para “' + E(q) + '”. Tente outra parte do nome.</div>';

@@ -35,10 +35,13 @@
     return out;
   }
   var HOR=/(chegad|montag|desmont|passagem|soundcheck|sound check|\balô\b|camarim|abertura|show às|show as|in[íi]cio|t[ée]rmino|libera[çc][ãa]o|carga|descarga)/i;
+  /* montagem estimada: 2 h antes do show, só se ninguém escreveu a montagem */
+  function montEst(s){if(/montag/i.test(String(s.info||'').split(/—\s*Do último show aqui/i)[0]))return '';var m=String(s.inicio||'').match(/(\d{1,2})(?:[:hH](\d{2}))?/);if(!m)return '';var t=((+m[1]*60+(+(m[2]||0))-120)%1440+1440)%1440,h=Math.floor(t/60),mi=t%60;return h+'h'+(mi?('0'+mi).slice(-2):'');}
   function horarios(s,L){
     var r=[];
     var hi=hora(s.inicio),hf=hora(s.fim);
     if(hi||hf)r.push('Show '+(hi||'?')+(hf?'–'+hf:''));
+    var me=montEst(s);if(me)r.push('Montagem '+me+' (estimada)');
     L.forEach(function(l){if(HOR.test(l)&&!/^contato/i.test(l)&&l.length<=140&&r.length<7)r.push(l.replace(/^[-•*]\s*/,''));});
     return r;
   }

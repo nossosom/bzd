@@ -215,20 +215,23 @@ html body .st.RÁDIO\/TV,html body .chip.RÁDIO\/TV,html body .card.sh.bz .chip.
 header{view-transition-name:bz-hdr}
 nav{view-transition-name:bz-nav}
 @media (prefers-reduced-motion:no-preference){
-  ::view-transition-old(root){animation:bzFadeOut .16s cubic-bezier(.4,0,1,1) both}
-  ::view-transition-new(root){animation:bzFadeIn .24s cubic-bezier(.23,1,.32,1) both}
-  :root[data-vt=fwd]::view-transition-old(root){animation:bzOutL .2s cubic-bezier(.4,0,1,1) both}
-  :root[data-vt=fwd]::view-transition-new(root){animation:bzInR .3s cubic-bezier(.23,1,.32,1) both}
-  :root[data-vt=back]::view-transition-old(root){animation:bzOutR .18s cubic-bezier(.4,0,1,1) both}
-  :root[data-vt=back]::view-transition-new(root){animation:bzInL .28s cubic-bezier(.23,1,.32,1) both}
-  ::view-transition-group(bz-fita),::view-transition-group(bz-tt){animation-duration:.34s;animation-timing-function:cubic-bezier(.23,1,.32,1)}
+  /* Fita crepe: a tela nova é "colada" com borda rasgada; a antiga "descola" (dez/2026) */
+  ::view-transition-old(root){animation:bzDescola .2s cubic-bezier(.4,0,1,1) both;transform-origin:30% 0}
+  ::view-transition-new(root){animation:bzColaE .42s cubic-bezier(.23,1,.32,1) both;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H146L152 4L147 9L153 15L148 21L154 28L149 35L155 42L150 49L154 57L148 64L153 71L147 78L152 85L146 92L151 100H0Z'/%3E%3C/svg%3E") 100% 0/300% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H146L152 4L147 9L153 15L148 21L154 28L149 35L155 42L150 49L154 57L148 64L153 71L147 78L152 85L146 92L151 100H0Z'/%3E%3C/svg%3E") 100% 0/300% 100% no-repeat}
+  :root[data-vt=fwd]::view-transition-old(root){animation:bzDescola .2s cubic-bezier(.4,0,1,1) both}
+  :root[data-vt=fwd]::view-transition-new(root){animation:bzColaE .44s cubic-bezier(.23,1,.32,1) both}
+  :root[data-vt=back]::view-transition-old(root){animation:bzDescolaD .2s cubic-bezier(.4,0,1,1) both;transform-origin:70% 0}
+  :root[data-vt=back]::view-transition-new(root){animation:bzColaD .42s cubic-bezier(.23,1,.32,1) both;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100' preserveAspectRatio='none'%3E%3Cpath d='M300 0H154L148 4L153 9L147 15L152 21L146 28L151 35L145 42L150 49L146 57L152 64L147 71L153 78L148 85L154 92L149 100H300Z'/%3E%3C/svg%3E") 0 0/300% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100' preserveAspectRatio='none'%3E%3Cpath d='M300 0H154L148 4L153 9L147 15L152 21L146 28L151 35L145 42L150 49L146 57L152 64L147 71L153 78L148 85L154 92L149 100H300Z'/%3E%3C/svg%3E") 0 0/300% 100% no-repeat}
+  ::view-transition-group(bz-fita),::view-transition-group(bz-tt){animation-duration:.4s;animation-timing-function:cubic-bezier(.23,1,.32,1)}
   ::view-transition-old(bz-tt),::view-transition-new(bz-tt){height:100%;object-fit:none;object-position:left top}
+  ::view-transition-new(bz-fita){animation:bzFitaPousa .4s cubic-bezier(.34,1.4,.64,1) both}
+  @keyframes bzDescola{to{opacity:0;transform:translateY(-8px) rotate(-.7deg) scale(.985)}}
+  @keyframes bzDescolaD{to{opacity:0;transform:translateY(-8px) rotate(.7deg) scale(.985)}}
+  @keyframes bzColaE{from{-webkit-mask-position:100% 0;mask-position:100% 0;transform:translateY(6px)}to{-webkit-mask-position:0 0;mask-position:0 0;transform:none}}
+  @keyframes bzColaD{from{-webkit-mask-position:0 0;mask-position:0 0;transform:translateY(6px)}to{-webkit-mask-position:100% 0;mask-position:100% 0;transform:none}}
+  @keyframes bzFitaPousa{from{transform:rotate(-4deg) scale(1.08)}}
   @keyframes bzFadeOut{to{opacity:0}}
   @keyframes bzFadeIn{from{opacity:0;transform:translateY(8px)}}
-  @keyframes bzOutL{to{opacity:0;transform:translateX(-24px)}}
-  @keyframes bzInR{from{opacity:0;transform:translateX(32px)}}
-  @keyframes bzOutR{to{opacity:0;transform:translateX(24px)}}
-  @keyframes bzInL{from{opacity:0;transform:translateX(-32px)}}
   /* Resposta ao toque: leve "afundar" */
   .card.sh,.btn,.mini,nav button{transition:transform .12s cubic-bezier(.23,1,.32,1)}
   .card.sh:active,.btn:active,.mini:active,nav button:active{transform:scale(.97)}

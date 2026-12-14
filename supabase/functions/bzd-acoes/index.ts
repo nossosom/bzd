@@ -345,15 +345,15 @@ Deno.serve(async (req) => {
       const q = nz(b.q).replace(/\s+/g, ' ').trim().slice(0, 60);
       if (q.length < 2) return resp({ acoes: [] });
       const tk = q.split(' ').filter(Boolean);
-      const { data, error } = await sb.from('acoes').select('id,acao,responsavel,responsavel_id,prazo,prazo_data,status,tema,setor').order('ordem');
+      const { data, error } = await sb.from('acoes').select('id,codigo,acao,responsavel,responsavel_id,prazo,prazo_data,status,tema,setor').order('ordem');
       if (error) throw error;
-      const l = (data || []).filter((a) => (podeVer(eu, a.setor) || a.responsavel_id === eu.id) && tk.every((t) => nz([a.acao, a.responsavel, a.tema, a.setor].join(' ')).includes(t)));
+      const l = (data || []).filter((a) => (podeVer(eu, a.setor) || a.responsavel_id === eu.id) && tk.every((t) => nz([a.acao, a.responsavel, a.tema, a.setor, a.codigo, '#' + (a.codigo || ''), String(a.codigo || '').replace('-', '')].join(' ')).includes(t)));
       l.sort((a: any, c: any) => (a.status === 'Concluído' ? 1 : 0) - (c.status === 'Concluído' ? 1 : 0));
       return resp({ acoes: l.slice(0, 8) });
     }
 
     if (b.acao === 'acoes_listar') {
-      const { data, error } = await sb.from('acoes').select('id,ordem,acao,responsavel,responsavel_id,prazo,prazo_data,status,tema,setor,atualizado_em,atualizado_por,fotos').order('ordem');
+      const { data, error } = await sb.from('acoes').select('id,ordem,codigo,acao,responsavel,responsavel_id,prazo,prazo_data,status,tema,setor,atualizado_em,atualizado_por,fotos').order('ordem');
       if (error) throw error;
       const acoes = (data || []).filter((a) => podeVer(eu, a.setor) || a.responsavel_id === eu.id);
       const ids = acoes.map((a) => a.id);
