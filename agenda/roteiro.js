@@ -107,7 +107,12 @@
     if (typeof s === 'string' && typeof SHOWS !== 'undefined') s = SHOWS.find(function (x) { return x.id === s; });
     if (!s) return;
     if (!box) monta();
-    S = s; desenha(); box.hidden = false; document.documentElement.style.overflow = 'hidden';
+    S = s;
+    var temC = contatos(s, linhas(s.info)).length > 0, temH = !!(String(s.hotel || '').trim() || String(s.transporte || '').trim());
+    box.querySelector('[data-o=contatos]').closest('label').hidden = !temC;
+    box.querySelector('[data-o=hotel]').closest('label').hidden = !temH;
+    box.querySelector('.bzR-op').hidden = !temC && !temH;
+    desenha(); box.hidden = false; document.documentElement.style.overflow = 'hidden';
     setTimeout(function () { box.querySelector('[data-a=wa]').focus(); }, 30);
   };
 })();
