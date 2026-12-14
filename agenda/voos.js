@@ -336,7 +336,7 @@
     var l = (it || []).filter(vale);
     if (!l.length) { Array.prototype.slice.call(document.querySelectorAll('.bzCeRow')).forEach(function (el) { el.remove(); }); return; }
     var L = window.bzPendL(); if (!L) return;
-    var ids = {};
+    var ids = {}, els = [];
     l.forEach(function (c) {
       var id = 'bzCe-' + c.id; ids[id] = 1;
       var el = document.getElementById(id);
@@ -345,12 +345,13 @@
       var sub = [rota(c.origem, c.destino), dTx(c.data), hTx(c.partida), c.assento ? 'assento ' + c.assento : ''].filter(Boolean).join(' · ') + (c.url ? '' : ' · abra com internet');
       var h = '<span class="hmRx"><span class="hmRt">✈️ Cartão de embarque · ' + E(c.numero) + '</span><span class="hmRs">' + E(sub) + '</span></span>';
       if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+      els.push(el);
     });
     Array.prototype.slice.call(L.querySelectorAll('.bzCeRow')).forEach(function (el) { if (!ids[el.id]) el.remove(); });
     /* depois do checklist e das Ações, que o Início mantém no topo de "Com você" */
     var ref = null;['hmCkRow', 'hmAcRow'].forEach(function (k) { var x = document.getElementById(k); if (x && x.parentNode === L) ref = x; });
     var antes = ref ? ref.nextSibling : L.firstChild;
-    l.forEach(function (c) { var el = document.getElementById('bzCe-' + c.id); if (el !== antes) L.insertBefore(el, antes); antes = el.nextSibling; });
+    els.forEach(function (el) { if (el !== antes) L.insertBefore(el, antes); antes = el.nextSibling; });
     var box = document.getElementById('hmPend'); if (box) box.hidden = false;
   }
   async function meus() {
