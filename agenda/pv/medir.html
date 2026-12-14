@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>medir</title>
+<body style="font:16px system-ui;padding:10px"><pre id="o">medindo…</pre><iframe id="f" style="width:390px;height:700px"></iframe><script>
+const o=document.getElementById('o'),f=document.getElementById('f');const R={};
+function um(p,mk){return new Promise(ok=>{const t0=performance.now();f.src=p+'?dl='+(new URLSearchParams(location.search).get('dl')||2800)+'&r='+Math.random();
+const iv=setInterval(()=>{try{const b=f.contentDocument&&f.contentDocument.body;if(b&&b.innerText.includes(mk)){clearInterval(iv);ok(Math.round(performance.now()-t0))}}catch(e){}if(performance.now()-t0>20000){clearInterval(iv);ok(-1)}},10)})}
+(async()=>{for(const [p,mk,n] of [['a.html','Show de teste','Agenda'],['c.html','Ação de teste','Ações']]){const l=[];for(let i=0;i<4;i++){l.push(await um(p,mk));await new Promise(r=>setTimeout(r,400))}R[n]=l;o.textContent=JSON.stringify(R)}
+o.textContent='PRONTO '+JSON.stringify(R)})();
+</script>
