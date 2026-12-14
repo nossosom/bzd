@@ -36,7 +36,7 @@
   }
   var HOR=/(chegad|montag|desmont|passagem|soundcheck|sound check|\balô\b|camarim|abertura|show às|show as|in[íi]cio|t[ée]rmino|libera[çc][ãa]o|carga|descarga)/i;
   /* montagem estimada: 2 h antes do show, só se ninguém escreveu a montagem */
-  function montEst(s){if(/montag/i.test(String(s.info||'').split(/—\s*Do último show aqui/i)[0]))return '';var m=String(s.inicio||'').match(/(\d{1,2})(?:[:hH](\d{2}))?/);if(!m)return '';var t=((+m[1]*60+(+(m[2]||0))-120)%1440+1440)%1440,h=Math.floor(t/60),mi=t%60;return h+'h'+(mi?('0'+mi).slice(-2):'');}
+  function montEst(s){var inf=String(s.info||'').split(/—\s*Do último show aqui/i)[0];if(/montag/i.test(inf))return '';var m=String(s.inicio||'').match(/(\d{1,2})(?:[:hH](\d{2}))?/);if(!m)return '';var ini=+m[1]*60+(+(m[2]||0)),t=((ini-120)%1440+1440)%1440,p=inf.match(/passagem[^\n\d]{0,30}(\d{1,2})(?:[:hH](\d{2}))?/i);if(p){var pm=+p[1]*60+(+(p[2]||0));if(pm<=t||(ini<120&&pm>ini))return '';}var h=Math.floor(t/60),mi=t%60;return h+'h'+(mi?('0'+mi).slice(-2):'');}
   function horarios(s,L){
     var r=[];
     var hi=hora(s.inicio),hf=hora(s.fim);

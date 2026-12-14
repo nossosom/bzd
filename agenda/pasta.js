@@ -12,7 +12,7 @@
   var css = document.createElement('style');
   css.textContent = [
     '.bzPa{margin-top:18px}',
-    '.bzPa h3{margin:0 0 8px;font:800 18px/1.2 "Arquivo",Arquivo,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--gaffer,#f1dda8)}',
+    '.bzPa h3{margin:0 0 8px;font:800 18px/1.2 "Arquivo",Arquivo,sans-serif;letter-spacing:0;color:var(--giz,#f0eae5)}',
     '.bzPa-sub{font-size:13px;color:var(--mut,#c3a891);line-height:1.45;margin:0 0 10px}',
     '.bzPa-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-bottom:10px}',
     '.bzPa-f{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--card,#30271f);border:1px solid var(--line,#42352a)}',

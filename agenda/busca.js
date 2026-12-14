@@ -121,7 +121,7 @@
       var a = r[0].status === 'fulfilled' && r[0].value && !r[0].value.erro ? r[0].value : null;
       var b = r[1].status === 'fulfilled' && r[1].value && !r[1].value.erro ? r[1].value : null;
       if (!a && !b) { desenha(q, L, 'off'); return; }
-      desenha(q, { shows: a ? a.shows : L.shows, casas: a ? a.casas : L.casas, contatos: a ? a.contatos : L.contatos, acoes: b ? b.acoes : L.acoes }, a && b ? '' : 'off');
+      desenha(q, { shows: (a && a.shows) || L.shows, casas: (a && a.casas) || L.casas, contatos: (a && a.contatos) || L.contatos, acoes: (b && b.acoes) || L.acoes }, a && b ? '' : 'off');
     });
   }
 
