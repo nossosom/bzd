@@ -358,6 +358,7 @@ Deno.serve(async (req) => {
     const admin = eu.papel === "admin";
     const P: any = await permDe(db, eu);
     const NEC: Record<string, [string, number]> = { shows: ["agenda", 1], salvar_show: ["agenda", 2], excluir_show: ["agenda", 3], analisar: ["lancar", 1], aplicar: ["lancar", 1], rider_casa: ["lancar", 1], mural_upload_url: ["mural", 2], mural_postar: ["mural", 2], mural_listar: ["mural", 1], contatos: ["contatos", 1], salvar_contato: ["contatos", 2], equipe: ["equipe", 1], perfis: ["equipe", 1], perfil_salvar: ["equipe", 1], perfil_excluir: ["equipe", 1], rider_get: ["rider", 1], rider_hist: ["rider", 1], rider_ia: ["rider", 2], rider_salvar: ["rider", 2], rider_restaurar: ["rider", 2], show_contatos: ["agenda", 2], show_alertas: ["agenda", 2] };
+    Object.assign(NEC, { voz: ["lancar", 1] });
     Object.assign(NEC, { pasta_listar: ["agenda", 1], pasta_upload_url: ["agenda", 2], pasta_salvar: ["agenda", 2], pasta_link: ["agenda", 2], pasta_excluir: ["agenda", 2], show_hist: ["agenda", 1], voos_ler: ["agenda", 2], voos_salvar: ["agenda", 2], voo_excluir: ["agenda", 2], cartoes_todos: ["agenda", 1] });
     const nec = NEC[b.acao];
     if (nec && !admin && (P[nec[0]] || 0) < nec[1]) return out({ erro: "Seu perfil não tem acesso a isso" }, 403);
@@ -466,6 +467,38 @@ Deno.serve(async (req) => {
         return out({ ok: true });
       }
 
+      case "voz": {
+        // Lançar por voz: o Gemini ouve o áudio (WAV 16 kHz feito no celular), transcreve e diz se é uma ação ou informação de show.
+        const au = b.audio || {};
+        if (typeof au.b64 !== "string" || au.b64.length < 2000) return out({ erro: "Não ouvi nada. Segure o botão e fale de novo." }, 400);
+        if (au.b64.length > 7000000) return out({ erro: "Áudio longo demais. Fale até 1 minuto." }, 400);
+        IMGS = [{ mime: /^audio\/[a-z0-9.+-]+$/i.test(String(au.mime || "")) ? String(au.mime) : "audio/wav", b64: au.b64 }];
+        const { data: pes } = await db.from("equipe").select("id,nome,perfil").eq("ativo", true).not("perfil", "is", null).order("nome");
+        const pessoas = (pes || []).map((x: any) => ({ id: x.id, nome: x.nome }));
+        const SETORES = ["Produção", "Capas", "Técnica", "Direção musical", "Banda"], TEMAS = ["Comunicação", "Horários", "Técnica", "Show"];
+        const hoje = hojeBR(0), dsem = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"][new Date(hoje + "T12:00:00Z").getUTCDay()];
+        const prompt = "Você é o assistente de produção da banda de samba BENZADEUS. O áudio anexo é uma pessoa da equipe falando no celular, em português do Brasil. Hoje é " + dsem + ", " + hoje + " (horário de Brasília).\n" +
+          "1) Transcreva fielmente o que foi dito (corrija só pontuação; nomes de equipamento como estão).\n" +
+          "2) Classifique: \"acao\" se for uma tarefa para alguém fazer (ex.: \"Raul tem que trocar o cabo do baixo até sexta\"), \"show\" se for informação sobre um show (data, local, horário, equipamento da casa, contato, hotel, transporte) ou \"nada\" se não der para entender.\n" +
+          "3) Se for ação, preencha: texto (a tarefa curta, no infinitivo, sem o nome da pessoa e sem o prazo, ex.: \"Trocar o cabo do baixo\"), responsavel_id (o id da pessoa da lista abaixo que corresponde ao nome falado; aceite apelido ou só o primeiro nome; se não tiver certeza, null), responsavel_falado (o nome como foi dito), prazo_data (AAAA-MM-DD: \"até sexta\" = a próxima sexta a partir de hoje, \"amanhã\" = amanhã; sem prazo falado = null), prazo_texto (o prazo como foi dito, ou \"A definir\"), setor (um de: " + SETORES.join(", ") + ", o mais provável) e tema (um de: " + TEMAS.join(", ") + ").\n" +
+          "Nunca invente pessoa, data ou equipamento que não foi dito. Linguagem neutra e inclusiva.\n" +
+          "PESSOAS DA EQUIPE (id: nome): " + pessoas.map((x: any) => x.id + ": " + x.nome).join("; ") + "\n" +
+          "RESPONDA SÓ com JSON: {\"transcricao\":\"...\",\"tipo\":\"acao|show|nada\",\"acao\":{\"texto\":\"\",\"responsavel_id\":null,\"responsavel_falado\":\"\",\"prazo_data\":null,\"prazo_texto\":\"\",\"setor\":\"\",\"tema\":\"\"}}";
+        const r: any = await gemini(prompt);
+        IMGS = [];
+        const tr = String((r && r.transcricao) || "").trim().slice(0, 4000);
+        if (!tr) return out({ erro: "Não consegui entender o áudio. Fale mais perto do celular e tente de novo." }, 422);
+        const tipo = ["acao", "show"].includes(r.tipo) ? r.tipo : "nada";
+        let acao: any = null;
+        if (tipo === "acao" && r.acao) {
+          const a = r.acao, rid = pessoas.some((x: any) => String(x.id) === String(a.responsavel_id)) ? a.responsavel_id : null;
+          acao = { texto: String(a.texto || tr).trim().slice(0, 300), responsavel_id: rid, responsavel_falado: String(a.responsavel_falado || "").slice(0, 60),
+            prazo_data: /^\d{4}-\d{2}-\d{2}$/.test(String(a.prazo_data || "")) && String(a.prazo_data) >= hoje ? String(a.prazo_data) : null,
+            prazo_texto: String(a.prazo_texto || "").slice(0, 120) || "A definir",
+            setor: SETORES.includes(a.setor) ? a.setor : "Produção", tema: TEMAS.includes(a.tema) ? a.tema : "Show" };
+        }
+        return out({ transcricao: tr, tipo, acao, pessoas, setores: SETORES, temas: TEMAS, cria_acao: admin || (P.acoes || 0) >= 3 });
+      }
       case "analisar": {
         GLOG.push("inicio " + (Date.now() - _REQ) + "ms");
         IMGS = (Array.isArray(b.imagens) ? b.imagens : []).filter((i: any) => i && typeof i.b64 === "string" && i.b64.length < 8000000).slice(0, 4).map((i: any) => ({ mime: String(i.mime || "image/jpeg"), b64: i.b64 }));
