@@ -343,3 +343,19 @@ window.bzCkHtml=function(t){
     function fecha() { clearTimeout(tm); var x = document.getElementById('bzNota'); if (!x) return; if (window.bzFita) { try { window.bzFita(x, 'rasga'); } catch (e) {} setTimeout(function () { x.remove(); }, 380); } else x.remove(); }
   };
 })();
+
+/* versão nova do app: a página abriu da cópia guardada e o aplicativo achou uma versão mais nova por trás */
+(function () {
+  if (!('serviceWorker' in navigator) || window.bzNovaV) return; window.bzNovaV = 1;
+  navigator.serviceWorker.addEventListener('message', function (ev) {
+    if (!ev.data || ev.data.bzd !== 'nova' || document.getElementById('bzNova')) return;
+    var st = document.createElement('style');
+    st.textContent = '#bzNova{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));z-index:2147483001;transform:translateX(-50%) rotate(.6deg);display:flex;align-items:center;gap:10px;background:var(--fita,#ece0bf);color:var(--marca,#1c1a17);clip-path:var(--rasgoL);padding:8px 10px 8px 16px;font:600 14px/1.3 Arquivo,system-ui,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.5);max-width:92vw}#bzNova button{min-height:44px;border:0;border-radius:8px;background:var(--marca,#1c1a17);color:var(--fita,#ece0bf);font:700 14px Arquivo,sans-serif;padding:0 14px;cursor:pointer}';
+    document.head.appendChild(st);
+    var n = document.createElement('div'); n.id = 'bzNova'; n.setAttribute('role', 'status');
+    n.innerHTML = '<span>Tem versão nova do app.</span><button type="button">Atualizar</button>';
+    n.querySelector('button').onclick = function () { location.reload(); };
+    document.body.appendChild(n);
+    if (window.bzFita) try { window.bzFita(n, 'cola'); } catch (e) {}
+  });
+})();

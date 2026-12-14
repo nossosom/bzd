@@ -80,7 +80,7 @@
 
   function post(fn, body, ms) {
     var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, ms || 9000);
-    return fetch(F + fn, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ codigo: COD }, body)), signal: ac.signal })
+    return fetch(F + fn, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ codigo: COD }, body)), signal: ac.signal })
       .then(function (r) { return r.json(); }).finally(function () { clearTimeout(t); });
   }
 

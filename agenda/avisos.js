@@ -12,7 +12,7 @@
   /* 1. Modo consulta removido em dez/2026: todo mundo abre no Início, que ficou simples */
 
   var BASE='https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/';
-  function api(fn,acao,dados){return fetch(BASE+fn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({acao:acao,codigo:COD},dados||{}))}).then(function(r){return r.json();}).then(function(j){if(j&&j.erro)throw new Error(j.erro);return j;});}
+  function api(fn,acao,dados){return fetch(BASE+fn,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({acao:acao,codigo:COD},dados||{}))}).then(function(r){return r.json();}).then(function(j){if(j&&j.erro)throw new Error(j.erro);return j;});}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
   var hoje=iso(new Date());var hojeShow=iso(new Date(Date.now()-5*36e5));/* até 5h conta como a noite anterior */

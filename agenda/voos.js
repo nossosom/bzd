@@ -1,4 +1,4 @@
-/* BZD: voos, cartões de embarque, alertas de conflito e histórico do show (dez/2026).
+/* BZD: viagens (avião, ônibus ou van), cartões de embarque, alertas de conflito e histórico do show (dez/2026).
    - Lançar: manda passagem (e-mail, PDF) ou os cartões de embarque de todo mundo; a IA lê e a produção confirma quem é quem.
    - Início: cada pessoa vê só o próprio cartão, até umas horas depois da partida. O servidor apaga cartões 7 dias depois do voo.
    - Show: voos do show, alertas de conflito e "quem mudou o quê". O admin vê os cartões de todos só quando toca em "Ver todos os cartões". */
@@ -15,7 +15,7 @@
   function pode(k, n) { n = n || 1; if (typeof window.pode === 'function') return window.pode(k, n); if (admin()) return true; var p = J('bzd_perm', {}) || {}; return ((p[k] != null ? p[k] : PDEF[k]) || 0) >= n; }
   async function call(acao, d) {
     if (typeof window.api === 'function') return window.api(acao, d || {});
-    var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ acao: acao, codigo: ls('bzd_cod') }, d || {})) });
+    var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ acao: acao, codigo: ls('bzd_cod') }, d || {})) });
     var j = await r.json().catch(function () { return { erro: 'Sem resposta do servidor' }; });
     if (j.erro) throw new Error(j.erro); return j;
   }
@@ -27,6 +27,12 @@
   function shows() { return Array.isArray(window.SHOWS) ? window.SHOWS : (J('bzd_cache', []) || []); }
   function voos() { return J('bzd_voos', []) || []; }
   function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+  /* Viagem: avião, ônibus ou van. Só conta para shows fora do DF (a base). Sem estado no cadastro: não mostra */
+  var MEIO = { aviao: ['✈️', 'Avião'], onibus: ['🚌', 'Ônibus'], van: ['🚐', 'Van'] };
+  function meio(v) { return MEIO[v && v.meio] ? v.meio : 'aviao'; }
+  function ico(v) { return MEIO[meio(v)][0]; }
+  function nomeV(v) { return v.numero || [MEIO[meio(v)][1], v.cia].filter(Boolean).join(' · '); }
+  function foraDF(s) { var u = s && typeof window.bzUfShow === 'function' ? window.bzUfShow(s) : ''; return !!u && u !== 'DF'; }
 
   var css = document.createElement('style');
   css.textContent = [
@@ -64,6 +70,7 @@
     '.bzVF p.sub{font-size:14px;color:var(--mut,#aaa);line-height:1.5;margin:0 0 12px}',
     '.bzVF textarea,.bzVF select{width:100%;box-sizing:border-box;font-size:16px;border-radius:10px;border:1px solid var(--line,#333);background:var(--card,#232628);color:inherit;padding:10px}',
     '.bzVF textarea{min-height:110px}',
+    '.bzVF-m{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.bzVF-m .bzVo-b{flex:1 1 0;min-width:0}.bzVF-m .bzVo-b[aria-pressed="true"]{background:var(--fita,#ece0bf);border-color:var(--fita,#ece0bf);color:var(--marca,#1c1a17);clip-path:var(--rasgoL)}',
     '.bzVF select{min-height:44px}',
     '.bzVF .lb{display:block;font-size:13px;color:var(--mut,#aaa);margin:14px 0 6px}',
     '.bzVF .bk{min-height:44px;border:0;background:transparent;color:var(--gaffer,#ffd21a);font:600 15px Arquivo,sans-serif;padding:0;cursor:pointer}',
@@ -104,9 +111,10 @@
         else if (ma != null && mb != null && ma !== 0 && Math.abs(ma - mb) < 120) out.push({ ids: [a.id, b.id], dia: d, txt: dTx(d) + ': ' + link(a) + ' (' + hTx(a.inicio) + ') e ' + link(b) + ' (' + hTx(b.inicio) + ') começam com menos de 2h de diferença.' });
       }
     });
-    var V = voos().filter(function (v) { return v.data >= h && v.data <= ate; }), S = {};
+    var S = {};
     shows().forEach(function (s) { S[s.id] = s; });
-    /* mesma pessoa em dois voos do mesmo dia para shows diferentes */
+    var V = voos().filter(function (v) { return v.data >= h && v.data <= ate && foraDF(S[v.show_id]); });
+    /* mesma pessoa em duas viagens do mesmo dia para shows diferentes */
     var pv = {};
     V.forEach(function (v) { (v.pessoas || []).forEach(function (p) { var k = p.id + '|' + v.data; (pv[k] = pv[k] || []).push(v); }); });
     Object.keys(pv).forEach(function (k) {
@@ -115,7 +123,7 @@
       var sids = Object.keys(ids);
       if (sids.length > 1) {
         var p = (l[0].pessoas || []).filter(function (x) { return x.id === +k.split('|')[0]; })[0] || {};
-        out.push({ ids: sids, dia: l[0].data, txt: dTx(l[0].data) + ': ' + E(p.nome || 'alguém') + ' está em voos para ' + sids.map(function (id) { return S[id] ? link(S[id]) : 'outro show'; }).join(' e ') + '.' });
+        out.push({ ids: sids, dia: l[0].data, txt: dTx(l[0].data) + ': ' + E(p.nome || 'alguém') + ' está em viagens para ' + sids.map(function (id) { return S[id] ? link(S[id]) : 'outro show'; }).join(' e ') + '.' });
       }
     });
     /* pessoa voando para o show A no dia do show B, em outra cidade */
@@ -125,7 +133,7 @@
         if (B.id === A.id || A.data === B.data) return; var ca = cidade(A), cb = cidade(B); if (!ca || !cb || ca === cb) return;
         var n = (v.pessoas || []).map(function (p) { return p.nome; });
         if (!n.length) return;
-        out.push({ ids: [A.id, B.id], dia: v.data, txt: dTx(v.data) + ': ' + E(n.slice(0, 3).join(', ') + (n.length > 3 ? ' e mais ' + (n.length - 3) : '')) + ' ' + (n.length === 1 ? 'voa' : 'voam') + ' para ' + link(A) + ' no dia de ' + link(B) + '. Confira o horário do voo.' });
+        out.push({ ids: [A.id, B.id], dia: v.data, txt: dTx(v.data) + ': ' + E(n.slice(0, 3).join(', ') + (n.length > 3 ? ' e mais ' + (n.length - 3) : '')) + ' ' + (n.length === 1 ? 'viaja' : 'viajam') + ' para ' + link(A) + ' no dia de ' + link(B) + '. Confira o horário da viagem.' });
       });
     });
     var vis = {};
@@ -141,12 +149,12 @@
     if (ag.firstElementChild !== box) ag.insertBefore(box, ag.firstChild);
   }
 
-  /* ---------- show: voos, conflitos e histórico ---------- */
+  /* ---------- show: viagem, conflitos e histórico ---------- */
   function vooLinha(v, editar) {
     var ps = (v.pessoas || []).map(function (p) { return p.nome; });
-    return '<div class="bzVo-v"><div class="bzVo-t"><b>✈️ ' + E(v.numero) + '</b><span>' + E(rota(v.origem, v.destino)) + '</span>' + (editar ? '<button type="button" class="bzVo-x" data-vx="' + v.id + '" aria-label="Apagar o voo ' + E(v.numero) + '">Apagar</button>' : '') + '</div>' +
-      '<div class="bzVo-s">' + E([dTx(v.data), [hTx(v.partida), hTx(v.chegada)].filter(Boolean).join('–'), v.cia, v.localizador ? 'localizador ' + v.localizador : ''].filter(Boolean).join(' · ')) + '</div>' +
-      '<div class="bzVo-p">' + (ps.length ? E(ps.join(', ')) : '<span class="bzVo-s">Ninguém da equipe ligado a este voo ainda.</span>') + '</div></div>';
+    return '<div class="bzVo-v"><div class="bzVo-t"><b>' + ico(v) + ' ' + E(nomeV(v)) + '</b><span>' + E(rota(v.origem, v.destino)) + '</span>' + (editar ? '<button type="button" class="bzVo-x" data-vx="' + v.id + '" aria-label="Apagar a viagem ' + E(nomeV(v)) + '">Apagar</button>' : '') + '</div>' +
+      '<div class="bzVo-s">' + E([dTx(v.data), [hTx(v.partida), hTx(v.chegada)].filter(Boolean).join('–'), v.numero ? v.cia : '', v.localizador ? 'localizador ' + v.localizador : ''].filter(Boolean).join(' · ')) + '</div>' +
+      '<div class="bzVo-p">' + (ps.length ? E(ps.join(', ')) : '<span class="bzVo-s">Ninguém da equipe ligado a esta viagem ainda.</span>') + '</div></div>';
   }
   function montaShow(pa) {
     var id = pa.dataset.id, res = pa.closest('.shPane'); if (!res) return;
@@ -154,13 +162,14 @@
     /* conflitos no topo do Resumo */
     var cf = conflitos().filter(function (c) { return c.ids.indexOf(id) >= 0; }), cb = res.querySelector('.bzCf');
     if (cf.length) { var hc = '<div><b>⚠️ Possível conflito</b></div>' + cf.map(function (c) { return '<div>' + c.txt + '</div>'; }).join(''); if (!cb) { cb = document.createElement('div'); cb.className = 'bzCf'; cb.setAttribute('role', 'status'); res.insertBefore(cb, res.firstChild); } if (cb.dataset.h !== hc) { cb.dataset.h = hc; cb.innerHTML = hc; } } else if (cb) cb.remove();
-    /* voos */
+    /* viagem */
     var ed = pode('agenda', 2), L = voos().filter(function (v) { return v.show_id === id; });
     var vb = res.querySelector('.bzVo');
-    if (!L.length && !ed) { if (vb) vb.remove(); } else {
-      var hv = '<h3>Voos</h3>' + (L.length ? L.map(function (v) { return vooLinha(v, ed); }).join('') : '<p class="bzVo-s">Nenhum voo lançado para este show.</p>') +
-        '<div class="bzVo-a">' + (ed ? '<button type="button" class="bzVo-b" data-vlan="' + E(id) + '">✈️ Lançar passagem ou cartões</button>' : '') + (admin() && L.length ? '<button type="button" class="bzVo-b" data-vtodos="' + E(id) + '">Ver todos os cartões</button>' : '') + '</div><div class="bzVo-ct"></div>';
-      if (!vb) { vb = document.createElement('div'); vb.className = 'bzVo'; pa.parentNode.insertBefore(vb, pa); }
+    /* Viagem só aparece quando o show é em outro estado (base: DF). Sem estado no cadastro: não mostra */
+    if (!foraDF(s) || (!L.length && !ed)) { if (vb) vb.remove(); } else {
+      var hv = '<h3>Viagem</h3>' + (L.length ? L.map(function (v) { return vooLinha(v, ed); }).join('') : '<p class="bzVo-s">Nenhuma viagem lançada para este show.</p>') +
+        '<div class="bzVo-a">' + (ed ? '<button type="button" class="bzVo-b" data-vlan="' + E(id) + '">🧳 Lançar viagem (avião, ônibus ou van)</button>' : '') + (admin() && L.some(function (v) { return meio(v) === 'aviao'; }) ? '<button type="button" class="bzVo-b" data-vtodos="' + E(id) + '">Ver todos os cartões</button>' : '') + '</div><div class="bzVo-ct"></div>';
+      if (!vb) { vb = document.createElement('div'); vb.className = 'bzVo'; pa.insertBefore(vb, pa.firstChild); }
       if (vb.dataset.h !== hv) { vb.dataset.h = hv; vb.innerHTML = hv; }
     }
     /* histórico, depois da pasta */
@@ -168,7 +177,7 @@
       var d = document.createElement('details'); d.className = 'bzHi'; d.dataset.id = id;
       d.innerHTML = '<summary>Histórico de mudanças</summary><div class="bzHi-b"><p class="bzVo-s">Carregando…</p></div>';
       d.addEventListener('toggle', function () { if (d.open) hist(d); });
-      pa.parentNode.insertBefore(d, pa.nextSibling);
+      pa.appendChild(d);
     }
   }
   var CAMPO = { data: 'a data', inicio: 'o horário', fim: 'o horário de fim', titulo: 'o nome', local: 'o local', status: 'o status', hotel: 'o hotel', transporte: 'o transporte' };
@@ -180,9 +189,9 @@
       case 'excluido': return q + 'excluiu o show.';
       case 'lancar': return q + 'lançou com a IA:<div class="q">' + E(r.para) + '</div>';
       case 'pasta': return q + 'pôs na pasta: ' + E(r.para) + '.';
-      case 'voo': return q + 'lançou o voo ' + E(r.para) + '.';
+      case 'voo': return q + 'lançou a viagem ' + E(r.para) + '.';
       case 'cartoes': return q + 'lançou ' + plural(+r.para || 0, 'cartão de embarque', 'cartões de embarque') + '.';
-      case 'voo_excluido': return q + 'apagou o voo ' + E(r.de) + '.';
+      case 'voo_excluido': return q + 'apagou a viagem ' + E(r.de) + '.';
       case 'info': return q + 'mudou as informações.' + (r.de ? '<div class="q">Tirou: ' + E(r.de) + '</div>' : '') + (r.para ? '<div class="q">Pôs: ' + E(r.para) + '</div>' : '');
     }
     var n = CAMPO[r.campo] || r.campo, de = vt(r.campo, r.de), pa = vt(r.campo, r.para);
@@ -215,7 +224,7 @@
     if (t.dataset.vlan != null) return folha(t.dataset.vlan);
     if (t.dataset.vtodos != null) { if (t.dataset.aberto) { t.closest('.bzVo').querySelector('.bzVo-ct').innerHTML = ''; delete t.dataset.aberto; t.textContent = 'Ver todos os cartões'; return; } return verTodos(t); }
     if (t.dataset.vx) {
-      if (!confirm('Apagar este voo e os cartões de embarque dele? O voo some do show para toda a equipe.')) return;
+      if (!confirm('Apagar esta viagem e os cartões de embarque dela? A viagem some do show para toda a equipe.')) return;
       t.disabled = true; try { await call('voo_excluir', { id: +t.dataset.vx }); await recarregar(); } catch (er) { alert(erroTx(er)); t.disabled = false; }
       return;
     }
@@ -225,7 +234,7 @@
     }
   });
 
-  /* ---------- folha: lançar passagem ou cartões ---------- */
+  /* ---------- folha: lançar viagem (avião, ônibus ou van) ---------- */
   var F = null;
   function lerArq(f) {
     return new Promise(function (ok, no) {
@@ -244,17 +253,18 @@
   function fecha() { if (F && F.el) F.el.remove(); F = null; document.body.style.overflow = ''; }
   function folha(showId) {
     fecha();
-    F = { show: showId || '', arqs: [], res: null, el: document.createElement('div') };
-    F.el.className = 'bzVF'; F.el.setAttribute('role', 'dialog'); F.el.setAttribute('aria-modal', 'true'); F.el.setAttribute('aria-label', 'Lançar passagem ou cartões de embarque');
+    F = { show: showId || '', meio: 'aviao', arqs: [], res: null, el: document.createElement('div') };
+    F.el.className = 'bzVF'; F.el.setAttribute('role', 'dialog'); F.el.setAttribute('aria-modal', 'true'); F.el.setAttribute('aria-label', 'Lançar viagem');
     document.body.appendChild(F.el); document.body.style.overflow = 'hidden';
     passo1();
   }
   function passo1() {
-    F.el.innerHTML = '<button type="button" class="bk" data-f="fechar">‹ Voltar</button><h2>Passagem ou cartões de embarque</h2>' +
-      '<p class="sub">Mande o PDF ou o print da passagem, ou os cartões de embarque de todo mundo de uma vez. Também dá para colar o texto do e-mail da companhia. A IA lê o voo, o horário e quem vai, e você confere antes de salvar. Cada pessoa vê só o próprio cartão no Início dela.</p>' +
+    F.el.innerHTML = '<button type="button" class="bk" data-f="fechar">‹ Voltar</button><h2>Lançar viagem</h2>' +
+      '<div class="lb">Como a equipe vai?</div><div class="bzVF-m" role="group" aria-label="Meio de transporte">' + Object.keys(MEIO).map(function (k) { return '<button type="button" class="bzVo-b" data-f="meio" data-m="' + k + '" aria-pressed="' + (F.meio === k) + '">' + MEIO[k][0] + ' ' + MEIO[k][1] + '</button>'; }).join('') + '</div>' +
+      '<p class="sub">Mande o PDF ou o print da passagem, ou os cartões de embarque de todo mundo de uma vez. Também dá para colar o texto do e-mail da companhia ou da mensagem da van. A IA lê a viagem, o horário e quem vai, e você confere antes de salvar. Cartão de embarque é só de avião, e cada pessoa vê só o seu em Com você.</p>' +
       '<input type="file" id="bzVFa" accept="application/pdf,image/*" multiple hidden>' +
       '<button type="button" class="bzVo-b" data-f="arq" style="width:100%">📎 Escolher PDFs ou fotos</button><div id="bzVFl"></div>' +
-      '<label class="lb" for="bzVFt">Ou cole aqui o texto do e-mail da passagem</label><textarea id="bzVFt" placeholder="Ex.: Confirmação da reserva G3… Passageiros…"></textarea>' +
+      '<label class="lb" for="bzVFt">Ou cole aqui o texto da passagem ou da mensagem</label><textarea id="bzVFt" placeholder="Ex.: Confirmação da reserva G3… ou: Van sai do hotel às 14h para Goiânia…"></textarea>' +
       '<div class="msg" id="bzVFm" role="status"></div><div class="rodape"><button type="button" class="bzVo-b pr" data-f="ler">Ler com a IA</button></div>';
     F.el.querySelector('#bzVFa').addEventListener('change', async function () {
       var fs = Array.prototype.slice.call(this.files || []); this.value = '';
@@ -267,9 +277,9 @@
   function msg(t, er) { var m = F && F.el.querySelector('#bzVFm'); if (m) { m.textContent = t || ''; m.className = 'msg' + (er ? ' er' : ''); } }
   async function ler(bt) {
     var tx = (F.el.querySelector('#bzVFt') || {}).value || '';
-    if (!F.arqs.length && !tx.trim()) return msg('Escolha um arquivo ou cole o texto da passagem.', 1);
+    if (!F.arqs.length && !tx.trim()) return msg('Escolha um arquivo ou cole o texto da viagem.', 1);
     F.texto = tx; bt.disabled = true; bt.textContent = 'Lendo… pode levar uns segundos'; msg('');
-    try { F.res = await call('voos_ler', { texto: tx, arquivos: F.arqs }); if (!F.show && F.res.show_id) F.show = F.res.show_id; passo2(); }
+    try { F.res = await call('voos_ler', { texto: tx, arquivos: F.arqs, meio: F.meio }); if (!F.show && F.res.show_id) F.show = F.res.show_id; passo2(); }
     catch (e) { msg(erroTx(e), 1); bt.disabled = false; bt.textContent = 'Ler com a IA'; }
   }
   function selPessoa(attr, val) {
@@ -281,12 +291,12 @@
     var sh = (r.shows || []).map(function (s) { return '<option value="' + E(s.id) + '"' + (s.id === F.show ? ' selected' : '') + '>' + E(dTx(s.data) + ' · ' + nomeShow(s)) + '</option>'; }).join('');
     if (F.show && !(r.shows || []).some(function (s) { return s.id === F.show; })) { var s0 = shows().filter(function (s) { return s.id === F.show; })[0]; if (s0) sh = '<option value="' + E(s0.id) + '" selected>' + E(dTx(s0.data) + ' · ' + nomeShow(s0)) + '</option>' + sh; }
     var h = '<button type="button" class="bk" data-f="volta">‹ Voltar</button><h2>Confira antes de salvar</h2>';
-    if (!V.length && !C.length) h += '<p class="sub">Não achei voo nem cartão de embarque nesses arquivos. Confira se é a passagem certa ou mande um print mais nítido.</p>';
+    if (!V.length && !C.length) h += '<p class="sub">Não achei viagem nem cartão de embarque nesses arquivos. Confira se é a passagem certa ou mande um print mais nítido.</p>';
     else {
-      h += '<label class="lb" for="bzVFs">Para qual show é essa viagem?</label><select id="bzVFs"><option value="">Nenhum show (só o voo)</option>' + sh + '</select>';
-      if (V.length) h += '<div class="lb">' + plural(V.length, 'voo', 'voos') + '</div>' + V.map(function (v, i) {
-        return '<div class="bx"><div class="bzVo-t"><b>✈️ ' + E(v.numero) + '</b><span>' + E(rota(v.origem, v.destino)) + '</span></div><div class="bzVo-s">' + E([dTx(v.data), [hTx(v.partida), hTx(v.chegada)].filter(Boolean).join('–'), v.cia, v.localizador ? 'localizador ' + v.localizador : ''].filter(Boolean).join(' · ')) + '</div>' +
-          ((v.passageiros || []).length ? (v.passageiros || []).map(function (p, k) { return '<div class="ps"><span>' + E(p.nome) + '</span>' + selPessoa('data-vp="' + i + '-' + k + '"', p.pessoa_id) + '</div>'; }).join('') : '<p class="bzVo-s">A passagem não mostra os nomes. Os cartões de embarque ligam as pessoas ao voo.</p>') + '</div>';
+      h += '<label class="lb" for="bzVFs">Para qual show é essa viagem?</label><select id="bzVFs"><option value="">Nenhum show (só a viagem)</option>' + sh + '</select>';
+      if (V.length) h += '<div class="lb">' + plural(V.length, 'viagem', 'viagens') + '</div>' + V.map(function (v, i) {
+        return '<div class="bx"><div class="bzVo-t"><b>' + ico(v) + ' ' + E(nomeV(v)) + '</b><span>' + E(rota(v.origem, v.destino)) + '</span></div><div class="ps"><span>Meio</span><select data-vm="' + i + '" aria-label="Meio de transporte">' + Object.keys(MEIO).map(function (k) { return '<option value="' + k + '"' + (meio(v) === k ? ' selected' : '') + '>' + MEIO[k][1] + '</option>'; }).join('') + '</select></div><div class="bzVo-s">' + E([dTx(v.data), [hTx(v.partida), hTx(v.chegada)].filter(Boolean).join('–'), v.numero ? v.cia : '', v.localizador ? 'localizador ' + v.localizador : ''].filter(Boolean).join(' · ')) + '</div>' +
+          ((v.passageiros || []).length ? (v.passageiros || []).map(function (p, k) { return '<div class="ps"><span>' + E(p.nome) + '</span>' + selPessoa('data-vp="' + i + '-' + k + '"', p.pessoa_id) + '</div>'; }).join('') : '<p class="bzVo-s">' + (meio(v) === 'aviao' ? 'A passagem não mostra os nomes. Os cartões de embarque ligam as pessoas ao voo.' : 'A mensagem não mostra os nomes.') + '</p>') + '</div>';
       }).join('');
       if (C.length) h += '<div class="lb">' + plural(C.length, 'cartão de embarque', 'cartões de embarque') + ' · cada pessoa vê só o seu</div>' + C.map(function (c, i) {
         return '<div class="bx"><div class="bzVo-t"><b>🎫 ' + E(c.passageiro || 'Sem nome') + '</b></div><div class="bzVo-s">' + E([c.numero, rota(c.origem, c.destino), dTx(c.data), hTx(c.partida), c.assento ? 'assento ' + c.assento : ''].filter(Boolean).join(' · ')) + '</div><div class="ps"><span>É de</span>' + selPessoa('data-cp="' + i + '"', c.pessoa_id) + '</div></div>';
@@ -297,7 +307,7 @@
   }
   async function salvar(bt) {
     var r = F.res, el = F.el;
-    var V = (r.voos || []).map(function (v, i) { return Object.assign({}, v, { passageiros: (v.passageiros || []).map(function (p, k) { var s = el.querySelector('[data-vp="' + i + '-' + k + '"]'); return { nome: p.nome, pessoa_id: s && s.value ? +s.value : null }; }) }); });
+    var V = (r.voos || []).map(function (v, i) { var sm = el.querySelector('[data-vm="' + i + '"]'); return Object.assign({}, v, { meio: sm ? sm.value : meio(v), passageiros: (v.passageiros || []).map(function (p, k) { var s = el.querySelector('[data-vp="' + i + '-' + k + '"]'); return { nome: p.nome, pessoa_id: s && s.value ? +s.value : null }; }) }); });
     var C = (r.cartoes || []).map(function (c, i) { var s = el.querySelector('[data-cp="' + i + '"]'); return Object.assign({}, c, { pessoa_id: s && s.value ? +s.value : null }); });
     var sem = C.filter(function (c) { return !c.pessoa_id; }).length;
     if (sem && !confirm(plural(sem, 'cartão está', 'cartões estão') + ' como "Não é da equipe" e não ' + (sem === 1 ? 'vai' : 'vão') + ' para ninguém. Salvar mesmo assim?')) return;
@@ -305,7 +315,7 @@
     bt.disabled = true; bt.textContent = 'Salvando…'; msg('');
     try {
       var j = await call('voos_salvar', { show_id: sid || null, voos: V, cartoes: C.filter(function (c) { return c.pessoa_id; }) });
-      el.innerHTML = '<h2>Pronto</h2><p class="sub">Salvei ' + plural(j.voos || 0, 'voo', 'voos') + (j.cartoes ? ' e ' + plural(j.cartoes, 'cartão de embarque', 'cartões de embarque') + '. Cada pessoa já vê o seu no Início' : '') + '. Os cartões somem do Início depois do voo e são apagados 7 dias depois.</p><div class="rodape"><button type="button" class="bzVo-b pr" data-f="fechar">Fechar</button></div>';
+      el.innerHTML = '<h2>Pronto</h2><p class="sub">Salvei ' + plural(j.voos || 0, 'viagem', 'viagens') + (j.cartoes ? ' e ' + plural(j.cartoes, 'cartão de embarque', 'cartões de embarque') + '. Cada pessoa já vê o seu em Com você. Os cartões somem depois do voo e são apagados 7 dias depois' : '') + '.</p><div class="rodape"><button type="button" class="bzVo-b pr" data-f="fechar">Fechar</button></div>';
       recarregar();
     } catch (e) { msg(erroTx(e), 1); bt.disabled = false; bt.textContent = 'Salvar'; }
   }
@@ -318,13 +328,14 @@
     else if (f === 'ler') ler(t);
     else if (f === 'volta') { var a = F.arqs, tx = F.texto; passo1(); F.arqs = a; lista(); F.el.querySelector('#bzVFt').value = tx || ''; }
     else if (f === 'salvar') salvar(t);
+    else if (f === 'meio') { F.meio = t.dataset.m; Array.prototype.forEach.call(F.el.querySelectorAll('[data-f="meio"]'), function (b) { b.setAttribute('aria-pressed', String(b === t)); }); }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && F) fecha(); });
 
   /* botão no Lançar */
   function botaoLancar() {
     var l = document.querySelector('#t-lancar .card'); if (!l || document.getElementById('bzVoLan') || !pode('agenda', 2)) return;
-    var b = document.createElement('button'); b.type = 'button'; b.id = 'bzVoLan'; b.className = 'btn sec'; b.textContent = '✈️ Passagem ou cartões de embarque';
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'bzVoLan'; b.className = 'btn sec'; b.textContent = '🧳 Viagem: avião, ônibus ou van';
     var ref = l.querySelector('#fRider'); ref = ref && ref.nextElementSibling;
     if (ref && ref.nextSibling) l.insertBefore(b, ref.nextSibling); else l.appendChild(b);
   }
@@ -362,7 +373,7 @@
 
   function varre() {
     botaoLancar(); cfAgenda();
-    var pa = document.querySelectorAll('#t-show .bzPa[data-id]');
+    var pa = document.querySelectorAll('#t-show .bzFim[data-id]');
     for (var i = 0; i < pa.length; i++) montaShow(pa[i]);
     if (document.getElementById('v-home')) inicio(J('bzd_cartoes', []));
   }

@@ -183,7 +183,7 @@
     var dados = { acao: tx, prazo: pd ? dm(pd) : 'A definir', prazo_data: pd || null, setor: g('vzS').value, tema: g('vzT').value };
     if (g('vzR').value) dados.responsavel_id = isNaN(+g('vzR').value) ? g('vzR').value : +g('vzR').value;
     try {
-      var j = await fetch(ACOES, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'acao_salvar', codigo: COD, dados: dados }) }).then(function (r) { return r.json(); });
+      var j = await fetch(ACOES, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ acao: 'acao_salvar', codigo: COD, dados: dados }) }).then(function (r) { return r.json(); });
       if (j.erro) throw new Error(j.erro);
       var quem = g('vzR').value ? g('vzR').selectedOptions[0].textContent : 'quem cuida de ' + dados.setor;
       fecha(false);

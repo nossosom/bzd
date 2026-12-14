@@ -5,7 +5,7 @@
   if(!COD)return;
   var PODE=false,PROP=null,PEDIDO='',ARQS=[];
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function api(acao,d){return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({acao:acao,codigo:COD},d||{}))}).then(function(r){return r.json()}).then(function(j){if(j.erro)throw new Error(j.erro);return j})}
+  function api(acao,d){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({acao:acao,codigo:COD},d||{}))}).then(function(r){return r.json()}).then(function(j){if(j.erro)throw new Error(j.erro);return j})}
   function atual(){return {input:INPUT,output:OUTPUT,bandejas:BANDEJAS,resumo:RESUMO}}
   function redesenha(){['renderInput','renderBandejas','renderOutput','renderRider'].forEach(function(f){try{if(typeof window[f]==='function')window[f]();else eval(f+'()')}catch(e){}})}
   function aplica(d){if(!d)return;INPUT=d.input;OUTPUT=d.output;BANDEJAS=d.bandejas;RESUMO=d.resumo;redesenha()}

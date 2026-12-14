@@ -9,6 +9,7 @@ const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Max-Age": "86400",
 };
 const out = (o: unknown, s = 200) =>
   new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
@@ -435,7 +436,7 @@ Deno.serve(async (req) => {
           return { total: await cnt, por };
         })();
         // voos dos shows listados (localizador só para quem edita a agenda)
-        const pVoos = db.from("voos").select("id,show_id,cia,numero,origem,destino,data,partida,chegada,localizador,pessoas").gte("data", desde).order("data").order("partida").then((r: any) => (r.data || []).map((v: any) => (admin || (P.agenda || 0) >= 3) ? v : { ...v, localizador: undefined }));
+        const pVoos = db.from("voos").select("id,show_id,meio,cia,numero,origem,destino,data,partida,chegada,localizador,pessoas").gte("data", desde).order("data").order("partida").then((r: any) => (r.data || []).map((v: any) => (admin || (P.agenda || 0) >= 3) ? v : { ...v, localizador: undefined }));
         const [, eqNomes, ck, voos] = await Promise.all([pMural, pEq, pCk, pVoos]);
         return out({ shows: lista, eqNomes, ck, voos });
       }
@@ -717,7 +718,9 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         const arqs = (Array.isArray(b.arquivos) ? b.arquivos : []).filter((i: any) => i && typeof i.b64 === "string" && CARTAO_TIPOS.test(String(i.mime || ""))).slice(0, 8);
         if (arqs.reduce((a: number, i: any) => a + i.b64.length, 0) > 18e6) return out({ erro: "Os arquivos juntos passaram do limite. Mande em duas vezes." }, 400);
         const texto = String(b.texto || "").slice(0, 60000);
-        if (!arqs.length && !texto.trim()) return out({ erro: "Mande o e-mail da passagem, o PDF ou os cartões de embarque." }, 400);
+        if (!arqs.length && !texto.trim()) return out({ erro: "Mande a passagem, a mensagem da viagem ou os cartões de embarque." }, 400);
+        const MEIOS = ["aviao", "onibus", "van"];
+        const meioPedido = MEIOS.includes(String(b.meio)) ? String(b.meio) : "aviao";
         const pags = await Promise.all(arqs.map(async (a: any) => {
           if (a.mime !== "application/pdf") return 1;
           try { return (await PDFDocument.load(b64bytes(a.b64), { ignoreEncryption: true })).getPageCount(); } catch (_) { return 1; }
@@ -730,20 +733,20 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         ]);
         const equipe = (eq || []).filter((e: any) => !/^sync\b/i.test(e.nome || ""));
         const vivos = (shs || []).filter((x: any) => x.status !== "EXCLUIDO");
-        const prompt = `Você lê passagens aéreas e cartões de embarque para a produção da banda Benzadeus (Brasil). Hoje é ${hojeBR()}.
+        const prompt = `Você lê passagens e mensagens de viagem (avião, ônibus ou van) e cartões de embarque para a produção da banda Benzadeus (Brasil). Hoje é ${hojeBR()}. Quem mandou disse que a viagem é de ${meioPedido === "aviao" ? "avião" : meioPedido === "onibus" ? "ônibus" : "van"}; use outro meio só se o documento mostrar claramente.
 ${arqs.map((a: any, i: number) => `Arquivo ${i + 1}: ${a.mime === "application/pdf" ? "PDF com " + pags[i] + " página(s)" : "imagem"}${a.nome ? " (" + String(a.nome).slice(0, 80) + ")" : ""}`).join("\n") || "Sem arquivos."}
 ${texto.trim() ? "TEXTO COLADO (e-mail ou mensagem):\n" + texto : ""}
 
 TAREFA:
-1. voos: cada trecho de voo (um voo por número e data), com todos os passageiros desse trecho, como estão impressos. Inclua também os voos que aparecem só nos cartões de embarque.
-2. cartoes: só documentos que são CARTÃO DE EMBARQUE (boarding pass, tem código de barras ou QR e nome de um passageiro). E-ticket, recibo ou confirmação de reserva NÃO é cartão. Um item por cartão: arquivo (1, 2…), página do PDF onde está (1 para imagem), passageiro, voo, data, partida e assento.
+1. voos: cada trecho da viagem (um por número e data; ônibus e van podem não ter número, então use "" e ponha a empresa ou o motorista em cia), com o meio ("aviao", "onibus" ou "van") e todos os passageiros desse trecho, como estão impressos. Inclua também os voos que aparecem só nos cartões de embarque.
+2. cartoes: só de avião, e só documentos que são CARTÃO DE EMBARQUE (boarding pass, tem código de barras ou QR e nome de um passageiro). E-ticket, recibo ou confirmação de reserva NÃO é cartão. Um item por cartão: arquivo (1, 2…), página do PDF onde está (1 para imagem), passageiro, voo, data, partida e assento.
 3. show_id: o show da AGENDA para o qual é a viagem (o voo de ida costuma ser no dia do show ou 1 a 2 dias antes; o de volta, no dia seguinte). Se não der para saber, null.
-Horários em HH:MM no horário local impresso. Origem e destino em código IATA (ex.: BSB, GRU) quando houver, senão a cidade.
+Horários em HH:MM no horário local impresso. Origem e destino em código IATA (ex.: BSB, GRU) quando houver, senão a cidade ou o lugar de saída (ex.: hotel).
 
 AGENDA:
 ${vivos.map((x: any) => `- id=${x.id} | ${x.data} | ${x.titulo} | ${x.local || ""}`).join("\n") || "(vazia)"}
 
-Responda só JSON: {"voos":[{"cia":"","numero":"ex.: G3 1234","origem":"","destino":"","data":"AAAA-MM-DD","partida":"HH:MM","chegada":"HH:MM","localizador":"","passageiros":["NOME COMO IMPRESSO"]}],"cartoes":[{"arquivo":1,"pagina":1,"passageiro":"","numero":"","origem":"","destino":"","data":"AAAA-MM-DD","partida":"HH:MM","assento":""}],"show_id":null}`;
+Responda só JSON: {"voos":[{"meio":"aviao","cia":"","numero":"ex.: G3 1234 ou vazio","origem":"","destino":"","data":"AAAA-MM-DD","partida":"HH:MM","chegada":"HH:MM","localizador":"","passageiros":["NOME COMO IMPRESSO"]}],"cartoes":[{"arquivo":1,"pagina":1,"passageiro":"","numero":"","origem":"","destino":"","data":"AAAA-MM-DD","partida":"HH:MM","assento":""}],"show_id":null}`;
         const r: any = await gemini(prompt);
         const NOM: Record<string, number> = Object.fromEntries((nomes || []).map((n: any) => [n.chave, n.pessoa_id]));
         const toks = (t: string) => nomeKey(t).replace(/\(.*?\)/g, " ").split(/[^a-z0-9]+/).filter((w) => w.length >= 4);
@@ -756,10 +759,10 @@ Responda só JSON: {"voos":[{"cia":"","numero":"ex.: G3 1234","origem":"","desti
         };
         const dOk = (d: any) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || "")) ? String(d) : "";
         const voos = (Array.isArray(r?.voos) ? r.voos : []).map((v: any) => ({
-          cia: String(v.cia || "").slice(0, 40), numero: vooNum(v.numero), origem: String(v.origem || "").slice(0, 40), destino: String(v.destino || "").slice(0, 40),
+          meio: MEIOS.includes(String(v.meio)) ? String(v.meio) : meioPedido, cia: String(v.cia || "").slice(0, 40), numero: vooNum(v.numero), origem: String(v.origem || "").slice(0, 40), destino: String(v.destino || "").slice(0, 40),
           data: dOk(v.data), partida: hhmm(v.partida), chegada: hhmm(v.chegada), localizador: String(v.localizador || "").slice(0, 20),
           passageiros: (Array.isArray(v.passageiros) ? v.passageiros : []).map((p: any) => String(p || "").trim().slice(0, 80)).filter(Boolean).slice(0, 30),
-        })).filter((v: any) => v.numero && v.data).map((v: any) => ({ ...v, passageiros: v.passageiros.map((p: string) => ({ nome: p, pessoa_id: acha(p).id })) }));
+        })).filter((v: any) => v.data && (v.numero || v.meio !== "aviao")).map((v: any) => ({ ...v, passageiros: v.passageiros.map((p: string) => ({ nome: p, pessoa_id: acha(p).id })) }));
         // guarda os arquivos que têm cartão, por até 1 dia, até alguém confirmar
         const tmpDe: Record<number, string> = {};
         const cartoes: any[] = [];
@@ -788,10 +791,11 @@ Responda só JSON: {"voos":[{"cia":"","numero":"ex.: G3 1234","origem":"","desti
         const salvos: any[] = [];
         const guarda = async (v: any) => {
           const numero = vooNum(v.numero), data = dOk(v.data);
-          if (!numero || !data) return null;
+          const meio = ["aviao", "onibus", "van"].includes(String(v.meio)) ? String(v.meio) : "aviao";
+          if (!data || (!numero && meio === "aviao")) return null;
           const pessoas = [...new Set((Array.isArray(v.pessoas) ? v.pessoas : []).map(Number))].filter((id: any) => EQ[id]).map((id: any) => ({ id, nome: EQ[id] }));
-          let ja: any = salvos.find((x) => x.numero === numero && x.data === data);
-          if (!ja) { const { data: ex } = await db.from("voos").select("*").eq("numero", numero).eq("data", data).limit(1); ja = (ex || [])[0] || null; }
+          let ja: any = numero ? salvos.find((x) => x.numero === numero && x.data === data) : null;
+          if (!ja && numero) { const { data: ex } = await db.from("voos").select("*").eq("numero", numero).eq("data", data).limit(1); ja = (ex || [])[0] || null; }
           if (ja) {
             const ps = [...(ja.pessoas || [])]; for (const p of pessoas) if (!ps.some((q: any) => q.id === p.id)) ps.push(p);
             const upd: any = { pessoas: ps };
@@ -802,7 +806,7 @@ Responda só JSON: {"voos":[{"cia":"","numero":"ex.: G3 1234","origem":"","desti
             const i = salvos.findIndex((x) => x.id === up.id); if (i >= 0) salvos[i] = up; else salvos.push(up);
             return up;
           }
-          const { data: novo, error } = await db.from("voos").insert({ show_id, numero, data, cia: String(v.cia || "").slice(0, 40), origem: String(v.origem || "").slice(0, 40), destino: String(v.destino || "").slice(0, 40), partida: hhmm(v.partida), chegada: hhmm(v.chegada), localizador: String(v.localizador || "").slice(0, 20), pessoas, criado_por: eu.nome }).select("*").single();
+          const { data: novo, error } = await db.from("voos").insert({ show_id, meio, numero, data, cia: String(v.cia || "").slice(0, 40), origem: String(v.origem || "").slice(0, 40), destino: String(v.destino || "").slice(0, 40), partida: hhmm(v.partida), chegada: hhmm(v.chegada), localizador: String(v.localizador || "").slice(0, 20), pessoas, criado_por: eu.nome }).select("*").single();
           if (error) throw error;
           salvos.push(novo);
           return novo;
@@ -842,20 +846,20 @@ Responda só JSON: {"voos":[{"cia":"","numero":"ex.: G3 1234","origem":"","desti
         }
         if (usados.size) await db.storage.from("bzd-cartoes").remove([...usados]);
         const hs = show_id || salvos.find((v) => v.show_id)?.show_id;
-        if (hs) await hGravar(hs, eu.nome, salvos.map((v) => ({ campo: "voo", para: `${v.numero} ${v.origem || ""}→${v.destino || ""} ${String(v.data).split("-").reverse().slice(0, 2).join("/")} ${v.partida || ""} · ${(v.pessoas || []).length} pessoa(s)` })).concat(nc ? [{ campo: "cartoes", para: String(nc) }] : []));
+        if (hs) await hGravar(hs, eu.nome, salvos.map((v) => ({ campo: "voo", para: `${v.numero || ({ onibus: "ônibus", van: "van" } as any)[v.meio] || "viagem"} ${v.origem || ""}→${v.destino || ""} ${String(v.data).split("-").reverse().slice(0, 2).join("/")} ${v.partida || ""} · ${(v.pessoas || []).length} pessoa(s)` })).concat(nc ? [{ campo: "cartoes", para: String(nc) }] : []));
         return out({ ok: true, voos: salvos.length, cartoes: nc });
       }
 
       case "voo_excluir": {
         const { data: v } = await db.from("voos").select("*").eq("id", Number(b.id)).maybeSingle();
-        if (!v) return out({ erro: "Voo não encontrado" }, 404);
+        if (!v) return out({ erro: "Viagem não encontrada" }, 404);
         const { data: cs } = await db.from("cartoes").select("id,caminho").eq("voo_id", v.id);
         const cams = (cs || []).map((c: any) => c.caminho).filter(Boolean);
         if (cams.length) await db.storage.from("bzd-cartoes").remove(cams);
         if ((cs || []).length) await db.from("cartoes").delete().eq("voo_id", v.id);
         const { error } = await db.from("voos").delete().eq("id", v.id);
         if (error) throw error;
-        if (v.show_id) await hGravar(v.show_id, eu.nome, [{ campo: "voo_excluido", de: `${v.numero} ${v.origem || ""}→${v.destino || ""}` }]);
+        if (v.show_id) await hGravar(v.show_id, eu.nome, [{ campo: "voo_excluido", de: `${v.numero || ({ onibus: "ônibus", van: "van" } as any)[v.meio] || "viagem"} ${v.origem || ""}→${v.destino || ""}` }]);
         return out({ ok: true });
       }
 

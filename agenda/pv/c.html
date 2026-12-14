@@ -2,11 +2,11 @@
 <html lang="pt-BR">
 <head><base href="../"><meta name="robots" content="noindex"><script>
 (function(){var DL=+(new URLSearchParams(location.search).get('dl')||2800);
-var SH=[{"id": "t1", "data": "2026-12-20", "inicio": "22:00", "fim": "", "status": "CONFIRMADO", "titulo": "Show de teste – Brasília/DF", "local": "Casa teste, Brasília/DF", "info": "Cidade: BRASÍLIA/DF", "contatos_evento": {}}],AC={"eu": {"id": 1, "nome": "Prévia", "papel": "admin", "editaTudo": true}, "acoes": [{"id": 1, "ordem": 1, "acao": "Ação de teste", "responsavel": "Prévia", "responsavel_id": 1, "prazo": "A definir", "prazo_data": null, "status": "A fazer", "tema": "Técnica", "setor": "Técnica", "fotos": []}], "evolucoes": [], "mensagens": [], "pessoas": [{"id": 1, "nome": "Prévia", "perfil": "tecnica"}], "respSetor": {}, "fotosUrl": {}};
+var SH=[{"id": "t1", "data": "2026-12-20", "inicio": "22:00", "fim": "", "status": "CONFIRMADO", "titulo": "Show de teste – Brasília/DF", "local": "Casa teste, Brasília/DF", "info": "Cidade: BRASÍLIA/DF", "contatos_evento": {"tecnico": [5]}}, {"id": "t2", "data": "2026-11-10", "inicio": "21:00", "fim": "", "status": "CONFIRMADO", "titulo": "Show antigo – Salvador/BA", "local": "Casa velha, Salvador/BA", "info": "", "contatos_evento": {"tecnico": [5], "produtor": [5]}}, {"id": "t3", "data": "2026-12-22", "inicio": "21:30", "fim": "23:30", "status": "CONFIRMADO", "titulo": "Festival teste – Goiânia/GO", "local": "Arena teste, Goiânia/GO", "info": "Passagem de som: 17h\nAbertura da casa: 20h\nPA: line array 12 caixas por lado\nMonitor: 8 vias\nCamarim com água e frutas", "contatos_evento": {"tecnico": [5], "produtor": [5]}}],AC={"eu": {"id": 1, "nome": "Prévia", "papel": "admin", "editaTudo": true}, "acoes": [{"id": 1, "ordem": 1, "acao": "Ação de teste", "responsavel": "Prévia", "responsavel_id": 1, "prazo": "A definir", "prazo_data": null, "status": "A fazer", "tema": "Técnica", "setor": "Técnica", "fotos": []}], "evolucoes": [], "mensagens": [{"id": 1, "acao_id": 1, "autor_id": 2, "autor": "Equipe teste", "texto": "@Prévia consegue conferir o cabo até sexta?", "mencoes": [1], "criado_em": "2026-12-14T18:00:00Z"}], "pessoas": [{"id": 1, "nome": "Prévia", "perfil": "tecnica"}, {"id": 2, "nome": "Equipe teste", "perfil": "banda"}], "respSetor": {}, "fotosUrl": {}},VO=[{"id": 1, "show_id": "t3", "meio": "van", "cia": "Van teste", "numero": "", "origem": "Hotel", "destino": "Goiânia", "data": "2026-12-22", "partida": "09:00", "chegada": "12:30", "pessoas": [{"id": 1, "nome": "Prévia"}]}];localStorage.setItem('bzd_voos',JSON.stringify(VO));
 localStorage.setItem('bzd_cod','PREVIA');localStorage.setItem('bzd_eu',JSON.stringify({nome:'Prévia',papel:'admin'}));
 localStorage.setItem('bzd_cache',JSON.stringify(SH));localStorage.setItem('bzd_acoes',JSON.stringify(AC));localStorage.setItem('bzd_acoes_em',String(Date.now()));
 var _f=window.fetch;window.fetch=function(u,o){if(!String(u).includes('supabase.co'))return _f(u,o);var b={};try{b=JSON.parse(o&&o.body||'{}')}catch(e){}
-var r=b.acao==='login'?{nome:'Prévia',papel:'admin'}:b.acao==='shows'?{shows:SH}:b.acao==='acoes_listar'?AC:{ok:true,shows:[],contatos:[],acoes:[]};
+var r=b.acao==='login'?{nome:'Prévia',papel:'admin'}:b.acao==='shows'?{shows:SH,voos:VO}:b.acao==='acoes_listar'?AC:b.acao==='acao_conversar'?{ok:true,mensagem:{id:Date.now(),acao_id:b.id,autor_id:1,autor:'Prévia',texto:b.texto,mencoes:b.mencoes||[],criado_em:new Date().toISOString()},naoVe:[],semAviso:['Equipe teste']}:b.acao==='contatos'?{contatos:[{id:5,nome:'Técnico teste',funcao:'Técnico(a) de PA',cidade:'Brasília/DF',telefone:'(61) 99999-0000'}]}:{ok:true,shows:[],contatos:[],acoes:[]};
 return new Promise(function(ok){setTimeout(function(){ok(new Response(JSON.stringify(r),{headers:{'Content-Type':'application/json'}}))},DL)})};})();
 </script>
 <style id="bzAbreCss">@font-face{font-family:Marcador;src:url(fontes/marcador.woff2) format('woff2');font-display:block}@media (prefers-reduced-motion:no-preference){html.bzAbre::before{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:radial-gradient(120% 80% at 50% 30%,#3a3e41,#25282a);animation:bzAbreF .9s ease-in forwards}html.bzAbre::after{content:"BZD";position:fixed;left:50%;top:44%;width:220px;margin-left:-110px;z-index:2147483647;pointer-events:none;box-sizing:border-box;padding:14px 0 10px;text-align:center;font:64px/1 Marcador,'Arial Black',sans-serif;letter-spacing:.04em;color:#1c1a17;background:#ece0bf;box-shadow:0 6px 14px rgba(0,0,0,.45);clip-path:polygon(0 6%,2% 0,5% 5%,8% 1%,92% 0,95% 5%,98% 0,100% 7%,99% 50%,100% 93%,97% 100%,94% 95%,91% 100%,9% 100%,5% 94%,2% 100%,0 94%,1% 50%);animation:bzAbreT .9s cubic-bezier(.23,1,.32,1) forwards}@keyframes bzAbreF{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}@keyframes bzAbreT{0%{opacity:0;transform:translateY(-40px) rotate(-14deg) scale(1.15)}35%{opacity:1;transform:translateY(0) rotate(-4deg) scale(1)}45%{transform:rotate(-4deg) scaleY(.92) scaleX(1.04)}55%,75%{opacity:1;transform:rotate(-3deg)}100%{opacity:0;transform:rotate(-3deg) translateY(-8px);visibility:hidden}}}</style><script>try{if(!sessionStorage.bzAbriu&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('bzAbre');sessionStorage.bzAbriu=1;setTimeout(function(){document.documentElement.classList.remove('bzAbre')},1000)}}catch(e){}</script>
@@ -107,6 +107,20 @@ main{max-width:1100px;margin:0 auto;padding:16px 14px calc(40px + env(safe-area-
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.sheet label>*{width:100%;min-width:0}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .hist{display:flex;flex-direction:column;gap:8px;max-height:38vh;overflow:auto}
+/* conversa na ação: bilhetes de fita crepe, os seus à direita */
+.cv{display:flex;flex-direction:column;gap:10px;max-height:42vh;overflow:auto;overscroll-behavior:contain;padding:4px 2px 8px}
+.cvm{align-self:flex-start;max-width:86%;background:var(--fita,#ece0bf);color:var(--marca,#1c1a17);clip-path:var(--rasgoL);padding:8px 14px 9px;transform:rotate(-.5deg);font-size:14.5px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-line}
+.cvm.eu{align-self:flex-end;transform:rotate(.5deg);background:#f3ead2}
+.cvm .cva{display:flex;gap:8px;align-items:baseline;font:700 12px Arquivo,sans-serif;margin-bottom:2px}
+.cvm .cva small{font-weight:500;opacity:.7;font-variant-numeric:tabular-nums}
+.cvm .cvx{margin-left:auto;border:0;background:none;color:inherit;opacity:.6;font:16px/1 Marcador,Arquivo,sans-serif;min-width:32px;min-height:32px;cursor:pointer}
+.cvm .men{color:var(--caneta,#1f4fa8);font-weight:700}
+.cvEsc{display:flex;gap:8px;align-items:flex-end;margin-top:6px}.cvEsc textarea{flex:1;min-width:0;min-height:46px}
+.cvEsc .btn{flex-shrink:0;min-height:46px}
+.cvPes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cvPes[hidden]{display:none}
+.cvPes button{font:600 13px Arquivo,sans-serif;min-height:38px;padding:0 12px;border-radius:999px;border:1px dashed var(--reb);background:var(--case2);color:var(--giz);cursor:pointer}
+.cvMar{font-size:12px;color:var(--poe);margin-top:6px}
+.acCv{font-variant-numeric:tabular-nums}
 .ev{background:var(--case);border:1px solid var(--reb);border-radius:12px;padding:10px 12px;font-size:13.5px}
 .ev .evm{font-size:11px;color:var(--poe);margin-bottom:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .ultimo{font-size:12.5px;color:var(--giz);opacity:.85;margin-top:8px;border-left:3px solid var(--reb);padding-left:8px}
@@ -275,6 +289,11 @@ details[open]>summary .acV{transform:rotate(90deg)}
       <button class="btn" id="eFechar" type="button">Fechar</button>
     </div>
     <div class="msg" id="eMsg"></div>
+    <div class="h2" id="eConv" style="margin:6px 0 0">Conversa</div>
+    <div class="cv" id="cLista" aria-live="polite"></div>
+    <div class="cvEsc"><textarea id="cTexto" rows="2" placeholder="Escreva para a equipe… use @ para marcar alguém" aria-label="Mensagem na conversa da ação"></textarea><button class="btn" id="cArroba" type="button" aria-label="Marcar alguém">@</button><button class="btn pri" id="cEnviar" type="button">Enviar</button></div>
+    <div class="cvPes" id="cPes" hidden></div>
+    <div class="cvMar" id="cMsg"></div>
     <div class="h2" style="margin:6px 0 0">Histórico</div>
     <div class="hist" id="eHist"></div>
   </div>
@@ -303,7 +322,7 @@ const ST = { 'A fazer': '#ff6161', 'Em andamento': '#ff9f43', 'Concluído': '#63
 const ORD_ST = ['A fazer', 'Em andamento', 'Concluído'];
 const PERFIL = { tecnica: 'Equipe técnica', producao: 'Produção', artistas: 'Artistas', banda: 'Banda' };
 const ABERTO = {};
-let EU = null, ACOES = [], EVO = [], PESSOAS = [], RESP = {}, F = ({ '#atrasadas': '@late', '#comvoce': '@eu' })[location.hash] || '', EDIT = null, EVA = null, FURL = {};
+let MSGS = [], MEN = []; let EU = null, ACOES = [], EVO = [], PESSOAS = [], RESP = {}, F = ({ '#atrasadas': '@late', '#comvoce': '@eu' })[location.hash] || '', EDIT = null, EVA = null, FURL = {};
 let FOT_ED = [], FOT_EV = []; const LOCAL = {};
 const $ = (id) => document.getElementById(id);
 // Prazo: data de verdade (prazo_data) quando houver; senão o combinado em texto
@@ -334,7 +353,7 @@ async function api(acao, dados = {}) {
   /* a lista tem limite de 10 s: com sinal fraco abre a cópia guardada (gravações nunca têm limite) */
   const ac = acao === 'acoes_listar' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 10000) : 0;
   let r;
-  try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao, codigo: COD, ...dados }), ...(ac ? { signal: ac.signal } : {}) }); }
+  try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ acao, codigo: COD, ...dados }), ...(ac ? { signal: ac.signal } : {}) }); }
   catch (e) { if (e && e.name === 'AbortError') throw new TypeError('Sinal fraco'); throw e; } finally { if (tm) clearTimeout(tm); }
   const j = await r.json().catch(() => ({ erro: 'Sem resposta do servidor' }));
   if (j.erro) { if (/Código inválido/.test(j.erro)) location.replace('agenda.html'); throw new Error(j.erro); }
@@ -350,16 +369,19 @@ function semSinal(on) {
 }
 addEventListener('online', () => { if (document.getElementById('semSinal')) carregar(); });
 async function carregar() {
+  /* abre na hora com a cópia guardada; a lista nova chega por trás */
+  if (!EU) { try { const c = JSON.parse(localStorage.getItem('bzd_acoes') || 'null'); if (c && c.eu) { EU = c.eu; ACOES = c.acoes || []; EVO = c.evolucoes || []; MSGS = c.mensagens || []; PESSOAS = c.pessoas || []; RESP = c.respSetor || {}; FURL = c.fotosUrl || {}; render(); } } catch (x) {} }
   try {
-    const j = await api('acoes_listar'); EU = j.eu; ACOES = j.acoes || []; EVO = j.evolucoes || []; PESSOAS = j.pessoas || []; RESP = j.respSetor || {}; FURL = j.fotosUrl || {};
+    const j = await api('acoes_listar'); EU = j.eu; ACOES = j.acoes || []; EVO = j.evolucoes || []; MSGS = j.mensagens || []; PESSOAS = j.pessoas || []; RESP = j.respSetor || {}; FURL = j.fotosUrl || {};
     try { localStorage.setItem('bzd_acoes', JSON.stringify(j)); localStorage.setItem('bzd_acoes_em', String(Date.now())) } catch (e) {}
     semSinal(false);
   } catch (e) {
     if (e instanceof TypeError) semSinal(true);
-    try { const c = JSON.parse(localStorage.getItem('bzd_acoes') || 'null'); if (c) { EU = c.eu; ACOES = c.acoes; EVO = c.evolucoes || []; PESSOAS = c.pessoas || []; RESP = c.respSetor || {} } } catch (x) {}
+    try { const c = JSON.parse(localStorage.getItem('bzd_acoes') || 'null'); if (c) { EU = c.eu; ACOES = c.acoes; EVO = c.evolucoes || []; MSGS = c.mensagens || []; PESSOAS = c.pessoas || []; RESP = c.respSetor || {} } } catch (x) {}
     if (!EU) { $('carr').textContent = 'Não foi possível carregar: ' + e.message; return; }
   }
   render();
+  if (EVA && !$('evo').hidden) { const a = ACOES.find((x) => x.id === EVA.id); if (a) { EVA = a; conversa(a); } }
 }
 const setores = () => Object.keys(SETOR).filter((s) => ACOES.some((a) => a.setor === s)).concat([...new Set(ACOES.map((a) => a.setor))].filter((s) => s && !SETOR[s]));
 const temas = () => Object.keys(TEMA).filter((t) => ACOES.some((a) => a.tema === t)).concat([...new Set(ACOES.map((a) => a.tema))].filter((t) => t && !TEMA[t]));
@@ -421,6 +443,7 @@ function render() {
     } else if (pz) { const z = el('span', 'acPz' + (pz.c ? ' ' + pz.c : ''), (pz.c === 'late' ? '⚠ ' : '') + pz.t); if (pz.l) z.setAttribute('aria-label', pz.l); cm.appendChild(z); }
     if (a.tema) { const t = el('span', 'acTm'); const i = el('i'); i.style.background = TEMA[a.tema] || '#a9aeae'; t.append(i, document.createTextNode(a.tema)); cm.appendChild(t); }
     const evs = EVO.filter((e) => e.acao_id === a.id && !ehPz(e)); if (evs.length) cm.appendChild(el('span', null, evs.length + (evs.length === 1 ? ' registro' : ' registros')));
+    { const nm = MSGS.filter((m) => m.acao_id === a.id).length; if (nm) { const s = el('span', 'acCv', '💬 ' + nm); s.setAttribute('aria-label', nm + (nm === 1 ? ' mensagem' : ' mensagens') + ' na conversa'); cm.appendChild(s); } }
     body.appendChild(cm);
     if (evs.length && a.status !== 'Concluído') body.appendChild(el('div', 'ultimo', evs[0].texto));
     c.append(d, body);
@@ -557,8 +580,52 @@ function abrirEvo(a) {
     const tx = el('div', pzE ? 'evPzT' : null); if (pzE) { tx.insertAdjacentHTML('beforeend', /^Mudou o responsável/.test(e.texto || '') ? PES : CAL); tx.appendChild(el('span', null, e.texto)); } else tx.textContent = e.texto; x.append(m, tx);
     if ((e.fotos || []).length) { const fw = el('div', 'evfotos'); e.fotos.forEach((f, k) => fw.appendChild(miniatura(e.fotos, k, false, null, 'Evolução de ' + (e.autor || '') + ' · ' + dt(e.criado_em)))); x.appendChild(fw); }
     return x; }) : [el('div', 'vazio', 'Nenhum registro ainda.')]));
+  conversa(a); $('cTexto').value = ''; MEN = []; $('cPes').hidden = true; $('cMsg').textContent = '';
   $('evo').hidden = false;
 }
+/* ===== Conversa na ação ===== */
+const nomeC = (n) => String(n || '').split(' (')[0];
+const hora = (s) => { const d = new Date(s); return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
+function conversa(a) {
+  const ms = MSGS.filter((m) => m.acao_id === a.id);
+  if (!ms.length) { $('cLista').replaceChildren(el('div', 'vazio', 'Ninguém escreveu ainda. Use @ para chamar alguém.')); return; }
+  $('cLista').replaceChildren(...ms.map((m) => {
+    const x = el('div', 'cvm' + (m.autor_id === EU.id ? ' eu' : '')); const h = el('div', 'cva'); h.append(el('span', null, m.autor || ''), el('small', null, hora(m.criado_em)));
+    if (m.autor_id === EU.id || EU.editaTudo) { const b = el('button', 'cvx', '✕'); b.type = 'button'; b.setAttribute('aria-label', 'Apagar mensagem'); b.onclick = () => { if (b.dataset.ok) return apagaMsg(m, x); b.dataset.ok = 1; b.textContent = 'Apagar?'; b.style.fontFamily = 'Arquivo'; b.style.fontSize = '12px'; b.style.opacity = 1; setTimeout(() => { if (b.isConnected) { delete b.dataset.ok; b.textContent = '✕'; b.style.cssText = ''; } }, 3500); }; h.appendChild(b); }
+    const tx = el('div'); const nomes = PESSOAS.filter((p) => (m.mencoes || []).includes(p.id)).map((p) => '@' + nomeC(p.nome));
+    let resto = m.texto || '';
+    while (resto) { let ix = -1, nm = ''; nomes.forEach((n) => { const k = resto.indexOf(n); if (k >= 0 && (ix < 0 || k < ix)) { ix = k; nm = n; } });
+      if (ix < 0) { tx.appendChild(document.createTextNode(resto)); break; }
+      if (ix) tx.appendChild(document.createTextNode(resto.slice(0, ix))); tx.appendChild(el('span', 'men', nm)); resto = resto.slice(ix + nm.length); }
+    x.append(h, tx); return x; }));
+  requestAnimationFrame(() => { $('cLista').scrollTop = $('cLista').scrollHeight; });
+}
+async function apagaMsg(m, x) {
+  try { await api('mensagem_apagar', { id: m.id }); MSGS = MSGS.filter((y) => y.id !== m.id); if (window.bzFita) bzFita(x, 'rasga'); setTimeout(() => { conversa(EVA); render(); }, 380); }
+  catch (e) { $('cMsg').textContent = 'Não foi apagada: ' + e.message; }
+}
+function pessoasMarcar() {
+  const box = $('cPes'); box.replaceChildren(...PESSOAS.filter((p) => p.id !== EU.id).map((p) => { const b = el('button', null, '@' + nomeC(p.nome)); b.type = 'button';
+    b.onclick = () => { const t = $('cTexto'), v = t.value, i = t.selectionStart ?? v.length; const antes = v.slice(0, i).replace(/@$/, ''); const ins = '@' + nomeC(p.nome) + ' ';
+      t.value = antes + ins + v.slice(i); if (!MEN.includes(p.id)) MEN.push(p.id); box.hidden = true; t.focus(); const c = (antes + ins).length; try { t.setSelectionRange(c, c); } catch (e) {} };
+    return b; }));
+  box.hidden = !box.hidden;
+}
+$('cArroba').onclick = pessoasMarcar;
+$('cTexto').addEventListener('input', (e) => { if (e.data === '@') { $('cPes').hidden = true; pessoasMarcar(); } });
+$('cEnviar').onclick = async () => {
+  const t = $('cTexto'), texto = t.value.trim(); if (!texto) { t.focus(); return; }
+  const men = MEN.filter((id) => { const p = PESSOAS.find((x) => x.id === id); return p && texto.includes('@' + nomeC(p.nome)); });
+  $('cEnviar').disabled = true; $('cMsg').textContent = '';
+  try {
+    const r = await api('acao_conversar', { id: EVA.id, texto, mencoes: men });
+    MSGS.push(r.mensagem); t.value = ''; MEN = []; conversa(EVA); render();
+    const ult = $('cLista').lastElementChild; if (ult && window.bzFita) bzFita(ult, 'cola');
+    const av = []; if ((r.naoVe || []).length) av.push((r.naoVe.join(', ')) + ' não vê esta ação e não recebeu aviso.'); if ((r.semAviso || []).length) av.push(r.semAviso.join(', ') + ' ainda não ligou o aviso do app no celular.');
+    $('cMsg').textContent = av.join(' ');
+  } catch (e) { $('cMsg').textContent = 'Não foi enviada: ' + e.message; }
+  $('cEnviar').disabled = false;
+};
 $('eFechar').onclick = () => { $('evo').hidden = true; EVA = null; };
 $('evo').onclick = (e) => { if (e.target.id === 'evo') { $('evo').hidden = true; EVA = null; } };
 $('eEditar').onclick = () => { const a = EVA; $('evo').hidden = true; abrir(a); };
@@ -742,10 +809,11 @@ async function pushDesligar() {
 }
 // Aberto por uma notificação: #acao-ID mostra o histórico; #nota-ID já abre em "O que foi feito?" (depois do Feito)
 function abreHash() {
-  const m = location.hash.match(/^#(nota|acao)-(\d+)$/); if (!m || !EU) return;
+  const m = location.hash.match(/^#(nota|acao|conversa)-(\d+)$/); if (!m || !EU) return;
   history.replaceState(null, '', location.pathname + location.search);
   const a = ACOES.find((x) => x.id === +m[2]); if (!a) { aviso('Essa ação não está mais na lista.'); return; }
   abrirEvo(a);
+  if (m[1] === 'conversa') setTimeout(() => { $('eConv').scrollIntoView({ block: 'start' }); $('cTexto').focus({ preventScroll: true }); }, 250);
   if (m[1] === 'nota' && podeEvoluir(a)) { $('eStatus').value = a.status; setTimeout(() => { $('eTexto').focus(); $('eTexto').scrollIntoView({ block: 'center' }); }, 250); }
 }
 window.addEventListener('hashchange', abreHash);
@@ -753,6 +821,6 @@ carregar().then(abreHash);
 pushEstado();
 </script>
 <div id="appNav"><a href="./" id="navIni" data-k="inicio"><i>🏠</i>Início</a><a href="agenda.html" data-k="agenda"><i>📅</i>Agenda</a><a href="agenda.html#lancar" class="navMeio" data-k="lancar"><i>➕</i>Lançar</a><a href="acoes.html" data-k="acoes" class="navAc on"><i>✅</i>Ações</a><a href="agenda.html#mapa" data-k="contatos" class="navCt"><i>👥</i>Contatos</a><a href="agenda.html#mais" id="navMais2" data-k="mais" style="display:none"><i>☰</i>Mais</a></div>
-<script src="tema.js?v=20"></script><script src="busca.js?v=3"></script>
+<script src="tema.js?v=21"></script><script src="busca.js?v=4"></script>
 </body>
 </html>

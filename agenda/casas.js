@@ -50,6 +50,26 @@
     tela.querySelectorAll('.bz-ctmodo button').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.m===modo));});
     if(modo==='casas')desenhar();
   }
+  /* estado da casa: do local, das linhas Cidade/Endereço do show ou do título (ex.: "Brasília/DF", "Rio de Janeiro - RJ") */
+  var UFS='AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+  var UFN={AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
+  var RE_UF=new RegExp('(?:/|\\s[-–—]\\s|,\\s*|\\()\\s*('+UFS.join('|')+')(?![A-Za-zÀ-ÿ])');
+  function ufTexto(x){var m=String(x||'').toUpperCase().match(RE_UF);if(m)return m[1];if(/BRAS[IÍ]LIA/i.test(String(x||'')))return 'DF';return '';}
+  function ufCasa(g){
+    for(var i=0;i<g.shows.length;i++){var s=g.shows[i];var u=ufTexto(s.local);if(u)return u;
+      var ls=String(s.info||'').split(/\n/).filter(function(l){return /^\s*(\[[^\]]*\]\s*)?(cidade|endere[cç]o|📍)/i.test(l);});
+      for(var k=0;k<ls.length;k++){u=ufTexto(ls[k]);if(u)return u;}
+      u=ufTexto(s.titulo);if(u)return u;}
+    return '';
+  }
+  function porUf(L,cartao,abreTudo){
+    if(!L.length)return '<p class="sub bz-vazio">Nenhuma casa encontrada.</p>';
+    var G={};L.forEach(function(g){var u=ufCasa(g)||'ZZ';(G[u]=G[u]||[]).push(g);});
+    var ks=Object.keys(G).sort(function(a,b){return a==='ZZ'?1:b==='ZZ'?-1:G[b].length-G[a].length||a.localeCompare(b);});
+    var um=ks.length===1;
+    return ks.map(function(u){var n=G[u].length;return '<details class="uf bz-cs-uf" data-uf="'+u+'"'+(abreTudo||um||ABRE[u]?' open':'')+'><summary>'+(u==='ZZ'?'Sem estado':E(u)+' <small class="sub" style="font:500 13px Arquivo">'+E(UFN[u]||'')+'</small>')+'<span class="n">'+n+'</span></summary>'+G[u].map(cartao).join('')+'</details>';}).join('');
+  }
+  var ABRE={};
   function desenhar(){
     var box=document.getElementById('bzCasas');if(!box)return;
     var G=agrupar();
@@ -58,11 +78,12 @@
     var L=G.filter(function(g){return !q||(g.nome+' '+g.local).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').indexOf(q)>=0;});
     box.innerHTML='<input class="bz-cs-busca" placeholder="Buscar casa ou endereço…" value="'+E(busca)+'" aria-label="Buscar casa">'+
       '<p class="bz-cs-tot">'+L.length+(L.length===1?' casa':' casas')+'</p>'+
-      (L.length?L.map(function(g){var f=ficha(g);return '<button type="button" class="bz-cs" data-k="'+E(g.k)+'"><span class="bz-cs-n">'+E(g.nome)+'</span><span class="bz-cs-i">'+
+      porUf(L,function(g){var f=ficha(g);return '<button type="button" class="bz-cs" data-k="'+E(g.k)+'"><span class="bz-cs-n">'+E(g.nome)+'</span><span class="bz-cs-i">'+
         (g.conf===1?'1 show confirmado':g.conf+' shows confirmados')+(g.ult?' · último em '+dtc(g.ult.data):'')+(g.prox?' · <b>próximo '+dtc(g.prox.data)+'</b>':'')+'</span>'+
-        (f.base?'<span class="bz-cs-f">✓ ficha da casa</span>':'<span class="bz-cs-f falta">sem ficha</span>')+'</button>';}).join(''):'<p class="sub bz-vazio">Nenhuma casa encontrada.</p>');
+        (f.base?'<span class="bz-cs-f">✓ ficha da casa</span>':'<span class="bz-cs-f falta">sem ficha</span>')+'</button>';},!!q||L.length<=8);
     var inp=box.querySelector('.bz-cs-busca');inp.addEventListener('input',function(){busca=inp.value;var p=inp.selectionStart;desenhar();var n=document.querySelector('.bz-cs-busca');if(n){n.focus();try{n.setSelectionRange(p,p);}catch(e){}}});
     box.querySelectorAll('.bz-cs').forEach(function(b){b.addEventListener('click',function(){aberta=b.dataset.k;desenhar();scrollTo(0,0);});});
+    box.querySelectorAll('.bz-cs-uf').forEach(function(d){d.addEventListener('toggle',function(){if(d.open)ABRE[d.dataset.uf]=1;else delete ABRE[d.dataset.uf];});});
   }
   function detalhe(box,g){
     var f=ficha(g),cs=contatosDe(g),h=hojeS();
@@ -76,6 +97,21 @@
     box.querySelector('.bz-cs-volta').addEventListener('click',function(){aberta=null;desenhar();});
     box.querySelectorAll('.bz-cs-hist [data-id]').forEach(function(b){b.addEventListener('click',function(){if(typeof abrirShow==='function')abrirShow(b.dataset.id);});});
   }
+
+  /* estado do show (para a Viagem: só aparece quando o show é fora do DF) */
+  window.bzUfShow=function(s){return s?ufCasa({shows:[s]}):'';};
+  /* bloco "Casa de show" no Resumo do show: só informação real de shows anteriores na mesma casa */
+  window.bzCasaResumo=function(s){
+    var k=chave(s);if(!k||k.length<2)return '';var g=agrupar().find(function(x){return x.k===k;});if(!g||/\/[A-Z]{2}$/.test(g.nome))return '';
+    var f=ficha(g),h=hojeS(),ant=g.shows.filter(function(x){return x.id!==s.id&&x.data<s.data&&String(x.status||'').toUpperCase()!=='EXCLUIDO';});
+    var n=g.shows.filter(function(x){return String(x.status||'').toUpperCase()!=='EXCLUIDO';}).length;
+    var cs=contatosDe(g).filter(function(c){return c.papel==='Técnico da casa';}).slice(0,2);
+    return '<div class="sec">Casa de show</div><div class="card rsCasa"><div class="rsCn">'+E(g.nome)+'</div>'+
+      '<div class="sub">'+(n===1?'1 show da banda aqui':n+' shows da banda aqui')+(ant[0]?' · último em '+dtc(ant[0].data):' · primeira vez')+'</div>'+
+      (f.linhas.length?'<div class="rsCl">'+f.linhas.slice(0,6).map(function(l){return '<div>'+E(l)+'</div>';}).join('')+'</div>':'')+
+      (cs.length?'<div class="sub" style="margin-top:6px">'+cs.map(function(c){return 'Técnico da casa: '+E(c.nome)+(c.tel?' · '+E(c.tel):'');}).join('<br>')+'</div>':'')+
+      '<button type="button" class="mini" onclick="aba(\'contatos\');bzAbrirCasa(\''+E(k).replace(/'/g,"\\'")+'\');scrollTo(0,0)">Ver a ficha da casa ›</button></div>';
+  };
   /* busca geral: abre a ficha de uma casa (k) ou volta para a lista de contatos (k vazio) */
   window.bzAbrirCasa=function(k){modo=k?'casas':'contatos';aberta=k||null;aplicar();};
   new MutationObserver(function(){if(!tela.classList.contains('hide')){barra();if(modo==='casas'&&!document.querySelector('#bzCasas > *'))desenhar();}}).observe(tela,{attributes:true,attributeFilter:['class']});

@@ -6,6 +6,7 @@ const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Max-Age': '86400',
 };
 const resp = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
@@ -219,6 +220,8 @@ Deno.serve(async (req) => {
     const cod = String(b.codigo || '').trim();
     _ACAO = String(b.acao || '');
     const ip = (req.headers.get('x-forwarded-for') || req.headers.get('cf-connecting-ip') || '').split(',')[0].trim() || '?';
+    // quem está pedindo: já começa a buscar junto com a contagem de tentativas (um pedido a menos na espera)
+    const euP: any = cod ? Promise.resolve(sb.from('equipe').select('id,nome,papel,perfil,ativo,perm').eq('codigo', cod).eq('ativo', true).maybeSingle()) : Promise.resolve({ data: null });
     const { count: falhas } = await sb.from('login_falhas').select('id', { count: 'exact', head: true }).eq('ip', ip).gte('quando', new Date(Date.now() - 15 * 60e3).toISOString());
     if ((falhas || 0) >= 10) return resp({ erro: 'Muitas tentativas com código errado. Espere 15 minutos.' }, 429);
     // Foto mandada ao Claude no chat: o Claude grava a imagem na tabela foto_import (só o banco escreve lá) com um token
@@ -250,9 +253,9 @@ Deno.serve(async (req) => {
     if (b.acao === 'push_aviso') {
       const ep = String(b.endpoint || '');
       if (!endpointOk(ep)) return resp({ erro: 'Inscrição inválida' });
-      const { data: i } = await sb.from('push_inscricoes').select('aviso,aviso_semanal,aviso_extra').eq('endpoint', ep).maybeSingle();
+      const { data: i } = await sb.from('push_inscricoes').select('aviso,aviso_semanal,aviso_extra,aviso_conversa').eq('endpoint', ep).maybeSingle();
       const rec = (a: any) => a && (!a.em || Date.now() - Date.parse(a.em) < 14 * 3600e3);
-      const todos = [i && i.aviso, i && i.aviso_semanal, i && i.aviso_extra].filter(rec).sort((x: any, y: any) => String(y.em || '').localeCompare(String(x.em || '')));
+      const todos = [i && i.aviso, i && i.aviso_semanal, i && i.aviso_extra, i && i.aviso_conversa].filter(rec).sort((x: any, y: any) => String(y.em || '').localeCompare(String(x.em || '')));
       if (!todos.length) return resp({ titulo: 'BZD', texto: 'Abra as Ações para ver o que está com você.', url: 'acoes.html', lista: [] });
       // mostra só o que este celular ainda não mostrou (o resumo de segunda não repete no aviso das 9h)
       let lista = todos.filter((a: any) => !a.visto);
@@ -261,6 +264,7 @@ Deno.serve(async (req) => {
       if (i.aviso && !i.aviso.visto) up.aviso = { ...i.aviso, visto: true };
       if (i.aviso_semanal && !i.aviso_semanal.visto) up.aviso_semanal = { ...i.aviso_semanal, visto: true };
       if (i.aviso_extra && !i.aviso_extra.visto) up.aviso_extra = { ...i.aviso_extra, visto: true };
+      if (i.aviso_conversa && !i.aviso_conversa.visto) up.aviso_conversa = { ...i.aviso_conversa, visto: true };
       if (Object.keys(up).length) await sb.from('push_inscricoes').update(up).eq('endpoint', ep);
       return resp({ ...lista[0], lista });
     }
@@ -303,7 +307,7 @@ Deno.serve(async (req) => {
       return resp({ ok: true, acao: a.acao });
     }
     if (!cod) return resp({ erro: 'Código inválido' });
-    const { data: eu } = await sb.from('equipe').select('id,nome,papel,perfil,ativo,perm').eq('codigo', cod).eq('ativo', true).maybeSingle();
+    const { data: eu } = await euP;
     if (!eu) { await sb.from('login_falhas').insert({ ip, funcao: 'bzd-acoes' }); return resp({ erro: 'Código inválido' }); }
     eu._p = await permDe(eu);
     const me = { id: eu.id, nome: eu.nome, papel: eu.papel, perfil: eu.perfil || '', editaTudo: isAdmin(eu), veTudo: isAdmin(eu) || (eu._p.acoes || 0) >= 2, nivel: eu._p.acoes || 0 };
@@ -342,11 +346,50 @@ Deno.serve(async (req) => {
       if (error) throw error;
       const acoes = (data || []).filter((a) => podeVer(eu, a.setor) || a.responsavel_id === eu.id);
       const ids = acoes.map((a) => a.id);
-      const { data: ev } = ids.length ? await sb.from('acao_evolucao').select('id,acao_id,criado_em,autor,status_de,status_para,texto,fotos').in('acao_id', ids).order('criado_em', { ascending: false }) : { data: [] };
-      const { data: pessoas } = await sb.from('equipe').select('id,nome,perfil').eq('ativo', true).not('perfil', 'is', null).order('nome');
+      // tudo de uma vez (antes era um pedido depois do outro)
+      const [{ data: ev }, { data: pessoas }, { data: msgs }] = await Promise.all([
+        ids.length ? sb.from('acao_evolucao').select('id,acao_id,criado_em,autor,status_de,status_para,texto,fotos').in('acao_id', ids).order('criado_em', { ascending: false }) : Promise.resolve({ data: [] }),
+        sb.from('equipe').select('id,nome,perfil').eq('ativo', true).not('perfil', 'is', null).order('nome'),
+        ids.length ? sb.from('acao_mensagens').select('id,acao_id,autor_id,autor,texto,mencoes,criado_em').in('acao_id', ids).order('criado_em') : Promise.resolve({ data: [] }),
+      ] as any[]);
       const paths = [...new Set([...acoes.flatMap((a: any) => a.fotos || []), ...(ev || []).flatMap((e: any) => e.fotos || [])])];
       const fotosUrl = paths.length ? await assinar(paths) : {};
-      return resp({ eu: me, acoes, evolucoes: ev || [], pessoas: pessoas || [], respSetor: RESP_SETOR, fotosUrl });
+      return resp({ eu: me, acoes, evolucoes: ev || [], mensagens: msgs || [], pessoas: pessoas || [], respSetor: RESP_SETOR, fotosUrl });
+    }
+
+    // Conversa na ação: quem vê a ação escreve; quem for marcado com @ (e também vê a ação) recebe aviso do app
+    if (b.acao === 'acao_conversar' || b.acao === 'mensagem_apagar') {
+      if (b.acao === 'mensagem_apagar') {
+        const { data: m } = await sb.from('acao_mensagens').select('id,autor_id').eq('id', Number(b.id)).maybeSingle();
+        if (!m) return resp({ erro: 'Mensagem não encontrada' });
+        if (m.autor_id !== eu.id && !isAdmin(eu)) return resp({ erro: 'Só quem escreveu (ou o admin) apaga a mensagem' });
+        const { error } = await sb.from('acao_mensagens').delete().eq('id', m.id);
+        if (error) throw error;
+        return resp({ ok: true });
+      }
+      const { data: a } = await sb.from('acoes').select('id,acao,setor,responsavel_id').eq('id', Number(b.id)).maybeSingle();
+      if (!a || !(podeVer(eu, a.setor) || a.responsavel_id === eu.id)) return resp({ erro: 'Ação não encontrada' });
+      const texto = String(b.texto || '').trim().slice(0, 2000);
+      if (!texto) return resp({ erro: 'Escreva a mensagem' });
+      const pedidos = [...new Set((Array.isArray(b.mencoes) ? b.mencoes : []).map(Number).filter((x: number) => x && x !== eu.id))];
+      let ok: any[] = [], fora: string[] = [];
+      if (pedidos.length) {
+        const { data: gente } = await sb.from('equipe').select('id,nome,papel,perfil,perm,ativo').in('id', pedidos).eq('ativo', true);
+        for (const g of gente || []) { g._p = await permDe(g); if (podeVer(g, a.setor) || a.responsavel_id === g.id) ok.push(g); else fora.push(String(g.nome).split(' (')[0]); }
+      }
+      const autor = String(eu.nome || '').split(' (')[0];
+      const { data: m, error } = await sb.from('acao_mensagens').insert({ acao_id: a.id, autor_id: eu.id, autor, texto, mencoes: ok.map((g) => g.id) }).select('id,acao_id,autor_id,autor,texto,mencoes,criado_em').single();
+      if (error) throw error;
+      let semCel: string[] = [];
+      if (ok.length) {
+        const { data: ins } = await sb.from('push_inscricoes').select('id,equipe_id,endpoint').in('equipe_id', ok.map((g) => g.id));
+        const nm = String(a.acao || 'Ação'), tx = texto.length > 90 ? texto.slice(0, 88) + '…' : texto;
+        const aviso = { titulo: `${autor} marcou você`, texto: `${nm.length > 40 ? nm.slice(0, 38) + '…' : nm}: ${tx}`, url: 'acoes.html#conversa-' + a.id, tipo: 'conversa' };
+        await Promise.all((ins || []).map((i: any) => guardaEEnvia(i, aviso, 'aviso_conversa').catch(() => {})));
+        const com = new Set((ins || []).map((i: any) => i.equipe_id));
+        semCel = ok.filter((g) => !com.has(g.id)).map((g) => String(g.nome).split(' (')[0]);
+      }
+      return resp({ ok: true, mensagem: m, naoVe: fora, semAviso: semCel });
     }
 
     if (b.acao === 'foto_upload_url') {
