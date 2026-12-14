@@ -35,7 +35,7 @@
       var lst=[];
       (j.acoes||[]).forEach(function(a){
         if(String(a.responsavel_id)!==String(eu.id)||a.status==='Concluído')return;
-        var pz=String(a.prazo||'').slice(0,10),motivo=null,peso=9;
+        var pz=String(a.prazo_data||a.prazo||'').slice(0,10),motivo=null,peso=9;
         if(/^\d{4}-\d{2}-\d{2}$/.test(pz)){var dd=dias(hoje,pz);if(dd<0){motivo='prazo venceu em '+dm(pz);peso=0;}else if(dd===0){motivo='prazo é hoje';peso=1;}else if(dd<=2){motivo='prazo '+(dd===1?'amanhã':'em '+dd+' dias');peso=2;}}
         if(!motivo){var u=ult[a.id]||String(a.atualizado_em||'').slice(0,10);if(u){var pd=dias(u,hoje);if(pd>=7){motivo='parada há '+pd+' dias';peso=3;}}}
         if(motivo)lst.push({t:a.acao||a.tema||'Ação',m:motivo,p:peso});

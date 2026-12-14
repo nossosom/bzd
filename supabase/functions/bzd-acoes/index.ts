@@ -111,7 +111,7 @@ Deno.serve(async (req) => {
     const me = { id: eu.id, nome: eu.nome, papel: eu.papel, perfil: eu.perfil || '', editaTudo: isAdmin(eu), veTudo: isAdmin(eu) || (eu._p.acoes || 0) >= 2, nivel: eu._p.acoes || 0 };
 
     if (b.acao === 'acoes_listar') {
-      const { data, error } = await sb.from('acoes').select('id,ordem,acao,responsavel,responsavel_id,prazo,status,tema,setor,atualizado_em,atualizado_por,fotos').order('ordem');
+      const { data, error } = await sb.from('acoes').select('id,ordem,acao,responsavel,responsavel_id,prazo,prazo_data,status,tema,setor,atualizado_em,atualizado_por,fotos').order('ordem');
       if (error) throw error;
       const acoes = (data || []).filter((a) => podeVer(eu, a.setor) || a.responsavel_id === eu.id);
       const ids = acoes.map((a) => a.id);
@@ -154,12 +154,30 @@ Deno.serve(async (req) => {
       return resp({ ok: true });
     }
 
+    // Status num toque na lista: grava no histórico como uma evolução curta
+    if (b.acao === 'acao_status') {
+      const novo = String(b.status || '');
+      if (!['A fazer', 'Em andamento', 'Concluído'].includes(novo)) return resp({ erro: 'Status inválido' });
+      const { data: a } = await sb.from('acoes').select('id,setor,status,responsavel_id').eq('id', b.id).maybeSingle();
+      if (!a || !(podeVer(eu, a.setor) || a.responsavel_id === eu.id)) return resp({ erro: 'Sem acesso a esta ação' });
+      if (!isAdmin(eu) && a.responsavel_id !== eu.id) return resp({ erro: 'Só o responsável pela ação (ou o admin) muda o status' });
+      if (a.status === novo) return resp({ ok: true });
+      const texto = b.desfazer ? 'Desfez a troca de status' : 'Mudou o status para ' + novo;
+      const { error: e1 } = await sb.from('acao_evolucao').insert({ acao_id: a.id, autor: eu.nome, status_de: a.status, status_para: novo, texto, fotos: [] });
+      if (e1) throw e1;
+      const { error: e2 } = await sb.from('acoes').update({ status: novo, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }).eq('id', a.id);
+      if (e2) throw e2;
+      return resp({ ok: true });
+    }
+
     if (b.acao === 'acao_salvar') {
       if (!isAdmin(eu)) return resp({ erro: 'Por enquanto só o admin cria e edita ações' });
       const d = b.dados || {};
       if (!d.acao) return resp({ erro: 'Escreva a ação' });
       const r = await responsavelPara(d.setor || '', d.responsavel_id);
+      const pd = /^\d{4}-\d{2}-\d{2}$/.test(String(d.prazo_data || '')) ? String(d.prazo_data) : null;
       const campos: any = { acao: d.acao, prazo: d.prazo || 'A definir', tema: d.tema || '', setor: d.setor || '', ...r, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome };
+      if ('prazo_data' in d) campos.prazo_data = pd; // app antigo em cache não apaga a data
       if (Array.isArray(d.fotos)) campos.fotos = limpaFotos(d.fotos);
       if (b.id) {
         const { data: ant } = await sb.from('acoes').select('fotos').eq('id', b.id).maybeSingle();

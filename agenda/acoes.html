@@ -78,6 +78,7 @@ main{max-width:1100px;margin:0 auto;padding:16px 14px calc(40px + env(safe-area-
 .step:before{content:"";position:absolute;top:7px;left:0;right:0;height:2px;background:var(--reb)}
 .step i{position:relative;display:block;width:16px;height:16px;border-radius:50%;background:var(--gaf);box-shadow:0 0 0 4px rgba(253,190,0,.18)}
 .step.rec i{background:var(--az);box-shadow:0 0 0 4px rgba(127,178,255,.18)}
+.step.late i{background:var(--vm);box-shadow:0 0 0 4px rgba(255,97,97,.18)}
 .sd{margin-top:10px;font-weight:800;font-size:13px;color:var(--gaf)}.step.rec .sd{color:var(--az)}
 .st{font-size:12.5px;margin-top:4px;line-height:1.3}
 .btn{font:inherit;font-size:14px;font-weight:700;border-radius:999px;padding:10px 18px;border:1px solid var(--reb);background:var(--case2);color:var(--giz);cursor:pointer}
@@ -184,6 +185,21 @@ details[open]>summary .acV{transform:rotate(90deg)}
 .acXn{font:700 12px Inter,system-ui,sans-serif;color:var(--poe);border:1px solid var(--reb);border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums}
 .acX .time{border-top:1px solid var(--reb)}.acX .mapw{border-top:1px solid var(--reb);padding:12px}
 .foot{margin-top:4px}
+/* prazo com data e status num toque (14/12) */
+.acStB{font:inherit;font-weight:700;background:transparent;border:0;padding:6px 8px;margin:-6px 0 -6px -8px;min-height:34px;cursor:pointer;border-radius:8px;display:inline-flex;align-items:center;gap:4px}
+.acStB::after{content:"▾";font-size:11px;opacity:.8}
+.acStB:focus-visible{outline:2px solid var(--gaf);outline-offset:0}
+.acSeg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.acSegB{min-height:44px;border-radius:10px;border:1px solid var(--reb);background:var(--case2);color:var(--giz);font:600 13px Inter,system-ui,sans-serif;cursor:pointer;padding:0 6px}
+.acSegB.on{border-color:var(--c);color:var(--c);background:color-mix(in oklab,var(--c) 14%,transparent)}
+.acSegB:focus-visible{outline:2px solid var(--gaf);outline-offset:1px}
+.acPz.late{color:var(--vm);font-weight:700}.acPz.soon{color:var(--lj);font-weight:700}
+.acTopLate{color:var(--vm);font-weight:600}
+.step.late .sd{color:var(--vm)}
+#fPrazoD{color-scheme:dark}
+.acToast{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:1100;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;border-radius:12px;background:#2c2924;border:1px solid var(--reb);box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:14px;max-width:520px;margin:0 auto}
+.acToast[hidden]{display:none}.acToast span{flex:1;min-width:0}
+.acToastB{min-height:40px;padding:0 12px;border-radius:8px;border:0;background:transparent;color:var(--gaf);font:700 14px Inter,system-ui,sans-serif;cursor:pointer}
 </style>
 <script src="telas.js?v=3"></script>
 </head>
@@ -205,7 +221,8 @@ details[open]>summary .acV{transform:rotate(90deg)}
     <div class="g2">
       <label>Setor<select id="fSetor"><option>Produção</option><option>Capas</option><option>Técnica</option><option>Direção musical</option><option>Banda</option></select></label>
       <label>Assunto<select id="fTema"><option>Comunicação</option><option>Horários</option><option>Técnica</option><option>Show</option></select></label>
-      <label>Prazo<input id="fPrazo" type="text" placeholder="18/12, Próximo ensaio…"></label>
+      <label>Data do prazo<input id="fPrazoD" type="date"></label>
+      <label>Ou combinado<input id="fPrazo" type="text" placeholder="Próximo ensaio…" autocomplete="off"></label>
       <label id="lResp">Responsável<select id="fResp"></select></label>
     </div>
     <div class="rinfo" id="rFixo"></div>
@@ -270,6 +287,28 @@ const ABERTO = {};
 let EU = null, ACOES = [], EVO = [], PESSOAS = [], RESP = {}, F = '', EDIT = null, EVA = null, FURL = {};
 let FOT_ED = [], FOT_EV = []; const LOCAL = {};
 const $ = (id) => document.getElementById(id);
+// Prazo: data de verdade (prazo_data) quando houver; senão o combinado em texto
+const hojeISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const diasAte = (iso) => Math.round((new Date(iso + 'T12:00') - new Date(hojeISO() + 'T12:00')) / 864e5);
+const dm = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7);
+const DSEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const temPz = (a) => a.prazo && a.prazo !== 'A definir';
+const atrasada = (a) => !!a.prazo_data && a.status !== 'Concluído' && diasAte(a.prazo_data) < 0;
+function pzInfo(a) {
+  if (a.prazo_data) {
+    const n = diasAte(a.prazo_data), d = dm(a.prazo_data);
+    if (a.status === 'Concluído') return { t: d, c: '' };
+    if (n < 0) return { t: 'Atrasada · ' + d, c: 'late', l: `Atrasada: o prazo era ${d}` };
+    if (n === 0) return { t: 'Hoje', c: 'soon', l: 'Prazo hoje' };
+    if (n === 1) return { t: 'Amanhã', c: 'soon', l: 'Prazo amanhã' };
+    if (n <= 6) return { t: DSEM[new Date(a.prazo_data + 'T12:00').getDay()] + ' ' + d, c: '' };
+    return { t: d, c: '' };
+  }
+  return temPz(a) ? { t: a.prazo, c: '' } : null;
+}
+const pzTxt = (a) => (pzInfo(a) || { t: 'A definir' }).t;
+const REL = { 'Semana que vem': 1, 'Próximo ensaio': 2 };
+const pzOrd = (a) => a.prazo_data ? diasAte(a.prazo_data) : temPz(a) ? 1000 + (REL[a.prazo] || 5) : 9999;
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 
 async function api(acao, dados = {}) {
@@ -306,6 +345,8 @@ function render() {
   const top = el('section', 'acTop');
   const ln = el('div', 'acTopL'); const b1 = el('b', null, `${feitas} de ${total}`); ln.append(b1, document.createTextNode(total ? ` ${total===1?'concluída':'concluídas'}` : ' ações'));
   [['Em andamento', 'em andamento'], ['A fazer', 'a fazer']].forEach(([s, lb]) => { if (!n(s)) return; const x = el('span', 'acTopS'); const d = el('i'); d.style.background = ST[s]; x.append(d, document.createTextNode(`${n(s)} ${lb}`)); ln.appendChild(x); });
+  const nLate = ACOES.filter(atrasada).length;
+  if (nLate) { const x = el('span', 'acTopS acTopLate'); const d = el('i'); d.style.background = ST['A fazer']; x.append(d, document.createTextNode(`${nLate} ${nLate === 1 ? 'atrasada' : 'atrasadas'}`)); ln.appendChild(x); }
   const bar0 = el('div', 'acBar'); const bi = el('i'); bi.style.width = pct + '%'; bar0.appendChild(bi);
   const tb = el('div', 'acTb'); const xb = el('button', 'acTbB', '📤 Compartilhar'); xb.type = 'button'; xb.setAttribute('aria-label', 'Compartilhar resumo das ações'); xb.onclick = exportar; tb.appendChild(xb);
   if (EU.editaTudo) { const nb = el('button', 'acTbB acNova', '+ Nova ação'); nb.type = 'button'; nb.onclick = () => abrir(null); tb.appendChild(nb); }
@@ -315,17 +356,23 @@ function render() {
   // Filtro: todas, com você e por assunto (uma linha que rola para o lado)
   const minhas = ACOES.filter((a) => a.responsavel_id && a.responsavel_id === EU.id && a.status !== 'Concluído');
   const chips = el('div', 'chips acCh'); const ch = (lb, k, cor, q) => { const b = el('button', 'chip' + (F === k ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-pressed', F === k); if (cor) { const i = el('i'); i.style.background = cor; b.appendChild(i); } b.append(document.createTextNode(lb), el('small', null, String(q))); b.onclick = () => filtra(k); return b; };
-  if (total) { chips.appendChild(ch('Todas', '', null, total)); if (minhas.length) chips.appendChild(ch('Com você', '@eu', null, minhas.length)); temas().forEach((t) => chips.appendChild(ch(t, t, TEMA[t], ACOES.filter((a) => a.tema === t).length))); m.appendChild(chips); }
-  const passa = (a) => !F || (F === '@eu' ? (a.responsavel_id === EU.id && a.status !== 'Concluído') : a.tema === F);
+  if (total) { chips.appendChild(ch('Todas', '', null, total)); if (minhas.length) chips.appendChild(ch('Com você', '@eu', null, minhas.length)); if (nLate) chips.appendChild(ch('Atrasadas', '@late', ST['A fazer'], nLate)); temas().forEach((t) => chips.appendChild(ch(t, t, TEMA[t], ACOES.filter((a) => a.tema === t).length))); m.appendChild(chips); }
+  const passa = (a) => !F || (F === '@eu' ? (a.responsavel_id === EU.id && a.status !== 'Concluído') : F === '@late' ? atrasada(a) : a.tema === F);
 
   // Cartão de ação: título e uma linha de detalhes
   const cartao = (a) => {
     const c = el('div', 'card ed acC'); c.tabIndex = 0; c.setAttribute('role', 'button'); const d = el('div', 'sdot'); d.style.background = ST[a.status] || '#a59d8e';
     c.onclick = () => abrirEvo(a); c.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrirEvo(a); } };
     const body = el('div', 'acB'); body.appendChild(el('div', 'ct', a.acao));
-    const cm = el('div', 'acM'); const stt = el('span', 'acSt', a.status || 'A fazer'); stt.style.color = ST[a.status] || '#a59d8e'; cm.appendChild(stt);
+    const cm = el('div', 'acM'); const pode = podeEvoluir(a);
+    const stt = el(pode ? 'button' : 'span', 'acSt' + (pode ? ' acStB' : ''), a.status || 'A fazer'); stt.style.color = ST[a.status] || '#a59d8e'; cm.appendChild(stt);
+    if (pode) { stt.type = 'button'; stt.setAttribute('aria-expanded', 'false'); stt.setAttribute('aria-label', `Status: ${a.status}. Tocar para mudar`);
+      stt.onclick = (ev) => { ev.stopPropagation(); const ja = body.querySelector('.acSeg'); document.querySelectorAll('.acSeg').forEach((x) => x.remove()); document.querySelectorAll('.acStB[aria-expanded="true"]').forEach((x) => x.setAttribute('aria-expanded', 'false')); if (ja) return;
+        const sg = el('div', 'acSeg'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', 'Mudar status');
+        ORD_ST.forEach((s) => { const b = el('button', 'acSegB' + (s === a.status ? ' on' : ''), s); b.type = 'button'; b.setAttribute('aria-pressed', s === a.status); b.style.setProperty('--c', ST[s]); b.onclick = (e2) => { e2.stopPropagation(); mudaStatus(a, s); }; sg.appendChild(b); });
+        sg.onclick = (e2) => e2.stopPropagation(); cm.after(sg); stt.setAttribute('aria-expanded', 'true'); }; }
     cm.appendChild(el('span', null, a.responsavel || 'A definir'));
-    if (a.prazo && a.prazo !== 'A definir') cm.appendChild(el('span', 'acPz', a.prazo));
+    const pz = pzInfo(a); if (pz) { const z = el('span', 'acPz' + (pz.c ? ' ' + pz.c : ''), (pz.c === 'late' ? '⚠ ' : '') + pz.t); if (pz.l) z.setAttribute('aria-label', pz.l); cm.appendChild(z); }
     if (a.tema) { const t = el('span', 'acTm'); const i = el('i'); i.style.background = TEMA[a.tema] || '#a59d8e'; t.append(i, document.createTextNode(a.tema)); cm.appendChild(t); }
     const evs = EVO.filter((e) => e.acao_id === a.id); if (evs.length) cm.appendChild(el('span', null, evs.length + (evs.length === 1 ? ' registro' : ' registros')));
     body.appendChild(cm);
@@ -343,7 +390,7 @@ function render() {
   const lanes = el('div', 'lanes acLanes'); const ordS = { 'Em andamento': 0, 'A fazer': 1, 'Concluído': 2 };
   setores().forEach((s) => {
     const cfg = SETOR[s] || { c: '#a59d8e', p: 'M4 4h16v16H4z' }; const all = ACOES.filter((a) => a.setor === s);
-    const rows = all.filter(passa).sort((a, b) => (ordS[a.status] ?? 9) - (ordS[b.status] ?? 9) || (a.ordem || 0) - (b.ordem || 0));
+    const rows = all.filter(passa).sort((a, b) => pzOrd(a) - pzOrd(b) || (ordS[a.status] ?? 9) - (ordS[b.status] ?? 9) || (a.ordem || 0) - (b.ordem || 0));
     if (F && !rows.length) return;
     const fe = all.filter((a) => a.status === 'Concluído').length;
     const lane = el('div', 'lane acL');
@@ -362,12 +409,11 @@ function render() {
   m.appendChild(lanes);
 
   // Próximos marcos e mapa: recolhidos no fim
-  const ordem = ['Semana que vem', 'Próximo ensaio'];
-  const com = ACOES.filter((a) => a.prazo && a.prazo !== 'A definir' && a.status !== 'Concluído').sort((a, b) => { const ia = ordem.indexOf(a.prazo), ib = ordem.indexOf(b.prazo); return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib); });
-  const steps = com.map((a) => ({ d: a.prazo, t: a.acao })); steps.push({ d: '11 a 18/01', t: 'Recesso da equipe', rec: true });
+  const com = ACOES.filter((a) => (a.prazo_data || temPz(a)) && a.status !== 'Concluído').sort((a, b) => pzOrd(a) - pzOrd(b));
+  const steps = com.map((a) => ({ d: pzTxt(a), t: a.acao, late: atrasada(a) })); steps.push({ d: '11 a 18/01', t: 'Recesso da equipe', rec: true });
   const ms = el('details', 'acX'); ms.open = !!ABERTO.marcos; ms.ontoggle = () => { ABERTO.marcos = ms.open; };
   const msu = el('summary'); msu.append(el('span', 'acXt', 'Próximos marcos'), el('span', 'acXn', String(steps.length)), el('span', 'acV', '›')); ms.appendChild(msu);
-  const tl = el('div', 'time'); steps.forEach((s) => { const w = el('div', 'step' + (s.rec ? ' rec' : '')); w.append(el('i'), el('div', 'sd', s.d), el('div', 'st', s.t)); tl.appendChild(w); }); ms.appendChild(tl); m.appendChild(ms);
+  const tl = el('div', 'time'); steps.forEach((s) => { const w = el('div', 'step' + (s.rec ? ' rec' : '') + (s.late ? ' late' : '')); w.append(el('i'), el('div', 'sd', s.d), el('div', 'st', s.t)); tl.appendChild(w); }); ms.appendChild(tl); m.appendChild(ms);
   if ((EU.editaTudo || EU.veTudo) && total) {
     const sec = el('details', 'acX'); sec.open = !!ABERTO.mapa; sec.ontoggle = () => { ABERTO.mapa = sec.open; };
     const su = el('summary'); su.append(el('span', 'acXt', 'Mapa: setor × assunto'), el('span', 'acV', '›')); sec.appendChild(su);
@@ -390,6 +436,19 @@ function anel(pct, f, t) {
 const dt = (x) => new Date(x).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const podeEvoluir = (a) => EU.editaTudo || (a.responsavel_id && a.responsavel_id === EU.id);
 function filtra(t) { F = F === t ? '' : t; render(); }
+let TOT = null;
+function aviso(txt, desfazer) {
+  let t = $('acToast'); if (!t) { t = el('div', 'acToast'); t.id = 'acToast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.replaceChildren(el('span', null, txt)); if (desfazer) { const b = el('button', 'acToastB', 'Desfazer'); b.type = 'button'; b.onclick = () => { t.hidden = true; desfazer(); }; t.appendChild(b); }
+  t.hidden = false; clearTimeout(TOT); TOT = setTimeout(() => { t.hidden = true; }, desfazer ? 10000 : 5000);
+}
+async function mudaStatus(a, novo, desf) {
+  const ant = a.status; if (ant === novo) { render(); return; }
+  a.status = novo; render();
+  aviso(desf ? 'Status voltou para ' + novo + '.' : novo === 'Concluído' ? 'Ação concluída.' : 'Agora: ' + novo.toLowerCase() + '.', desf ? null : () => mudaStatus(a, ant, true));
+  try { await api('acao_status', { id: a.id, status: novo, desfazer: !!desf }); await carregar(); }
+  catch (e) { a.status = ant; render(); aviso('Não foi salvo: ' + e.message); }
+}
 function opcoesResp(setor, atual) {
   const sel = $('fResp'); const fixo = RESP[setor];
   $('lResp').hidden = !!fixo; $('rFixo').innerHTML = '';
@@ -402,7 +461,7 @@ function opcoesResp(setor, atual) {
 function abrir(a) {
   EDIT = a ? a.id : null; $('shMsg').textContent = ''; $('shTit').textContent = a ? 'Editar ação' : 'Nova ação';
   $('fAcao').value = a ? a.acao : ''; $('fTema').value = a ? a.tema : (F || 'Técnica');
-  $('fSetor').value = a ? a.setor : 'Produção'; $('fPrazo').value = a ? a.prazo : 'A definir';
+  $('fSetor').value = a ? a.setor : 'Produção'; $('fPrazoD').value = (a && a.prazo_data) || ''; $('fPrazo').value = a && temPz(a) && !(a.prazo_data && a.prazo === dm(a.prazo_data)) ? a.prazo : '';
   opcoesResp($('fSetor').value, a ? a.responsavel_id : null);
   FOT_ED = a ? [...(a.fotos || [])] : []; grade('fFotos', FOT_ED, true, () => EDIT);
   $('bExcluir').hidden = !a; $('bExcluirOk').hidden = true; $('sheet').hidden = false;
@@ -411,6 +470,7 @@ $('fSetor').onchange = () => opcoesResp($('fSetor').value, null);
 function abrirEvo(a) {
   EVA = a; $('eMsg').textContent = ''; $('eTit').textContent = a.acao;
   $('eInfo').replaceChildren(document.createTextNode('Responsável: '), el('b', null, a.responsavel || 'A definir'), document.createTextNode(' · Status: '), el('b', null, a.status));
+  { const pz = pzInfo(a); if (pz) { $('eInfo').append(document.createTextNode(' · Prazo: '), el('b', null, pz.t)); if (a.prazo_data && temPz(a) && a.prazo !== dm(a.prazo_data)) $('eInfo').append(document.createTextNode(' (' + a.prazo + ')')); } }
   const pode = podeEvoluir(a); $('eForm').hidden = !pode; $('eSalvar').hidden = !pode; $('eEditar').hidden = !EU.editaTudo;
   $('eStatus').value = a.status === 'A fazer' ? 'Em andamento' : a.status; $('eTexto').value = '';
   grade('eFotosAcao', a.fotos || [], false, null, a.acao); FOT_EV = []; if (pode) grade('eFotos', FOT_EV, true, () => EVA && EVA.id);
@@ -441,7 +501,7 @@ $('bExcluirOk').onclick = async () => { try { await api('acao_excluir', { id: ED
 $('bSalvar').onclick = async () => {
   const acao = $('fAcao').value.trim(); if (!acao) { $('fAcao').focus(); return; }
   if (subindo()) { $('shMsg').textContent = 'Espere as fotos terminarem de subir.'; return; }
-  const dados = { acao, tema: $('fTema').value, setor: $('fSetor').value, prazo: $('fPrazo').value.trim() || 'A definir', responsavel_id: $('fResp').value ? +$('fResp').value : null, fotos: FOT_ED };
+  const dados = { acao, tema: $('fTema').value, setor: $('fSetor').value, prazo: $('fPrazo').value.trim() || ($('fPrazoD').value ? dm($('fPrazoD').value) : 'A definir'), prazo_data: $('fPrazoD').value || null, responsavel_id: $('fResp').value ? +$('fResp').value : null, fotos: FOT_ED };
   $('bSalvar').disabled = true;
   try { await api('acao_salvar', EDIT ? { id: EDIT, dados } : { dados }); fechar(); carregar(); } catch (e) { $('shMsg').textContent = 'Não foi salvo: ' + e.message; }
   $('bSalvar').disabled = false;
@@ -520,7 +580,7 @@ async function exportar() {
   const S = setores(), ordS = { 'Em andamento': 0, 'A fazer': 1, 'Concluído': 2 };
   const itens = []; S.forEach((s) => { const rows = ACOES.filter((a) => a.setor === s).sort((a, b) => (ordS[a.status] ?? 9) - (ordS[b.status] ?? 9) || (a.ordem || 0) - (b.ordem || 0));
     if (!rows.length) return;
-    itens.push({ tipo: 's', s }); rows.forEach((a) => { const tl = wrap(a.acao, '600 30px ' + FI, W - 2 * P - 230); const ev = EVO.find((e) => e.acao_id === a.id); const el2 = ev ? wrap('“' + ev.texto + '”', 'italic 24px ' + FI, W - 2 * P - 60).slice(0, 2) : []; meas.font = '500 22px ' + FI; let tx = 0, tr = 1; [a.tema || '—', a.responsavel || 'A definir', a.prazo || 'A definir'].forEach((t) => { const w = meas.measureText(t).width + 38; if (tx + w > W - 2 * P - 58 && tx > 0) { tr++; tx = 0; } tx += w; }); itens.push({ tipo: 'a', a, tl, el2, h: 28 + tl.length * 38 + 40 + (tr - 1) * 46 + (el2.length ? el2.length * 32 + 8 : 0) + 22 }); }); });
+    itens.push({ tipo: 's', s }); rows.forEach((a) => { const tl = wrap(a.acao, '600 30px ' + FI, W - 2 * P - 230); const ev = EVO.find((e) => e.acao_id === a.id); const el2 = ev ? wrap('“' + ev.texto + '”', 'italic 24px ' + FI, W - 2 * P - 60).slice(0, 2) : []; meas.font = '500 22px ' + FI; let tx = 0, tr = 1; [a.tema || '—', a.responsavel || 'A definir', pzTxt(a)].forEach((t) => { const w = meas.measureText(t).width + 38; if (tx + w > W - 2 * P - 58 && tx > 0) { tr++; tx = 0; } tx += w; }); itens.push({ tipo: 'a', a, tl, el2, h: 28 + tl.length * 38 + 40 + (tr - 1) * 46 + (el2.length ? el2.length * 32 + 8 : 0) + 22 }); }); });
   const data = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
   let logo = null; try { const im = new Image(); im.src = 'logo.png'; await im.decode(); logo = im; } catch (e) {}
   const pags = []; let c, y;
@@ -563,7 +623,7 @@ async function exportar() {
     const a = it.a; card(P, y, W - 2 * P, it.h); c.fillStyle = ST[a.status] || '#a59d8e'; rr(P, y, 10, it.h, 5); c.fill();
     let yy = y + 28; c.font = '800 22px ' + FI; const tw = c.measureText(a.status).width + 32; rr(W - P - 28 - tw, yy - 4, tw, 40, 20); c.fillStyle = ST[a.status] || '#a59d8e'; c.fill(); c.fillStyle = '#141311'; c.fillText(a.status, W - P - 28 - tw + 16, yy + 24);
     c.fillStyle = '#f3eee3'; c.font = '600 30px ' + FI; it.tl.forEach((l) => { c.fillText(l, P + 34, yy + 26); yy += 38; });
-    yy += 8; c.font = '500 22px ' + FI; let x = P + 34; const tmax = W - P - 24; [[a.tema || '—', TEMA[a.tema] || '#a59d8e', '#141311'], [a.responsavel || 'A definir', '#26231f', '#a59d8e'], [a.prazo || 'A definir', a.prazo && a.prazo !== 'A definir' ? 'rgba(253,190,0,.18)' : '#26231f', a.prazo && a.prazo !== 'A definir' ? '#fdbe00' : '#a59d8e']].forEach(([t, bg, fg]) => { const w = c.measureText(t).width + 28; if (x + w > tmax && x > P + 34) { x = P + 34; yy += 46; } rr(x, yy, w, 36, 18); c.fillStyle = bg; c.fill(); c.fillStyle = fg; c.fillText(t, x + 14, yy + 25); x += w + 10; });
+    yy += 8; c.font = '500 22px ' + FI; let x = P + 34; const tmax = W - P - 24; [[a.tema || '—', TEMA[a.tema] || '#a59d8e', '#141311'], [a.responsavel || 'A definir', '#26231f', '#a59d8e'], [pzTxt(a), atrasada(a) ? 'rgba(255,97,97,.18)' : pzInfo(a) ? 'rgba(253,190,0,.18)' : '#26231f', atrasada(a) ? '#ff6161' : pzInfo(a) ? '#fdbe00' : '#a59d8e']].forEach(([t, bg, fg]) => { const w = c.measureText(t).width + 28; if (x + w > tmax && x > P + 34) { x = P + 34; yy += 46; } rr(x, yy, w, 36, 18); c.fillStyle = bg; c.fill(); c.fillStyle = fg; c.fillText(t, x + 14, yy + 25); x += w + 10; });
     yy += 40; if (it.el2.length) { yy += 8; c.fillStyle = '#cfc8ba'; c.font = 'italic 24px ' + FI; it.el2.forEach((l) => { c.fillText(l, P + 34, yy + 24); yy += 32; }); }
     y += it.h + 14; });
   // rodapé com numeração
