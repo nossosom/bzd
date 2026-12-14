@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
+<head><script>window.fetch=function(){return Promise.resolve({json:function(){return {show:{data:'2026-12-19',titulo:'Casa do Samba – Goiânia/GO'},ok:1}}})}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2b2e31">
@@ -51,7 +51,7 @@ textarea{min-height:90px;resize:vertical}
 .btn{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--gaf);color:var(--asf);font:700 17px Arquivo,sans-serif;cursor:pointer;touch-action:manipulation;position:relative;overflow:hidden}
 .btn[disabled]{opacity:.6}
 .msg{margin:12px 2px 0;font-size:14px;color:var(--lar);min-height:1em}
-.ok{text-align:center;padding:60px 10px}
+.ok:not(.fld){text-align:center;padding:60px 10px}
 .ok svg{width:86px;height:86px}
 .ok circle{fill:none;stroke:var(--verde);stroke-width:5;stroke-dasharray:260;stroke-dashoffset:260}
 .ok path{fill:none;stroke:var(--verde);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}
@@ -101,6 +101,29 @@ input:focus,textarea:focus{box-shadow:0 0 0 4px rgba(255,210,26,.15);background:
   .ok h2,.ok p{animation:sobe .5s cubic-bezier(.23,1,.32,1) .6s both}
 }
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Fita crepe (v3) */
+@font-face{font-family:Arquivo;src:url(fontes/arquivo.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Marcador;src:url(fontes/marcador.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{--fita:#ece0bf;--marca:#1c1a17;--caneta:#1f4fa8;--sulco:#25282a;--rasgo:polygon(0 3%,4% 0,9% 4%,15% 1%,22% 3%,30% 0,38% 4%,46% 1%,55% 3%,63% 0,71% 4%,79% 1%,87% 3%,94% 0,100% 3%,98% 50%,100% 97%,94% 100%,87% 96%,79% 99%,71% 96%,63% 100%,55% 97%,46% 99%,38% 96%,30% 100%,22% 97%,15% 99%,9% 96%,4% 100%,0 97%,2% 50%)}
+body{background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),linear-gradient(#3a3e41,#2f3235)}
+.marca{font:400 30px/1 Marcador,"Arquivo",sans-serif;color:var(--fita);letter-spacing:.02em}
+.show{background:var(--sulco);border:1px solid #1e2022;box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.06)}
+.fita{background:var(--fita);color:var(--caneta);border-radius:0;clip-path:var(--rasgo);box-shadow:none}
+.fita b{font:400 28px/1 Marcador,sans-serif}.fita i{color:var(--marca)}
+.show h1{font:400 23px/1.15 Marcador,"Arquivo",sans-serif;color:var(--fita)}
+fieldset{background:var(--sulco);border:1px solid #1e2022;box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.06)}
+legend{font:400 19px Marcador,"Arquivo",sans-serif;color:var(--fita);letter-spacing:.02em}
+input,textarea{background:#1e2022;border-color:#34383b;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+.sn{border-color:#34383b;background:linear-gradient(#4a4e52,#3c4044)}
+.sn button[aria-pressed=true][data-v=sim]{background:var(--fita);color:var(--marca)}
+.barra{background:linear-gradient(#3d4144,#34383b);backdrop-filter:none;-webkit-backdrop-filter:none;border-top:1px solid #1e2022}
+.btn{background:var(--fita);color:var(--marca);border-radius:4px;box-shadow:0 2px 0 #8f8670;font-weight:700}
+.btn:active{transform:translateY(1px);box-shadow:0 1px 0 #8f8670}
+.ok h2{font:400 30px Marcador,"Arquivo",sans-serif;color:var(--fita)}
+.carr{background:var(--sulco)}
+.fxCola{position:fixed;left:50%;top:38%;width:min(70vw,320px);height:22px;margin-left:min(-35vw,-160px);background:var(--fita);clip-path:var(--rasgo);pointer-events:none;z-index:9;opacity:0}
+@media (prefers-reduced-motion:no-preference){.fxCola.on{animation:fxCola .48s cubic-bezier(.23,1,.32,1)}}
+@keyframes fxCola{0%{opacity:0;transform:translateY(-26px) rotate(-6deg) scaleX(.6)}55%{opacity:1;transform:translateY(0) rotate(-2deg) scaleX(1.04)}80%{opacity:1;transform:rotate(-2deg) scaleX(1)}100%{opacity:0;transform:rotate(-2deg)}}
 </style>
 </head>
 <body>
@@ -161,7 +184,7 @@ input:focus,textarea:focus{box-shadow:0 0 0 4px rgba(255,210,26,.15);background:
       b.disabled=true;b.textContent='Enviando…';msg.textContent='';
       api('form_enviar',{resp:r}).then(function(){
         scrollTo(0,0);
-        vib([20,40,20]);setTimeout(confete,250);app.innerHTML='<div class="marca">BENZADEUS</div><div class="ok"><svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="40"/><path d="M27 46l12 12 24-26"/></svg><h2>Recebido, obrigado!</h2><p>A produção do Benzadeus já recebeu as informações. Se algo mudar, é só abrir este link de novo e enviar outra vez.</p></div>';
+        vib([20,40,20]);setTimeout(confete,250);var fx=document.createElement('i');fx.className='fxCola';document.body.appendChild(fx);requestAnimationFrame(function(){fx.classList.add('on')});setTimeout(function(){fx.remove()},600);app.innerHTML='<div class="marca">BENZADEUS</div><div class="ok"><svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="40"/><path d="M27 46l12 12 24-26"/></svg><h2>Recebido, obrigado!</h2><p>A produção do Benzadeus já recebeu as informações. Se algo mudar, é só abrir este link de novo e enviar outra vez.</p></div>';
       }).catch(function(e){b.disabled=false;b.textContent='Enviar para a produção';msg.textContent=e.message||'Não consegui enviar. Tente de novo.';});
     });
   }

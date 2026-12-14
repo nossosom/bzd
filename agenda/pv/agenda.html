@@ -103,8 +103,8 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .alQs button[aria-pressed=true]{background:#ffd21a;border-color:#ffd21a;color:#17130a;font-weight:700}
 .cevAdd{margin-top:8px}.cevAdd summary{cursor:pointer;color:#ffd21a;font-weight:700;padding:8px 2px;list-style:none}.cevRoles{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 </style>
-<link rel="stylesheet" href="tema.css?v=32e">
-<script src="telas.js?v=3e"></script>
+<link rel="stylesheet" href="tema.css?v=32f">
+<script src="telas.js?v=3f"></script>
 </head>
 <body>
 <div id="login" class="login hide">
@@ -850,8 +850,8 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=19e"></script><script src="avisos.js?v=13e"></script><script src="casas.js?v=3e"></script><script src="busca.js?v=2e"></script><script src="roteiro.js?v=3e"></script><script src="painel.js?v=1e"></script><script src="pasta.js?v=2e"></script><script src="voos.js?v=5e"></script>
-<script src="extras.js?v=4e"></script>
-<script src="mural-eq.js?v=10e"></script>
+<script src="tema.js?v=19f"></script><script src="avisos.js?v=13f"></script><script src="casas.js?v=3f"></script><script src="busca.js?v=2f"></script><script src="roteiro.js?v=3f"></script><script src="painel.js?v=1f"></script><script src="pasta.js?v=2f"></script><script src="voos.js?v=5f"></script>
+<script src="extras.js?v=4f"></script>
+<script src="mural-eq.js?v=10f"></script>
 </body>
 </html>
