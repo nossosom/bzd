@@ -622,9 +622,9 @@ html body #v-home .tile svg{stroke:var(--led)!important}
 /* Botões de console */
 html body .btn,html.pg-agenda body .btn,html.pg-inicio body .btn{background:var(--fita)!important;color:var(--marca)!important;border:0!important;border-radius:6px!important;
   box-shadow:0 2px 0 #8f8670,inset 0 1px 0 rgba(255,255,255,.5)!important;font:700 16px/1.1 Arquivo,sans-serif!important;min-height:44px}
-html body .btn.sec,html.pg-agenda body .btn.sec,html body .btn.kbtn,html body .mini,html body .shd .acts a,html body .chips button,html body .shd .shTop .edTop{
+html body .btn.sec,html.pg-agenda body .btn.sec,html body .btn.kbtn,html body button.mini,html body .shd .acts a,html body .chips button,html body .shd .shTop .edTop{
   background:var(--botao)!important;color:var(--giz)!important;border:0!important;box-shadow:var(--botaoSombra)!important;border-radius:6px!important}
-html body .btn:active,html body .mini:active,html body .chips button:active{transform:translateY(1px);box-shadow:0 1px 0 #1b1d1f!important}
+html body .btn:active,html body button.mini:active,html body .chips button:active{transform:translateY(1px);box-shadow:0 1px 0 #1b1d1f!important}
 html body .chips button.on,html.pg-inicio body .btn.on{background:var(--fita)!important;color:var(--marca)!important;box-shadow:0 2px 0 #8f8670!important}
 
 /* Botões segmentados (abas, filtros): fileira de teclas; a ligada vira fita */
@@ -717,3 +717,10 @@ html body #v-home .tiles #proxShow:not(#x){border-bottom-left-radius:0!important
 #hmPend .ckTx.ok,#hmPend .hmRow.ok .hmRs{color:#1d6b3e!important}
 #hmPend .hmRow:active{filter:brightness(.95)}
 #hmPend .bz-painel[open]>summary.hmRow{margin-bottom:6px}
+/* Badge do menu: círculo vermelho de marcador */
+.navN{background:#c8261e!important;color:#fff!important;box-shadow:0 0 0 2px #3c4044!important}
+/* Ações: um sulco por setor; dentro dele as ações ficam em linhas, sem cartão dentro de cartão */
+.acL .card.acC{background:none!important;border:0!important;border-top:1px dashed #4c5156!important;border-radius:0!important;box-shadow:none!important}
+.acL .ln{font:400 21px/1.1 Marcador,Arquivo,sans-serif!important;color:var(--fita)!important}
+html body .acNova{background:var(--fita)!important;color:var(--marca)!important;border-color:transparent!important;box-shadow:0 2px 0 #8f8670!important;border-radius:6px!important}
+html body .acCh button.on,html body .chips button.on,html body .pill.on{background:var(--fita)!important;color:var(--marca)!important;border-color:transparent!important}
