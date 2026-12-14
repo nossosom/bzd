@@ -2,6 +2,7 @@
 (function () {
   var ACOES = 'https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd-acoes';
   var MAX = 60, rec = null, cron = 0, t0 = 0, modoToque = false, soltou = false, iniciando = false, R = null;
+  var DICA = 'Ex.: “Raul tem que trocar o cabo do baixo até sexta” ou um recado de show.';
   var g = function (id) { return document.getElementById(id); };
   var e2 = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var fita = function (el, m) { try { if (window.bzFita && el) window.bzFita(el, m); } catch (x) {} };
@@ -12,7 +13,7 @@
   css.textContent = [
     '.bzVoz{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}',
     '.bzVoz .vLed{flex-shrink:0;width:12px;height:12px;border-radius:50%;background:var(--sulco,#25282a);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}',
-    '.bzVoz.on{background:var(--marca,#1c1a17)!important;color:var(--fita,#ece0bf)!important}',
+    '.bzVoz.on{background:var(--fita,#ece0bf)!important;color:var(--marca,#1c1a17)!important;border-color:var(--ledVerm,#ff6b5e)!important}',
     '.bzVoz.on .vLed{background:var(--ledVerm,#ff6b5e);box-shadow:0 0 10px var(--ledVerm,#ff6b5e)}',
     '.bzVoz .vT{font-variant-numeric:tabular-nums}',
     '#vozEst{min-height:1.2em;margin:2px 0 6px;font-variant-numeric:tabular-nums}',
@@ -28,11 +29,11 @@
     var sec = g('t-lancar'); if (!sec || g('vozBt')) return;
     var c1 = sec.querySelector('.card'); var tt = c1 && c1.querySelector('.tt'); if (!tt) return;
     var bt = document.createElement('button');
-    bt.type = 'button'; bt.id = 'vozBt'; bt.className = 'btn bzVoz';
+    bt.type = 'button'; bt.id = 'vozBt'; bt.className = 'btn sec bzVoz';
     bt.setAttribute('aria-describedby', 'vozEst');
     bt.innerHTML = '<span class="vLed" aria-hidden="true"></span><span class="vL">🎙️ Segure para falar</span><span class="vT"></span>';
     var est = document.createElement('div'); est.id = 'vozEst'; est.className = 'sub'; est.setAttribute('aria-live', 'polite');
-    est.textContent = 'Ex.: “Raul tem que trocar o cabo do baixo até sexta” ou um recado de show.';
+    est.textContent = DICA;
     var m = document.createElement('div'); m.id = 'vozMsg';
     tt.after(bt, est, m);
     var box = document.createElement('div'); box.id = 'vozBox'; box.className = 'card hide';
@@ -45,7 +46,7 @@
   }
 
   function rotulo(t, tempo) { var b = g('vozBt'); if (!b) return; b.querySelector('.vL').textContent = t; b.querySelector('.vT').textContent = tempo || ''; }
-  function estado(t) { var s = g('vozEst'); if (s) s.textContent = t; }
+  function estado(t) { var s = g('vozEst'); if (s) s.textContent = t || DICA; }
 
   function baixa(e) {
     if (e.button && e.button !== 0) return;
