@@ -79,6 +79,68 @@ async function assinar(paths: string[]) {
   return mp;
 }
 
+
+// ===== Aviso das atrasadas: notificação do próprio app (Web Push com VAPID, sem conteúdo no envio) =====
+// O celular recebe só um "toque" e busca o texto em push_aviso. As chaves ficam em bzd_config, criadas aqui no primeiro uso.
+const b64u = (u: Uint8Array) => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+let _VAPID: { pub: string; key: CryptoKey } | null = null;
+async function vapid() {
+  if (_VAPID) return _VAPID;
+  const ler = async () => { const { data } = await sb.from('bzd_config').select('chave,valor').in('chave', ['vapid_pub', 'vapid_priv']); const m: any = {}; (data || []).forEach((r: any) => m[r.chave] = r.valor); return m; };
+  let m = await ler();
+  if (!m.vapid_pub || !m.vapid_priv) {
+    const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']) as CryptoKeyPair;
+    const pub = b64u(new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey)));
+    const priv = JSON.stringify(await crypto.subtle.exportKey('jwk', kp.privateKey));
+    await sb.from('bzd_config').upsert([{ chave: 'vapid_pub', valor: pub }, { chave: 'vapid_priv', valor: priv }], { onConflict: 'chave', ignoreDuplicates: true });
+    m = await ler();
+  }
+  const key = await crypto.subtle.importKey('jwk', JSON.parse(m.vapid_priv), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  _VAPID = { pub: m.vapid_pub, key };
+  return _VAPID;
+}
+const PUSH_HOST = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com|push\.services\.mozilla\.com)$/;
+function endpointOk(e: string) { try { const u = new URL(e); return u.protocol === 'https:' && PUSH_HOST.test(u.hostname) && e.length < 1000; } catch { return false; } }
+async function enviarPush(endpoint: string) {
+  const v = await vapid();
+  const enc = (o: unknown) => b64u(new TextEncoder().encode(JSON.stringify(o)));
+  const ini = enc({ typ: 'JWT', alg: 'ES256' }) + '.' + enc({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://nossosom.github.io/bzd/' });
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, v.key, new TextEncoder().encode(ini)));
+  const r = await fetch(endpoint, { method: 'POST', headers: { TTL: '43200', Urgency: 'normal', Authorization: `vapid t=${ini}.${b64u(sig)}, k=${v.pub}`, 'Content-Length': '0' } });
+  await r.body?.cancel();
+  return r.status;
+}
+const hojeBR = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+function textoAviso(lista: any[]) {
+  const n = lista.length;
+  const nomes = lista.slice(0, 3).map((a) => a.acao.length > 40 ? a.acao.slice(0, 38) + '…' : a.acao).join(' · ');
+  return { titulo: n === 1 ? '1 ação sua passou do prazo' : `${n} ações suas passaram do prazo`, texto: nomes + (n > 3 ? ` e mais ${n - 3}` : ''), url: 'acoes.html#atrasadas' };
+}
+async function guardaEEnvia(i: any, aviso: any) {
+  await sb.from('push_inscricoes').update({ aviso }).eq('id', i.id);
+  const st = await enviarPush(i.endpoint).catch(() => 0);
+  if (st === 404 || st === 410) { await sb.from('push_inscricoes').delete().eq('id', i.id); return 'removida'; }
+  if (st >= 200 && st < 300) { await sb.from('push_inscricoes').update({ ultimo_envio: new Date().toISOString() }).eq('id', i.id); return 'ok'; }
+  console.error('push', st, new URL(i.endpoint).hostname); return 'falhou';
+}
+async function avisoAtrasadas() {
+  const { data: ins } = await sb.from('push_inscricoes').select('id,equipe_id,endpoint');
+  if (!ins || !ins.length) return { inscricoes: 0, enviados: 0 };
+  const ids = [...new Set(ins.map((i: any) => i.equipe_id))];
+  const { data: ativos } = await sb.from('equipe').select('id').in('id', ids).eq('ativo', true);
+  const ok = new Set((ativos || []).map((x: any) => x.id));
+  const { data: ac } = await sb.from('acoes').select('id,acao,responsavel_id,prazo_data,status').in('responsavel_id', ids).neq('status', 'Concluído').lt('prazo_data', hojeBR()).order('prazo_data');
+  const por: Record<number, any[]> = {};
+  (ac || []).forEach((a: any) => (por[a.responsavel_id] ||= []).push(a));
+  let enviados = 0;
+  for (const i of ins) {
+    const l = por[i.equipe_id];
+    if (!ok.has(i.equipe_id) || !l || !l.length) continue;
+    if ((await guardaEEnvia(i, textoAviso(l))) === 'ok') enviados++;
+  }
+  return { inscricoes: ins.length, enviados };
+}
+
 let _ACAO = '';
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
@@ -86,6 +148,12 @@ Deno.serve(async (req) => {
     const q = new URL(req.url).searchParams;
     // "ping" do agendador (pg_cron): mantém a função acordada, sem tocar no banco
     if (req.method === 'GET' && q.get('ping')) return new Response('ok');
+    // Agendador (pg_cron, 9h de Brasília): aviso das atrasadas para quem ligou a notificação
+    if (q.get('cron') === 'atrasadas') {
+      const { data: c } = await sb.from('bzd_config').select('valor').eq('chave', 'cron_atrasadas').maybeSingle();
+      if (!c || req.headers.get('x-bzd-cron') !== c.valor) return new Response('não', { status: 403 });
+      return resp(await avisoAtrasadas());
+    }
     const b = req.method === 'GET' ? { acao: q.get('acao'), token: q.get('token') } as any : await req.json();
     const cod = String(b.codigo || '').trim();
     _ACAO = String(b.acao || '');
@@ -117,11 +185,34 @@ Deno.serve(async (req) => {
       if (eu2) throw eu2;
       return resp({ ok: true, path });
     }
+    // O celular recebeu o "toque" da notificação e busca o texto do aviso (sem código: o endereço da inscrição é a chave)
+    if (b.acao === 'push_aviso') {
+      const ep = String(b.endpoint || '');
+      if (!endpointOk(ep)) return resp({ erro: 'Inscrição inválida' });
+      const { data: i } = await sb.from('push_inscricoes').select('aviso').eq('endpoint', ep).maybeSingle();
+      return resp(i && i.aviso ? i.aviso : { titulo: 'BZD', texto: 'Abra as Ações para ver o que está com você.', url: 'acoes.html' });
+    }
     if (!cod) return resp({ erro: 'Código inválido' });
     const { data: eu } = await sb.from('equipe').select('id,nome,papel,perfil,ativo,perm').eq('codigo', cod).eq('ativo', true).maybeSingle();
     if (!eu) { await sb.from('login_falhas').insert({ ip, funcao: 'bzd-acoes' }); return resp({ erro: 'Código inválido' }); }
     eu._p = await permDe(eu);
     const me = { id: eu.id, nome: eu.nome, papel: eu.papel, perfil: eu.perfil || '', editaTudo: isAdmin(eu), veTudo: isAdmin(eu) || (eu._p.acoes || 0) >= 2, nivel: eu._p.acoes || 0 };
+
+    // Aviso das atrasadas às 9h: cada pessoa liga ou desliga no próprio celular
+    if (b.acao === 'push_chave') return resp({ chave: (await vapid()).pub });
+    if (b.acao === 'push_inscrever') {
+      const ep = String(b.endpoint || '');
+      if (!endpointOk(ep)) return resp({ erro: 'Este navegador não aceita o aviso' });
+      const { data: i, error } = await sb.from('push_inscricoes').upsert({ equipe_id: eu.id, endpoint: ep }, { onConflict: 'endpoint' }).select('id,endpoint').single();
+      if (error) throw error;
+      // Confirmação na hora, para a pessoa ver que chegou
+      const st = await guardaEEnvia(i, { titulo: 'Aviso das atrasadas ligado', texto: 'Todo dia às 9h, se alguma ação sua passar do prazo, o aviso chega aqui.', url: 'acoes.html' });
+      return resp({ ok: true, teste: st });
+    }
+    if (b.acao === 'push_cancelar') {
+      await sb.from('push_inscricoes').delete().eq('endpoint', String(b.endpoint || '')).eq('equipe_id', eu.id);
+      return resp({ ok: true });
+    }
 
     if (b.acao === 'acoes_listar') {
       const { data, error } = await sb.from('acoes').select('id,ordem,acao,responsavel,responsavel_id,prazo,prazo_data,status,tema,setor,atualizado_em,atualizado_por,fotos').order('ordem');

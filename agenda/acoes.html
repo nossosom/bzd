@@ -152,7 +152,10 @@ main{gap:14px}
 .acTopL>b{font:800 22px/1 "Barlow Condensed",Inter,sans-serif;color:var(--vd);margin-right:-10px}
 .acTopS{display:inline-flex;align-items:center;gap:6px;color:var(--giz)}.acTopS i{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 .acBar{height:6px;border-radius:999px;background:var(--reb);overflow:hidden}.acBar i{display:block;height:100%;background:var(--vd);border-radius:999px}
-.acTb{display:flex;gap:6px;justify-content:space-between}
+.acTb{display:flex;gap:6px;justify-content:flex-start;align-items:center;flex-wrap:wrap}.acTbB.acNova{margin-left:auto}
+.acTbB.acPush.on{color:var(--vd)}.acTbB.acPush.bloq{color:var(--poe);opacity:.8}
+.ev.evPz{background:transparent;border:1px dashed var(--reb);padding:8px 12px}
+.evPzT{display:flex;gap:6px;align-items:flex-start;color:var(--gaf);font-weight:500}.evPzT svg{flex-shrink:0;margin-top:2px}
 .acTbB{font:600 14px Inter,system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--poe);cursor:pointer}
 .acTbB.acNova{color:var(--asf);background:var(--gaf);border-color:var(--gaf);font-weight:700}
 @media (hover:hover) and (pointer:fine){.acTbB:hover{color:var(--giz)}.acTbB.acNova:hover{color:var(--asf);filter:brightness(1.05)}}
@@ -355,6 +358,12 @@ function render() {
   if (nLate) { const x = el('span', 'acTopS acTopLate'); const d = el('i'); d.style.background = ST['A fazer']; x.append(d, document.createTextNode(`${nLate} ${nLate === 1 ? 'atrasada' : 'atrasadas'}`)); ln.appendChild(x); }
   const bar0 = el('div', 'acBar'); const bi = el('i'); bi.style.width = pct + '%'; bar0.appendChild(bi);
   const tb = el('div', 'acTb'); const xb = el('button', 'acTbB', '📤 Compartilhar'); xb.type = 'button'; xb.setAttribute('aria-label', 'Compartilhar resumo das ações'); xb.onclick = exportar; tb.appendChild(xb);
+  if (PUSH_OK && PUSH && ACOES.some((a) => a.responsavel_id && a.responsavel_id === EU.id)) {
+    const pb = el('button', 'acTbB acPush ' + PUSH, PUSH === 'on' ? '🔔 Aviso 9h ✓' : PUSH === 'bloq' ? '🔕 Aviso 9h' : '🔔 Aviso 9h'); pb.type = 'button';
+    pb.setAttribute('aria-label', PUSH === 'on' ? 'Aviso das suas atrasadas às 9h está ligado. Tocar para desligar' : PUSH === 'bloq' ? 'Notificações bloqueadas neste celular' : 'Ligar aviso das suas ações atrasadas, todo dia às 9h');
+    pb.onclick = () => PUSH === 'on' ? pushDesligar() : PUSH === 'bloq' ? aviso('As notificações deste site estão bloqueadas no celular. Libere em Configurações do site, Notificações, e toque de novo.') : pushLigar();
+    tb.appendChild(pb);
+  }
   if (EU.editaTudo) { const nb = el('button', 'acTbB acNova', '+ Nova ação'); nb.type = 'button'; nb.onclick = () => abrir(null); tb.appendChild(nb); }
   top.append(ln, bar0, tb); m.appendChild(top);
   if (!total) { m.appendChild(el('div', 'vazio', EU.editaTudo ? 'Nenhuma ação ainda. Toque em + Nova ação para criar a primeira.' : 'Nenhuma ação para o seu perfil ainda.')); }
@@ -386,7 +395,7 @@ function render() {
       cm.appendChild(z);
     } else if (pz) { const z = el('span', 'acPz' + (pz.c ? ' ' + pz.c : ''), (pz.c === 'late' ? '⚠ ' : '') + pz.t); if (pz.l) z.setAttribute('aria-label', pz.l); cm.appendChild(z); }
     if (a.tema) { const t = el('span', 'acTm'); const i = el('i'); i.style.background = TEMA[a.tema] || '#a59d8e'; t.append(i, document.createTextNode(a.tema)); cm.appendChild(t); }
-    const evs = EVO.filter((e) => e.acao_id === a.id); if (evs.length) cm.appendChild(el('span', null, evs.length + (evs.length === 1 ? ' registro' : ' registros')));
+    const evs = EVO.filter((e) => e.acao_id === a.id && !ehPz(e)); if (evs.length) cm.appendChild(el('span', null, evs.length + (evs.length === 1 ? ' registro' : ' registros')));
     body.appendChild(cm);
     if (evs.length && a.status !== 'Concluído') body.appendChild(el('div', 'ultimo', evs[0].texto));
     c.append(d, body);
@@ -512,9 +521,9 @@ function abrirEvo(a) {
   $('eStatus').value = a.status === 'A fazer' ? 'Em andamento' : a.status; $('eTexto').value = '';
   grade('eFotosAcao', a.fotos || [], false, null, a.acao); FOT_EV = []; if (pode) grade('eFotos', FOT_EV, true, () => EVA && EVA.id);
   const evs = EVO.filter((e) => e.acao_id === a.id);
-  $('eHist').replaceChildren(...(evs.length ? evs.map((e, i) => { const x = el('div', 'ev'); const m = el('div', 'evm'); m.append(el('b', null, e.autor || ''), document.createTextNode(' · ' + dt(e.criado_em)));
+  $('eHist').replaceChildren(...(evs.length ? evs.map((e, i) => { const pzE = ehPz(e); const x = el('div', pzE ? 'ev evPz' : 'ev'); const m = el('div', 'evm'); m.append(el('b', null, e.autor || ''), document.createTextNode(' · ' + dt(e.criado_em)));
     if (e.status_de !== e.status_para) { const t = el('span', 'stb', e.status_para); t.style.background = ST[e.status_para] || '#a59d8e'; t.style.cursor = 'default'; m.appendChild(t); }
-    const tx = el('div', null, e.texto); x.append(m, tx);
+    const tx = el('div', pzE ? 'evPzT' : null); if (pzE) { tx.insertAdjacentHTML('beforeend', CAL); tx.appendChild(el('span', null, e.texto)); } else tx.textContent = e.texto; x.append(m, tx);
     if ((e.fotos || []).length) { const fw = el('div', 'evfotos'); e.fotos.forEach((f, k) => fw.appendChild(miniatura(e.fotos, k, false, null, 'Evolução de ' + (e.autor || '') + ' · ' + dt(e.criado_em)))); x.appendChild(fw); }
     return x; }) : [el('div', 'vazio', 'Nenhum registro ainda.')]));
   $('evo').hidden = false;
@@ -675,7 +684,34 @@ async function exportar() {
   if (fs.length > 1 && window.bzPdf) { try { fs = [await window.bzPdf(fs, base)]; } catch (e) {} }
   for (const fx of fs) { const u = URL.createObjectURL(fx); const ln = document.createElement('a'); ln.href = u; ln.download = fx.name; document.body.appendChild(ln); ln.click(); ln.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); await new Promise((r) => setTimeout(r, 400)); }
 }
+// Trocas de prazo no histórico: ícone de calendário e separadas do que foi feito
+const ehPz = (e) => e.status_de === e.status_para && /^(Mudou o prazo|Desfez a troca de prazo)/.test(e.texto || '');
+const CAL = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
+// Aviso das atrasadas às 9h: notificação do próprio app, ligada por cada pessoa no celular dela
+const PUSH_OK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+let PUSH = null;
+async function pushEstado() {
+  if (!PUSH_OK) return;
+  try { await navigator.serviceWorker.register('sw.js'); const r = await navigator.serviceWorker.ready; const sb = await r.pushManager.getSubscription(); PUSH = sb ? 'on' : (Notification.permission === 'denied' ? 'bloq' : 'off'); } catch (x) { PUSH = null; }
+  if (EU) render();
+}
+function u8(b) { const s = atob((b + '='.repeat((4 - b.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, (c) => c.charCodeAt(0)); }
+async function pushLigar() {
+  try {
+    const pm = await Notification.requestPermission();
+    if (pm !== 'granted') { PUSH = pm === 'denied' ? 'bloq' : 'off'; render(); aviso(pm === 'denied' ? 'As notificações ficaram bloqueadas. Libere em Configurações do site, Notificações, e toque de novo.' : 'O aviso não foi ligado.'); return; }
+    const r = await navigator.serviceWorker.ready; const { chave } = await api('push_chave');
+    let sb = await r.pushManager.getSubscription(); if (!sb) sb = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(chave) });
+    await api('push_inscrever', { endpoint: sb.endpoint }); PUSH = 'on'; render();
+    aviso('Aviso ligado. Todo dia às 9h, se alguma ação sua passar do prazo, ele chega aqui.');
+  } catch (e) { aviso('Não consegui ligar o aviso: ' + e.message); }
+}
+async function pushDesligar() {
+  try { const r = await navigator.serviceWorker.ready; const sb = await r.pushManager.getSubscription(); if (sb) { await api('push_cancelar', { endpoint: sb.endpoint }).catch(() => {}); await sb.unsubscribe(); } PUSH = 'off'; render(); aviso('Aviso das 9h desligado.', pushLigar); }
+  catch (e) { aviso('Não consegui desligar: ' + e.message); }
+}
 carregar();
+pushEstado();
 </script>
 <div id="appNav"><a href="./" id="navIni" data-k="inicio"><i>🏠</i>Início</a><a href="agenda.html" data-k="agenda"><i>📅</i>Agenda</a><a href="agenda.html#lancar" class="navMeio" data-k="lancar"><i>➕</i>Lançar</a><a href="acoes.html" data-k="acoes" class="navAc on"><i>✅</i>Ações</a><a href="agenda.html#mapa" data-k="contatos" class="navCt"><i>👥</i>Contatos</a><a href="agenda.html#mais" id="navMais2" data-k="mais" style="display:none"><i>☰</i>Mais</a></div>
 <script src="tema.js?v=18"></script>
