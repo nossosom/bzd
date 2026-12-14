@@ -75,7 +75,7 @@
     var sp=el.querySelectorAll('span');if(sp.length<3)return;
     var cab=sp[0].textContent; var m=cab.match(/([A-ZÇ]{3})\w*,?\s*(\d{2})\/(\d{2})(?:\s*·\s*(\d{1,2}(?::\d{2}|h\d{0,2})?(?:\s*[–-]\s*\d{1,2}(?::\d{2}|h\d{0,2})?)?))?/i);
     var p=partir(sp[1].textContent);var linha=sp[2].innerHTML;var st=(sp[2].textContent.split('·')[0]||'').trim();
-    var eq=linha.indexOf('·')>=0?linha.slice(linha.indexOf('·')+1):'';
+    var eq=linha.indexOf('·')>=0?linha.slice(linha.indexOf('·')+1):'';if(eq.indexOf('⚠')<0)eq='';/* só o que falta (equipamentos a marcar); confirmações ficam no show */
     var meses=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
     var d=el.dataset,cr=d.aln==='critico',al=d.alt?'<span class="al '+(cr?'crit':'avi')+'" role="note" aria-label="'+esc((cr?'Alerta crítico: ':'Alerta: ')+d.alt)+'"><span aria-hidden="true">'+(cr?'🚨':'⚠️')+'</span><span class="alx">'+esc(d.alt)+'</span>'+(+d.alm>0?'<span class="alm">+'+(+d.alm)+'</span>':'')+(d.alv?'<span class="alv">você</span>':'')+'</span>':'';
     var rot='Próximo show'+(m?' · '+m[1].toLowerCase()+', '+m[2]+' de '+meses[+m[3]-1]:'')+(m&&m[4]?' · '+m[4]:'');
@@ -195,7 +195,7 @@
     if(!a.temHora){
       /* sem horário de início: nunca "acontecendo agora" (dia todo na agenda Google = horário faltando) */
       var hj=new Date();hj.setHours(0,0,0,0);var dd=Math.round((a.t-hj)/864e5);
-      box.classList.remove('agora');
+      box.classList.remove('agora');box.classList.add('msg');
       var lb0=box.querySelector('.cdl'),bb0=lb0.querySelector('b');
       var t1=dd<=0?'':'Faltam',t2=dd<=0?'Show hoje · horário a definir':'horário a definir';
       if(lb0.firstChild.nodeValue!==t1)lb0.firstChild.nodeValue=t1;if(bb0.firstChild.nodeValue!==t2)bb0.firstChild.nodeValue=t2;
@@ -204,11 +204,12 @@
       return;
     }
     if(ms<=0){
-      var ag=ms>-5*36e5;box.classList.toggle('agora',ag);
+      var ag=ms>-5*36e5;box.classList.toggle('agora',ag);box.classList.add('msg');
       var lb=box.querySelector('.cdl');if(lb.firstChild.nodeValue!=='')lb.firstChild.nodeValue='';
       var bb=lb.querySelector('b');var tx=ag?'Show acontecendo agora':'Show de hoje';if(bb.firstChild.nodeValue!==tx)bb.firstChild.nodeValue=tx;
       segs.forEach(function(s){s.parentNode.hidden=true;});return;
     }
+    box.classList.remove('msg');
     var s=Math.floor(ms/1000),v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];
     segs.forEach(function(b,i){
       var mostra=!(i===0&&v[0]===0)&&!(i===3&&v[0]>0)&&!(a.temHora===false&&i>0);

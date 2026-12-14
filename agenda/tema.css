@@ -456,17 +456,6 @@ a.shCk b{font:700 18px/1.2 "Barlow Condensed",sans-serif}
 a.shCk span{font-size:13px;color:var(--poeira)}
 a.shCk::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--poeira)}
 @media (max-width:360px){.shTabs button{font-size:12px}}
-/* Início: atalhos grandes Checklist e Ações (dez/2026) */
-.hmDuo{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.hmDuo.um{grid-template-columns:1fr}
-.hmBig{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-height:92px;padding:12px 14px;border:1px solid var(--rebite,#38332b);border-left-width:1px;border-radius:14px;background:var(--case,#1d1b18);color:var(--giz);text-decoration:none;position:relative}
-.hmBig::after{content:"›";position:absolute;right:12px;top:8px;font-size:24px;color:var(--gaffer)}
-.hmBig .hmBt{font:700 21px/1.1 "Barlow Condensed",sans-serif;color:var(--gaffer);padding-right:18px}
-.hmBig .hmBs{font-size:13px;line-height:1.35;color:var(--poeira)}
-.hmBig .hmBs b{color:var(--giz);font-size:15px}
-.hmBig.ok .hmBs{color:var(--verde)}
-.hmBig:active{transform:scale(.98)}
-@media (max-width:340px){.hmDuo{grid-template-columns:1fr}}
 html body #v-home .tiles>.bz-aviso,html body #v-home .tiles>#bzPainel{grid-column:1/-1}
 html body .shd .shTop.bz .shTabs{grid-column:1/-1;grid-row:auto}
 .shTabs button{flex:1 1 0;min-width:0;min-height:44px}
@@ -476,3 +465,58 @@ html:not(.nav-sem-ac) .navCt{display:none!important}
 html.nav-sem-ac .navAc{display:none!important}
 html body #appNav a i,html body nav:not(#nav) button i{position:relative}
 .navN{position:absolute;top:-3px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--gaffer,#fdbe00);color:#141311;font:800 11px/18px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--asfalto,#141311)}
+
+/* Início com hierarquia (dez/2026): o próximo show em cima, com contagem e checklist colados;
+   depois "Com você" e "Próximos shows", cada um numa lista só. */
+#bzCd[hidden],#hmPend[hidden]{display:none!important}
+html body #v-home .tiles #proxShow:not(#x):has(+#bzCd:not([hidden])),
+html body #v-home .tiles #proxShow:not(#x):has(+#hmCk),
+html body #v-home .tiles #proxShow:not(#x):has(+#bzCd[hidden]+#hmCk){border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;border-bottom-color:rgba(255,255,255,.08)!important}
+html body #v-home .tiles>#bzCd,html body #v-home .tiles>#hmCk{grid-column:1/-1;margin-top:-8px;border:1px solid rgba(253,190,0,.35);border-top:0;border-radius:0 0 14px 14px;background:rgba(253,190,0,.04)}
+html body #v-home .tiles>#bzCd:has(+#hmCk){border-radius:0;border-bottom:1px solid rgba(255,255,255,.08)}
+/* contagem numa linha só */
+html body #v-home #bzCd{flex-wrap:nowrap;align-items:baseline;gap:10px;padding:9px 16px;animation:none}
+html body #v-home #bzCd .cdl{flex-basis:auto;margin-right:0;font:500 13px Inter,system-ui,sans-serif;color:var(--poeira)}
+html body #v-home #bzCd:not(.msg) .cdl b{display:none}
+html body #v-home #bzCd.msg .cdl b{display:inline;font:700 15px Inter,system-ui,sans-serif;letter-spacing:0}
+html body #v-home #bzCd .sg{flex:0 0 auto;min-width:0;display:inline-flex;align-items:baseline;gap:3px;background:none;border:0;padding:0;border-radius:0}
+html body #v-home #bzCd .sg[hidden]{display:none}
+html body #v-home #bzCd .sg b{display:inline;font:800 20px/1 "Barlow Condensed",sans-serif}
+html body #v-home #bzCd .sg i{display:inline;font:500 12px Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0}
+/* checklist do próximo show */
+.hmCk{display:flex;flex-direction:column;gap:2px;position:relative;min-height:48px;padding:11px 40px 12px 16px;color:var(--giz);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.hmCk::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--gaffer)}
+.hmCkT{font:700 18px/1.15 "Barlow Condensed",sans-serif;color:var(--gaffer)}
+.hmCkS{font:500 14px/1.35 Inter,system-ui,sans-serif;color:var(--poeira);font-variant-numeric:tabular-nums}
+.hmCkS b{color:var(--giz);font-weight:700}
+.hmCk.ok .hmCkS{color:var(--verde)}
+.hmCk:active{background:rgba(253,190,0,.08)}
+/* listas do Início */
+html body #v-home .tiles>.hmBox{grid-column:1/-1;margin-top:12px}
+html body #v-home #hmMais{display:block;margin-top:20px}
+#v-home .hmSec{margin:0 2px 8px}
+.hmList{border:1px solid var(--rebite,#38332b);border-radius:14px;background:var(--case,#1d1b18);overflow:hidden}
+.hmRow{display:flex;align-items:center;gap:12px;position:relative;min-height:56px;padding:10px 40px 10px 14px;border-top:1px solid var(--rebite,#38332b);color:var(--giz);text-decoration:none;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.hmList>.hmRow:first-child,.hmList>details:first-child,.hmList>details>summary.hmRow{border-top:0}
+.hmRow::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--poeira);transition:transform .2s}
+.hmRow:active{background:rgba(253,190,0,.06)}
+.hmRx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hmRt{font:700 18px/1.15 "Barlow Condensed",sans-serif;color:var(--giz);overflow-wrap:anywhere}
+.hmRs{font:500 13px/1.35 Inter,system-ui,sans-serif;color:var(--poeira);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hmRs b{color:var(--giz);font-weight:700}
+.hmRs em{font-style:normal;font-weight:600;color:#ffb877}
+.hmRow.at .hmRt::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff9f43;margin-left:8px;vertical-align:middle}
+.hmRow .bz-pl-dt{flex-shrink:0}
+.hmRow.hmAg{min-height:48px;font:600 14px Inter,system-ui,sans-serif;color:var(--gaffer)}
+.hmRow.hmAg::after{color:var(--gaffer)}
+/* o que falta alimentar, recolhido dentro de "Com você" */
+#hmPend .bz-painel{margin:0;padding:0;border:0;border-top:1px solid var(--rebite,#38332b);border-radius:0;background:none;animation:none}
+#hmPend .hmList>.bz-painel:first-child{border-top:0}
+#hmPend .bz-painel>summary{list-style:none;cursor:pointer}
+#hmPend .bz-painel>summary::-webkit-details-marker{display:none}
+#hmPend .bz-painel[open]>summary::after{transform:translateY(-50%) rotate(90deg)}
+#hmPend .bz-pn-l{padding:0 12px 4px}
+/* instalar: um link discreto no fim */
+#v-home .hmInst{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:16px 0 4px;padding:0;background:none;border:0;color:var(--gaffer);font:600 14px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#v-home .hmInst[style*="none"]{display:none}
+@media (hover:hover) and (pointer:fine){.hmRow:hover,.hmCk:hover{background:rgba(253,190,0,.05)}}
