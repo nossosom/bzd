@@ -59,7 +59,7 @@
     '.bzHi-l small{display:block;color:var(--mut,#aaa);font-size:12px;font-variant-numeric:tabular-nums}',
     '.bzHi-l .q{white-space:pre-line;color:var(--mut,#bbb)}',
     /* folha do Lançar */
-    '.bzVF{position:fixed;inset:0;z-index:1000;background:var(--bg,#0d0d0f);overflow:auto;overscroll-behavior:contain;padding:max(14px,env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}',
+    '.bzVF{position:fixed;inset:0;z-index:2147480000;background:var(--bg,#0d0d0f);overflow:auto;overscroll-behavior:contain;padding:max(14px,env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}',
     '.bzVF h2{margin:4px 0 6px;font:800 24px/1.15 "Barlow Condensed",Inter,sans-serif;letter-spacing:.02em}',
     '.bzVF p.sub{font-size:14px;color:var(--mut,#aaa);line-height:1.5;margin:0 0 12px}',
     '.bzVF textarea,.bzVF select{width:100%;box-sizing:border-box;font-size:16px;border-radius:10px;border:1px solid var(--line,#333);background:var(--card,#1b1a18);color:inherit;padding:10px}',
@@ -131,7 +131,7 @@
     V.forEach(function (v) {
       var A = S[v.show_id]; if (!A) return;
       (porDia[v.data] || []).forEach(function (B) {
-        if (B.id === A.id) return; var ca = cidade(A), cb = cidade(B); if (!ca || !cb || ca === cb) return;
+        if (B.id === A.id || A.data === B.data) return; var ca = cidade(A), cb = cidade(B); if (!ca || !cb || ca === cb) return;
         var n = (v.pessoas || []).map(function (p) { return p.nome; });
         if (!n.length) return;
         out.push({ ids: [A.id, B.id], dia: v.data, txt: dTx(v.data) + ': ' + E(n.slice(0, 3).join(', ') + (n.length > 3 ? ' e mais ' + (n.length - 3) : '')) + ' ' + (n.length === 1 ? 'voa' : 'voam') + ' para ' + link(A) + ' no dia de ' + link(B) + '. Confira o horário do voo.' });
