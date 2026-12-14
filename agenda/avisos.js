@@ -19,7 +19,7 @@
   function dias(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);}
   function dm(s){var p=String(s||'').slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]:'';}
   function lugar(){
-    if(HOME){var t=document.querySelector('#v-home .tiles');if(!t)return null;var px=document.getElementById('proxShow');if(px&&px.parentNode===t){var cd=document.getElementById('bzCd');var dep=(cd&&cd.previousElementSibling===px)?cd:px;return {pai:t,antes:dep.nextSibling};}return {pai:t.parentNode,antes:t};}
+    if(HOME){var t=document.querySelector('#v-home .tiles');if(!t)return null;var px=document.getElementById('proxShow');if(px&&px.parentNode===t){var cd=document.getElementById('bzCd');var dep=(cd&&cd.previousElementSibling===px)?cd:px;var du=document.getElementById('hmDuo');if(du&&du.previousElementSibling===dep)dep=du;return {pai:t,antes:dep.nextSibling};}return {pai:t.parentNode,antes:t};}
     if(AGENDA){var a=document.getElementById('t-agenda');return a?{pai:a.parentNode,antes:a}:null;}
     return null;
   }
@@ -27,7 +27,9 @@
 
   /* 2. Avisos de ações: prazo em até 2 dias (ou vencido) e ação parada há 7+ dias */
   function avisos(){
-    api('bzd-acoes','acoes_listar').then(function(j){
+    var P=window.BZ_ACOES_P=api('bzd-acoes','acoes_listar');
+    P.then(function(j){try{var eu0=j.eu||{},ab0=(j.acoes||[]).filter(function(x){return x.status!=='Concluído';});localStorage.setItem('bzd_ini_acoes',JSON.stringify({abertas:ab0.length,minhas:ab0.filter(function(x){return String(x.responsavel_id)===String(eu0.id);}).length}));}catch(e){}try{window.dispatchEvent(new CustomEvent('bz-acoes',{detail:j}));}catch(e){}},function(){});
+    P.then(function(j){
       var eu=j.eu||{};var evo=j.evolucoes||[];
       var ult={};evo.forEach(function(e){var d=String(e.criado_em||'').slice(0,10);if(d&&(!ult[e.acao_id]||d>ult[e.acao_id]))ult[e.acao_id]=d;});
       var lst=[];

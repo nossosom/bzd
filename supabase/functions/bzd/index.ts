@@ -190,6 +190,8 @@ Deno.serve(async (req) => {
     _ACAO = String(b.acao || "");
     const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "").split(",")[0].trim() || "?";
     const desde = new Date(Date.now() - 15 * 60e3).toISOString();
+    // as duas consultas saem juntas (uma ida e volta a menos em toda chamada)
+    const euP = (b.acao === "form_ver" || b.acao === "form_enviar") ? null : db.from("equipe").select("*").eq("codigo", String(b.codigo || "")).eq("ativo", true).maybeSingle().then((r: any) => r);
     const { count: falhas } = await db.from("login_falhas").select("id", { count: "exact", head: true }).eq("ip", ip).gte("quando", desde);
     if ((falhas || 0) >= 10) return out({ erro: "Muitas tentativas com código errado. Espere 15 minutos." }, 429);
     if (b.acao === "form_ver" || b.acao === "form_enviar") {
@@ -204,7 +206,7 @@ Deno.serve(async (req) => {
       if (error) throw error;
       return out({ ok: true });
     }
-    const { data: eu } = await db.from("equipe").select("*").eq("codigo", String(b.codigo || "")).eq("ativo", true).maybeSingle();
+    const { data: eu } = await (euP as any);
     if (!eu) { await db.from("login_falhas").insert({ ip, funcao: "bzd" }); return out({ erro: "Código inválido" }, 401); }
     _USU = eu.nome;
     const admin = eu.papel === "admin";
@@ -245,17 +247,34 @@ Deno.serve(async (req) => {
           const M: any = Object.fromEntries((cs || []).map((c: any) => [String(c.id), c]));
           for (const x of lista as any[]) { const d: any = {}; for (const [k, v] of Object.entries(x.contatos_evento || {})) { const l = (v as any[]).map((i) => M[String(i)]).filter(Boolean); if (l.length) d[k] = l; } x.contatos_evento_det = d; }
         }
+        // mural do formulário, nomes da equipe e situação do checklist saem em paralelo
         const fut = (lista as any[]).filter((x: any) => x.data >= hojeBR(-7)).map((x: any) => x.id);
-        if (fut.length) {
+        const pMural = (async () => {
+          if (!fut.length) return;
           const { data: fm } = await db.from("mural").select("show_id,criado_em").eq("autor", FORM_AUTOR).in("show_id", fut);
           const ult: any = {};
           for (const f of (fm || []) as any[]) if (!ult[f.show_id] || f.criado_em > ult[f.show_id]) ult[f.show_id] = f.criado_em;
           for (const x of lista as any[]) if (ult[x.id] && (!x.atualizado_em || ult[x.id] > x.atualizado_em)) x.form_novo = ult[x.id];
-        }
+        })();
         // nomes da equipe para marcar quem é afetado por um alerta do show
-        const { data: eqn } = await db.from("equipe").select("nome").eq("ativo", true).order("nome");
-        const eqNomes = (eqn || []).map((e: any) => String(e.nome || "")).filter((n: string) => n && !/^sync\b/i.test(n));
-        return out({ shows: lista, eqNomes });
+        const pEq = db.from("equipe").select("nome").eq("ativo", true).order("nome").then((r: any) => (r.data || []).map((e: any) => String(e.nome || "")).filter((n: string) => n && !/^sync\b/i.test(n)));
+        // checklist: quantos itens já marcados em cada etapa dos próximos shows (para mostrar "faltam N" no Início e no show)
+        const pCk = (async () => {
+          if (!(admin || (P.checklist || 0) >= 1)) return null;
+          const prox = (lista as any[]).filter((x: any) => x.data >= hojeBR(-2)).map((x: any) => x.id);
+          const cnt = db.from("itens").select("id", { count: "exact", head: true }).then((r: any) => r.count || 0);
+          const por: any = {};
+          if (prox.length) {
+            for (let de = 0; ; de += 1000) {
+              const { data: mk } = await db.from("marcacoes").select("show_id,etapa").eq("checked", true).in("show_id", prox).range(de, de + 999);
+              for (const m of (mk || []) as any[]) { const o = por[m.show_id] || (por[m.show_id] = {}); o[m.etapa] = (o[m.etapa] || 0) + 1; }
+              if (!mk || mk.length < 1000) break;
+            }
+          }
+          return { total: await cnt, por };
+        })();
+        const [, eqNomes, ck] = await Promise.all([pMural, pEq, pCk]);
+        return out({ shows: lista, eqNomes, ck });
       }
 
       case "salvar_show": {

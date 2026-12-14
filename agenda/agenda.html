@@ -66,7 +66,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 #stMenu{position:fixed;z-index:500;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.7);min-width:170px}#stMenu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx);font:600 14px Inter,system-ui;padding:10px 12px;border-radius:8px}#stMenu button.on{background:var(--card2);color:var(--ac)}#stMenu button.cf{background:#12291e;color:#9fe3bb;margin-bottom:4px}
 .sem-agenda2 [onclick^="editar("],.sem-agenda2 [onclick^="usarUltimo("],.sem-agenda2 [onclick^="muReler("],.sem-agenda2 [onclick^="autoEq("],.sem-agenda2 [onclick^="muDesfazer("]{display:none!important}
 .sem-mural2 #shMural>:not(#muLista){display:none!important}
-.sem-mural1 #shMural,.sem-mural1 .sec:has(+#shMural),.sem-mural1 .shTabs [data-p=mur],.sem-checklist1 .shCk{display:none!important}
+.sem-mural1 #shMural,.sem-mural1 .sec:has(+#shMural),.sem-mural1 .shTabs [data-p=mur],.sem-checklist1 .shCkL{display:none!important}
 .sem-lancar1 nav button[data-t="lancar"],.sem-contatos1 nav button[data-t="contatos"],.sem-agenda1 nav button[data-t="agenda"]{display:none!important}
 .sem-mais1 .mxRel,.sem-mais1 #lcNovo,.sem-checklist1 .mx-ck,.sem-rider1 .mx-rd,.sem-acoes1 .mx-ac,.sem-agenda1 .mx-cal,.sem-agenda1 #icsBox{display:none!important}
 #mxEq:not(:has(>.card:not(.hide))),#mxAdm:not(:has(>.card:not(.hide))){display:none!important}
@@ -102,7 +102,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .alQs button[aria-pressed=true]{background:#fdbe00;border-color:#fdbe00;color:#17130a;font-weight:700}
 .cevAdd{margin-top:8px}.cevAdd summary{cursor:pointer;color:#fdbe00;font-weight:700;padding:8px 2px;list-style:none}.cevRoles{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 </style>
-<link rel="stylesheet" href="tema.css?v=22">
+<link rel="stylesheet" href="tema.css?v=23">
 <script src="telas.js?v=3"></script>
 </head>
 <body>
@@ -216,6 +216,10 @@ async function icsAbrir(){const b=$('icsBox');if(!b.classList.contains('hide')&&
   +'<div class="sub" style="margin-top:6px;font-size:12px">O link é só seu: não repasse. Se o seu código de acesso mudar, este link para de funcionar e é só gerar de novo aqui.</div>'}
   catch(e){b.innerHTML='<span class="sub">'+esc(e instanceof TypeError?'Sem internet agora.':e.message)+'</span>'}}
 function icsCopiar(bt){const u=bt.dataset.u;const ok=()=>{bt.textContent='Link copiado';setTimeout(()=>bt.textContent='Copiar link',2500)};if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,()=>prompt('Copie o link:',u));else prompt('Copie o link:',u)}
+let CK=(()=>{try{return JSON.parse(ls('bzd_ck')||'null')}catch(e){return null}})();
+const CKET=['ida-origem','ida-destino','volta-origem','volta-destino'],CKETL={'ida-origem':'Ida · Origem','ida-destino':'Ida · Destino','volta-origem':'Volta · Origem','volta-destino':'Volta · Destino'};
+function ckSit(id){if(!CK||!CK.total||!CK.por)return null;const o=CK.por[id];if(o===undefined&&!(id in CK.por)){const s=SHOWS.find(x=>String(x.id)===String(id));if(!s||s.data<new Date(Date.now()-3*36e5-2*864e5).toISOString().slice(0,10))return null}const m=o||{};for(const e of CKET){const d=Math.min(m[e]||0,CK.total);if(d<CK.total)return{lbl:CKETL[e],done:d,total:CK.total,falta:CK.total-d}}return{fim:1,total:CK.total}}
+function ckLinha(id){const t=ckSit(id);let sub='Conferir o equipamento na ida e na volta';if(t)sub=t.fim?'Tudo conferido, ida e volta':(t.done===0&&t.lbl===CKETL['ida-origem']?`Ainda não começou · ${t.total} itens`:`Faltam <b>${t.falta}</b> de ${t.total} · ${t.lbl}`);return `<b>Checklist deste show</b><span>${sub}</span>`}
 function temMais(){return ['mais','equipe','checklist','rider','acoes'].some(k=>pode(k))}
 function aplicaPerm(){const b=document.body;PAREAS.forEach(([k,,nv])=>{for(let n=1;n<nv.length;n++)b.classList.toggle('sem-'+k+n,!pode(k,n))})}
 const $=id=>document.getElementById(id);
@@ -231,11 +235,13 @@ function iniciar(){$('login').classList.add('hide');$('app').classList.remove('h
   const vel=JSON.stringify(SHOWS);carregar(!!SHOWS.length).then(mud=>{abre();if(!mud)return;const ts=$('t-show'),id=ts&&!ts.classList.contains('hide')&&!document.body.classList.contains('editando')?ts.dataset.id:null;if(id){const a=(JSON.parse(vel).find(x=>x.id===id)),b=SHOWS.find(x=>x.id===id);if(b&&JSON.stringify(a)!==JSON.stringify(b))abrirShow(id)}});let t=[p.get('title'),p.get('text'),p.get('url')].filter(Boolean).join('\n');
   if(p.get('shared')){(async()=>{let x='';try{const c=await caches.open('bzd-share');const r=await c.match('share.txt');if(r)x=await r.text();await c.delete('share.txt');for(let i=0;i<4;i++){const ri=await c.match('img'+i);if(ri){await addFotos([await ri.blob()]);await c.delete('img'+i)}}}catch(e){}history.replaceState(null,'',location.pathname);{const vc=/BEGIN:VCARD/i.test(x)?lerVcards(x):[];const pd=celPend();const tc=!vc.length&&pd&&x.length<400&&!FOTOS.length?lerContatoTexto(x):null;if(vc.length||(tc&&tc.telefone)){receberContatoCel(vc[0]||tc,vc.length);return}}x=limparConversa(x);aba('lancar');$('txt').value=x;if(x.trim()||FOTOS.length)analisar();else alert('Não consegui ler o arquivo compartilhado.')})();return}
   if(t){history.replaceState(null,'',location.pathname);aba('lancar');$('txt').value=t;analisar()}else if(location.hash==='#mais'&&temMais())aba('mais');else if(location.hash==='#mapa')aba('contatos');else if(location.hash==='#lancar')aba('lancar');}
-function aba(t){document.body.classList.remove('editando');if(ABA0==='agenda'&&!$('t-agenda').classList.contains('hide'))AGY=scrollY;const ab0=ABA0;ABA0=t;document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['agenda','lancar','contatos','mais','show','rota'].forEach(x=>$('t-'+x).classList.toggle('hide',x!==t));$('hTit').textContent={agenda:'Agenda',lancar:'Lançar',contatos:'Contatos',mais:'Mais',show:'Show',rota:'Mapa'}[t];if(t==='contatos')contatos();if(t==='rota')mapaRota();if(t==='mais')rIni();if(t==='agenda'){if(ab0==='show'&&AGY!=null)setTimeout(()=>scrollTo(0,AGY),30);else irHoje()}else scrollTo(0,0)}
+function mxAcoes(){const sp=document.querySelector('.mx-ac span');if(!sp)return;let a=null;try{a=JSON.parse(ls('bzd_ini_acoes')||'null')}catch(e){}sp.innerHTML=a?(a.abertas?`<b>${a.abertas}</b> em aberto${a.minhas?` · <b>${a.minhas}</b> com você`:''}`:'Nenhuma em aberto'):'Tarefas da equipe por setor'}
+window.addEventListener('bz-acoes',e=>{const j=e.detail;if(!j||!j.acoes)return;const eu=j.eu||{},ab=j.acoes.filter(x=>x.status!=='Concluído');ls('bzd_ini_acoes',JSON.stringify({abertas:ab.length,minhas:ab.filter(x=>String(x.responsavel_id)===String(eu.id)).length}));mxAcoes()});
+function aba(t){document.body.classList.remove('editando');if(t==='mais')setTimeout(mxAcoes,0);if(ABA0==='agenda'&&!$('t-agenda').classList.contains('hide'))AGY=scrollY;const ab0=ABA0;ABA0=t;document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['agenda','lancar','contatos','mais','show','rota'].forEach(x=>$('t-'+x).classList.toggle('hide',x!==t));$('hTit').textContent={agenda:'Agenda',lancar:'Lançar',contatos:'Contatos',mais:'Mais',show:'Show',rota:'Mapa'}[t];if(t==='contatos')contatos();if(t==='rota')mapaRota();if(t==='mais')rIni();if(t==='agenda'){if(ab0==='show'&&AGY!=null)setTimeout(()=>scrollTo(0,AGY),30);else irHoje()}else scrollTo(0,0)}
 document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{if(b.dataset.t==='lancar')LC_SHOW=null;aba(b.dataset.t)});
 
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],DS=['dom','seg','ter','qua','qui','sex','sáb'];
-async function carregar(q){const ant=ls('bzd_cache');try{const j=await api('shows',{todos:true}),n=j.shows;if(Array.isArray(j.eqNomes)){ALEQ=j.eqNomes;ls('bzd_eqn',JSON.stringify(ALEQ))}const nv=JSON.stringify(n);if(q&&nv===ant)return false;ls('bzd_cache',nv);SHOWS=n}catch(e){if(q&&ant)return false;SHOWS=JSON.parse(ant||'[]')}render();return true}
+async function carregar(q){const ant=ls('bzd_cache');try{const j=await api('shows',{todos:true}),n=j.shows;if(Array.isArray(j.eqNomes)){ALEQ=j.eqNomes;ls('bzd_eqn',JSON.stringify(ALEQ))}const ckS=JSON.stringify(j.ck||null),ckMud=ckS!==ls('bzd_ck');if(ckMud){CK=j.ck||null;ls('bzd_ck',ckS)}const nv=JSON.stringify(n);if(q&&nv===ant&&!ckMud)return false;ls('bzd_cache',nv);SHOWS=n}catch(e){if(q&&ant)return false;SHOWS=JSON.parse(ant||'[]')}render();return true}
 /* horário no padrão do app: 21h, 21h30 */
 function hF(v){v=String(v||'').trim();const m=v.match(/^(\d{1,2})(?:[:hH](\d{2})?)?(?:hs?|hrs?)?$/i);if(!m)return v;const h=+m[1],mi=m[2]&&m[2]!=='00'?m[2]:'';return h+'h'+mi}
 const HRX='\\d{1,2}(?:[:hH]\\d{0,2})';
@@ -585,7 +591,7 @@ function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;$('t-show')
   const cc=(CONT||JSON.parse(ls('bzd_cont')||'[]')).filter(c=>cid&&nrm(c.cidade).startsWith(cid)&&!fs.some(f=>f.num===telBR(c.telefone))).slice(0,12);
   $('t-show').innerHTML=`<div class="shTop"><button class="bk" onclick="aba('agenda')">‹ Voltar à agenda</button><button class="edTop" onclick="editar('${esc(s.id)}',0,1)" aria-label="Editar show (nome, horário, local…)">✏️ Editar</button>
   <h2>${esc(s.titulo)}</h2><div class="shDt">${esc(dia)}${s.inicio?` · ${esc(hF(s.inicio))}${s.fim?'–'+esc(hF(s.fim)):''}`:''}</div><div class="shTabs" role="tablist"><button type="button" role="tab" data-p="res" onclick="shAba('res')">Resumo</button><button type="button" role="tab" data-p="tec" onclick="shAba('tec')">Técnica</button><button type="button" role="tab" data-p="con" onclick="shAba('con')">Contatos</button><button type="button" role="tab" data-p="mur" onclick="shAba('mur')">Mural</button></div></div>${alShow(s)}
-<div class="shPane" data-p="res"><div class="kv"><span>Local</span><b onclick="locTog()" style="cursor:pointer">${esc(s.local||'—')} <span id="locSeta" style="font-size:12px;color:var(--ac);white-space:nowrap">▾ deslocamento e trajetos</span></b><span>Status</span><b><span class="chip ${esc(s.status)}" data-id="${esc(s.id)}" style="margin:0">${esc(s.status||'A CONFIRMAR')}</span></b>${s.hotel?`<span>Hotel</span><b>${esc(s.hotel)}</b>`:''}${s.transporte?`<span>Transporte</span><b>${esc(s.transporte)}</b>`:''}</div>
+<div class="shPane" data-p="res">${pode('checklist')?`<a class="card shCk shCkL" href="./?show=${encodeURIComponent(s.id)}#checklist">${ckLinha(s.id)}</a>`:''}<div class="kv"><span>Local</span><b onclick="locTog()" style="cursor:pointer">${esc(s.local||'—')} <span id="locSeta" style="font-size:12px;color:var(--ac);white-space:nowrap">▾ deslocamento e trajetos</span></b><span>Status</span><b><span class="chip ${esc(s.status)}" data-id="${esc(s.id)}" style="margin:0">${esc(s.status||'A CONFIRMAR')}</span></b>${s.hotel?`<span>Hotel</span><b>${esc(s.hotel)}</b>`:''}${s.transporte?`<span>Transporte</span><b>${esc(s.transporte)}</b>`:''}</div>
   <div id="locBox" class="hide" style="margin:6px 0 12px"><div class="sec">Deslocamento</div><div class="card" id="shLeg"><span class="sub">Calculando distância…</span></div>
   <div class="sec">Trajetos</div><div class="card" id="shTraj"><div class="chips" style="flex-wrap:wrap;margin-top:0">${trajChips(s)}</div>
   <label>De</label><input id="tjDe" placeholder="Ex.: Aeroporto de Salvador, Minha localização…"><label>Para</label><input id="tjPara" placeholder="Ex.: hotel, local do show, endereço…">
@@ -595,7 +601,7 @@ function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;$('t-show')
 <div class="shPane" data-p="tec" id="shTec">
   ${eqVer(s)}
   ${confCard(s)}
-  <a class="card shCk" href="./?show=${encodeURIComponent(s.id)}#checklist"><b>Checklist deste show</b><span>Conferir o equipamento na ida e na volta</span></a>
+  <a class="card shCk shCkL" href="./?show=${encodeURIComponent(s.id)}#checklist">${ckLinha(s.id)}</a>
   ${ultimoCard(s)}
 </div>
 <div class="shPane" data-p="con">
@@ -791,7 +797,7 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=14"></script><script src="avisos.js?v=8"></script><script src="casas.js?v=2"></script>
+<script src="tema.js?v=14"></script><script src="avisos.js?v=9"></script><script src="casas.js?v=2"></script>
 <script src="extras.js?v=4"></script>
 <script src="mural-eq.js?v=10"></script>
 </body>

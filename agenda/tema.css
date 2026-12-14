@@ -456,3 +456,14 @@ a.shCk b{font:700 18px/1.2 "Barlow Condensed",sans-serif}
 a.shCk span{font-size:13px;color:var(--poeira)}
 a.shCk::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--poeira)}
 @media (max-width:360px){.shTabs button{font-size:12px}}
+/* Início: atalhos grandes Checklist e Ações (dez/2026) */
+.hmDuo{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hmDuo.um{grid-template-columns:1fr}
+.hmBig{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-height:92px;padding:12px 14px;border:1px solid var(--rebite,#38332b);border-left-width:1px;border-radius:14px;background:var(--case,#1d1b18);color:var(--giz);text-decoration:none;position:relative}
+.hmBig::after{content:"›";position:absolute;right:12px;top:8px;font-size:24px;color:var(--gaffer)}
+.hmBig .hmBt{font:700 21px/1.1 "Barlow Condensed",sans-serif;color:var(--gaffer);padding-right:18px}
+.hmBig .hmBs{font-size:13px;line-height:1.35;color:var(--poeira)}
+.hmBig .hmBs b{color:var(--giz);font-size:15px}
+.hmBig.ok .hmBs{color:var(--verde)}
+.hmBig:active{transform:scale(.98)}
+@media (max-width:340px){.hmDuo{grid-template-columns:1fr}}
