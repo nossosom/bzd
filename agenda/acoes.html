@@ -445,7 +445,8 @@ function aviso(txt, desfazer) {
 async function mudaStatus(a, novo, desf) {
   const ant = a.status; if (ant === novo) { render(); return; }
   a.status = novo; render();
-  aviso(desf ? 'Status voltou para ' + novo + '.' : novo === 'Concluído' ? 'Ação concluída.' : 'Agora: ' + novo.toLowerCase() + '.', desf ? null : () => mudaStatus(a, ant, true));
+  const nm = a.acao.length > 38 ? a.acao.slice(0, 36) + '…' : a.acao;
+  aviso(desf ? `${nm}: voltou para ${novo.toLowerCase()}.` : novo === 'Concluído' ? `Concluída: ${nm}` : `${nm}: ${novo.toLowerCase()}.`, desf ? null : () => mudaStatus(a, ant, true));
   try { await api('acao_status', { id: a.id, status: novo, desfazer: !!desf }); await carregar(); }
   catch (e) { a.status = ant; render(); aviso('Não foi salvo: ' + e.message); }
 }
