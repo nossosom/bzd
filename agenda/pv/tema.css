@@ -642,11 +642,11 @@ html body input::placeholder,html body textarea::placeholder{color:#8d9396}
 html body #appNav,html body nav:not(#nav){padding:6px 6px calc(6px + env(safe-area-inset-bottom))!important;gap:5px!important}
 html body #appNav a,html body nav:not(#nav) button{position:relative;background:var(--botao)!important;border-radius:6px!important;box-shadow:var(--botaoSombra)!important;
   color:var(--giz)!important;font:700 12px/1.1 Arquivo,sans-serif!important;padding:12px 0 6px!important;min-height:52px}
-html body #appNav a::before,html body nav:not(#nav) button::before{content:"";position:absolute;top:5px;left:50%;width:18px;height:3px;margin-left:-9px;border-radius:2px;background:#1e2022}
+html body #appNav a::before,html body nav:not(#nav) button::before{content:"";position:absolute;top:5px;left:50%;width:18px;height:3px;margin-left:-9px;border-radius:2px;background:#1e2022;opacity:1!important;transform:none!important;z-index:1;transition:background .2s}
 html body #appNav a.on,html body nav:not(#nav) button.on{color:var(--led)!important}
 html body #appNav a.on::before,html body nav:not(#nav) button.on::before{background:var(--led);box-shadow:0 0 6px rgba(255,210,26,.8)}
 html body #appNav a.navMeio,html body nav:not(#nav) button.navMeio{background:var(--fita)!important;color:var(--marca)!important;box-shadow:0 2px 0 #8f8670!important}
-html body #appNav a.navMeio::before{background:#c8261e;box-shadow:0 0 5px rgba(200,38,30,.7)}
+html body #appNav a.navMeio::before,html body nav:not(#nav) button.navMeio::before{background:#c8261e;box-shadow:0 0 5px rgba(200,38,30,.7)}
 
 /* Topo do show: nome na fita */
 html body .shd .shTop.bz h2{font:400 27px/1.08 Marcador,Arquivo,sans-serif!important;color:var(--fita)!important}
