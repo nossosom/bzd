@@ -50,7 +50,9 @@
     var t=document.querySelector('#v-home .tiles');if(!t)return null;
     var box=document.getElementById('hmPend');
     if(!box){box=document.createElement('div');box.id='hmPend';box.className='hmBox';box.innerHTML='<div class="hmSec">Com você</div><div class="hmList" id="hmPendL"></div>';}
-    if(box.parentNode!==t||box.nextElementSibling)t.appendChild(box);
+    /* fica depois de "Próximos shows", que vem logo abaixo do próximo show */
+    var hm=document.getElementById('hmMais'),pai=hm?hm.parentNode:t;
+    if(hm){if(hm.nextElementSibling!==box)pai.insertBefore(box,hm.nextSibling);}else if(box.parentNode!==t||box.nextElementSibling)t.appendChild(box);
     return document.getElementById('hmPendL');
   }
   window.bzPendL=pendL;

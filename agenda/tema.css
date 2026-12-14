@@ -493,6 +493,7 @@ html body #v-home #bzCd .sg i{display:inline;font:500 12px Inter,system-ui,sans-
 .hmCk:active{background:rgba(253,190,0,.08)}
 /* listas do Início */
 html body #v-home .tiles>.hmBox{grid-column:1/-1;margin-top:12px}
+html body #v-home>.hmBox{margin-top:20px}
 html body #v-home #hmMais{display:block;margin-top:20px}
 #v-home .hmSec{margin:0 2px 8px}
 .hmList{border:1px solid var(--rebite,#38332b);border-radius:14px;background:var(--case,#1d1b18);overflow:hidden}
