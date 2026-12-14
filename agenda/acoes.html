@@ -710,7 +710,16 @@ async function pushDesligar() {
   try { const r = await navigator.serviceWorker.ready; const sb = await r.pushManager.getSubscription(); if (sb) { await api('push_cancelar', { endpoint: sb.endpoint }).catch(() => {}); await sb.unsubscribe(); } PUSH = 'off'; render(); aviso('Aviso das 9h desligado.', pushLigar); }
   catch (e) { aviso('Não consegui desligar: ' + e.message); }
 }
-carregar();
+// Aberto por uma notificação: #acao-ID mostra o histórico; #nota-ID já abre em "O que foi feito?" (depois do Feito)
+function abreHash() {
+  const m = location.hash.match(/^#(nota|acao)-(\d+)$/); if (!m || !EU) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  const a = ACOES.find((x) => x.id === +m[2]); if (!a) { aviso('Essa ação não está mais na lista.'); return; }
+  abrirEvo(a);
+  if (m[1] === 'nota' && podeEvoluir(a)) { $('eStatus').value = a.status; setTimeout(() => { $('eTexto').focus(); $('eTexto').scrollIntoView({ block: 'center' }); }, 250); }
+}
+window.addEventListener('hashchange', abreHash);
+carregar().then(abreHash);
 pushEstado();
 </script>
 <div id="appNav"><a href="./" id="navIni" data-k="inicio"><i>🏠</i>Início</a><a href="agenda.html" data-k="agenda"><i>📅</i>Agenda</a><a href="agenda.html#lancar" class="navMeio" data-k="lancar"><i>➕</i>Lançar</a><a href="acoes.html" data-k="acoes" class="navAc on"><i>✅</i>Ações</a><a href="agenda.html#mapa" data-k="contatos" class="navCt"><i>👥</i>Contatos</a><a href="agenda.html#mais" id="navMais2" data-k="mais" style="display:none"><i>☰</i>Mais</a></div>

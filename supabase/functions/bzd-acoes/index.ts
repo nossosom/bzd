@@ -172,6 +172,21 @@ async function resumoSemanal() {
   return { inscricoes: ins.length, enviados };
 }
 
+// Aviso ao admin quando alguém conclui uma ação que estava atrasada (não avisa quem concluiu)
+async function avisaConcluida(a: any, quemId: number, quem: string) {
+  try {
+    if (!a || !a.prazo_data || a.prazo_data >= hojeBR()) return;
+    const { data: adm } = await sb.from('equipe').select('id').eq('ativo', true).eq('papel', 'admin').neq('id', quemId);
+    const ids = (adm || []).map((x: any) => x.id);
+    if (!ids.length) return;
+    const { data: ins } = await sb.from('push_inscricoes').select('id,equipe_id,endpoint').in('equipe_id', ids);
+    if (!ins || !ins.length) return;
+    const nm = String(a.acao || 'Ação'), pz = a.prazo_data.slice(8, 10) + '/' + a.prazo_data.slice(5, 7);
+    const aviso = { titulo: `${String(quem || 'Alguém').split(' (')[0]} concluiu uma ação atrasada`, texto: `${nm.length > 50 ? nm.slice(0, 48) + '…' : nm} · o prazo era ${pz}`, url: 'acoes.html#acao-' + a.id, tipo: 'concluida' };
+    for (const i of ins) await guardaEEnvia(i, aviso, 'aviso_extra');
+  } catch (e) { console.error('aviso concluida', (e as Error).message); }
+}
+
 let _ACAO = '';
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
@@ -220,9 +235,9 @@ Deno.serve(async (req) => {
     if (b.acao === 'push_aviso') {
       const ep = String(b.endpoint || '');
       if (!endpointOk(ep)) return resp({ erro: 'Inscrição inválida' });
-      const { data: i } = await sb.from('push_inscricoes').select('aviso,aviso_semanal').eq('endpoint', ep).maybeSingle();
+      const { data: i } = await sb.from('push_inscricoes').select('aviso,aviso_semanal,aviso_extra').eq('endpoint', ep).maybeSingle();
       const rec = (a: any) => a && (!a.em || Date.now() - Date.parse(a.em) < 14 * 3600e3);
-      const todos = [i && i.aviso, i && i.aviso_semanal].filter(rec).sort((x: any, y: any) => String(y.em || '').localeCompare(String(x.em || '')));
+      const todos = [i && i.aviso, i && i.aviso_semanal, i && i.aviso_extra].filter(rec).sort((x: any, y: any) => String(y.em || '').localeCompare(String(x.em || '')));
       if (!todos.length) return resp({ titulo: 'BZD', texto: 'Abra as Ações para ver o que está com você.', url: 'acoes.html', lista: [] });
       // mostra só o que este celular ainda não mostrou (o resumo de segunda não repete no aviso das 9h)
       let lista = todos.filter((a: any) => !a.visto);
@@ -230,6 +245,7 @@ Deno.serve(async (req) => {
       const up: any = {};
       if (i.aviso && !i.aviso.visto) up.aviso = { ...i.aviso, visto: true };
       if (i.aviso_semanal && !i.aviso_semanal.visto) up.aviso_semanal = { ...i.aviso_semanal, visto: true };
+      if (i.aviso_extra && !i.aviso_extra.visto) up.aviso_extra = { ...i.aviso_extra, visto: true };
       if (Object.keys(up).length) await sb.from('push_inscricoes').update(up).eq('endpoint', ep);
       return resp({ ...lista[0], lista });
     }
@@ -249,6 +265,7 @@ Deno.serve(async (req) => {
         if (e1) throw e1;
         const { error: e2 } = await sb.from('acoes').update({ status: 'Concluído', atualizado_em: new Date().toISOString(), atualizado_por: pe.nome }).eq('id', a.id);
         if (e2) throw e2;
+        await avisaConcluida(a, i.equipe_id, pe.nome);
         return resp({ ok: true, acao: a.acao });
       }
       const hj = hojeBR(), pd = somaDias(hj, 1);
@@ -324,6 +341,7 @@ Deno.serve(async (req) => {
       if (e1) throw e1;
       const { error: e2 } = await sb.from('acoes').update({ status: novo, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }).eq('id', a.id);
       if (e2) throw e2;
+      if (novo === 'Concluído' && a.status !== 'Concluído') await avisaConcluida(a, eu.id, eu.nome);
       return resp({ ok: true });
     }
 
@@ -331,7 +349,7 @@ Deno.serve(async (req) => {
     if (b.acao === 'acao_status') {
       const novo = String(b.status || '');
       if (!['A fazer', 'Em andamento', 'Concluído'].includes(novo)) return resp({ erro: 'Status inválido' });
-      const { data: a } = await sb.from('acoes').select('id,setor,status,responsavel_id').eq('id', b.id).maybeSingle();
+      const { data: a } = await sb.from('acoes').select('id,acao,setor,status,responsavel_id,prazo_data').eq('id', b.id).maybeSingle();
       if (!a || !(podeVer(eu, a.setor) || a.responsavel_id === eu.id)) return resp({ erro: 'Sem acesso a esta ação' });
       if (!isAdmin(eu) && a.responsavel_id !== eu.id) return resp({ erro: 'Só o responsável pela ação (ou o admin) muda o status' });
       if (a.status === novo) return resp({ ok: true });
@@ -340,6 +358,7 @@ Deno.serve(async (req) => {
       if (e1) throw e1;
       const { error: e2 } = await sb.from('acoes').update({ status: novo, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }).eq('id', a.id);
       if (e2) throw e2;
+      if (novo === 'Concluído' && !b.desfazer) await avisaConcluida(a, eu.id, eu.nome);
       return resp({ ok: true });
     }
 
