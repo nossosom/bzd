@@ -233,8 +233,8 @@ Deno.serve(async (req) => {
       if (Object.keys(up).length) await sb.from('push_inscricoes').update(up).eq('endpoint', ep);
       return resp({ ...lista[0], lista });
     }
-    // Botão "Adiar para amanhã" da notificação: passa o prazo daquela ação para amanhã (fica no histórico)
-    if (b.acao === 'push_adiar') {
+    // Botões da notificação de uma ação: "Feito" conclui; "Adiar para amanhã" passa o prazo para amanhã (os dois ficam no histórico)
+    if (b.acao === 'push_adiar' || b.acao === 'push_feito') {
       const ep = String(b.endpoint || ''), id = Number(b.acao_id);
       if (!endpointOk(ep) || !id) return resp({ erro: 'Inscrição inválida' });
       const { data: i } = await sb.from('push_inscricoes').select('equipe_id,aviso').eq('endpoint', ep).maybeSingle();
@@ -242,6 +242,15 @@ Deno.serve(async (req) => {
       const { data: pe } = await sb.from('equipe').select('nome').eq('id', i.equipe_id).eq('ativo', true).maybeSingle();
       const { data: a } = await sb.from('acoes').select('id,acao,status,prazo,prazo_data,responsavel_id').eq('id', id).maybeSingle();
       if (!pe || !a || a.responsavel_id !== i.equipe_id) return resp({ erro: 'Sem acesso a esta ação' });
+      // Botão "Feito": conclui a ação e registra no histórico, como o toque no status dentro do app
+      if (b.acao === 'push_feito') {
+        if (a.status === 'Concluído') return resp({ ok: true, acao: a.acao, nada: true });
+        const { error: e1 } = await sb.from('acao_evolucao').insert({ acao_id: a.id, autor: pe.nome, status_de: a.status, status_para: 'Concluído', texto: 'Concluiu pelo aviso do celular', fotos: [] });
+        if (e1) throw e1;
+        const { error: e2 } = await sb.from('acoes').update({ status: 'Concluído', atualizado_em: new Date().toISOString(), atualizado_por: pe.nome }).eq('id', a.id);
+        if (e2) throw e2;
+        return resp({ ok: true, acao: a.acao });
+      }
       const hj = hojeBR(), pd = somaDias(hj, 1);
       if (a.status === 'Concluído' || !a.prazo_data || a.prazo_data > hj) return resp({ ok: true, acao: a.acao, nada: true });
       const dmA = (d: string) => d.slice(8, 10) + '/' + d.slice(5, 7);
