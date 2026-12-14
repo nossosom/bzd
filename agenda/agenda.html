@@ -132,9 +132,9 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
         <div class="sub">A IA compara o rider da casa com o nosso e lista só o que falta ou precisa confirmar.</div>
         <label for="rcShow">Show</label><select id="rcShow"></select>
         <div id="rcArqs" class="sub" style="margin-top:8px"></div>
-        <button class="btn sec" onclick="$('fRider').click()">➕ Mais um arquivo</button>
+        <button class="btn sec" id="rcMais" onclick="$('fRider').click()">➕ Mais um arquivo</button>
         <button class="btn" id="rcBt" onclick="rcComparar()">Comparar com o nosso rider</button>
-        <button class="btn sec" onclick="rcLimpar()">Cancelar</button>
+        <button class="btn sec" id="rcX" onclick="rcLimpar()">Cancelar</button>
         <div id="rcRes"></div><div id="rcMsg"></div>
       </div>
       <div id="sug" class="card hide">
@@ -463,12 +463,13 @@ function rcLer(f){return new Promise((ok,er)=>{const r=new FileReader();r.onload
 async function rcAdd(fs){for(const f of [...fs]){if(RC.length>=4){aviso('rcMsg','No máximo 4 arquivos.','er');break}try{if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){if(f.size>8e6){aviso('rcMsg','O PDF passa de 8 MB. Mande as páginas como foto.','er');continue}RC.push({mime:'application/pdf',b64:await rcLer(f),nome:f.name})}else if(/^image\//.test(f.type)){RC.push({...(await reduz(f)),nome:f.name||'foto'})}}catch(e){aviso('rcMsg','Não consegui abrir '+(f.name||'o arquivo')+'.','er')}}rcMostra()}
 function rcMostra(){const b=$('rcBox');if(!RC.length&&!RCR){b.classList.add('hide');return}b.classList.remove('hide');
   const sel=$('rcShow');if(!sel.options.length){const hj=new Date(Date.now()-3*36e5).toISOString().slice(0,10);const l=SHOWS.filter(s=>s.data>=hj&&s.status!=='EXCLUIDO'&&!/^(ENSAIO|LEMBRETES)$/i.test(s.status||'')).sort((a,c)=>a.data.localeCompare(c.data)).slice(0,40);sel.innerHTML=l.map(s=>`<option value="${esc(s.id)}">${rDt(s.data)} · ${esc(s.titulo||'Show')}</option>`).join('')||'<option value="">Nenhum show futuro</option>'}
+  $('rcMais').classList.remove('hide');$('rcBt').classList.remove('hide');$('rcBt').textContent=RCR?'Comparar de novo':'Comparar com o nosso rider';$('rcX').textContent='Cancelar';
   $('rcArqs').innerHTML=RC.map((a,i)=>`<div style="display:flex;gap:8px;align-items:center;min-height:40px"><span style="flex:1;min-width:0;overflow-wrap:anywhere">${a.mime==='application/pdf'?'📄':'🖼️'} ${esc(a.nome)}</span><button class="btn sec" style="width:auto;margin:0;min-height:40px" aria-label="Tirar ${esc(a.nome)}" onclick="RC.splice(${i},1);rcMostra()">Tirar</button></div>`).join('');
   b.scrollIntoView({behavior:'smooth',block:'start'})}
 function rcLimpar(){RC=[];RCR=null;$('rcRes').innerHTML='';$('rcMsg').innerHTML='';$('rcShow').innerHTML='';$('rcBox').classList.add('hide')}
 async function rcComparar(){const id=$('rcShow').value;if(!id)return aviso('rcMsg','Escolha o show.','er');if(!RC.length)return aviso('rcMsg','Mande o PDF ou a foto do rider da casa.','er');const b=$('rcBt');b.disabled=true;b.innerHTML='<span class="spin"></span> Lendo o rider da casa…';$('rcRes').innerHTML='';$('rcMsg').innerHTML='';
   try{RCR=await api('rider_casa',{show_id:id,arquivos:RC.map(a=>({mime:a.mime,b64:a.b64}))});rcResultado()}catch(e){aviso('rcMsg',e instanceof TypeError?'Sem internet agora. Tente quando o sinal voltar.':e.message,'er')}b.disabled=false;b.textContent='Comparar de novo'}
-function rcResultado(){const r=RCR;if(!r)return;const adm=pode('acoes',3);const F=r.faltas||[];
+function rcResultado(){const r=RCR;if(!r)return;$('rcMais').classList.add('hide');$('rcBt').classList.add('hide');$('rcX').textContent='Fechar';const adm=pode('acoes',3);const F=r.faltas||[];
   let h=`<div class="sub" style="margin-top:12px">${esc(r.resumo||'')}</div>`;
   if((r.atende||[]).length)h+=`<details style="margin-top:8px"><summary>A casa atende (${r.atende.length})</summary><ul class="sub">${r.atende.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`;
   if(!F.length)h+=`<div class="sub" style="margin-top:10px">Nada faltando em relação ao nosso rider.</div>`;
