@@ -144,6 +144,46 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 #lbx .lc{padding:8px 16px calc(14px + env(safe-area-inset-bottom));text-align:center;color:var(--giz);font-size:14px;line-height:1.35}
 @media (prefers-reduced-motion:no-preference){#lbx:not([hidden]) .lm img{animation:lbIn .26s cubic-bezier(.23,1,.32,1)}@keyframes lbIn{from{opacity:0;transform:scale(.94)}}.cfoto,.fth{transition:transform .18s cubic-bezier(.23,1,.32,1)}.cfoto:active,.fth:active{transform:scale(.95)}}
 @media (hover:hover) and (pointer:fine){.cfoto:hover{border-color:var(--gaf)}#lbx .lb:hover{background:rgba(255,255,255,.16)}}
+/* limpeza 14/12: topo enxuto, cartões leves, concluídas e mapa recolhidos */
+main{gap:14px}
+.acTop{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--reb);border-radius:14px;background:var(--case)}
+.acTopL{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-size:14px;color:var(--poe);font-variant-numeric:tabular-nums}
+.acTopL>b{font:800 22px/1 "Barlow Condensed",Inter,sans-serif;color:var(--vd);margin-right:-10px}
+.acTopS{display:inline-flex;align-items:center;gap:6px;color:var(--giz)}.acTopS i{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.acBar{height:6px;border-radius:999px;background:var(--reb);overflow:hidden}.acBar i{display:block;height:100%;background:var(--vd);border-radius:999px}
+.acTb{display:flex;gap:6px;justify-content:space-between}
+.acTbB{font:600 14px Inter,system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--poe);cursor:pointer}
+.acTbB.acNova{color:var(--asf);background:var(--gaf);border-color:var(--gaf);font-weight:700}
+@media (hover:hover) and (pointer:fine){.acTbB:hover{color:var(--giz)}.acTbB.acNova:hover{color:var(--asf);filter:brightness(1.05)}}
+.acCh{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px 2px;-webkit-overflow-scrolling:touch}.acCh::-webkit-scrollbar{display:none}
+.acCh .chip{flex-shrink:0;min-height:40px;white-space:nowrap}
+.acLanes{gap:12px}
+.acL{background:var(--case);border:1px solid var(--reb);border-radius:14px;padding:12px;gap:8px}
+.acL .lh{gap:10px}.acL .ic{width:32px;height:32px;border-radius:10px}.acL .ic svg{width:18px;height:18px}
+.acL .ln{flex:1;min-width:0;font-size:19px}
+.acLc{font:700 13px Inter,system-ui,sans-serif;color:var(--poe);font-variant-numeric:tabular-nums}.acLc.ok{color:var(--vd)}
+.acL .mini{height:3px}
+.acC{background:transparent;border:0;border-top:1px solid var(--reb);border-radius:0;padding:10px 2px;gap:10px}
+.acC:focus-visible{outline:2px solid var(--gaf);outline-offset:2px;border-radius:8px}
+.acB{flex:1;min-width:0}
+.acC .ct{font-size:15.5px;font-weight:500;line-height:1.35}
+.acM{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px;font-size:13px;color:var(--poe)}
+.acSt{font-weight:700}.acPz{color:var(--gaf);font-weight:600}
+.acTm{display:inline-flex;align-items:center;gap:5px}.acTm i{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.acC .ultimo{margin-top:6px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acDn{border-top:1px solid var(--reb)}
+.acDn>summary,.acX>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.acDn>summary::-webkit-details-marker,.acX>summary::-webkit-details-marker{display:none}
+.acDn>summary{font:600 14px Inter,system-ui,sans-serif;color:var(--vd);padding:0 2px}.acDn>summary span:first-child{flex:1}
+.acDn .acC{opacity:.7}
+.acV{color:var(--poe);font-size:20px;line-height:1}
+@media (prefers-reduced-motion:no-preference){.acV{transition:transform .2s}}
+details[open]>summary .acV{transform:rotate(90deg)}
+.acX{border:1px solid var(--reb);border-radius:14px;background:var(--case);overflow:hidden}
+.acX>summary{padding:0 14px;font:700 15px Inter,system-ui,sans-serif}.acXt{flex:1}
+.acXn{font:700 12px Inter,system-ui,sans-serif;color:var(--poe);border:1px solid var(--reb);border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums}
+.acX .time{border-top:1px solid var(--reb)}.acX .mapw{border-top:1px solid var(--reb);padding:12px}
+.foot{margin-top:4px}
 </style>
 <script src="telas.js?v=3"></script>
 </head>
@@ -226,6 +266,7 @@ const SETOR = {
 const ST = { 'A fazer': '#ff6161', 'Em andamento': '#ff9f43', 'Concluído': '#63d297' };
 const ORD_ST = ['A fazer', 'Em andamento', 'Concluído'];
 const PERFIL = { tecnica: 'Equipe técnica', producao: 'Produção', artistas: 'Artistas', banda: 'Banda' };
+const ABERTO = {};
 let EU = null, ACOES = [], EVO = [], PESSOAS = [], RESP = {}, F = '', EDIT = null, EVA = null, FURL = {};
 let FOT_ED = [], FOT_EV = []; const LOCAL = {};
 const $ = (id) => document.getElementById(id);
@@ -261,75 +302,83 @@ function render() {
   const m = $('main'); m.replaceChildren();
   const total = ACOES.length, n = (s) => ACOES.filter((a) => a.status === s).length, feitas = n('Concluído'), pct = total ? Math.round(100 * feitas / total) : 0;
 
-  // Topo
-  const hero = el('section', 'glass hero'); const ring = el('div', 'ring'); ring.innerHTML = anel(pct, feitas, total);
-  const tx = el('div'); tx.append(el('div', 'tit', EU.veTudo || EU.editaTudo ? 'Ações da equipe' : 'Ações do meu setor'),
-    el('p', 'lead', total ? `${total} ${total===1?'ação':'ações'}: ${feitas} ${feitas===1?'concluída':'concluídas'}, ${n('Em andamento')} em andamento e ${n('A fazer')} a fazer.` : 'Nenhuma ação para o seu perfil ainda.'));
-  const pills = el('div', 'pills'); ORD_ST.forEach((s) => { const p = el('div', 'pill'); const d = el('span', null, '●'); d.style.color = ST[s]; p.append(d, document.createTextNode(' ' + (s === 'Concluído' ? 'Concluídas' : s) + ' '), el('b', null, String(n(s)))); pills.appendChild(p); });
-  tx.appendChild(pills); const xb = el('button', 'btn pri', 'Exportar resumo'); xb.type = 'button'; xb.style.cssText = 'margin-top:14px;background:#fdbe00;border-color:#fdbe00;color:#141311'; xb.onclick = exportar; tx.appendChild(xb); hero.append(ring, tx); m.appendChild(hero);
+  // Topo enxuto: números numa linha, barra e ferramentas discretas
+  const top = el('section', 'acTop');
+  const ln = el('div', 'acTopL'); const b1 = el('b', null, `${feitas} de ${total}`); ln.append(b1, document.createTextNode(total ? ` ${total===1?'concluída':'concluídas'}` : ' ações'));
+  [['Em andamento', 'em andamento'], ['A fazer', 'a fazer']].forEach(([s, lb]) => { if (!n(s)) return; const x = el('span', 'acTopS'); const d = el('i'); d.style.background = ST[s]; x.append(d, document.createTextNode(`${n(s)} ${lb}`)); ln.appendChild(x); });
+  const bar0 = el('div', 'acBar'); const bi = el('i'); bi.style.width = pct + '%'; bar0.appendChild(bi);
+  const tb = el('div', 'acTb'); const xb = el('button', 'acTbB', '📤 Compartilhar'); xb.type = 'button'; xb.setAttribute('aria-label', 'Compartilhar resumo das ações'); xb.onclick = exportar; tb.appendChild(xb);
+  if (EU.editaTudo) { const nb = el('button', 'acTbB acNova', '+ Nova ação'); nb.type = 'button'; nb.onclick = () => abrir(null); tb.appendChild(nb); }
+  top.append(ln, bar0, tb); m.appendChild(top);
+  if (!total) { m.appendChild(el('div', 'vazio', EU.editaTudo ? 'Nenhuma ação ainda. Toque em + Nova ação para criar a primeira.' : 'Nenhuma ação para o seu perfil ainda.')); }
 
-  // Mapa
-  if ((EU.editaTudo || EU.veTudo) && total) {
-    const sec = el('section'); sec.append(el('div', 'h2', 'Mapa: setor × assunto'));
-    const w = el('div', 'glass mapw'), g = el('div', 'map'); const S = setores(), T = temas();
-    g.style.gridTemplateColumns = `minmax(0,1.5fr) repeat(${T.length},minmax(0,1fr))`; g.appendChild(el('div'));
-    T.forEach((t) => { const h = el('div', 'mh' + (F === t ? ' on' : ''), t); h.style.borderBottom = '3px solid ' + (TEMA[t] || '#a59d8e'); h.onclick = () => filtra(t); g.appendChild(h); });
-    const max = Math.max(1, ...S.flatMap((s) => T.map((t) => ACOES.filter((a) => a.setor === s && a.tema === t).length)));
-    S.forEach((s) => { const r = el('div', 'mr'); const d = el('i'); d.style.cssText = `width:10px;height:10px;border-radius:50%;background:${(SETOR[s] || {}).c || '#a59d8e'}`; r.append(d, document.createTextNode(s)); g.appendChild(r);
-      T.forEach((t) => { const k = ACOES.filter((a) => a.setor === s && a.tema === t).length; const c = el('div', 'mc'); if (k) { const b = el('div', 'bub', String(k)); const z = (innerWidth < 520 ? 18 + 14 * k / max : 24 + 22 * k / max); b.style.width = b.style.height = z + 'px'; b.style.background = TEMA[t] || '#a59d8e'; b.style.opacity = !F || F === t ? 1 : .25; c.appendChild(b); } g.appendChild(c); }); });
-    w.appendChild(g); sec.appendChild(w); m.appendChild(sec);
-  }
+  // Filtro: todas, com você e por assunto (uma linha que rola para o lado)
+  const minhas = ACOES.filter((a) => a.responsavel_id && a.responsavel_id === EU.id && a.status !== 'Concluído');
+  const chips = el('div', 'chips acCh'); const ch = (lb, k, cor, q) => { const b = el('button', 'chip' + (F === k ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-pressed', F === k); if (cor) { const i = el('i'); i.style.background = cor; b.appendChild(i); } b.append(document.createTextNode(lb), el('small', null, String(q))); b.onclick = () => filtra(k); return b; };
+  if (total) { chips.appendChild(ch('Todas', '', null, total)); if (minhas.length) chips.appendChild(ch('Com você', '@eu', null, minhas.length)); temas().forEach((t) => chips.appendChild(ch(t, t, TEMA[t], ACOES.filter((a) => a.tema === t).length))); m.appendChild(chips); }
+  const passa = (a) => !F || (F === '@eu' ? (a.responsavel_id === EU.id && a.status !== 'Concluído') : a.tema === F);
 
-  // Por setor
-  const sec = el('section'); const bar = el('div', 'bar'); const h = el('div', 'h2', 'Ações por setor'); h.style.margin = '0'; bar.appendChild(h);
-  if (EU.editaTudo) { const nb = el('button', 'btn pri', '+ Nova ação'); nb.type = 'button'; nb.onclick = () => abrir(null); bar.appendChild(nb); }
-  sec.append(bar, el('p', 'dica', 'Toque numa ação para ver o histórico. A pessoa responsável registra a evolução e muda o status.'));
-  const chips = el('div', 'chips'); const ch = (lb, k, cor, q) => { const b = el('button', 'chip' + (F === k ? ' on' : '')); b.type = 'button'; if (cor) { const i = el('i'); i.style.background = cor; b.appendChild(i); } b.append(document.createTextNode(lb), el('small', null, String(q))); b.onclick = () => filtra(k); return b; };
-  chips.appendChild(ch('Todas', '', null, total)); temas().forEach((t) => chips.appendChild(ch(t, t, TEMA[t], ACOES.filter((a) => a.tema === t).length))); sec.appendChild(chips);
-  const lanes = el('div', 'lanes'); const ordS = { 'Em andamento': 0, 'A fazer': 1, 'Concluído': 2 };
+  // Cartão de ação: título e uma linha de detalhes
+  const cartao = (a) => {
+    const c = el('div', 'card ed acC'); c.tabIndex = 0; c.setAttribute('role', 'button'); const d = el('div', 'sdot'); d.style.background = ST[a.status] || '#a59d8e';
+    c.onclick = () => abrirEvo(a); c.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrirEvo(a); } };
+    const body = el('div', 'acB'); body.appendChild(el('div', 'ct', a.acao));
+    const cm = el('div', 'acM'); const stt = el('span', 'acSt', a.status || 'A fazer'); stt.style.color = ST[a.status] || '#a59d8e'; cm.appendChild(stt);
+    cm.appendChild(el('span', null, a.responsavel || 'A definir'));
+    if (a.prazo && a.prazo !== 'A definir') cm.appendChild(el('span', 'acPz', a.prazo));
+    if (a.tema) { const t = el('span', 'acTm'); const i = el('i'); i.style.background = TEMA[a.tema] || '#a59d8e'; t.append(i, document.createTextNode(a.tema)); cm.appendChild(t); }
+    const evs = EVO.filter((e) => e.acao_id === a.id); if (evs.length) cm.appendChild(el('span', null, evs.length + (evs.length === 1 ? ' registro' : ' registros')));
+    body.appendChild(cm);
+    if (evs.length && a.status !== 'Concluído') body.appendChild(el('div', 'ultimo', evs[0].texto));
+    c.append(d, body);
+    const fts = a.fotos || [];
+    if (fts.length) { const fb = el('button', 'cfoto'); fb.type = 'button'; fb.setAttribute('aria-label', fts.length === 1 ? 'Ver foto da ação' : `Ver ${fts.length} fotos da ação`);
+      const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = urlF(fts[0]); fb.appendChild(im);
+      const bg = el('b'); bg.innerHTML = CAM; bg.appendChild(document.createTextNode(fts.length === 1 ? 'Ver foto' : fts.length + ' fotos')); fb.appendChild(bg);
+      fb.onclick = (ev) => { ev.stopPropagation(); verFotos(fts, 0, a.acao); }; body.insertBefore(fb, body.children[1] || null); }
+    return c;
+  };
+
+  // Por setor: abertas primeiro, concluídas recolhidas no fim de cada setor
+  const lanes = el('div', 'lanes acLanes'); const ordS = { 'Em andamento': 0, 'A fazer': 1, 'Concluído': 2 };
   setores().forEach((s) => {
     const cfg = SETOR[s] || { c: '#a59d8e', p: 'M4 4h16v16H4z' }; const all = ACOES.filter((a) => a.setor === s);
-    const rows = all.filter((a) => !F || a.tema === F).sort((a, b) => (ordS[a.status] ?? 9) - (ordS[b.status] ?? 9) || (a.ordem || 0) - (b.ordem || 0));
+    const rows = all.filter(passa).sort((a, b) => (ordS[a.status] ?? 9) - (ordS[b.status] ?? 9) || (a.ordem || 0) - (b.ordem || 0));
+    if (F && !rows.length) return;
     const fe = all.filter((a) => a.status === 'Concluído').length;
-    const lane = el('div', 'glass lane'); lane.style.borderTop = '3px solid ' + cfg.c;
+    const lane = el('div', 'lane acL');
     const lh = el('div', 'lh'); const ic = el('div', 'ic'); ic.style.background = cfg.c + '22'; ic.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${cfg.p}" fill="${cfg.c}"/></svg>`;
-    const t = el('div'); t.style.flex = '1'; t.append(el('div', 'ln', s), el('div', 'lm', `${all.length} ${all.length === 1 ? 'ação' : 'ações'} · ${fe} concluída${fe === 1 ? '' : 's'}`)); lh.append(ic, t);
+    const nm = el('div', 'ln', s); const ct = el('span', 'acLc' + (fe === all.length && all.length ? ' ok' : ''), `${fe}/${all.length}${fe === all.length && all.length ? ' ✓' : ''}`); ct.setAttribute('aria-label', `${fe} de ${all.length} concluídas`);
+    lh.append(ic, nm, ct);
     const mb = el('div', 'mini'); const sp = el('span'); sp.style.width = (all.length ? 100 * fe / all.length : 0) + '%'; mb.appendChild(sp); lane.append(lh, mb);
-    if (!rows.length) lane.appendChild(el('div', 'vazio', 'Nenhuma ação deste assunto aqui.'));
-    rows.forEach((a) => {
-      const c = el('div', 'card ed'); const d = el('div', 'sdot'); d.style.background = ST[a.status] || '#a59d8e';
-      c.onclick = () => abrirEvo(a);
-      const body = el('div'); body.style.flex = '1'; body.appendChild(el('div', 'ct', a.acao));
-      const cm = el('div', 'cm'); const sb = el('button', 'stb', a.status || 'A fazer'); sb.type = 'button'; sb.style.background = ST[a.status] || '#a59d8e';
-      sb.onclick = (ev) => { ev.stopPropagation(); abrirEvo(a); }; cm.appendChild(sb);
-      const tg = el('span', 'tag tm', a.tema || '—'); tg.style.background = TEMA[a.tema] || '#a59d8e'; cm.appendChild(tg);
-      cm.appendChild(el('span', 'tag', a.responsavel || 'A definir'));
-      if (a.prazo) cm.appendChild(el('span', 'tag' + (a.prazo !== 'A definir' ? ' hot' : ''), a.prazo));
-      const evs = EVO.filter((e) => e.acao_id === a.id); if (evs.length) cm.appendChild(el('span', 'tag', evs.length + (evs.length === 1 ? ' registro' : ' registros')));
-      body.appendChild(cm);
-      if (evs.length) body.appendChild(el('div', 'ultimo', evs[0].texto));
-      if (a.atualizado_por && a.atualizado_em) body.appendChild(el('div', 'quando', `Atualizado por ${a.atualizado_por} em ${dt(a.atualizado_em)}`));
-      c.append(d, body);
-      const fts = a.fotos || [];
-      if (fts.length) { const fb = el('button', 'cfoto'); fb.type = 'button'; fb.setAttribute('aria-label', fts.length === 1 ? 'Ver foto da ação' : `Ver ${fts.length} fotos da ação`);
-        const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = urlF(fts[0]); fb.appendChild(im);
-        const bg = el('b'); bg.innerHTML = CAM; bg.appendChild(document.createTextNode(fts.length === 1 ? 'Ver foto' : fts.length + ' fotos')); fb.appendChild(bg);
-        fb.onclick = (ev) => { ev.stopPropagation(); verFotos(fts, 0, a.acao); }; body.insertBefore(fb, body.children[1] || null); }
-      lane.appendChild(c);
-    });
+    const ab = rows.filter((a) => a.status !== 'Concluído'), dn = rows.filter((a) => a.status === 'Concluído');
+    ab.forEach((a) => lane.appendChild(cartao(a)));
+    if (!ab.length && !dn.length) lane.appendChild(el('div', 'vazio', 'Nenhuma ação aqui.'));
+    if (dn.length) { const dt0 = el('details', 'acDn'); const k = 'dn:' + s; dt0.open = !!ABERTO[k]; dt0.ontoggle = () => { ABERTO[k] = dt0.open; };
+      const su = el('summary'); su.append(el('span', null, `✓ ${dn.length} ${dn.length === 1 ? 'concluída' : 'concluídas'}`), el('span', 'acV', '›')); dt0.appendChild(su); dn.forEach((a) => dt0.appendChild(cartao(a))); lane.appendChild(dt0); }
     lanes.appendChild(lane);
   });
-  sec.appendChild(lanes);
-  const lg = el('div', 'legend'); ORD_ST.forEach((s) => { const x = el('span'); const i = el('i'); i.style.background = ST[s]; x.append(i, document.createTextNode(s)); lg.appendChild(x); }); sec.appendChild(lg);
-  m.appendChild(sec);
+  if (F && !lanes.children.length) lanes.appendChild(el('div', 'vazio', 'Nenhuma ação com este filtro.'));
+  m.appendChild(lanes);
 
-  // Marcos
+  // Próximos marcos e mapa: recolhidos no fim
   const ordem = ['Semana que vem', 'Próximo ensaio'];
   const com = ACOES.filter((a) => a.prazo && a.prazo !== 'A definir' && a.status !== 'Concluído').sort((a, b) => { const ia = ordem.indexOf(a.prazo), ib = ordem.indexOf(b.prazo); return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib); });
   const steps = com.map((a) => ({ d: a.prazo, t: a.acao })); steps.push({ d: '11 a 18/01', t: 'Recesso da equipe', rec: true });
-  const ms = el('section'); ms.appendChild(el('div', 'h2', 'Próximos marcos')); const tl = el('div', 'glass time');
-  steps.forEach((s) => { const w = el('div', 'step' + (s.rec ? ' rec' : '')); w.append(el('i'), el('div', 'sd', s.d), el('div', 'st', s.t)); tl.appendChild(w); });
-  ms.appendChild(tl); m.appendChild(ms);
+  const ms = el('details', 'acX'); ms.open = !!ABERTO.marcos; ms.ontoggle = () => { ABERTO.marcos = ms.open; };
+  const msu = el('summary'); msu.append(el('span', 'acXt', 'Próximos marcos'), el('span', 'acXn', String(steps.length)), el('span', 'acV', '›')); ms.appendChild(msu);
+  const tl = el('div', 'time'); steps.forEach((s) => { const w = el('div', 'step' + (s.rec ? ' rec' : '')); w.append(el('i'), el('div', 'sd', s.d), el('div', 'st', s.t)); tl.appendChild(w); }); ms.appendChild(tl); m.appendChild(ms);
+  if ((EU.editaTudo || EU.veTudo) && total) {
+    const sec = el('details', 'acX'); sec.open = !!ABERTO.mapa; sec.ontoggle = () => { ABERTO.mapa = sec.open; };
+    const su = el('summary'); su.append(el('span', 'acXt', 'Mapa: setor × assunto'), el('span', 'acV', '›')); sec.appendChild(su);
+    const w = el('div', 'mapw'), g = el('div', 'map'); const S = setores(), T = temas();
+    g.style.gridTemplateColumns = `minmax(0,1.5fr) repeat(${T.length},minmax(0,1fr))`; g.appendChild(el('div'));
+    T.forEach((t) => { const h = el('div', 'mh' + (F === t ? ' on' : ''), t); h.style.borderBottom = '3px solid ' + (TEMA[t] || '#a59d8e'); h.onclick = () => filtra(t); g.appendChild(h); });
+    const max = Math.max(1, ...S.flatMap((s) => T.map((t) => ACOES.filter((a) => a.setor === s && a.tema === t).length)));
+    S.forEach((s) => { const r = el('div', 'mr'); const d = el('i'); d.style.cssText = `width:10px;height:10px;border-radius:50%;flex-shrink:0;background:${(SETOR[s] || {}).c || '#a59d8e'}`; r.append(d, document.createTextNode(s)); g.appendChild(r);
+      T.forEach((t) => { const k = ACOES.filter((a) => a.setor === s && a.tema === t).length; const c = el('div', 'mc'); if (k) { const b = el('div', 'bub', String(k)); const z = (innerWidth < 520 ? 18 + 14 * k / max : 24 + 22 * k / max); b.style.width = b.style.height = z + 'px'; b.style.background = TEMA[t] || '#a59d8e'; b.style.opacity = !F || F === t ? 1 : .25; c.appendChild(b); } g.appendChild(c); }); });
+    w.appendChild(g); sec.appendChild(w); m.appendChild(sec);
+  }
   m.appendChild(el('p', 'foot', 'Ações combinadas na reunião geral de 08/12/2026'));
 }
 function anel(pct, f, t) {
