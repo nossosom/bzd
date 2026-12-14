@@ -121,10 +121,10 @@ function textoAviso(lista: any[]) {
   else titulo = pl(vh.length, '1 ação sua vence hoje', 'N ações suas vencem hoje');
   const ord = [...atr, ...vh], n = ord.length;
   const nomes = ord.slice(0, 3).map((a) => a.acao.length > 40 ? a.acao.slice(0, 38) + '…' : a.acao).join(' · ');
-  return { titulo, texto: nomes + (n > 3 ? ` e mais ${n - 3}` : ''), url: atr.length ? 'acoes.html#atrasadas' : 'acoes.html#comvoce' };
+  return { titulo, texto: nomes + (n > 3 ? ` e mais ${n - 3}` : ''), url: atr.length ? 'acoes.html#atrasadas' : 'acoes.html#comvoce', ids: ord.map((a) => a.id) };
 }
-async function guardaEEnvia(i: any, aviso: any) {
-  await sb.from('push_inscricoes').update({ aviso }).eq('id', i.id);
+async function guardaEEnvia(i: any, aviso: any, campo = 'aviso') {
+  await sb.from('push_inscricoes').update({ [campo]: { ...aviso, em: new Date().toISOString() } }).eq('id', i.id);
   const st = await enviarPush(i.endpoint).catch(() => 0);
   if (st === 404 || st === 410) { await sb.from('push_inscricoes').delete().eq('id', i.id); return 'removida'; }
   if (st >= 200 && st < 300) { await sb.from('push_inscricoes').update({ ultimo_envio: new Date().toISOString() }).eq('id', i.id); return 'ok'; }
@@ -148,6 +148,30 @@ async function avisoAtrasadas() {
   return { inscricoes: ins.length, enviados };
 }
 
+// Resumo da semana (segunda, 8h de Brasília): só para admin, com o que atrasou na equipe e de quem é
+const somaDias = (iso: string, n: number) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+async function resumoSemanal() {
+  const { data: ins } = await sb.from('push_inscricoes').select('id,equipe_id,endpoint');
+  if (!ins || !ins.length) return { inscricoes: 0, enviados: 0 };
+  const { data: adm } = await sb.from('equipe').select('id').in('id', [...new Set(ins.map((i: any) => i.equipe_id))]).eq('ativo', true).eq('papel', 'admin');
+  const ok = new Set((adm || []).map((x: any) => x.id));
+  const alvo = ins.filter((i: any) => ok.has(i.equipe_id));
+  if (!alvo.length) return { inscricoes: ins.length, enviados: 0 };
+  const hj = hojeBR(), fim = somaDias(hj, 6);
+  const { data: ac } = await sb.from('acoes').select('id,responsavel,responsavel_id,prazo_data,status').neq('status', 'Concluído').not('prazo_data', 'is', null).lte('prazo_data', fim);
+  const atr = (ac || []).filter((a: any) => a.prazo_data < hj), sem = (ac || []).filter((a: any) => a.prazo_data >= hj).length;
+  const por: Record<string, number> = {};
+  atr.forEach((a: any) => { const k = String(a.responsavel || 'Sem responsável').split(' (')[0]; por[k] = (por[k] || 0) + 1; });
+  const pes = Object.entries(por).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
+  const vs = sem ? `${sem} ${sem === 1 ? 'vence' : 'vencem'} até domingo` : '';
+  const aviso = atr.length
+    ? { titulo: `Semana: ${atr.length} ${atr.length === 1 ? 'ação atrasada' : 'ações atrasadas'} na equipe`, texto: pes.slice(0, 4).map(([n, c]) => `${n} ${c}`).join(' · ') + (pes.length > 4 ? ` e mais ${pes.length - 4}` : '') + (vs ? ` · ${vs}` : ''), url: 'acoes.html#atrasadas' }
+    : { titulo: 'Semana: nenhuma ação atrasada na equipe', texto: vs ? vs[0].toUpperCase() + vs.slice(1) + '.' : 'Nada vence até domingo.', url: 'acoes.html' };
+  let enviados = 0;
+  for (const i of alvo) if ((await guardaEEnvia(i, { ...aviso, tipo: 'semanal' }, 'aviso_semanal')) === 'ok') enviados++;
+  return { inscricoes: ins.length, enviados };
+}
+
 let _ACAO = '';
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
@@ -156,10 +180,10 @@ Deno.serve(async (req) => {
     // "ping" do agendador (pg_cron): mantém a função acordada, sem tocar no banco
     if (req.method === 'GET' && q.get('ping')) return new Response('ok');
     // Agendador (pg_cron, 9h de Brasília): aviso das atrasadas para quem ligou a notificação
-    if (q.get('cron') === 'atrasadas') {
+    if (q.get('cron') === 'atrasadas' || q.get('cron') === 'semanal') {
       const { data: c } = await sb.from('bzd_config').select('valor').eq('chave', 'cron_atrasadas').maybeSingle();
       if (!c || req.headers.get('x-bzd-cron') !== c.valor) return new Response('não', { status: 403 });
-      return resp(await avisoAtrasadas());
+      return resp(q.get('cron') === 'semanal' ? await resumoSemanal() : await avisoAtrasadas());
     }
     const b = req.method === 'GET' ? { acao: q.get('acao'), token: q.get('token') } as any : await req.json();
     const cod = String(b.codigo || '').trim();
@@ -196,8 +220,37 @@ Deno.serve(async (req) => {
     if (b.acao === 'push_aviso') {
       const ep = String(b.endpoint || '');
       if (!endpointOk(ep)) return resp({ erro: 'Inscrição inválida' });
-      const { data: i } = await sb.from('push_inscricoes').select('aviso').eq('endpoint', ep).maybeSingle();
-      return resp(i && i.aviso ? i.aviso : { titulo: 'BZD', texto: 'Abra as Ações para ver o que está com você.', url: 'acoes.html' });
+      const { data: i } = await sb.from('push_inscricoes').select('aviso,aviso_semanal').eq('endpoint', ep).maybeSingle();
+      const rec = (a: any) => a && (!a.em || Date.now() - Date.parse(a.em) < 14 * 3600e3);
+      const todos = [i && i.aviso, i && i.aviso_semanal].filter(rec).sort((x: any, y: any) => String(y.em || '').localeCompare(String(x.em || '')));
+      if (!todos.length) return resp({ titulo: 'BZD', texto: 'Abra as Ações para ver o que está com você.', url: 'acoes.html', lista: [] });
+      // mostra só o que este celular ainda não mostrou (o resumo de segunda não repete no aviso das 9h)
+      let lista = todos.filter((a: any) => !a.visto);
+      if (!lista.length) lista = [todos[0]];
+      const up: any = {};
+      if (i.aviso && !i.aviso.visto) up.aviso = { ...i.aviso, visto: true };
+      if (i.aviso_semanal && !i.aviso_semanal.visto) up.aviso_semanal = { ...i.aviso_semanal, visto: true };
+      if (Object.keys(up).length) await sb.from('push_inscricoes').update(up).eq('endpoint', ep);
+      return resp({ ...lista[0], lista });
+    }
+    // Botão "Adiar para amanhã" da notificação: passa o prazo daquela ação para amanhã (fica no histórico)
+    if (b.acao === 'push_adiar') {
+      const ep = String(b.endpoint || ''), id = Number(b.acao_id);
+      if (!endpointOk(ep) || !id) return resp({ erro: 'Inscrição inválida' });
+      const { data: i } = await sb.from('push_inscricoes').select('equipe_id,aviso').eq('endpoint', ep).maybeSingle();
+      if (!i || !i.aviso || !(i.aviso.ids || []).includes(id)) return resp({ erro: 'Este aviso não é mais válido' });
+      const { data: pe } = await sb.from('equipe').select('nome').eq('id', i.equipe_id).eq('ativo', true).maybeSingle();
+      const { data: a } = await sb.from('acoes').select('id,acao,status,prazo,prazo_data,responsavel_id').eq('id', id).maybeSingle();
+      if (!pe || !a || a.responsavel_id !== i.equipe_id) return resp({ erro: 'Sem acesso a esta ação' });
+      const hj = hojeBR(), pd = somaDias(hj, 1);
+      if (a.status === 'Concluído' || !a.prazo_data || a.prazo_data > hj) return resp({ ok: true, acao: a.acao, nada: true });
+      const dmA = (d: string) => d.slice(8, 10) + '/' + d.slice(5, 7);
+      const t = String(a.prazo || '').trim();
+      const pz = t && t !== 'A definir' && !/^\d{1,2}\/\d{1,2}$/.test(t) && t !== dmA(a.prazo_data) ? t : dmA(pd);
+      const { error } = await sb.from('acoes').update({ prazo_data: pd, prazo: pz, atualizado_em: new Date().toISOString(), atualizado_por: pe.nome }).eq('id', a.id);
+      if (error) throw error;
+      await registraPrazo(a, pd, pz, pe.nome);
+      return resp({ ok: true, acao: a.acao });
     }
     if (!cod) return resp({ erro: 'Código inválido' });
     const { data: eu } = await sb.from('equipe').select('id,nome,papel,perfil,ativo,perm').eq('codigo', cod).eq('ativo', true).maybeSingle();
