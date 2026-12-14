@@ -90,7 +90,7 @@
         ok++;
       } catch (e) { er = (files[i].name + ': ' + (e instanceof TypeError ? 'sem sinal' : (e.message || 'erro'))); }
     }
-    delete CACHE[id]; await carrega(el);
+    await carrega(el);
     msg(el, er ? (ok ? ok + ' enviado(s). ' : '') + er : (ok === 1 ? 'Arquivo guardado na pasta.' : ok + ' arquivos guardados na pasta.'), er ? 'er' : 'ok');
   }
   document.addEventListener('click', async function (e) {
@@ -102,13 +102,13 @@
       var url = el.querySelector('.lkU').value.trim(), nm = el.querySelector('.lkN').value.trim();
       if (!/^https:\/\//i.test(url)) return msg(el, 'Cole um link que comece com https://', 'er');
       b.disabled = true;
-      try { await api('pasta_link', { show_id: el.dataset.id, url: url, nome: nm, restrito: !!el.querySelector('.rsChk').checked }); delete CACHE[el.dataset.id]; await carrega(el); msg(el, 'Link guardado na pasta.'); }
+      try { await api('pasta_link', { show_id: el.dataset.id, url: url, nome: nm, restrito: !!el.querySelector('.rsChk').checked }); await carrega(el); msg(el, 'Link guardado na pasta.'); }
       catch (x) { msg(el, x.message || 'Não consegui salvar o link.', 'er'); b.disabled = false; }
       return;
     }
     if (b.dataset.del) {
       if (!confirm('Apagar este arquivo da pasta do show? Não dá para desfazer.')) return;
-      try { await api('pasta_excluir', { id: +b.dataset.del }); delete CACHE[el.dataset.id]; await carrega(el); msg(el, 'Arquivo apagado.'); }
+      try { await api('pasta_excluir', { id: +b.dataset.del }); await carrega(el); msg(el, 'Arquivo apagado.'); }
       catch (x) { msg(el, x.message || 'Não consegui apagar.', 'er'); }
     }
   });
