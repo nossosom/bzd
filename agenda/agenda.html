@@ -69,7 +69,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .sem-mural1 #shMural,.sem-mural1 .sec:has(+#shMural),.sem-mural1 .shTabs [data-p=mur],.sem-checklist1 .shCkL{display:none!important}
 #t-show[data-aba]:not([data-aba=res]) .alAdd{display:none}
 .sem-lancar1 nav button[data-t="lancar"],.sem-contatos1 nav button[data-t="contatos"],.sem-agenda1 nav button[data-t="agenda"]{display:none!important}
-.sem-mais1 .mxRel,.sem-mais1 #lcNovo,.sem-checklist1 .mx-ck,.sem-rider1 .mx-rd,.sem-acoes1 .mx-ac,.sem-agenda1 .mx-cal,.sem-agenda1 #icsBox{display:none!important}
+.sem-mais1 .mxRel,.sem-mais1 #lcNovo,.sem-checklist1 .mx-ck,.sem-rider1 .mx-rd,.sem-acoes1 .mx-ac,.sem-contatos1 .mx-ct,.sem-agenda1 .mx-cal,.sem-agenda1 #icsBox{display:none!important}
 #mxEq:not(:has(>.card:not(.hide))),#mxAdm:not(:has(>.card:not(.hide))){display:none!important}
 .pfa{display:flex;flex-direction:column;gap:3px;margin-top:8px}.pfa select{margin:0}.pfx{font-size:12px;color:#fdbe00}
 .cev{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:2px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}.cev:last-child{border-bottom:0}
@@ -103,7 +103,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .alQs button[aria-pressed=true]{background:#fdbe00;border-color:#fdbe00;color:#17130a;font-weight:700}
 .cevAdd{margin-top:8px}.cevAdd summary{cursor:pointer;color:#fdbe00;font-weight:700;padding:8px 2px;list-style:none}.cevRoles{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 </style>
-<link rel="stylesheet" href="tema.css?v=24">
+<link rel="stylesheet" href="tema.css?v=25">
 <script src="telas.js?v=3"></script>
 </head>
 <body>
@@ -157,10 +157,11 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
     </section>
     <section id="t-mais" class="hide">
       <div id="mxLinks" class="card mxl">
+        <a class="mxr mx-ct" href="#mapa" onclick="aba('contatos');return false"><b>Contatos</b><span>Técnicos, fornecedores, contatos de shows e casas</span></a>
         <a class="mxr mx-ck" href="./#checklist"><b>Checklist</b><span>Conferir o equipamento na ida e na volta</span></a>
         <a class="mxr mx-rd" href="./#rider"><b>Rider, input e bandejas</b><span>Canais, vias, bandejas e rider técnico</span></a>
-        <a class="mxr mx-ac" href="acoes.html"><b>Ações</b><span>Tarefas da equipe por setor</span></a>
-        <a class="mxr mx-cal" href="#" onclick="icsAbrir();return false"><b>Agenda no calendário do celular</b><span>Os shows aparecem e se atualizam sozinhos na agenda do celular</span></a>
+        
+        <a class="mxr mx-cal" href="#" onclick="icsAbrir();return false"><b>Agenda no calendário do celular</b><span>Os shows confirmados aparecem e se atualizam sozinhos na agenda do celular</span></a>
         <div id="icsBox" class="hide" style="padding:4px 14px 12px"></div>
       </div>
       <style>
@@ -197,7 +198,8 @@ html body .btn.eqWaG{background:#25D366!important;color:#08260f!important;border
     <button onclick="location.href='./'"><i>🏠</i>Início</button>
     <button data-t="agenda" class="on"><i>📅</i>Agenda</button>
     <button data-t="lancar" class="navMeio"><i>➕</i>Lançar</button>
-    <button data-t="contatos"><i>👥</i>Contatos</button>
+    <button class="navAc" onclick="location.href='acoes.html'"><i>✅</i>Ações</button>
+    <button data-t="contatos" class="navCt"><i>👥</i>Contatos</button>
     <button data-t="mais" id="navMais" class="hide"><i>☰</i>Mais</button>
   </nav>
 </div>
@@ -221,7 +223,7 @@ let CK=(()=>{try{return JSON.parse(ls('bzd_ck')||'null')}catch(e){return null}})
 const CKET=['ida-origem','ida-destino','volta-origem','volta-destino'],CKETL={'ida-origem':'Ida · Origem','ida-destino':'Ida · Destino','volta-origem':'Volta · Origem','volta-destino':'Volta · Destino'};
 function ckSit(id){if(!CK||!CK.total||!CK.por)return null;const o=CK.por[id];if(o===undefined&&!(id in CK.por)){const s=SHOWS.find(x=>String(x.id)===String(id));if(!s||s.data<new Date(Date.now()-3*36e5-2*864e5).toISOString().slice(0,10))return null}const m=o||{};for(const e of CKET){const d=Math.min(m[e]||0,CK.total);if(d<CK.total)return{lbl:CKETL[e],done:d,total:CK.total,falta:CK.total-d}}return{fim:1,total:CK.total}}
 function ckLinha(id){const t=ckSit(id);let sub='Conferir o equipamento na ida e na volta';if(t)sub=t.fim?'Tudo conferido, ida e volta':(t.done===0&&t.lbl===CKETL['ida-origem']?`Ainda não começou · ${t.total} itens`:`Faltam <b>${t.falta}</b> de ${t.total} · ${t.lbl}`);return `<b>Checklist deste show</b><span>${sub}</span>`}
-function temMais(){return ['mais','equipe','checklist','rider','acoes'].some(k=>pode(k))}
+function temMais(){return ['mais','equipe','checklist','rider','acoes','contatos'].some(k=>pode(k))}
 function aplicaPerm(){const b=document.body;PAREAS.forEach(([k,,nv])=>{for(let n=1;n<nv.length;n++)b.classList.toggle('sem-'+k+n,!pode(k,n))})}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -231,14 +233,14 @@ function aviso(el,t,c){$(el).innerHTML=t?`<div class="msg ${c}">${esc(t)}</div>`
 
 async function entrar(c){COD=c||$('cod').value.trim();try{EU=await api('login');ls('bzd_cod',COD);ls('bzd_eu',JSON.stringify(EU));if(EU.perm)ls('bzd_perm',JSON.stringify(EU.perm));if(!c&&!location.search&&!location.hash){location.href='./';return}iniciar()}catch(e){if(c&&e instanceof TypeError){try{EU=JSON.parse(ls('bzd_eu')||'null')}catch(x){}EU=EU&&EU.nome!==undefined?EU:{nome:'',papel:''};iniciar();return}ls('bzd_cod',null);$('login').classList.remove('hide');$('app').classList.add('hide');if(!c)aviso('lmsg',e.message,'er')}}
 function sair(){ls('bzd_cod',null);location.reload()}
-function iniciar(){$('login').classList.add('hide');$('app').classList.remove('hide');$('quem').textContent=EU.nome;aplicaPerm();if(temMais())$('navMais').classList.remove('hide');if(EU.papel==='admin'){$('sdCard').classList.remove('hide');if(/^https:/.test(SYNC_URL))$('syCard').classList.remove('hide');saude()}if(pode('equipe')){$('eq').classList.remove('hide');$('pfCard').classList.remove('hide');equipe()}
+function iniciar(){$('login').classList.add('hide');$('app').classList.remove('hide');$('quem').textContent=EU.nome;aplicaPerm();if(temMais())$('navMais').classList.remove('hide');if(window.bzNavPerm)bzNavPerm(EU);if(EU.papel==='admin'){$('sdCard').classList.remove('hide');if(/^https:/.test(SYNC_URL))$('syCard').classList.remove('hide');saude()}if(pode('equipe')){$('eq').classList.remove('hide');$('pfCard').classList.remove('hide');equipe()}
   const p=new URLSearchParams(location.search);const sid0=p.get('show');const abre=()=>{if(sid0&&SHOWS.find(x=>x.id===sid0)&&!ABRIU){ABRIU=1;history.replaceState(null,'',location.pathname);abrirShow(sid0)}};let ABRIU=0;try{const c=JSON.parse(ls('bzd_cache')||'null');if(Array.isArray(c)&&c.length){SHOWS=c;render();if(document.readyState==='complete')abre();else addEventListener('load',()=>setTimeout(abre,0),{once:true})}}catch(e){}
   const vel=JSON.stringify(SHOWS);carregar(!!SHOWS.length).then(mud=>{abre();if(!mud)return;const ts=$('t-show'),id=ts&&!ts.classList.contains('hide')&&!document.body.classList.contains('editando')?ts.dataset.id:null;if(id){const a=(JSON.parse(vel).find(x=>x.id===id)),b=SHOWS.find(x=>x.id===id);if(b&&JSON.stringify(a)!==JSON.stringify(b))abrirShow(id)}});let t=[p.get('title'),p.get('text'),p.get('url')].filter(Boolean).join('\n');
   if(p.get('shared')){(async()=>{let x='';try{const c=await caches.open('bzd-share');const r=await c.match('share.txt');if(r)x=await r.text();await c.delete('share.txt');for(let i=0;i<4;i++){const ri=await c.match('img'+i);if(ri){await addFotos([await ri.blob()]);await c.delete('img'+i)}}}catch(e){}history.replaceState(null,'',location.pathname);{const vc=/BEGIN:VCARD/i.test(x)?lerVcards(x):[];const pd=celPend();const tc=!vc.length&&pd&&x.length<400&&!FOTOS.length?lerContatoTexto(x):null;if(vc.length||(tc&&tc.telefone)){receberContatoCel(vc[0]||tc,vc.length);return}}x=limparConversa(x);aba('lancar');$('txt').value=x;if(x.trim()||FOTOS.length)analisar();else alert('Não consegui ler o arquivo compartilhado.')})();return}
   if(t){history.replaceState(null,'',location.pathname);aba('lancar');$('txt').value=t;analisar()}else if(location.hash==='#mais'&&temMais())aba('mais');else if(location.hash==='#mapa')aba('contatos');else if(location.hash==='#lancar')aba('lancar');}
 function mxAcoes(){const sp=document.querySelector('.mx-ac span');if(!sp)return;let a=null;try{a=JSON.parse(ls('bzd_ini_acoes')||'null')}catch(e){}sp.innerHTML=a?(a.abertas?`<b>${a.abertas}</b> em aberto${a.minhas?` · <b>${a.minhas}</b> com você`:''}`:'Nenhuma em aberto'):'Tarefas da equipe por setor'}
 window.addEventListener('bz-acoes',e=>{const j=e.detail;if(!j||!j.acoes)return;const eu=j.eu||{},ab=j.acoes.filter(x=>x.status!=='Concluído');ls('bzd_ini_acoes',JSON.stringify({abertas:ab.length,minhas:ab.filter(x=>String(x.responsavel_id)===String(eu.id)).length}));mxAcoes()});
-function aba(t){document.body.classList.remove('editando');if(t==='mais')setTimeout(mxAcoes,0);if(ABA0==='agenda'&&!$('t-agenda').classList.contains('hide'))AGY=scrollY;const ab0=ABA0;ABA0=t;document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['agenda','lancar','contatos','mais','show','rota'].forEach(x=>$('t-'+x).classList.toggle('hide',x!==t));$('hTit').textContent={agenda:'Agenda',lancar:'Lançar',contatos:'Contatos',mais:'Mais',show:'Show',rota:'Mapa'}[t];if(t==='contatos')contatos();if(t==='rota')mapaRota();if(t==='mais')rIni();if(t==='agenda'){if(ab0==='show'&&AGY!=null)setTimeout(()=>scrollTo(0,AGY),30);else irHoje()}else scrollTo(0,0)}
+function aba(t){document.body.classList.remove('editando');if(t==='mais')setTimeout(mxAcoes,0);if(ABA0==='agenda'&&!$('t-agenda').classList.contains('hide'))AGY=scrollY;const ab0=ABA0;ABA0=t;{const ctV=!!(document.querySelector('nav button[data-t=contatos]')||{}).offsetParent;document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t||(t==='contatos'&&!ctV&&b.dataset.t==='mais')))}['agenda','lancar','contatos','mais','show','rota'].forEach(x=>$('t-'+x).classList.toggle('hide',x!==t));$('hTit').textContent={agenda:'Agenda',lancar:'Lançar',contatos:'Contatos',mais:'Mais',show:'Show',rota:'Mapa'}[t];if(t==='contatos')contatos();if(t==='rota')mapaRota();if(t==='mais')rIni();if(t==='agenda'){if(ab0==='show'&&AGY!=null)setTimeout(()=>scrollTo(0,AGY),30);else irHoje()}else scrollTo(0,0)}
 document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{if(b.dataset.t==='lancar')LC_SHOW=null;aba(b.dataset.t)});
 
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],DS=['dom','seg','ter','qua','qui','sex','sáb'];
@@ -798,7 +800,7 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=15"></script><script src="avisos.js?v=9"></script><script src="casas.js?v=2"></script>
+<script src="tema.js?v=16"></script><script src="avisos.js?v=9"></script><script src="casas.js?v=2"></script>
 <script src="extras.js?v=4"></script>
 <script src="mural-eq.js?v=10"></script>
 </body>

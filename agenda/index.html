@@ -323,7 +323,7 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}
 body.bzd-off::after{content:"OFFLINE · salva quando o sinal voltar";position:fixed;top:calc(6px + env(safe-area-inset-top));right:8px;z-index:9999;background:#fdbe00;color:#111;font:700 11px Inter,system-ui;padding:3px 9px;border-radius:99px}
 #bzdMapaBtn{display:none!important}
 </style>
-<link rel="stylesheet" href="tema.css?v=24">
+<link rel="stylesheet" href="tema.css?v=25">
 <script src="telas.js?v=3"></script>
 </head>
           <body>
@@ -384,7 +384,7 @@ body.bzd-off::after{content:"OFFLINE · salva quando o sinal voltar";position:fi
                                                                                                                                       <a href="#output" data-v="output"><svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/></svg>Output</a>
                                                                                                                                         <a href="#rider" data-v="rider"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>Rider</a>
                                                                                                                                         </nav>
-<a id="backHome" href="#home" style="display:none!important"></a><div id="appNav"><a href="#home" id="navIni" class="on" data-k="inicio"><i>🏠</i>Início</a><a href="agenda.html" data-k="agenda"><i>📅</i>Agenda</a><a href="agenda.html#lancar" class="navMeio" data-k="lancar"><i>➕</i>Lançar</a><a href="agenda.html#mapa" data-k="contatos"><i>👥</i>Contatos</a><a href="agenda.html#mais" id="navMais2" data-k="mais" style="display:none"><i>☰</i>Mais</a></div>
+<a id="backHome" href="#home" style="display:none!important"></a><div id="appNav"><a href="#home" id="navIni" class="on" data-k="inicio"><i>🏠</i>Início</a><a href="agenda.html" data-k="agenda"><i>📅</i>Agenda</a><a href="agenda.html#lancar" class="navMeio" data-k="lancar"><i>➕</i>Lançar</a><a href="acoes.html" data-k="acoes" class="navAc"><i>✅</i>Ações</a><a href="agenda.html#mapa" data-k="contatos" class="navCt"><i>👥</i>Contatos</a><a href="agenda.html#mais" id="navMais2" data-k="mais" style="display:none"><i>☰</i>Mais</a></div>
 
                                                                                                                                         <script>
                                                                                                                                         /* Roteiro detalhado vindo do Google Agenda */
@@ -890,7 +890,7 @@ function nome(){return "Checklist BZD - "+(cab().show||"show").replace(/[\\/:*?"
 var bs=document.getElementById("ckShare");if(!bs)return;
 bs.addEventListener("click",function(){var b=this;b.disabled=true;var go=function(){imagem(function(bl){b.disabled=false;var nm=nome(),f=new File([bl],nm,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Checklist BZD"}).catch(function(){})}else{var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=nm;document.body.appendChild(a);a.click();a.remove();if(navigator.share)navigator.share({text:texto()}).catch(function(){})}})};(document.fonts&&document.fonts.load?Promise.all(['700 48px "Barlow Condensed"','600 40px "Barlow Condensed"','400 32px Inter','700 30px Inter'].map(function(f){return document.fonts.load(f)})).then(go,go):go())});
 })();
-</script><script src="tema.js?v=15"></script><script src="avisos.js?v=9"></script><script src="inicio.js?v=2"></script>
+</script><script src="tema.js?v=16"></script><script src="avisos.js?v=9"></script><script src="inicio.js?v=3"></script>
 <script src="extras.js?v=3"></script>
 <script src="rider-ia.js?v=1"></script>
 </body>

@@ -6,15 +6,40 @@
     lancar:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
     inicio:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',
     contatos:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 6 4.8"/></svg>',
-    mais:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'
+    mais:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+    acoes:'<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 12.5l2.8 2.8L16.5 9"/></svg>'
   };
   function icones(){
     document.querySelectorAll('#appNav a i, nav:not(#nav) button i').forEach(function(i){
       if(i.dataset.tm)return;var t=(i.parentNode.textContent||'').trim().toLowerCase();
-      var k=/agenda/.test(t)?'agenda':/lan/.test(t)?'lancar':/in[ií]cio/.test(t)?'inicio':/contato/.test(t)?'contatos':/mais/.test(t)?'mais':'';
+      var k=/a[çc][õo]es/.test(t)?'acoes':/agenda/.test(t)?'agenda':/lan/.test(t)?'lancar':/in[ií]cio/.test(t)?'inicio':/contato/.test(t)?'contatos':/mais/.test(t)?'mais':'';
       if(k){i.innerHTML=I[k];i.dataset.tm=1;}
     });
   }
+  /* Menu de baixo: Ações no lugar de Contatos (Contatos fica no Mais). Sem acesso a Ações, Contatos volta para o menu. */
+  function lsJ(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+  function navPerm(eu){
+    eu=eu||lsJ('bzd_eu');var pm=(eu&&eu.perm)||lsJ('bzd_perm')||{},adm=eu&&eu.papel==='admin';
+    var D={agenda:2,lancar:1,acoes:1,contatos:1,checklist:2,rider:1,mais:0,equipe:0};
+    var ok=function(k){return !eu||adm||((pm[k]!=null?pm[k]:D[k])||0)>=1};
+    var semAc=!ok('acoes');document.documentElement.classList.toggle('nav-sem-ac',semAc);
+    var temM=adm||['mais','equipe','checklist','rider','acoes','contatos'].some(function(k){return eu&&ok(k)});
+    if(eu)['agenda','lancar'].forEach(function(k){document.querySelectorAll('#appNav a[data-k="'+k+'"]').forEach(function(a){if(!ok(k))a.style.display='none'})});
+    var m2=document.getElementById('navMais2');if(m2&&temM&&eu)m2.style.display='';
+    navBadge();
+  }
+  function navBadge(){
+    var a=lsJ('bzd_ini_acoes'),n=a&&a.minhas||0;
+    document.querySelectorAll('.navAc').forEach(function(b){
+      var i=b.querySelector('i');if(!i)return;var e=i.querySelector('.navN');
+      if(!n){if(e)e.remove();b.removeAttribute('aria-label');return}
+      if(!e){e=document.createElement('b');e.className='navN';i.appendChild(e)}
+      e.textContent=n>9?'9+':n;b.setAttribute('aria-label','Ações, '+n+' com você');
+    });
+  }
+  window.bzNavPerm=navPerm;
+  window.addEventListener('bz-login',function(e){var j=e.detail||{};navPerm(j.papel?j:null)});
+  window.addEventListener('bz-acoes',function(){setTimeout(navBadge,0)});
   function fita(dt,passou){
     var m=String(dt||'').trim().match(/^(\S+)\s+(\d{1,2})/);if(!m)return null;
     var f=document.createElement('span');f.className='fita'+(passou?' passou':'');
@@ -73,7 +98,8 @@
   function inst(){var b=document.getElementById('instHome');if(b&&!b.dataset.tm){b.textContent='Instalar o app no celular';b.dataset.tm=1;}}
   function tudo(){try{icones();logo();cards();topo();prox();inst();}catch(e){}}
   var ag=0;new MutationObserver(function(){if(ag)return;ag=1;requestAnimationFrame(function(){ag=0;tudo();});}).observe(document.documentElement,{childList:true,subtree:true});
-  if(document.readyState!=='loading')tudo();else document.addEventListener('DOMContentLoaded',tudo);
+  function ini(){tudo();try{navPerm()}catch(e){}}
+  if(document.readyState!=='loading')ini();else document.addEventListener('DOMContentLoaded',ini);
 })();
 
 /* Transições de tela: abas deslizam, o show abre "puxando" a fita gaffer e o nome da lista para o topo */

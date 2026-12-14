@@ -71,6 +71,8 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   try {
     const q = new URL(req.url).searchParams;
+    // "ping" do agendador (pg_cron): mantém a função acordada, sem tocar no banco
+    if (req.method === 'GET' && q.get('ping')) return new Response('ok');
     const b = req.method === 'GET' ? { acao: q.get('acao'), token: q.get('token') } as any : await req.json();
     const cod = String(b.codigo || '').trim();
     _ACAO = String(b.acao || '');

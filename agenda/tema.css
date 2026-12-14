@@ -470,3 +470,9 @@ a.shCk::after{content:"›";position:absolute;right:16px;top:50%;transform:trans
 html body #v-home .tiles>.bz-aviso,html body #v-home .tiles>#bzPainel{grid-column:1/-1}
 html body .shd .shTop.bz .shTabs{grid-column:1/-1;grid-row:auto}
 .shTabs button{flex:1 1 0;min-width:0;min-height:44px}
+
+/* Menu de baixo: Ações no lugar de Contatos; Contatos volta só para quem não tem Ações */
+html:not(.nav-sem-ac) .navCt{display:none!important}
+html.nav-sem-ac .navAc{display:none!important}
+html body #appNav a i,html body nav:not(#nav) button i{position:relative}
+.navN{position:absolute;top:-3px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--gaffer,#fdbe00);color:#141311;font:800 11px/18px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--asfalto,#141311)}

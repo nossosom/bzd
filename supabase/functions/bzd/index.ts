@@ -106,7 +106,8 @@ async function icsFeed(pid: string, t: string, ip: string) {
     "X-WR-CALNAME:Benzadeus · BZD", "X-WR-TIMEZONE:America/Sao_Paulo", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H",
     "BEGIN:VTIMEZONE", "TZID:America/Sao_Paulo", "BEGIN:STANDARD", "DTSTART:19700101T000000", "TZOFFSETFROM:-0300", "TZOFFSETTO:-0300", "TZNAME:-03", "END:STANDARD", "END:VTIMEZONE"];
   for (const s of (data || []) as any[]) {
-    if (!s.data || s.status === "EXCLUIDO") continue;
+    // Só shows confirmados vão para o calendário do celular (pedido do Artur, 14/12/2026).
+    if (!s.data || !/^(CONFIRMADO|ON|REALIZADO)$/.test(String(s.status || ""))) continue;
     const ini = icsHora(s.data, s.inicio);
     let fim = ini ? icsHora(s.data, s.fim) : null;
     if (ini && (!fim || fim <= ini)) { fim = fim && fim <= ini ? new Date(fim.getTime() + 864e5) : new Date(ini.getTime() + 2 * 3600e3); }
@@ -178,6 +179,8 @@ Deno.serve(async (req) => {
   if (req.method === "GET") {
     try {
       const u = new URL(req.url);
+      // "ping" do agendador (pg_cron): mantém a função acordada, sem tocar no banco
+      if (u.searchParams.get("ping")) return new Response("ok");
       const ip0 = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "").split(",")[0].trim() || "?";
       const { count: f0 } = await db.from("login_falhas").select("id", { count: "exact", head: true }).eq("ip", ip0).gte("quando", new Date(Date.now() - 15 * 60e3).toISOString());
       if ((f0 || 0) >= 10) return new Response("Muitas tentativas. Espere 15 minutos.", { status: 429 });

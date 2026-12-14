@@ -6,11 +6,11 @@
   try{var eu=JSON.parse(localStorage.getItem('bzd_eu')||'null');if(eu){ST.papel=eu.papel||'';ST.tem=true;}}catch(e){}
   try{var pm=JSON.parse(localStorage.getItem('bzd_perm')||'null');if(pm){ST.perm=pm;ST.tem=true;}}catch(e){}
   function pode(k,n){n=n||1;if(!ST.tem)return k!=='mais'&&k!=='equipe'&&(PDEF[k]||0)>=n;if(ST.papel==='admin')return true;var p=ST.perm||{};var v=(p[k]!=null?p[k]:PDEF[k])||0;return v>=n;}
-  function temMais(){return ST.papel==='admin'||['mais','equipe','checklist','rider','acoes'].some(function(k){return pode(k);});}
+  function temMais(){return ST.papel==='admin'||['mais','equipe','checklist','rider','acoes','contatos'].some(function(k){return pode(k);});}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function menu(){
     var nav=document.getElementById('appNav');if(!nav)return;
-    ['agenda','lancar','contatos'].forEach(function(k){var a=nav.querySelector('a[data-k="'+k+'"]');if(a)a.style.display=pode(k)?'':'none';});
+    ['agenda','lancar','contatos','acoes'].forEach(function(k){var a=nav.querySelector('a[data-k="'+k+'"]');if(a)a.style.display=pode(k)?'':'none';});
     var m=document.getElementById('navMais2');if(m)m.style.display=temMais()?'':'none';
   }
   var ultimo=null;
