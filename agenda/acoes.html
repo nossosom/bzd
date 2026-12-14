@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="tema.css?v=35">
+<link rel="stylesheet" href="tema.css?v=36">
 <style>
 :root{--asf:#3b3026;--case:#332921;--case2:#483a2e;--reb:#695443;--giz:#f0eae5;--poe:#c4a993;--gaf:#f1dda8;--vd:#63d297;--lj:#ff9f43;--vm:#ff6161;--az:#7fb2ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -88,12 +88,12 @@ main{max-width:1100px;margin:0 auto;padding:16px 14px calc(40px + env(safe-area-
 .btn.del{color:var(--vm);border-color:rgba(255,97,97,.4);margin-left:auto}
 .btn.delok{background:var(--vm);border-color:var(--vm);color:var(--asf);margin-left:auto}
 .dica{font-size:12px;color:var(--poe);margin:0 0 12px}
-.msg{font-size:13px;color:var(--vm)}
+.msg{font-size:13px;color:var(--vm)}.msg.info{color:var(--poe)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--poe);margin-top:10px}.legend span{display:flex;gap:6px;align-items:center}.legend i{width:9px;height:9px;border-radius:50%}
 .sheet{position:fixed;inset:0;z-index:1500;overscroll-behavior:contain;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
 .sheet[hidden]{display:none}
 .sheet .box{width:100%;max-width:620px;max-height:92vh;overflow:auto;background:#30271f;border:1px solid rgba(241,221,168,.4);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
-@media (min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:20px}}
+@media (min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:20px}.sheet .box>*{flex-shrink:0}}
 .sheet label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--poe);font-weight:700}
 .sheet textarea,.sheet input,.sheet select{font:inherit;font-size:15px;color:var(--giz);background:var(--case);border:1px solid var(--reb);border-radius:10px;padding:10px 12px}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.sheet label>*{width:100%;min-width:0}
@@ -255,7 +255,7 @@ details[open]>summary .acV{transform:rotate(90deg)}
     <div><div style="font-size:12px;color:var(--poe);font-weight:700;margin-bottom:6px">Fotos <span class="fdica">(câmera ou galeria)</span></div><div class="fgrid" id="fFotos"></div></div>
     <div class="btns">
       <button class="btn pri" id="bSalvar" type="button">Salvar</button>
-      <button class="btn" id="bCancelar" type="button">Cancelar</button>
+      <button class="btn sec" id="bCancelar" type="button">Cancelar</button>
       <button class="btn del" id="bExcluir" type="button">Excluir</button>
       <button class="btn delok" id="bExcluirOk" type="button" hidden>Confirmar exclusão</button>
     </div>
@@ -278,13 +278,13 @@ details[open]>summary .acV{transform:rotate(90deg)}
     </div>
     <div class="btns">
       <button class="btn pri" id="eSalvar" type="button">Registrar evolução</button>
-      <button class="btn" id="eEditar" type="button">Editar ação</button>
-      <button class="btn" id="eFechar" type="button">Fechar</button>
+      <button class="btn sec" id="eEditar" type="button">Editar ação</button>
+      <button class="btn sec" id="eFechar" type="button">Fechar</button>
     </div>
     <div class="msg" id="eMsg"></div>
     <div class="h2" id="eConv" style="margin:6px 0 0">Conversa</div>
     <div class="cv" id="cLista" aria-live="polite"></div>
-    <div class="cvEsc"><textarea id="cTexto" rows="2" placeholder="Escreva para a equipe… use @ para marcar alguém" aria-label="Mensagem na conversa da ação"></textarea><button class="btn" id="cArroba" type="button" aria-label="Marcar alguém">@</button><button class="btn pri" id="cEnviar" type="button">Enviar</button></div>
+    <div class="cvEsc"><textarea id="cTexto" rows="2" placeholder="Escreva para a equipe… use @ para marcar alguém" aria-label="Mensagem na conversa da ação"></textarea><button class="btn sec" id="cArroba" type="button" aria-label="Marcar alguém">@</button><button class="btn pri" id="cEnviar" type="button">Enviar</button></div>
     <div class="cvPes" id="cPes" hidden></div>
     <div class="cvMar" id="cMsg"></div>
     <div class="h2" style="margin:6px 0 0">Histórico</div>
@@ -552,7 +552,7 @@ function opcoesResp(setor, atual) {
   if (atual && sel.value !== String(atual)) { const a0 = ACOES.find((x) => String(x.responsavel_id) === String(atual)); sel.appendChild(new Option(a0 ? a0.responsavel : 'Atual', atual)); sel.value = String(atual); }
 }
 function abrir(a) {
-  EDIT = a ? a.id : null; $('shMsg').textContent = ''; $('shTit').textContent = a ? 'Editar ação' : 'Nova ação';
+  EDIT = a ? a.id : null; $('shMsg').className = 'msg'; $('shMsg').textContent = ''; $('shTit').textContent = a ? 'Editar ação' : 'Nova ação';
   $('fAcao').value = a ? a.acao : ''; $('fTema').value = a ? a.tema : (F || 'Técnica');
   $('fSetor').value = a ? a.setor : 'Produção'; $('fPrazoD').value = (a && a.prazo_data) || ''; $('fPrazo').value = a && temPz(a) && !(a.prazo_data && a.prazo === dm(a.prazo_data)) ? a.prazo : '';
   opcoesResp($('fSetor').value, a ? a.responsavel_id : null);
@@ -566,7 +566,7 @@ $('fResp').addEventListener('change', () => {
   const p = PESSOAS.find((x) => String(x.id) === $('fResp').value), s = p && SETOR_DO_PERFIL[p.perfil];
   if (!s || s === $('fSetor').value || $('fSetor').value === 'Capas') return;
   const de = $('fSetor').value; $('fSetor').value = s; opcoesResp(s, p.id);
-  $('shMsg').textContent = 'Foi de ' + de + ' para ' + s + ', o setor de ' + p.nome + '.';
+  $('shMsg').className = 'msg info'; $('shMsg').textContent = 'Foi de ' + de + ' para ' + s + ', o setor de ' + p.nome + '.';
 });
 function abrirEvo(a) {
   EVA = a; $('eMsg').textContent = ''; $('eTit').textContent = (a.codigo ? a.codigo + ' · ' : '') + a.acao;
@@ -642,13 +642,13 @@ function fechar() { $('sheet').hidden = true; EDIT = null; }
 $('bCancelar').onclick = fechar;
 $('sheet').onclick = (e) => { if (e.target.id === 'sheet') fechar(); };
 $('bExcluir').onclick = () => { $('bExcluir').hidden = true; $('bExcluirOk').hidden = false; };
-$('bExcluirOk').onclick = async () => { try { await api('acao_excluir', { id: EDIT }); fechar(); carregar(); } catch (e) { $('shMsg').textContent = 'Não foi excluído: ' + e.message; } };
+$('bExcluirOk').onclick = async () => { try { await api('acao_excluir', { id: EDIT }); fechar(); carregar(); } catch (e) { $('shMsg').className = 'msg'; $('shMsg').textContent = 'Não foi excluído: ' + e.message; } };
 $('bSalvar').onclick = async () => {
   const acao = $('fAcao').value.trim(); if (!acao) { $('fAcao').focus(); return; }
-  if (subindo()) { $('shMsg').textContent = 'Espere as fotos terminarem de subir.'; return; }
+  if (subindo()) { $('shMsg').className = 'msg'; $('shMsg').textContent = 'Espere as fotos terminarem de subir.'; return; }
   const dados = { acao, tema: $('fTema').value, setor: $('fSetor').value, prazo: $('fPrazo').value.trim() || ($('fPrazoD').value ? dm($('fPrazoD').value) : 'A definir'), prazo_data: $('fPrazoD').value || null, responsavel_id: $('fResp').value ? +$('fResp').value : null, fotos: FOT_ED };
   $('bSalvar').disabled = true;
-  try { await api('acao_salvar', EDIT ? { id: EDIT, dados } : { dados }); fechar(); carregar(); } catch (e) { $('shMsg').textContent = 'Não foi salvo: ' + e.message; }
+  try { await api('acao_salvar', EDIT ? { id: EDIT, dados } : { dados }); fechar(); carregar(); } catch (e) { $('shMsg').className = 'msg'; $('shMsg').textContent = 'Não foi salvo: ' + e.message; }
   $('bSalvar').disabled = false;
 };
 addEventListener('popstate', () => { if (!$('lbx').hidden) { fecharLbx(true); return; } if (!$('sheet').hidden) fechar(); $('evo').hidden = true; });

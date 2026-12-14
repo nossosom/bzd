@@ -627,6 +627,8 @@ html body .btn,html.pg-agenda body .btn,html.pg-inicio body .btn{background:var(
   box-shadow:0 2px 0 #9e7c61,inset 0 1px 0 rgba(255,255,255,.5)!important;font:700 16px/1.1 Arquivo,sans-serif!important;min-height:44px}
 html body .btn.sec,html.pg-agenda body .btn.sec,html body .btn.kbtn,html body button.mini,html body .shd .acts a,html body .chips button,html body .shd .shTop .edTop{
   background:var(--botao)!important;color:var(--giz)!important;border:0!important;box-shadow:var(--botaoSombra)!important;border-radius:6px!important}
+html body .btn.del{background:var(--botao)!important;color:#ffbcb2!important;box-shadow:var(--botaoSombra)!important}
+html body .btn.delok{background:var(--ledVerm)!important;color:var(--marca)!important}
 html body .btn:active,html body button.mini:active,html body .chips button:active{transform:translateY(1px);box-shadow:0 1px 0 #261e18!important}
 html body .chips button.on,html.pg-inicio body .btn.on{background:var(--fita)!important;color:var(--marca)!important;box-shadow:0 2px 0 #9e7c61!important}
 
