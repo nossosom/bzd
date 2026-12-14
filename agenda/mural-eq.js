@@ -88,11 +88,19 @@ window.muEq=async function(id,tx,inf0){try{if(typeof pode==='function'&&!pode('a
   let extra='';if(unic.length){const d=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});extra='\n\nDo mural ('+d+'):\n'+unic.join('\n');mud.push(['Informações',unic.length+' linha(s)'])}
   if(!mud.length)return false;
   if(Object.keys(sug).length||extra){const ms=o['Mesa de som'];const L=(ms?['Mesa de som: '+ms]:[]).concat(EQN.filter(k=>o[k]).map(k=>k+': '+o[k]));novo.info=(L.length?'Equipamentos do contratante:\n'+L.join('\n')+'\n\n':'')+(resto+extra).trim()}
-  await api('salvar_show',{show:novo});
-  window.__muAnt={id,show:{...s}};await carregar();abrirShow(id);
-  if(typeof shAba==='function')shAba('mur');const el=$('shMural');if(el){el.insertAdjacentHTML('afterbegin','<div class="msg ok" id="muAuto" style="margin:0 0 10px">🤖 Atualizei pelo mural: '+mud.map(([k,v])=>'<b>'+esc(k)+'</b>: '+esc(rot(v))).join(' · ')+' · <a href="#" style="color:inherit" onclick="muDesfazer();return false">desfazer</a></div>');
-    const hd=document.querySelector('.shTop')||document.querySelector('header');setTimeout(()=>scrollTo(0,el.getBoundingClientRect().top+scrollY-(hd?hd.getBoundingClientRect().bottom:80)-8),30)}
+  // Prévia: a IA mostra o que muda e só salva quando a pessoa confirma
+  window.__muPend={id,novo,mud,antes:{...s}};
+  if(typeof shAba==='function')shAba('mur');
+  const el=$('shMural');if(!el)return false;const v0=$('muPrevia');if(v0)v0.remove();const a0=$('muAuto');if(a0)a0.remove();
+  el.insertAdjacentHTML('afterbegin','<div class="msg q" id="muPrevia" style="margin:0 0 10px"><b>A IA leu o mural e sugere mudar no show:</b><ul style="margin:6px 0 10px 18px;padding:0">'+mud.map(([k,v])=>'<li><b>'+esc(k)+'</b>: '+esc(rot(v))+'</li>').join('')+'</ul><button class="btn" onclick="muConfirmar(this)">Salvar no show</button><button class="btn sec" onclick="muDescartar()">Deixar como está</button></div>');
+  if(typeof muCarregar==='function')muCarregar(id);
+  {const hd=document.querySelector('.shTop')||document.querySelector('header');setTimeout(()=>scrollTo(0,el.getBoundingClientRect().top+scrollY-(hd?hd.getBoundingClientRect().bottom:80)-8),30)}
   return true}catch(e){console.warn('muEq',e);return false}};
+window.muDescartar=function(){window.__muPend=null;const v=$('muPrevia');if(v)v.remove()};
+window.muConfirmar=async function(b){const P=window.__muPend;if(!P)return;if(b){b.disabled=true;b.innerHTML='<span class="spin"></span> Salvando…'}
+  try{const {id,novo,mud}=P;await api('salvar_show',{show:novo});window.__muPend=null;window.__muAnt={id,show:P.antes};await carregar();abrirShow(id);
+  if(typeof shAba==='function')shAba('mur');const el=$('shMural');if(el){el.insertAdjacentHTML('afterbegin','<div class="msg ok" id="muAuto" style="margin:0 0 10px">✅ Salvo no show: '+mud.map(([k,v])=>'<b>'+esc(k)+'</b>: '+esc(rot(v))).join(' · ')+' · <a href="#" style="color:inherit" onclick="muDesfazer();return false">desfazer</a></div>')}}
+  catch(e){alert(e instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':e.message);if(b&&document.body.contains(b)){b.disabled=false;b.textContent='Salvar no show'}}};
 window.muDesfazer=async function(){const a=window.__muAnt;if(!a)return;const s=SHOWS.find(x=>x.id===a.id);if(!s)return;try{await api('salvar_show',{show:{...s,...a.show}});window.__muAnt=null;await carregar();abrirShow(a.id)}catch(e){alert(e.message)}};
 })();
 
