@@ -2,8 +2,8 @@
    - Toda segunda, às 8h (Brasília), baixa a última cópia do app e guarda num arquivo .json.
    - A pasta "BZD – cópias de segurança" é privada: só o dono do Drive vê. Este script desfaz qualquer compartilhamento dela.
    - Guarda só as últimas 8 semanas; as mais antigas vão para a lixeira.
-   - O script só enxerga os arquivos que ele mesmo criou no Drive (permissão drive.file).
-   Para ligar: abra este script, escolha a função "instalar" e toque em Executar (só uma vez).
+   Para ligar: em https://script.google.com crie um projeto, cole este arquivo inteiro no lugar do código que aparece,
+   troque SEU_CODIGO, salve, escolha a função "instalar" e toque em Executar (só uma vez), autorizando o acesso.
    Antes de executar, troque SEU_CODIGO abaixo pelo seu código de acesso do app BZD (o de administrador).
    O código fica só neste script, no seu Drive. Nunca coloque este arquivo com o código no git. */
 var CODIGO = 'SEU_CODIGO';
@@ -51,11 +51,12 @@ function copiar() {
   return nome;
 }
 
-/* a pasta é criada pelo próprio script e o id fica guardado nele */
+/* usa a pasta "BZD – cópias de segurança" (cria se não existir) e guarda o id dela */
 function pastaPrivada() {
   var props = PropertiesService.getScriptProperties();
   var id = props.getProperty('PASTA_ID'), pasta = null;
   if (id) { try { pasta = DriveApp.getFolderById(id); if (pasta.isTrashed()) pasta = null; } catch (e) { pasta = null; } }
+  if (!pasta) { var achou = DriveApp.getFoldersByName(PASTA); while (achou.hasNext() && !pasta) { var p = achou.next(); if (!p.isTrashed()) { pasta = p; props.setProperty('PASTA_ID', p.getId()); } } }
   if (!pasta) { pasta = DriveApp.createFolder(PASTA); props.setProperty('PASTA_ID', pasta.getId()); }
   privado(pasta);
   return pasta;
