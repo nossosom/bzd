@@ -44,7 +44,7 @@
           .date i{font-style:normal;font-size:11px;color:var(--muted);text-transform:uppercase}
           .show .t{font-weight:600}
           .show.past{opacity:.45}
-          .show.today .date{background:var(--gold);color:#111}.show.today .date i{color:#111}
+          .show.today .date{background:var(--fita);color:var(--marca)}.show.today .date i{color:#111}
           .show.sel{outline:2px solid var(--gold);outline-offset:-1px}
           .itin{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
           .itin .d{font-weight:700;color:var(--gold2);margin:8px 0 4px;font-size:13px}
@@ -53,7 +53,7 @@
           /* Checklist */
           .seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:10px}
           .seg button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-weight:600;padding:9px;border-radius:9px}
-          .seg button.on{background:var(--gold);color:#111}
+          .seg button.on{background:var(--fita);color:var(--marca)}
           .prog{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:6px 0 2px}
           .prog i{display:block;height:100%;background:var(--ok);transition:width .3s}
           .tools{display:flex;gap:8px;margin:10px 0}
@@ -164,7 +164,7 @@ body.is-home{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}
 .tile svg{width:52px;height:52px;stroke:var(--gold);fill:none;stroke-width:1.7}
 .tile:active{background:rgba(255,210,26,.14);border-color:var(--gold)}
 #appNav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#1e2022;border-top:1px solid #34383b;padding-bottom:env(safe-area-inset-bottom);z-index:1000}#appNav a{flex:1;text-align:center;color:#9a978f;text-decoration:none;padding:10px 0 8px;font:500 12px Arquivo,system-ui,sans-serif;letter-spacing:0;text-transform:none}#appNav a i{display:block;font-style:normal;font-size:20px;line-height:1.3}#appNav a.on{color:#ffd21a}#ckShow{display:none!important}body.is-home{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}
-#backHome{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;display:block;text-align:center;padding:16px;border-radius:16px;background:var(--gold);color:#111;font-weight:800;font-size:17px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#backHome{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;display:block;text-align:center;padding:16px;border-radius:16px;background:var(--fita);color:var(--marca);font-weight:800;font-size:17px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 body.is-home #backHome{display:none}
 #bzdMapaBtn{bottom:calc(84px + env(safe-area-inset-bottom))!important}
 body.is-home #bzdMapaBtn{bottom:calc(84px + env(safe-area-inset-bottom))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}
@@ -200,7 +200,7 @@ body:not(.is-home) #bzdMapaBtn{display:none!important}
 .oc .tag{font-size:14px}
 /* Bandejas */
 .bj{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:18px}
-.bjh{background:var(--gold);color:#111;font-family:"Arquivo",sans-serif;font-weight:800;font-size:23px;letter-spacing:.04em;padding:12px 14px;text-transform:uppercase;line-height:1.15}
+.bjh{background:var(--fita);color:var(--marca);font-family:"Arquivo",sans-serif;font-weight:800;font-size:23px;letter-spacing:.04em;padding:12px 14px;text-transform:uppercase;line-height:1.15}
 .bj.fora .bjh{background:var(--panel2);color:var(--text)}
 .br{display:flex;align-items:center;gap:14px;padding:13px 14px;border-top:1px solid var(--line)}
 .brv{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);font-family:"Arquivo",sans-serif;font-weight:800;font-size:24px;color:var(--gold)}
@@ -281,7 +281,7 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}
 .rpan{display:none}.rpan.on{display:block}
 .rseg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 12px}
 .rseg button{background:none;border:0;color:var(--muted);font:inherit;font-weight:700;font-size:13px;padding:11px 1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:9px}
-.rseg button.on{background:var(--gold);color:#111}
+.rseg button.on{background:var(--fita);color:var(--marca)}
 .tiles{grid-template-columns:1fr!important}
 .tile{flex-direction:row!important;gap:18px!important;font-size:30px!important}
 .tile:not(#proxShow):not(#instHome){justify-content:flex-start!important;padding-left:calc(50% - 92px)!important}
@@ -309,7 +309,7 @@ html body #ckList .cat>summary{flex-wrap:wrap;row-gap:6px;font:600 16px/1.2 Arqu
 html body .showpick{display:block}html body .shPk{flex:1;width:100%;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 10px 4px 6px;background:var(--case);border:1px solid var(--rebite);border-radius:12px;cursor:pointer}html body .shPk .shPkD{transform:rotate(-2deg)}html body .shPkT{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}html body .shPkT b{font:600 15px Arquivo,system-ui,sans-serif;color:var(--giz);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html body .shPkT small{font:500 12px Arquivo,system-ui,sans-serif;color:var(--poeira)}html body .shPkV{color:var(--poeira);font-size:14px;flex-shrink:0}html body .showpick .shPk select{position:absolute!important;inset:0;width:100%!important;height:100%!important;min-height:0!important;opacity:0;font-size:16px!important;cursor:pointer;border:0;margin:0}html body .shPk:focus-within{outline:2px solid var(--gaffer);outline-offset:2px}html body #ckList .cDoneG{border:1px solid var(--rebite);border-radius:14px;background:var(--case);margin-top:8px;overflow:hidden}html body #ckList .cDoneG>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;cursor:pointer}html body #ckList .cDoneG>summary::-webkit-details-marker{display:none}html body #ckList .cDgT{font:600 15px Arquivo,system-ui,sans-serif;color:var(--ok);white-space:nowrap;flex-shrink:0}html body #ckList .cDgN{flex:1;min-width:0;font-size:12px;color:var(--poeira);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html body #ckList .cDgV{color:var(--poeira);transition:transform .2s;flex-shrink:0}html body #ckList .cDoneG[open] .cDgV{transform:rotate(90deg)}html body #ckList .cDoneG .cat{border:0!important;border-top:1px solid var(--rebite)!important;border-radius:0!important;margin:0!important;background:none!important}
 html body #ckList .kitL{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;margin:0 0 8px;border:1px solid var(--rebite);border-radius:12px;background:var(--case)}html body #ckList .kitL span:first-child{font:600 15px Arquivo,system-ui,sans-serif;color:var(--ok)}html body #ckList .kitLn{font-size:13px;color:var(--poeira);font-variant-numeric:tabular-nums}
 html body #ckList .pdD{margin:8px 0}html body #ckList .pdD .ckAlT b{color:var(--warn)}html body #ckList .pdD .pitem{border-top:1px solid rgba(255,159,67,.25)}html body #ckList .cMk{display:block;width:calc(100% - 24px);margin:4px 12px 8px;min-height:44px;border:1px dashed var(--rebite);border-radius:10px;background:transparent;color:var(--muted);font:600 14px Arquivo,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}@media (hover:hover) and (pointer:fine){html body #ckList .cMk:hover{color:var(--text);border-color:var(--gaffer)}}html body #ckList .cMk:active{background:var(--gafferEsc)}html body #ckBanner .ckUn{display:flex;align-items:center;justify-content:space-between;gap:10px}html body #ckBanner .ckUn .btn{flex-shrink:0;min-height:40px}
-html body #ckList .ckNx{display:flex;flex-direction:column;gap:8px;margin:8px 0;padding:12px;border:1px solid rgba(99,210,151,.45);border-radius:14px;background:rgba(99,210,151,.08)}html body #ckList .ckNxT{font:700 15px Arquivo,system-ui,sans-serif;color:var(--ok)}html body #ckList .ckNxB{min-height:48px;width:100%;justify-content:center;background:var(--gaffer)!important;color:#111!important;border:0!important;font:700 16px Arquivo,system-ui,sans-serif!important}html body #ckList .ckNxB small{font-weight:600;opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
+html body #ckList .ckNx{display:flex;flex-direction:column;gap:8px;margin:8px 0;padding:12px;border:1px solid rgba(99,210,151,.45);border-radius:14px;background:rgba(99,210,151,.08)}html body #ckList .ckNxT{font:700 15px Arquivo,system-ui,sans-serif;color:var(--ok)}html body #ckList .ckNxB{min-height:48px;width:100%;justify-content:center;background:var(--fita)!important;color:var(--marca)!important;border:0!important;font:700 16px Arquivo,system-ui,sans-serif!important}html body #ckList .ckNxB small{font-weight:600;opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
 .vrow{display:flex;gap:8px;justify-content:space-between;text-align:center}
 .vrow>div{flex:1}.vrow small{display:block;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .vrow b{font-family:"Arquivo",sans-serif;font-size:30px;line-height:1.1}
@@ -320,7 +320,7 @@ html body #ckList .ckNx{display:flex;flex-direction:column;gap:8px;margin:8px 0;
 .kit{background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .kit.ok{border-color:rgba(76,195,138,.6)}
 .khead{display:flex;align-items:center;justify-content:space-between;gap:10px}.khead b{font-size:18px}
-.kbtn{background:var(--gold)!important;color:#111!important;border:0!important;font-weight:800!important}
+.kbtn{background:var(--fita)!important;color:var(--marca)!important;border:0!important;font-weight:800!important}
 .kok{color:var(--ok);font-weight:800}
 .pbtn{flex:none;background:none;border:0;color:var(--muted);border-radius:9px;width:34px;height:34px;font-size:20px;font-weight:800;line-height:1;margin-left:2px;opacity:.6}
 .ptag{display:inline-block;margin-left:8px;background:rgba(240,160,60,.15);color:var(--warn);border-radius:7px;padding:1px 7px;font-size:13px;font-weight:700}
@@ -343,8 +343,8 @@ html body #ckList .ckNx{display:flex;flex-direction:column;gap:8px;margin:8px 0;
 body.bzd-off::after{content:"OFFLINE · salva quando o sinal voltar";position:fixed;top:calc(6px + env(safe-area-inset-top));right:8px;z-index:9999;background:#ffd21a;color:#111;font:700 11px Arquivo,system-ui;padding:3px 9px;border-radius:99px}
 #bzdMapaBtn{display:none!important}
 </style>
-<link rel="stylesheet" href="tema.css?v=p2">
-<script src="telas.js?v=3"></script>
+<link rel="stylesheet" href="tema.css?v=32c">
+<script src="telas.js?v=3c"></script>
 </head>
           <body>
           <header>
@@ -568,7 +568,7 @@ function renderRider(){
   <div class="card" style="text-align:center;padding:20px 16px;border:2px solid var(--gold)">
     <div style="font-family:'Arquivo';font-size:22px;margin-bottom:14px">Rider Técnico Benzadeus 2026</div>
     
-    <a href="${view}" onclick="if(navigator.share){event.preventDefault();navigator.share({title:'Rider Técnico Benzadeus 2026',text:'Rider técnico Benzadeus 2026 (PDF):',url:this.href}).catch(function(){})}" target="_blank" rel="noopener" style="display:block;padding:15px;border-radius:12px;background:var(--gold);color:#111;font-weight:800;font-size:17px;text-decoration:none;margin-bottom:10px">📤 Compartilhar rider (PDF)</a>
+    <a href="${view}" onclick="if(navigator.share){event.preventDefault();navigator.share({title:'Rider Técnico Benzadeus 2026',text:'Rider técnico Benzadeus 2026 (PDF):',url:this.href}).catch(function(){})}" target="_blank" rel="noopener" style="display:block;padding:15px;border-radius:12px;background:var(--fita);color:var(--marca);font-weight:800;font-size:17px;text-decoration:none;margin-bottom:10px">📤 Compartilhar rider (PDF)</a>
     <a href="${view}" target="_blank" rel="noopener" style="display:block;padding:12px;border-radius:12px;border:1px solid var(--line);color:var(--text);font-weight:600;text-decoration:none">Ver o PDF no Google Drive</a>
     
   </div>
@@ -830,7 +830,7 @@ var D=[["Bateria",[["01","01","Corpo de bateria (Pearl Decade, Vision Carpete, E
 ["Estrutura e outros",[["08","","Praticáveis 2×1 com rodinhas e saia de acabamento"],["","10","Cadeiras reforçadas, sem braço"],["","05","Mesas"],["05","05","Carregadores para mover o equipamento"],["01","01","Área de 4 × 3 m para montagem dos periféricos da banda"]]]];
 var pc=document.createElement("div");pc.className="rpan";pc.setAttribute("data-p","contratante");
 var T=0,SEL=D.map(function(){return true});
-pc.innerHTML='<div class="small muted" style="margin-bottom:10px">Equipamentos básicos que o contratante (ou a locadora) providencia. Escolha o tipo de show:</div><div class="rseg ctp" style="grid-template-columns:1fr 1fr"><button data-t="0" class="on">Palco tradicional</button><button data-t="1">Roda de samba</button></div><div class="small muted" style="margin:4px 0 6px">Selecione o que enviar:</div><div id="ctChips"></div><div id="ctAct"><button id="ctWa">📤 Compartilhar (WhatsApp)</button></div><div id="ctBody"></div><style>#ctBody .card{padding:2px 10px}#ctBody .kv.q{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:11px 0;font-size:16px}#ctBody .kv.q span{flex:1;text-align:left}#ctBody .kv.q b{flex:none;min-width:40px;text-align:center;background:rgba(255,210,26,.13);color:var(--gold);border-radius:10px;padding:6px 6px;font-family:"Arquivo",sans-serif;font-size:19px;line-height:1;white-space:nowrap}#ctChips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#ctChips button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:8px 12px;font:inherit;font-size:14px;font-weight:700}#ctChips button.on{background:rgba(255,210,26,.15);border-color:var(--gold);color:var(--gold)}#ctAct{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:6px}#ctAct button{border:0;border-radius:12px;padding:13px 6px;font:inherit;font-weight:800;font-size:14px;background:var(--gold);color:#111}#ctAct #ctPr{background:none;border:1px solid var(--line);color:var(--text)}#ctBody .cttg{flex:none;width:46px;height:28px;border-radius:14px;border:0;background:#3a3a42;position:relative;padding:0}#ctBody .cttg:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#bbb;transition:left .15s}#ctBody .cttg.on{background:var(--gold)}#ctBody .cttg.on:after{left:21px;background:#111}#ctBody .ctoff b,#ctBody .ctoff span{opacity:.35;text-decoration:line-through}</style>';
+pc.innerHTML='<div class="small muted" style="margin-bottom:10px">Equipamentos básicos que o contratante (ou a locadora) providencia. Escolha o tipo de show:</div><div class="rseg ctp" style="grid-template-columns:1fr 1fr"><button data-t="0" class="on">Palco tradicional</button><button data-t="1">Roda de samba</button></div><div class="small muted" style="margin:4px 0 6px">Selecione o que enviar:</div><div id="ctChips"></div><div id="ctAct"><button id="ctWa">📤 Compartilhar (WhatsApp)</button></div><div id="ctBody"></div><style>#ctBody .card{padding:2px 10px}#ctBody .kv.q{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:11px 0;font-size:16px}#ctBody .kv.q span{flex:1;text-align:left}#ctBody .kv.q b{flex:none;min-width:40px;text-align:center;background:rgba(255,210,26,.13);color:var(--gold);border-radius:10px;padding:6px 6px;font-family:"Arquivo",sans-serif;font-size:19px;line-height:1;white-space:nowrap}#ctChips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#ctChips button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:8px 12px;font:inherit;font-size:14px;font-weight:700}#ctChips button.on{background:rgba(255,210,26,.15);border-color:var(--gold);color:var(--gold)}#ctAct{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:6px}#ctAct button{border:0;border-radius:12px;padding:13px 6px;font:inherit;font-weight:800;font-size:14px;background:var(--fita);color:var(--marca)}#ctAct #ctPr{background:none;border:1px solid var(--line);color:var(--text)}#ctBody .cttg{flex:none;width:46px;height:28px;border-radius:14px;border:0;background:#3a3a42;position:relative;padding:0}#ctBody .cttg:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#bbb;transition:left .15s}#ctBody .cttg.on{background:var(--gold)}#ctBody .cttg.on:after{left:21px;background:#111}#ctBody .ctoff b,#ctBody .ctoff span{opacity:.35;text-decoration:line-through}</style>';
 r.appendChild(pc);
 var TN=["Palco tradicional","Roda de samba"];
 function grupos(){return D.map(function(g,k){return {n:g[0],k:k,it:g[1].filter(function(x){return x[T]})}}).filter(function(g){return g.it.length});}
@@ -936,9 +936,9 @@ function nome(){return "Checklist BZD - "+(cab().show||"show").replace(/[\\/:*?"
 var bs=document.getElementById("ckShare");if(!bs)return;
 bs.addEventListener("click",function(){var b=this;b.disabled=true;var go=function(){imagem(function(bl){b.disabled=false;var nm=nome(),f=new File([bl],nm,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Checklist BZD",text:texto()}).catch(function(){})}else{var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=nm;document.body.appendChild(a);a.click();a.remove();if(navigator.share)navigator.share({text:texto()}).catch(function(){})}})};(document.fonts&&document.fonts.load?Promise.all(['700 48px "Arquivo"','600 40px "Arquivo"','400 32px Arquivo','700 30px Arquivo'].map(function(f){return document.fonts.load(f)})).then(go,go):go())});
 })();
-</script><script src="tema.js?v=p2"></script><script src="avisos.js?v=13"></script><script src="inicio.js?v=8"></script><script src="dia-show.js?v=4"></script><script src="busca.js?v=2"></script><script src="roteiro.js?v=3"></script><script src="voos.js?v=5"></script>
-<script src="extras.js?v=3"></script>
-<script src="rider-ia.js?v=1"></script>
+</script><script src="tema.js?v=19c"></script><script src="avisos.js?v=13c"></script><script src="inicio.js?v=8c"></script><script src="dia-show.js?v=4c"></script><script src="busca.js?v=2c"></script><script src="roteiro.js?v=3c"></script><script src="voos.js?v=5c"></script>
+<script src="extras.js?v=3c"></script>
+<script src="rider-ia.js?v=1c"></script>
 </body>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   </html>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   

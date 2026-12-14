@@ -7,6 +7,7 @@
   --fita:#ece0bf; --fita2:#e2d3ab; --fitaPassou:#c9c4b4; --marca:#1c1a17; --caneta:#1f4fa8; --risco:#b3201a;
   --led:#ffd21a; --ledVerde:#63d297; --ledLaranja:#ff9f43; --ledVerm:#ff6b5e;
   --botao:linear-gradient(#4a4e52,#3c4044); --botaoSombra:0 2px 0 #1b1d1f,inset 0 1px 0 rgba(255,255,255,.08);
+  --rasgoL:polygon(0 4%,1% 0,2.4% 4%,3.8% 1%,96% 0,97.6% 4%,99% 0,100% 5%,99.5% 50%,100% 95%,98.6% 100%,97.2% 96%,95.6% 100%,4.6% 100%,3.2% 96%,1.6% 100%,0 96%,.5% 50%);
   --sulcoSombra:inset 0 2px 3px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.04);
   --rasgo:polygon(0 6%,2% 0,5% 5%,8% 1%,92% 0,95% 5%,98% 0,100% 7%,99% 50%,100% 93%,97% 100%,94% 95%,91% 100%,9% 100%,5% 94%,2% 100%,0 94%,1% 50%);
   /* nomes do tema anterior, agora apontando para o painel */
@@ -47,7 +48,7 @@ html body #appNav a.on, html body nav:not(#nav) button.on{color:var(--gaffer)!im
 
 /* ---------- A fita (gaffer) — o elemento marcante ---------- */
 .fita{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;flex:none;
-  width:54px;padding:5px 0 4px;background:var(--gaffer);color:#17130a;
+  width:54px;padding:5px 0 4px;background:var(--fita);color:var(--marca);
   clip-path:polygon(3% 0,97% 4%,100% 50%,96% 100%,4% 96%,0 48%);transform:rotate(-2deg)}
 .fita b{font:800 26px/0.9 "Arquivo",sans-serif}
 .fita i{font:700 12px/1.1 "Arquivo",sans-serif;font-style:normal;text-transform:lowercase;letter-spacing:.03em}
@@ -107,12 +108,12 @@ html body .card.sh[style*="opacity"]{opacity:.55!important}
 
 /* cartões em geral (detalhe do show, contatos, mais, checklist, rider) */
 html body .card{background:var(--case);border:1px solid var(--rebite);border-radius:12px}
-html.pg-agenda body .btn{background:var(--gaffer);color:#17130a;border-radius:10px;font:700 16px Arquivo,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+html.pg-agenda body .btn{background:var(--fita);color:var(--marca);border-radius:10px;font:700 16px Arquivo,system-ui,sans-serif;letter-spacing:0;text-transform:none}
 html.pg-agenda body .btn.sec{background:none;border:1px solid var(--rebite);color:var(--giz)}
 html body .chip{border-radius:6px!important;font-weight:600}
 html.pg-inicio body .btn{background:var(--case2)!important;color:var(--giz)!important;border:1px solid var(--rebite)!important;border-radius:10px!important;font:600 14px Arquivo,system-ui,sans-serif!important}
 html.pg-inicio body .btn.on{border-color:var(--gaffer)!important;color:var(--gaffer)!important}
-html.pg-inicio body .btn.kbtn{background:var(--gaffer)!important;color:#17130a!important;border-color:var(--gaffer)!important}
+html.pg-inicio body .btn.kbtn{background:var(--fita)!important;color:var(--marca)!important;border-color:var(--gaffer)!important}
 html body .kv .muted{text-transform:none!important;letter-spacing:0!important;font:600 12.5px Arquivo,system-ui,sans-serif!important;color:var(--poeira)!important}
 html body textarea,html body input,html body select{background:var(--sulco);border-color:var(--rebite)}
 
@@ -130,7 +131,7 @@ html body main h3{font:800 20px/1.1 "Arquivo",sans-serif!important;text-transfor
 /* Checklist */
 html body .seg{background:var(--case)!important;border:1px solid var(--rebite)!important;border-radius:10px!important}
 html body .seg button{color:var(--poeira)!important;border-radius:7px!important}
-html body .seg button.on{background:var(--gaffer)!important;color:#17130a!important}
+html body .seg button.on{background:var(--fita)!important;color:var(--marca)!important}
 html body .prog{background:var(--case2)!important;height:6px!important}
 html body .prog i{background:var(--gaffer)!important}
 html body .cat{background:var(--case)!important;border:1px solid var(--rebite)!important;border-radius:12px!important}
@@ -309,7 +310,7 @@ nav{view-transition-name:bz-nav}
 .bz-push{background:rgba(243,238,227,.05);border-color:rgba(243,238,227,.16)}
 .bz-push .bz-av-ic{background:var(--gaffer,#ffd21a);font-size:15px}
 .bz-push .bz-av-tx span{white-space:normal}
-.bz-ps-on{flex-shrink:0;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--gaffer,#ffd21a);color:#2b2e31;font:700 14px Arquivo,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.bz-ps-on{flex-shrink:0;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--fita);color:var(--marca);font:700 14px Arquivo,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
 .bz-ps-on:disabled{opacity:.6}
 .bz-ps-x{flex-shrink:0;width:44px;height:44px;margin:-8px -10px -8px -6px;border:0;background:none;color:var(--poeira,#a9aeae);font-size:22px;cursor:pointer;touch-action:manipulation}
 .bz-av-ar{flex-shrink:0;color:var(--poeira,#a9aeae);font-size:22px}
@@ -319,7 +320,7 @@ body:has(#t-agenda.hide) #bzAvisos{display:none}
 .bz-pn-h b{font:800 18px "Arquivo",sans-serif;color:var(--gaffer,#ffd21a);letter-spacing:.02em}
 .bz-pn-h span{font:500 12px Arquivo,system-ui,sans-serif;color:var(--poeira,#a9aeae)}
 .bz-pl{display:flex;align-items:center;gap:12px;padding:9px 2px;border-top:1px solid var(--rebite,#4c5156);color:var(--giz,#ecede8);text-decoration:none;min-height:44px}
-.bz-pl-dt{flex-shrink:0;width:40px;text-align:center;background:var(--gaffer,#ffd21a);color:#2b2e31;border-radius:4px;padding:3px 0 2px;transform:rotate(-2deg)}
+.bz-pl-dt{flex-shrink:0;width:40px;text-align:center;background:var(--fita);color:var(--marca);border-radius:4px;padding:3px 0 2px;transform:rotate(-2deg)}
 .bz-pl-dt b{display:block;font:800 18px/1 "Arquivo",sans-serif;font-variant-numeric:tabular-nums}
 .bz-pl-dt i{display:block;font:700 10px Arquivo,system-ui,sans-serif;font-style:normal}
 .bz-pl-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
@@ -414,7 +415,7 @@ html body #v-home .tiles>#bzPainel{grid-column:1/-1;margin:0}
 .bz-pedir{min-height:44px}
 /* Contatos | Casas: segmento legível com o escolhido marcado */
 html body .bz-ctmodo button{background:transparent!important;border:0!important;color:var(--poeira)!important;min-height:44px;font-weight:600!important}
-html body .bz-ctmodo button[aria-pressed="true"]{background:var(--gaffer)!important;color:#17130a!important;font-weight:700!important}
+html body .bz-ctmodo button[aria-pressed="true"]{background:var(--fita)!important;color:var(--marca)!important;font-weight:700!important}
 /* Status no show igual ao da lista: ponto colorido + texto */
 html body #t-show .kv .chip{border:0!important;background:none!important;padding:0 2px!important;min-height:44px;display:inline-flex;align-items:center;gap:6px;font:600 14px Arquivo,system-ui,sans-serif!important;text-transform:lowercase;letter-spacing:0}
 html body #t-show .kv .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0}
@@ -466,7 +467,7 @@ html body #hmMais .hmAg{display:flex;align-items:center;justify-content:center;t
 /* Show em 4 abas */
 .shTabs{display:flex;gap:4px;margin:10px 0 0;background:var(--case,#25282a);border:1px solid var(--rebite,#4c5156);border-radius:12px;padding:3px}
 .shTabs button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;color:var(--poeira);font:600 13.5px Arquivo,system-ui,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.shTabs button.on{background:var(--gaffer);color:#2b2e31}
+.shTabs button.on{background:var(--fita);color:var(--marca)}
 .shTabs button:focus-visible{outline:2px solid var(--gaffer);outline-offset:2px}
 .shPane[data-p=mur]>.sec:first-child{display:none}
 a.shCk{display:flex;flex-direction:column;gap:2px;position:relative;padding-right:40px!important;color:var(--giz);text-decoration:none}
@@ -482,7 +483,7 @@ html body .shd .shTop.bz .shTabs{grid-column:1/-1;grid-row:auto}
 html:not(.nav-sem-ac) .navCt{display:none!important}
 html.nav-sem-ac .navAc{display:none!important}
 html body #appNav a i,html body nav:not(#nav) button i{position:relative}
-.navN{position:absolute;top:-3px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--gaffer,#ffd21a);color:#2b2e31;font:800 11px/18px Arquivo,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--asfalto,#2b2e31)}
+.navN{position:absolute;top:-3px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--fita);color:var(--marca);font:800 11px/18px Arquivo,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--asfalto,#2b2e31)}
 
 /* Início com hierarquia (dez/2026): o próximo show em cima, com contagem e checklist colados;
    depois "Com você" e "Próximos shows", cada um numa lista só. */
@@ -694,14 +695,16 @@ html body .banner.warn{background:rgba(255,159,67,.12)!important;border:1px soli
 .bz-pl-dt i{font:700 10px Arquivo,sans-serif!important;color:var(--marca);text-transform:uppercase;letter-spacing:.06em}
 html body #appNav a.navMeio i,html body nav:not(#nav) button.navMeio i{height:24px!important;width:auto;margin:0 auto 2px!important;border-radius:0;background:none!important;box-shadow:none!important}
 html body #appNav a.navMeio i svg,html body nav:not(#nav) button.navMeio i svg{stroke:var(--marca)!important;stroke-width:2.6!important}
-#bzCd{border:0!important;border-top:1px dashed #555a5e!important;border-radius:0!important;background:none!important}
+html body #v-home .tiles #proxShow:not(#x){border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;border-bottom:0!important}
+#bzCd{margin-top:-8px;border:1px solid #1d1f21!important;border-top:1px dashed #555a5e!important;border-radius:0 0 8px 8px!important;background:var(--sulco)!important;box-shadow:inset 0 -2px 3px rgba(0,0,0,.35)!important}
+#bzCd .cdl{font-size:14px!important}
 #bzCd .sg{background:none!important;border:0!important}
 #bzCd .sg b{font:400 26px/1 Marcador,sans-serif!important;color:var(--led)!important}
 /* Com você: cada pendência é um pedaço de fita colado no painel */
 #hmPend .hmList{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;display:flex;flex-direction:column;gap:9px}
 #hmPend .hmList>.hmRow,#hmPend .hmList>details>summary.hmRow{border-top:0!important;color:var(--marca)!important;background:var(--fita);
   background-image:linear-gradient(90deg,rgba(0,0,0,.035),transparent 20%,transparent 80%,rgba(0,0,0,.045)),repeating-linear-gradient(0deg,rgba(0,0,0,.022) 0 1px,transparent 1px 4px);
-  clip-path:var(--rasgo);padding-top:12px;padding-bottom:12px;transform:rotate(-.4deg)}
+  clip-path:var(--rasgoL);padding-top:12px;padding-bottom:12px;transform:rotate(-.4deg)}
 #hmPend .hmList>.hmRow:nth-child(even),#hmPend .hmList>details:nth-child(even)>summary.hmRow{transform:rotate(.45deg)}
 #hmPend .bz-painel{border-top:0!important}
 #hmPend .hmRt{color:var(--marca)!important}
