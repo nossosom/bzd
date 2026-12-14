@@ -121,7 +121,7 @@ function textoAviso(lista: any[]) {
   else titulo = pl(vh.length, '1 ação sua vence hoje', 'N ações suas vencem hoje');
   const ord = [...atr, ...vh], n = ord.length;
   const nomes = ord.slice(0, 3).map((a) => a.acao.length > 40 ? a.acao.slice(0, 38) + '…' : a.acao).join(' · ');
-  return { titulo, texto: nomes + (n > 3 ? ` e mais ${n - 3}` : ''), url: atr.length ? 'acoes.html#atrasadas' : 'acoes.html#comvoce', ids: ord.map((a) => a.id) };
+  return { titulo, texto: nomes + (n > 3 ? ` e mais ${n - 3}` : ''), url: atr.length ? 'acoes.html#atrasadas' : 'acoes.html#comvoce', ids: ord.map((a) => a.id), ...(n === 1 ? { st: ord[0].status } : {}) };
 }
 async function guardaEEnvia(i: any, aviso: any, campo = 'aviso') {
   await sb.from('push_inscricoes').update({ [campo]: { ...aviso, em: new Date().toISOString() } }).eq('id', i.id);
@@ -164,9 +164,17 @@ async function resumoSemanal() {
   atr.forEach((a: any) => { const k = String(a.responsavel || 'Sem responsável').split(' (')[0]; por[k] = (por[k] || 0) + 1; });
   const pes = Object.entries(por).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
   const vs = sem ? `${sem} ${sem === 1 ? 'vence' : 'vencem'} até domingo` : '';
+  // o que a equipe concluiu nos últimos 7 dias (pelo histórico; só conta se ainda está concluída)
+  const { data: evc } = await sb.from('acao_evolucao').select('acao_id').eq('status_para', 'Concluído').neq('status_de', 'Concluído').gte('criado_em', somaDias(hj, -7) + 'T03:00:00Z');
+  const cids = [...new Set((evc || []).map((e: any) => e.acao_id))];
+  const { data: cac } = cids.length ? await sb.from('acoes').select('responsavel').in('id', cids).eq('status', 'Concluído') : { data: [] as any[] };
+  const pc: Record<string, number> = {};
+  (cac || []).forEach((a: any) => { const k = String(a.responsavel || 'Sem responsável').split(' (')[0]; pc[k] = (pc[k] || 0) + 1; });
+  const nc = (cac || []).length, top = Object.entries(pc).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).slice(0, 3);
+  const cs = nc ? `${nc} ${nc === 1 ? 'concluída' : 'concluídas'} na semana passada (${top.map(([n, c]) => `${n} ${c}`).join(' · ')}${Object.keys(pc).length > 3 ? ' e mais' : ''})` : 'Nenhuma concluída na semana passada';
   const aviso = atr.length
-    ? { titulo: `Semana: ${atr.length} ${atr.length === 1 ? 'ação atrasada' : 'ações atrasadas'} na equipe`, texto: pes.slice(0, 4).map(([n, c]) => `${n} ${c}`).join(' · ') + (pes.length > 4 ? ` e mais ${pes.length - 4}` : '') + (vs ? ` · ${vs}` : ''), url: 'acoes.html#atrasadas' }
-    : { titulo: 'Semana: nenhuma ação atrasada na equipe', texto: vs ? vs[0].toUpperCase() + vs.slice(1) + '.' : 'Nada vence até domingo.', url: 'acoes.html' };
+    ? { titulo: `Semana: ${atr.length} ${atr.length === 1 ? 'ação atrasada' : 'ações atrasadas'} na equipe`, texto: pes.slice(0, 4).map(([n, c]) => `${n} ${c}`).join(' · ') + (pes.length > 4 ? ` e mais ${pes.length - 4}` : '') + (vs ? ` · ${vs}` : '') + '\n' + cs + '.', url: 'acoes.html#atrasadas' }
+    : { titulo: 'Semana: nenhuma ação atrasada na equipe', texto: (vs ? vs[0].toUpperCase() + vs.slice(1) + '.' : 'Nada vence até domingo.') + '\n' + cs + '.', url: 'acoes.html' };
   let enviados = 0;
   for (const i of alvo) if ((await guardaEEnvia(i, { ...aviso, tipo: 'semanal' }, 'aviso_semanal')) === 'ok') enviados++;
   return { inscricoes: ins.length, enviados };
@@ -249,8 +257,8 @@ Deno.serve(async (req) => {
       if (Object.keys(up).length) await sb.from('push_inscricoes').update(up).eq('endpoint', ep);
       return resp({ ...lista[0], lista });
     }
-    // Botões da notificação de uma ação: "Feito" conclui; "Adiar para amanhã" passa o prazo para amanhã (os dois ficam no histórico)
-    if (b.acao === 'push_adiar' || b.acao === 'push_feito') {
+    // Botões da notificação de uma ação: "Feito" conclui; "Em andamento" marca que começou; "Adiar para amanhã" passa o prazo para amanhã (tudo fica no histórico)
+    if (b.acao === 'push_adiar' || b.acao === 'push_feito' || b.acao === 'push_andamento') {
       const ep = String(b.endpoint || ''), id = Number(b.acao_id);
       if (!endpointOk(ep) || !id) return resp({ erro: 'Inscrição inválida' });
       const { data: i } = await sb.from('push_inscricoes').select('equipe_id,aviso').eq('endpoint', ep).maybeSingle();
@@ -267,6 +275,15 @@ Deno.serve(async (req) => {
         if (e2) throw e2;
         await avisaConcluida(a, i.equipe_id, pe.nome);
         return resp({ ok: true, acao: a.acao });
+      }
+      // Botão "Em andamento": muda o status e registra no histórico; o prazo continua o mesmo
+      if (b.acao === 'push_andamento') {
+        if (a.status === 'Concluído' || a.status === 'Em andamento') return resp({ ok: true, acao: a.acao, nada: a.status, atrasada: !!a.prazo_data && a.prazo_data <= hojeBR() });
+        const { error: e1 } = await sb.from('acao_evolucao').insert({ acao_id: a.id, autor: pe.nome, status_de: a.status, status_para: 'Em andamento', texto: 'Começou, marcado pelo aviso do celular', fotos: [] });
+        if (e1) throw e1;
+        const { error: e2 } = await sb.from('acoes').update({ status: 'Em andamento', atualizado_em: new Date().toISOString(), atualizado_por: pe.nome }).eq('id', a.id);
+        if (e2) throw e2;
+        return resp({ ok: true, acao: a.acao, atrasada: !!a.prazo_data && a.prazo_data <= hojeBR() });
       }
       const hj = hojeBR(), pd = somaDias(hj, 1);
       if (a.status === 'Concluído' || !a.prazo_data || a.prazo_data > hj) return resp({ ok: true, acao: a.acao, nada: true });
