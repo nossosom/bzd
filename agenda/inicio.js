@@ -86,7 +86,8 @@
     }else if(ac)ac.remove();
     /* checklist do próximo show: primeira linha de "Com você" */
     var cr=document.getElementById('hmCkRow');
-    if(vC){
+    /* checklist é usado só em voos: a linha só aparece quando o próximo show tem voo */
+    if(vC&&pid&&window.bzTemVoo&&bzTemVoo(pid)){
       var sit=ckSit(TOPO.ck,pid),sub;
       if(!pid)sub='Conferir o equipamento';
       else if(!sit||!window.bzCkHtml)sub='Conferir o equipamento deste show';
@@ -107,6 +108,7 @@
   });
   function acoesDe(j){if(!j||!j.acoes)return;var eu=j.eu||{};var ab=j.acoes.filter(function(x){return x.status!=='Concluído';});var hj=hojeI(),mi=ab.filter(function(x){return String(x.responsavel_id)===String(eu.id);});TOPO.ac={abertas:ab.length,minhas:mi.length,atr:mi.filter(function(x){return x.prazo_data&&String(x.prazo_data)<hj;}).length};try{localStorage.setItem('bzd_ini_acoes',JSON.stringify(TOPO.ac));}catch(e){}topo();}
   function hojeI(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  window.addEventListener('bzvoos',function(){topo();});
   window.addEventListener('bz-acoes',function(e){acoesDe(e.detail);});
   window.addEventListener('bz-avisos',function(e){TOPO.av=e.detail||[];topo();});if(window.BZ_AVISOS){TOPO.av=window.BZ_AVISOS;}
   if(window.BZ_ACOES_P)window.BZ_ACOES_P.then(acoesDe,function(){});

@@ -248,7 +248,9 @@ let CK=(()=>{try{return JSON.parse(ls('bzd_ck')||'null')}catch(e){return null}})
 const CKET=['ida-origem','ida-destino','volta-origem','volta-destino'],CKETL={'ida-origem':'Ida · Origem','ida-destino':'Ida · Destino','volta-origem':'Volta · Origem','volta-destino':'Volta · Destino'};
 function ckSit(id){if(!CK||!CK.total||!CK.por)return null;const o=CK.por[id];if(o===undefined&&!(id in CK.por)){const s=SHOWS.find(x=>String(x.id)===String(id));if(!s||s.data<new Date(Date.now()-3*36e5-2*864e5).toISOString().slice(0,10))return null}const m=o||{};for(const e of CKET){const d=Math.min(m[e]||0,CK.total);if(d<CK.total)return{lbl:CKETL[e],done:d,total:CK.total,falta:CK.total-d}}return{fim:1,total:CK.total}}
 function ckLinha(id){const t=ckSit(id);let sub='Conferir o equipamento na ida e na volta';if(t)sub=window.bzCkHtml?window.bzCkHtml(t):(t.fim?'Tudo conferido, ida e volta':(t.done===0&&t.lbl===CKETL['ida-origem']?`Ainda não começou · ${t.total} itens`:`Faltam <b>${t.falta}</b> de ${t.total} · ${t.lbl}`));return `<b>Checklist deste show</b><span class="ckBox">${sub}</span>`}
-function ckCard(id){const u=e=>`./?show=${encodeURIComponent(id)}${e?'&etapa='+e:''}#checklist`,t=ckSit(id);if(!t)return `<a class="card shCk shCkL" href="${u()}">${ckLinha(id)}</a>`;const m=(CK.por&&CK.por[id])||{},T=CK.total,cur=t.fim?null:CKET.find(e=>CKETL[e]===t.lbl);
+/* checklist é usado só em voos: só aparece em show com voo (pedido do Artur, dez/2026) */
+window.bzTemVoo=function(id){try{return (JSON.parse(localStorage.getItem('bzd_voos')||'[]')||[]).some(function(v){return String(v.show_id)===String(id)&&v.meio!=='onibus'&&v.meio!=='van'})}catch(e){return false}};
+function ckCard(id){if(!bzTemVoo(id))return '';const u=e=>`./?show=${encodeURIComponent(id)}${e?'&etapa='+e:''}#checklist`,t=ckSit(id);if(!t)return `<a class="card shCk shCkL" href="${u()}">${ckLinha(id)}</a>`;const m=(CK.por&&CK.por[id])||{},T=CK.total,cur=t.fim?null:CKET.find(e=>CKETL[e]===t.lbl);
   const res=t.fim?'<span class="ok">Tudo conferido, ida e volta ✓</span>':(t.done===0&&cur==='ida-origem'?`Ainda não começou · ${T} itens`:`Agora: ${t.lbl} · faltam <b>${t.falta}</b>`);
   const rows=CKET.map(e=>{const d=Math.min(m[e]||0,T),ok=d>=T,at=e===cur,p=Math.round(d/T*100);return `<a class="ckEt${ok?' ok':''}${at?' at':''}" href="${u(e)}"${at?' aria-current="step"':''} aria-label="${CKETL[e]}: ${ok?'tudo conferido':d+' de '+T+' conferidos'}"><span class="ckEtN">${CKETL[e]}</span><span class="ckBar${ok?' ok':''}" aria-hidden="true"><i style="width:${p}%"></i></span><span class="ckEtC">${ok?'✓':d+'/'+T}</span></a>`}).join('');
   return `<div class="card shCkE shCkL"><div class="ckEtH"><b>Checklist deste show</b><span>${res}</span></div>${rows}</div>`}
@@ -313,7 +315,7 @@ function eqResumo(s){const E=eqEf(s),o=E.o;const mi=mesaInf(o['Mesa de som']);co
   return `<div class="eqs">${E.de?`<span class="w">↺ do último show (${rDt(E.de.data)})</span>`:''}${ms?`<span class="ok">✓ Mesa: ${esc(ms)}</span>`:''}${gr.map(x=>`<span class="ok">✓ ${esc(x)}</span>`).join('')}</div>`}
 function irHoje(){const a=$('agHoje'),hd=document.querySelector('header');if(!a)return;setTimeout(()=>scrollTo(0,Math.max(0,a.getBoundingClientRect().top+scrollY-(hd?hd.getBoundingClientRect().height:0)-2)),30)}
 let AGY=null,ABA0='agenda';
-const EQ=[['Áudio',['Multicabo','Monitores','Side fill']],['Bateria',['Corpo de bateria','Ferragens de bateria','Pratos','Banco de bateria','Tapete para bateria']],['Percussão',['Kit de percussão','Estantes de percussão']],['Palco e luz',['Praticáveis','Luz','Gerador','Camarim']]];
+const EQ=[['Áudio',['Multicabo','Monitores','Side fill']],['Bateria',['Corpo de bateria','Ferragens de bateria','Pratos','Banco de bateria','Tapete para bateria']],['Percussão',['Kit de percussão','Estantes de percussão']],['Palco e luz',['Praticáveis','Luz','Camarim']]];
 const EQN=EQ.flatMap(g=>g[1]);const eqRe=n=>new RegExp('^\\s*'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*:\\s*(SIM|N[ÃA]O)\\s*$','m');
 const MESAS=['Yamaha CL5','Yamaha QL5','Yamaha QL1','Yamaha PM5D','Yamaha M7CL','Yamaha LS9','Behringer X32','Midas M32','Allen & Heath SQ-5','Allen & Heath SQ-6','Allen & Heath dLive','DiGiCo','Digidesign SC48','Digidesign Venue','Soundcraft Vi','Violet dMix 128','Yamaha DM3','Yamaha DM7','Yamaha TF','Yamaha Rivage','Behringer Wing','Allen & Heath SQ-7','Allen & Heath Avantis'];const MRE=/^[ \t]*Mesa de som[ \t]*:[ \t]*(.+?)[ \t]*$/m;
 function eqLer(info){const o={};{const m=String(info||'').match(MRE);if(m)o['Mesa de som']=/^s(im)?$/i.test(m[1].trim())?'SIM':/^n[ãa]o$/i.test(m[1].trim())?'NÃO':m[1]}EQN.forEach(n=>{const m=String(info||'').match(eqRe(n));if(m)o[n]=/^s/i.test(m[1])?'SIM':'NÃO'});return o}
@@ -915,9 +917,9 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=23"></script><script src="avisos.js?v=15"></script><script src="casas.js?v=7"></script><script src="busca.js?v=8"></script><script src="roteiro.js?v=9"></script><script src="painel.js?v=4"></script><script src="pasta.js?v=6"></script><script src="voos.js?v=11"></script><script src="voz.js?v=5"></script>
+<script src="tema.js?v=23"></script><script src="avisos.js?v=15"></script><script src="casas.js?v=8"></script><script src="busca.js?v=8"></script><script src="roteiro.js?v=9"></script><script src="painel.js?v=4"></script><script src="pasta.js?v=6"></script><script src="voos.js?v=11"></script><script src="voz.js?v=5"></script>
 <script src="extras.js?v=8"></script>
-<script src="mural-eq.js?v=10"></script>
+<script src="mural-eq.js?v=11"></script>
 <script src="lixeira.js?v=3"></script>
 </body>
 </html>

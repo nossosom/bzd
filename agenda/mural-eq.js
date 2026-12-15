@@ -18,7 +18,6 @@ const ITENS=[
   ['Kit de percussão',/kit de percussao|\bpercussao\b|\bcongas?\b|\btimbales?\b/],
   ['Praticáveis',/praticave(l|is)|\btablados?\b|\brisers?\b/],
   ['Luz',/\bluz\b|\bluzes\b|iluminac\w*/],
-  ['Gerador',/\bgerador(es)?\b/],
   ['Camarim',/\bcamari(m|ns)\b/],
   ['Corpo de bateria',/corpo d[ae] bateria|\bbateria\b|\bbatera\b/]
 ];
