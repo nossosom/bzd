@@ -50,7 +50,7 @@
   document.documentElement.classList.add('bzComo');
   var st = document.createElement('style');
   st.textContent =
-    'html.bzComo::after{content:"";position:fixed;inset:0;border:4px solid var(--fita,#ffd60a);pointer-events:none;z-index:2147482990}' +
+    'html.bzComo::after{content:"";position:fixed;inset:0;border:4px solid var(--destL,#ffd60a);pointer-events:none;z-index:2147482990}' +
     '#bzComo{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147482995;width:min(92vw,440px);box-sizing:border-box;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;background:var(--fita,#ffd60a);color:var(--marca,#111111);clip-path:polygon(1% 0,99% 6%,100% 50%,98% 100%,2% 94%,0 50%);box-shadow:0 6px 14px rgba(0,0,0,.35)}' +
     '#bzComo span{flex:1;min-width:0;font:700 14px/1.3 Arquivo,system-ui,sans-serif}' +
     '#bzComo span b{font:400 19px/1.1 Marcador,Arquivo,sans-serif;color:var(--caneta,#1f4fa8);overflow-wrap:anywhere}' +

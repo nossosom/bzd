@@ -17,14 +17,14 @@
     '.bzLx .tp{display:inline-block;margin-bottom:3px;padding:1px 7px 2px;background:var(--fita);color:var(--marca);font:700 12px/1.3 Arquivo,system-ui,sans-serif;clip-path:polygon(2% 0,98% 6%,100% 52%,97% 100%,3% 94%,0 50%);transform:none}' +
     '.bzLx .nm{display:block;font:700 15px/1.3 Arquivo,system-ui,sans-serif;color:var(--giz);overflow-wrap:anywhere}' +
     '.bzLx .sb{display:block;font:500 13px/1.35 Arquivo,system-ui,sans-serif;color:var(--mut);font-variant-numeric:tabular-nums}' +
-    '.bzLx button{flex:none;min-height:44px;padding:0 14px;border:2px solid var(--fita);border-radius:8px;background:transparent;color:var(--fita);font:800 14px Arquivo,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
+    '.bzLx button{flex:none;min-height:44px;padding:0 14px;border:2px solid var(--destL);border-radius:8px;background:transparent;color:var(--destL);font:800 14px Arquivo,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
     '.bzLx button:active{transform:scale(.97)}.bzLx button:disabled{opacity:.5}' +
-    '.bzLx .ok{flex:none;font:400 18px Marcador,Arquivo,sans-serif;color:var(--fita)}' +
+    '.bzLx .ok{flex:none;font:400 18px Marcador,Arquivo,sans-serif;color:var(--destL)}' +
     '.bzCm{display:flex;flex-direction:column;gap:8px;margin-top:10px}' +
     '.bzCm button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--rebite);border-radius:10px;background:var(--case2);color:var(--giz);font:700 15px Arquivo,system-ui,sans-serif;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
     '.bzCm button span{min-width:0;overflow-wrap:anywhere}.bzCm button small{flex:none;font:500 13px Arquivo,system-ui,sans-serif;color:var(--mut)}' +
     '.bzCm button:active{transform:scale(.99)}' +
-    '@media (hover:hover) and (pointer:fine){.bzLx button:hover{background:var(--fita);color:var(--marca)}.bzCm button:hover{border-color:var(--fita)}}';
+    '@media (hover:hover) and (pointer:fine){.bzLx button:hover{background:var(--fita);color:var(--marca)}.bzCm button:hover{border-color:var(--destL)}}';
   document.head.appendChild(st);
 
   function monta() {

@@ -73,7 +73,7 @@
       +'#hmHoje .hjL li{overflow-wrap:anywhere}#hmHoje .hmRx{flex:1 1 180px;min-width:0}#hmHoje .hmRs{white-space:normal}'
       +'#hmHoje .hjB{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}'
       +'#hmHoje .hjB a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:44px;padding:0 12px;border:1px solid var(--rebite,#2d2d32);border-radius:10px;color:var(--giz);text-decoration:none;font:600 14px Arquivo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}'
-      +'#hmHoje .hjB a:active{background:rgba(255,214,10,.1)}#hmHoje .hjB a:focus-visible{outline:2px solid var(--gaffer,#ffd60a);outline-offset:2px}';
+      +'#hmHoje .hjB a:active{background:rgba(255,214,10,.1)}#hmHoje .hjB a:focus-visible{outline:2px solid var(--destL,#ffd60a);outline-offset:2px}';
     document.head.appendChild(st);
   }
   function caixa(){
