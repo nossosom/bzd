@@ -124,9 +124,9 @@
       (ed?'<button type="button" class="mini bzFi-ed">'+(temDado(f)?'✏️ Editar ficha':'➕ Preencher ficha')+'</button>':'')+'</div></div>';
   }
   function grupo(k){return agrupar().find(function(x){return x.k===k;})||null;}
-  function formHtml(k){var f=salva(k);var base=temDado(f)?f:rascunho(grupo(k));
-    return CAMPOS.map(function(c){return '<label class="bzFi-l">'+c[1]+'<textarea rows="2" data-c="'+c[0]+'" maxlength="800">'+E(base[c[0]]||'')+'</textarea></label>';}).join('')+
-      (!temDado(f)&&CAMPOS.some(function(c){return base[c[0]];})?'<p class="sub">Preenchido com o que veio de shows anteriores nesta casa. Confira antes de salvar.</p>':'')+
+  function formHtml(k,dados,aviso){var f=salva(k);var base=dados||(temDado(f)?f:rascunho(grupo(k)));
+    return CAMPOS.map(function(c){return '<label class="bzFi-l">'+c[1]+'<textarea rows="'+Math.min(6,Math.max(2,String(base[c[0]]||'').split('\n').length))+'" data-c="'+c[0]+'" maxlength="800">'+E(base[c[0]]||'')+'</textarea></label>';}).join('')+
+      (aviso?'<p class="sub">'+E(aviso)+'</p>':!temDado(f)&&CAMPOS.some(function(c){return base[c[0]];})?'<p class="sub">Preenchido com o que veio de shows anteriores nesta casa. Confira antes de salvar.</p>':'')+
       '<p class="sub bzFi-m" role="status"></p><div class="bzFi-bt"><button type="button" class="btn bzFi-ok">Salvar ficha</button><button type="button" class="btn sec bzFi-x">Cancelar</button></div>';}
   function redesenhar(){document.querySelectorAll('.bzFicha').forEach(function(el){var k=el.dataset.k,n=el.dataset.n;var h=cardHtml(k,n,grupo(k));if(!h){el.remove();return;}var tmp=document.createElement('div');tmp.innerHTML=h;el.replaceWith(tmp.firstChild);});}
   window.bzFichaSalvar=function(k,nome,dados,fonte){
@@ -154,15 +154,39 @@
   /* bloco "Casa de show" no Resumo do show: só informação real de shows anteriores na mesma casa */
   window.bzCasaResumo=function(s){
     var k=chave(s);if(!k||k.length<2)return '';var g=agrupar().find(function(x){return x.k===k;});if(!g||/\/[A-Z]{2}$/.test(g.nome))return '';
-    var f=ficha(g),h=hojeS(),ant=g.shows.filter(function(x){return x.id!==s.id&&x.data<s.data&&String(x.status||'').toUpperCase()!=='EXCLUIDO';});
+    var f=ficha(g),ant=g.shows.filter(function(x){return x.id!==s.id&&x.data<s.data&&String(x.status||'').toUpperCase()!=='EXCLUIDO';});
     var n=g.shows.filter(function(x){return String(x.status||'').toUpperCase()!=='EXCLUIDO';}).length;
     var cs=contatosDe(g).filter(function(c){return c.papel==='Técnico da casa';}).slice(0,2);
     var fs=salva(k);if(temDado(fs))f={linhas:CAMPOS.filter(function(c){return String(fs[c[0]]||'').trim();}).map(function(c){return c[1]+': '+String(fs[c[0]]).replace(/\n/g,' · ');})};
+    /* o que este show traz da casa (lista do contratante, formulário, anotações): o mesmo bloco do roteiro */
+    var ns=window.bzCasaRoteiro?bzCasaRoteiro(s):[],doShow=ns.filter(function(l){return !/\(ficha da casa\)$/.test(l);});
+    var lista=ns.length?ns:f.linhas.slice(0,6),rot=ns.length?'Equipamentos e informações da casa':(temDado(fs)?'Da ficha da casa':'De shows anteriores aqui');
+    var kk=E(k).replace(/'/g,"\\'"),ed=podeEd()&&doShow.length&&!jaNaFicha(fs,doShow);
     return '<div class="sec">Casa de show</div><div class="card rsCasa"><div class="rsCn">'+E(g.nome)+'</div>'+
       '<div class="sub">'+(n===1?'1 show da banda aqui':n+' shows da banda aqui')+(ant[0]?' · último em '+dtc(ant[0].data):' · primeira vez')+'</div>'+
-      (f.linhas.length?'<div class="rsCl">'+f.linhas.slice(0,6).map(function(l){return '<div>'+E(l)+'</div>';}).join('')+'</div>':'')+
+      (lista.length?'<div class="rsCt">'+rot+'</div><div class="rsCl">'+lista.map(function(l){return '<div>'+E(l)+'</div>';}).join('')+'</div>':'<div class="sub" style="margin-top:6px">Ainda sem equipamentos da casa neste show.</div>')+
       (cs.length?'<div class="sub" style="margin-top:6px">'+cs.map(function(c){return 'Técnico da casa: '+E(c.nome)+(c.tel?' · '+E(c.tel):'');}).join('<br>')+'</div>':'')+
-      '<button type="button" class="mini" onclick="aba(\'contatos\');bzAbrirCasa(\''+E(k).replace(/'/g,"\\'")+'\');scrollTo(0,0)">Ver a ficha da casa ›</button></div>';
+      '<div class="rsCb">'+(ed?'<button type="button" class="mini" onclick="bzFichaDoShow(\''+E(s.id).replace(/'/g,"\\'")+'\')">📌 Guardar na ficha da casa</button>':'')+
+      '<button type="button" class="mini" onclick="aba(\'contatos\');bzAbrirCasa(\''+kk+'\');scrollTo(0,0)">Ver a ficha da casa ›</button></div></div>';
+  };
+  /* linhas do show -> campos da ficha (PA, Mesa, Monitores, Outros); energia nunca entra */
+  function doShowFicha(L){var o={pa:'',mesa:'',monitores:'',outros:''};
+    L.forEach(function(l){if(/\(ficha da casa\)$/.test(l)||/(gerador|energia|voltagem|kva)/i.test(l))return;
+      var k=/^\s*p\.?a\.?\b/i.test(l)?'pa':/^\s*mesa de som\b|^\s*mesa\b(?! de luz)/i.test(l)?'mesa':/^\s*(monitor|side fill|in.?ear|spots?\b)/i.test(l)?'monitores':'outros';
+      var v=k==='pa'?l.replace(/^\s*p\.?a\.?\s*:\s*/i,''):k==='mesa'?l.replace(/^\s*mesa( de som)?\s*:\s*/i,''):l.trim();
+      o[k]=o[k]?o[k]+'\n'+v:v;});
+    return o;}
+  function jaNaFicha(f,L){if(!temDado(f))return false;var t=CAMPOS.map(function(c){return String(f[c[0]]||'');}).join('\n').toLowerCase();
+    var d=doShowFicha(L);return CAMPOS.every(function(c){return String(d[c[0]]||'').split('\n').every(function(x){return !x.trim()||t.indexOf(x.trim().toLowerCase())>=0;});});}
+  /* "Guardar na ficha da casa": abre o formulário da ficha (aba Técnica) já com o que este show trouxe, para conferir e salvar */
+  window.bzFichaDoShow=function(id){
+    var s=lista().find(function(x){return x.id===id;});if(!s||!window.bzCasaRoteiro)return;
+    var k=chave(s),f=salva(k)||{},d=doShowFicha(bzCasaRoteiro(s)),base={};
+    CAMPOS.forEach(function(c){var a=String(f[c[0]]||'').trim(),b=String(d[c[0]]||'').split('\n').filter(function(x){return x.trim()&&a.toLowerCase().indexOf(x.trim().toLowerCase())<0;}).join('\n');base[c[0]]=a&&b?a+'\n'+b:(a||b);});
+    if(typeof shAba==='function')shAba('tec');
+    setTimeout(function(){var box=document.querySelector('#shTec .bzFicha[data-k="'+CSS.escape(k)+'"]');if(!box)return;var c=box.querySelector('.bzFi-c');
+      c.innerHTML=formHtml(k,base,'Preenchido com o que veio deste show'+(temDado(f)?', somado ao que a ficha já tinha':'')+'. Confira antes de salvar.');
+      box.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});var t=c.querySelector('textarea');if(t)t.focus({preventScroll:true});},60);
   };
   /* busca geral: abre a ficha de uma casa (k) ou volta para a lista de contatos (k vazio) */
   window.bzAbrirCasa=function(k){modo=k?'casas':'contatos';aberta=k||null;aplicar();};
