@@ -1,5 +1,5 @@
 /* BZD — Início no dia do show: "Roteiro de hoje" logo abaixo do próximo show.
-   Horários, endereço com rota, hotel e contatos da casa. O checklist continua só em "Com você", aberto quando a equipe quiser.
+   Horários, endereço com rota, equipamentos e informações da casa, hotel e contatos da casa. O checklist continua só em "Com você", aberto quando a equipe quiser.
    Usa a cópia guardada do Início (bzd_ini_shows), então abre mesmo sem sinal. */
 (function(){
   if(!document.getElementById('v-home'))return;
@@ -28,8 +28,8 @@
     String(info||'').split('\n').some(function(l){
       l=l.trim();
       if(/^—\s*Do último show aqui/i.test(l))return true;
-      if(/^Equipamentos do contratante:?$/i.test(l)){dentro=true;return false;}
-      if(dentro){if(!l)dentro=false;return false;}
+      if(/^Equipamentos do contratante:?$/i.test(l)||/^—\s*O que a casa tem/i.test(l)){dentro=true;return false;}
+      if(dentro){if(!l||/^—/.test(l)||/^observa/i.test(l))dentro=false;else return false;}
       if(l)out.push(l);return false;
     });
     return out;
@@ -42,7 +42,7 @@
     var hi=hora(s.inicio),hf=hora(s.fim);
     if(hi||hf)r.push('Show '+(hi||'?')+(hf?'–'+hf:''));
     var me=montEst(s);if(me)r.push('Montagem '+me+' (estimada)');
-    L.forEach(function(l){if(HOR.test(l)&&!/^contato/i.test(l)&&l.length<=140&&r.length<7)r.push(l.replace(/^[-•*]\s*/,''));});
+    L.forEach(function(l){if(HOR.test(l)&&!/^(contato|observa)/i.test(l)&&l.length<=140&&r.length<7)r.push(l.replace(/^[-•*]\s*/,''));});
     return r;
   }
   function dig(t){return String(t||'').replace(/\D/g,'');}
@@ -53,7 +53,9 @@
     var det=s.contatos_evento_det||{};
     Object.keys(PAP).forEach(function(k){var v=det[k];(Array.isArray(v)?v:v?[v]:[]).forEach(function(c){var d=dig(c.telefone);var ch=d||c.nome;if(!ch||vistos[ch])return;vistos[ch]=1;r.push({nome:c.nome||'',papel:PAP[k],tel:c.telefone||''});});});
     L.forEach(function(l){
-      var m=l.match(/^contatos?\s*:\s*(.+)$/i);if(!m)return;
+      var m=l.match(/^contatos?(\s+t[ée]cnico da casa)?\s*:\s*(.+)$/i);if(!m)return;
+      if(m[1]){var pp=m[2].split(/\s*·\s*/),dt=dig(pp[1]);if(dt&&vistos[dt])return;if(dt)vistos[dt]=1;if(pp[0]||dt)r.push({nome:pp[0]||'',papel:'Técnica da casa',tel:pp[1]||''});return;}
+      m=[m[0],m[2]];
       var p=m[1].match(/(\+?\d[\d\s().-]{7,}\d)/);var tel=p?p[1]:'';var d=dig(tel);
       if(d&&vistos[d])return;
       var nome=m[1].replace(tel,'').replace(/[–—-]\s*$/,'').replace(/\s*[–—-]\s*$/,'').trim();
@@ -97,6 +99,8 @@
     if(loc){var q=encodeURIComponent(loc);
       r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Endereço</span><span class="hmRs">'+esc(loc)+'</span></span><span class="hjB"><a href="https://waze.com/ul?q='+q+'&navigate=yes" target="_blank" rel="noopener">Waze</a><a href="https://www.google.com/maps/search/?api=1&query='+q+'" target="_blank" rel="noopener">Maps</a></span></div>';}
     else r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Endereço</span><span class="hmRs"><em>Ainda não registrado</em></span></span></div>';
+    var CA=window.bzCasaRoteiro?bzCasaRoteiro(s):[];
+    if(CA.length)r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Equipamentos da casa</span><ul class="hjL">'+CA.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></span></div>';
     var ht=String(s.hotel||'').trim();
     if(ht){var qh=encodeURIComponent(ht.split('\n')[0]);r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Hotel</span><span class="hmRs">'+esc(ht)+'</span></span><span class="hjB"><a href="https://www.google.com/maps/search/?api=1&query='+qh+'" target="_blank" rel="noopener">Maps</a></span></div>';}
     var tr=String(s.transporte||'').trim();
@@ -105,14 +109,16 @@
       r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">'+esc(c.nome||c.papel||'Contato')+'</span><span class="hmRs">'+esc([c.nome?c.papel:'',c.tel].filter(Boolean).join(' · '))+'</span></span>'
         +(d?'<span class="hjB"><a href="tel:'+(c.tel.trim().charAt(0)==='+'?'+':'')+d+'" aria-label="Ligar para '+esc(c.nome||c.papel)+'">Ligar</a>'+(w?'<a href="'+w+'" target="_blank" rel="noopener" aria-label="WhatsApp de '+esc(c.nome||c.papel)+'">WhatsApp</a>':'')+'</span>':'')+'</div>';});
     if(!C.length)r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Contatos da casa</span><span class="hmRs"><em>Nenhum registrado neste show</em></span></span></div>';
-    if(window.bzRoteiro)r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Mandar o roteiro</span><span class="hmRs">Horários, endereço e contatos prontos para o grupo</span></span><span class="hjB"><a href="#" data-rot="'+esc(s.id)+'">WhatsApp</a></span></div>';
+    if(window.bzRoteiro)r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Mandar o roteiro</span><span class="hmRs">Horários, endereço, equipamentos da casa e contatos prontos para o grupo</span></span><span class="hjB"><a href="#" data-rot="'+esc(s.id)+'">WhatsApp</a></span></div>';
     var tit=(s.data===iso(new Date())?'Hoje':'Esta noite')+' · '+(s.titulo||'Show');
     var h='<div class="hmSec">'+esc(tit)+'</div><div class="hmList">'+r+'</div>';
     if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h;}
     b.onclick=function(e){var a=e.target.closest('[data-rot]');if(!a)return;e.preventDefault();if(window.bzRoteiro)bzRoteiro(s);};
   }
 
-  try{var c=JSON.parse(localStorage.getItem(K)||'null');if(c&&c.shows)desenha(c);}catch(e){}
+  /* espera o roteiro.js (equipamentos da casa) carregar antes do primeiro desenho */
+  function primeiro(){try{var c=JSON.parse(localStorage.getItem(K)||'null');if(c&&c.shows)desenha(c);}catch(e){}}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',primeiro);else primeiro();
   if(window.BZ_SHOWS_P)window.BZ_SHOWS_P.then(function(j){if(j&&j.shows)setTimeout(function(){desenha(j);},80);}).catch(function(){});
   /* a cada 10 min, para sumir quando o show acabar */
   setInterval(function(){desenha(null);},6e5);
