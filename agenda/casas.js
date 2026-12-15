@@ -173,7 +173,7 @@
   function doShowFicha(L){var o={pa:'',mesa:'',monitores:'',outros:''};
     L.forEach(function(l){if(/\(ficha da casa\)$/.test(l)||/(gerador|energia|voltagem|kva)/i.test(l))return;
       var k=/^\s*p\.?a\.?\b/i.test(l)?'pa':/^\s*mesa de som\b|^\s*mesa\b(?! de luz)/i.test(l)?'mesa':/^\s*(monitor|side fill|in.?ear|spots?\b)/i.test(l)?'monitores':'outros';
-      var v=k==='pa'?l.replace(/^\s*p\.?a\.?\s*:\s*/i,''):k==='mesa'?l.replace(/^\s*mesa( de som)?\s*:\s*/i,''):l.trim();
+      var v=k==='pa'?l.replace(/^\s*p\.?a\.?\s*:\s*/i,''):k==='mesa'?l.replace(/^\s*mesa( de som)?\s*:\s*/i,''):k==='monitores'?l.replace(/^\s*monitor(es)?\s*:\s*/i,'').trim():l.trim();
       o[k]=o[k]?o[k]+'\n'+v:v;});
     return o;}
   function jaNaFicha(f,L){if(!temDado(f))return false;var t=CAMPOS.map(function(c){return String(f[c[0]]||'');}).join('\n').toLowerCase();

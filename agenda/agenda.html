@@ -919,7 +919,7 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=26"></script><script src="avisos.js?v=15"></script><script src="casas.js?v=9"></script><script src="busca.js?v=10"></script><script src="roteiro.js?v=12"></script><script src="painel.js?v=6"></script><script src="pasta.js?v=8"></script><script src="voos.js?v=13"></script><script src="voz.js?v=6"></script>
+<script src="tema.js?v=26"></script><script src="avisos.js?v=15"></script><script src="casas.js?v=10"></script><script src="busca.js?v=10"></script><script src="roteiro.js?v=12"></script><script src="painel.js?v=6"></script><script src="pasta.js?v=8"></script><script src="voos.js?v=13"></script><script src="voz.js?v=6"></script>
 <script src="extras.js?v=9"></script>
 <script src="mural-eq.js?v=11"></script>
 <script src="lixeira.js?v=6"></script>
