@@ -3,7 +3,7 @@
 const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 // Ordem importa: os mais específicos primeiro (o trecho achado é apagado antes dos próximos)
 const RUIDO=/pilhas?|carregador\w*|bateria (aa|9 ?v|extra|reserva|fraca|acabou)|bateria d[oae]s? (radio|celular|microfone|mic|sem fio|bodypack|transmissor|in ?ear|fone|notebook|carro)/g;
-const GRUPOS=[[/bateria completa|kit completo de bateria|bateria (toda|inteira)|backline completo/,['Corpo de bateria','Ferragens de bateria','Pratos','Banco de bateria']],[/percussao completa|kit completo de percussao/,['Kit de percussão','Estantes de percussão']]];
+const GRUPOS=[[/bateria completa|kit completo de bateria|bateria (toda|inteira)|backline completo/,['Corpo de bateria','Ferragens de bateria','Banco de bateria']],[/percussao completa|kit completo de percussao/,['Kit de percussão','Estantes de percussão']]];
 // Itens que, só de serem citados (sem negação), já contam como SIM. Ex.: "multicabo splitado", "bateria só corpo"
 const DEF_SIM=new Proxy({},{get:()=>1}); // no mural/informações, item citado sem negação = o contratante tem
 const ITENS=[
@@ -11,7 +11,6 @@ const ITENS=[
   ['Side fill',/side ?-?fills?|\bsides?\b/],
   ['Monitores',/\bmonitor(es)?\b|\bretornos?\b|\bwedges?\b/],
   ['Ferragens de bateria',/ferragens?( d[ae] bateria)?|maquina de chimbal|estantes? de pratos?/],
-  ['Pratos',/\bpratos?( d[ae] bateria)?\b/],
   ['Banco de bateria',/\bbanco( d[ae] bateria)?\b|\bbanqueta\b/],
   ['Tapete para bateria',/\btapetes?( (de|para|pra|da) bateria)?\b/],
   ['Estantes de percussão',/(estantes?|suportes?|pedestais) (de|da|para|pra) percussao/],
@@ -38,7 +37,7 @@ window.eqInterp=function(texto){const sug={},mesas=[];let mesaSN='';
     const v=(i,n)=>{const d=f.slice(i+(n||0),i+(n||0)+10);if(/^\s*[:=-]?\s*(❌|🚫|nao\b)/.test(d))return 'NÃO';if(/^\s*[:=-]?\s*(✅|✔|sim\b|ok\b)/.test(d))return 'SIM';return PERTO_NAO.test(f.slice(Math.max(0,i-30),i))?'NÃO':pol};
     for(const [n,i,c] of achou){const r=v(i,c)||(DEF_SIM[n]?'SIM':'');if(r)sug[n]=r}
     // "bateria só corpo": o resto da bateria que não foi citado fica Não
-    if(/\bso (o )?corpo\b|\bapenas (o )?corpo\b|\bsomente (o )?corpo\b/.test(f))['Ferragens de bateria','Pratos','Banco de bateria','Tapete para bateria'].forEach(n=>{if(!achou.some(x=>x[0]===n))sug[n]='NÃO'})
+    if(/\bso (o )?corpo\b|\bapenas (o )?corpo\b|\bsomente (o )?corpo\b/.test(f))['Ferragens de bateria','Banco de bateria','Tapete para bateria'].forEach(n=>{if(!achou.some(x=>x[0]===n))sug[n]='NÃO'})
     if(mesaMods.length){const r=v(mesaMods[0][1],mesaMods[0][2]);if(r==='NÃO')mesaSN='NÃO';else mesaMods.forEach(x=>{if(!mesas.includes(x[0]))mesas.push(x[0])})}
     else if(mm){const r=v(mm.index,mm[0].length);if(r)mesaSN=r}}
   if(mesas.length)sug['Mesa de som']=mesas.join(', ');else if(mesaSN)sug['Mesa de som']=mesaSN;

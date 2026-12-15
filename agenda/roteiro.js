@@ -49,10 +49,11 @@
     return r.slice(0, 10);
   }
   /* Equipamentos e informações da casa: só o que veio deste show (lista do contratante, formulário e anotações)
-     e a ficha técnica salva desta mesma casa. Energia e gerador ficam de fora (pedido do Artur). */
+     e a ficha técnica salva desta mesma casa. Energia, gerador e pratos ficam de fora (pedido do Artur). */
+  var PRATO = /^pratos?( d[ae] bateria)?( sim| nao)?$/;
   var ENERG = /(gerador|energia|voltagem|kva|quadro de for|\b(110|127|220)\s?v\b)/i;
-  var TEC = /(\bpalco|\bp\.a\.|\bpa\b|\bmesa|console|multicabo|split|monitor|side ?fill|in.?ear|\bspots?\b|bateria|\bpratos?\b|ferragens|percuss|pratic[áa]ve|\bluz\b|ilumina|\bled\b|tel[ãa]o|\bhouse\b|\bfoh\b|camarim|backline|microfone|\bmics?\b|pedesta|amplificador|\bcubos?\b|\bx32\b|\bm32\b|\bcl5\b|\bql\d|\bdm\d\b|sq-?\d|\bwing\b|digico|behringer|yamaha|midas|allen)/i;
-  var EQN = ['Mesa de som', 'Multicabo', 'Monitores', 'Side fill', 'Corpo de bateria', 'Ferragens de bateria', 'Pratos', 'Banco de bateria', 'Tapete para bateria', 'Kit de percussão', 'Estantes de percussão', 'Praticáveis', 'Luz', 'Camarim'];
+  var TEC = /(\bpalco|\bp\.a\.|\bpa\b|\bmesa|console|multicabo|split|monitor|side ?fill|in.?ear|\bspots?\b|bateria|ferragens|percuss|pratic[áa]ve|\bluz\b|ilumina|\bled\b|tel[ãa]o|\bhouse\b|\bfoh\b|camarim|backline|microfone|\bmics?\b|pedesta|amplificador|\bcubos?\b|\bx32\b|\bm32\b|\bcl5\b|\bql\d|\bdm\d\b|sq-?\d|\bwing\b|digico|behringer|yamaha|midas|allen)/i;
+  var EQN = ['Mesa de som', 'Multicabo', 'Monitores', 'Side fill', 'Corpo de bateria', 'Ferragens de bateria', 'Banco de bateria', 'Tapete para bateria', 'Kit de percussão', 'Estantes de percussão', 'Praticáveis', 'Luz', 'Camarim'];
   function nrm(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
   function casaKey(s) { return nrm(String(s.titulo || '').replace(/\[[^\]]*\]/g, '').split(/\s[–—-]\s/)[0]); }
   function fichaDe(s) {
@@ -70,6 +71,8 @@
       if (/^—\s*O que a casa tem/i.test(t)) { modo = 'casa'; return; }
       if (/^—/.test(t)) { modo = ''; return; }
       if (ENERG.test(t)) return;
+      var tk = nrm(t.replace(/\s*:\s*(sim|n[ãa]o)\s*$/i, '').replace(/\s*\(sim\)\s*$/i, '').replace(/^sem\s+/i, ''));
+      if (PRATO.test(tk)) return;
       if (modo === 'eq') {
         var m = t.match(/^(.+?)\s*:\s*(.+)$/); if (!m) return;
         if (/^sim$/i.test(m[2])) { add(tem, m[1]); vis[nrm(m[1])] = 1; } else if (/^n[ãa]o$/i.test(m[2])) { add(nao, m[1]); vis[nrm(m[1])] = 1; } else add(eq, m[1] + ': ' + m[2]);

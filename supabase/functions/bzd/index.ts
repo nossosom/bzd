@@ -185,7 +185,6 @@ function textoForm(r: any) {
   item("monitores", "Monitores", "monitores_qtd");
   item("sidefill", "Side fill");
   item("corpo", "Corpo de bateria");
-  item("pratos", "Pratos");
   item("ferragens", "Ferragens de bateria");
   item("praticaveis", "Praticáveis", "praticaveis_qtd");
   item("luz", "Luz", "luz_desc");
@@ -584,7 +583,7 @@ Deno.serve(async (req) => {
         const lista = vivos.map((s: any) =>
           `- id=${s.id} | ${s.data} ${s.inicio || ""} | ${s.status || ""} | ${s.titulo} | ${s.local || ""} | info: ${(s.info || "").slice(0, 300).replace(/\n/g, " ")}`
         ).join("\n");
-        const EQ_ITENS = ["Multicabo", "Monitores", "Side fill", "Corpo de bateria", "Ferragens de bateria", "Pratos", "Banco de bateria", "Tapete para bateria", "Kit de percussão", "Estantes de percussão", "Praticáveis", "Luz", "Camarim"];
+        const EQ_ITENS = ["Multicabo", "Monitores", "Side fill", "Corpo de bateria", "Ferragens de bateria", "Banco de bateria", "Tapete para bateria", "Kit de percussão", "Estantes de percussão", "Praticáveis", "Luz", "Camarim"];
         const prompt = `Escreva com linguagem de gênero neutra e inclusiva, que contemple mulheres (ex.: técnico(a), produtor(a), a equipe técnica, a produção). Você é o assistente de produção técnica da banda Benzadeus (Brasil). Hoje é ${hojeBR()}. ${dica}
 A equipe compartilhou ${exportada ? "uma CONVERSA EXPORTADA do WhatsApp (várias mensagens, cada uma com data DD/MM/AAAA e remetente)" : "uma mensagem (geralmente do WhatsApp)"}.
 TAREFA: descubra TODOS os shows da agenda de que a conversa trata e, para CADA show, extraia só o que importa para a produção técnica.
@@ -622,7 +621,7 @@ Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA
           const eq: any = { ...(it.equipamentos || {}) };
           // se a IA escreveu o item só no texto, marca também o botão
           const regL = String(it.registro || "").toLowerCase().split("\n");
-          const RX: Record<string, RegExp> = { "Multicabo": /multi ?cabo|multivia|snake|medusa/, "Monitores": /monitor/, "Side fill": /side ?fill/, "Corpo de bateria": /corpo|\bbateria\b|\bbatera\b/, "Ferragens de bateria": /ferrag/, "Pratos": /\bpratos?\b/, "Banco de bateria": /\bbanco\b|banqueta/, "Tapete para bateria": /tapete/, "Kit de percuss\u00e3o": /percuss/, "Estantes de percuss\u00e3o": /estante/, "Pratic\u00e1veis": /pratic/, "Luz": /\bluz\b|ilumina/, "Camarim": /camarim/ };
+          const RX: Record<string, RegExp> = { "Multicabo": /multi ?cabo|multivia|snake|medusa/, "Monitores": /monitor/, "Side fill": /side ?fill/, "Corpo de bateria": /corpo|\bbateria\b|\bbatera\b/, "Ferragens de bateria": /ferrag/, "Banco de bateria": /\bbanco\b|banqueta/, "Tapete para bateria": /tapete/, "Kit de percuss\u00e3o": /percuss/, "Estantes de percuss\u00e3o": /estante/, "Pratic\u00e1veis": /pratic/, "Luz": /\bluz\b|ilumina/, "Camarim": /camarim/ };
           const NEG = /\b(n[\u00e3a]o|sem|nenhum|banda leva|levamos|levar|falta|faltam)\b/;
           for (const n of EQ_ITENS) {
             if (String(eq[n] || "").trim()) continue;
@@ -637,7 +636,7 @@ Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA
           const ms = String(eq["Mesa de som"] || "").trim();
           if (/^sim$/i.test(ms)) linhas.push("Mesa de som: SIM"); else if (/^n[ãa]o$/i.test(ms)) { if (/mesa|console|foh/.test(texto.toLowerCase())) linhas.push("Mesa de som: NÃO"); } else if (ms && !/^(null|-)$/i.test(ms)) linhas.push("Mesa de som: " + ms);
           const _low = texto.toLowerCase();
-          const CHAVE: Record<string, RegExp> = { "Multicabo": /multi ?cabo|multivia|snake|medusa/, "Monitores": /monitor/, "Side fill": /side/, "Corpo de bateria": /bateria|batera/, "Ferragens de bateria": /ferrag/, "Pratos": /prato/, "Banco de bateria": /banco|banqueta/, "Tapete para bateria": /tapete/, "Kit de percussão": /percuss/, "Estantes de percussão": /estante|pedestal/, "Praticáveis": /pratic/, "Luz": /\bluz|ilumina/, "Camarim": /camarim/ };
+          const CHAVE: Record<string, RegExp> = { "Multicabo": /multi ?cabo|multivia|snake|medusa/, "Monitores": /monitor/, "Side fill": /side/, "Corpo de bateria": /bateria|batera/, "Ferragens de bateria": /ferrag/, "Banco de bateria": /banco|banqueta/, "Tapete para bateria": /tapete/, "Kit de percussão": /percuss/, "Estantes de percussão": /estante|pedestal/, "Praticáveis": /pratic/, "Luz": /\bluz|ilumina/, "Camarim": /camarim/ };
           for (const n of EQ_ITENS) {
             if (CHAVE[n] && !CHAVE[n].test(_low)) continue;
             const v = String(eq[n] || "").trim().toUpperCase();

@@ -20,7 +20,7 @@
       return g;}).sort(function(a,b){return (b.shows[0].data).localeCompare(a.shows[0].data);});
   }
   /* o que a casa tem: linhas de equipamento e do formulário do contratante, do show mais recente que tiver */
-  var RE_FICHA=/^(palco|pa|mesa de luz|luz|ilumina|praticáve|praticave|gerador|camarim|side fill|monitores|multicabo|corpo|pratos|ferragens|mesa de som)\b/i;
+  var RE_FICHA=/^(palco|pa|mesa de luz|luz|ilumina|praticáve|praticave|gerador|camarim|side fill|monitores|multicabo|corpo|ferragens|mesa de som)\b/i;
   function ficha(g){
     var base=g.shows.find(function(s){var o={};try{o=eqLer(s.info);}catch(e){}return Object.keys(o).length||/— O que a casa tem —/.test(s.info||'');})||null;
     if(!base)return {base:null,html:'',linhas:[]};
