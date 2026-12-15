@@ -20,10 +20,10 @@
   function lsJ(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
   function navPerm(eu){
     eu=eu||lsJ('bzd_eu');var pm=(eu&&eu.perm)||lsJ('bzd_perm')||{},adm=eu&&eu.papel==='admin';
-    var D={agenda:2,lancar:1,acoes:1,contatos:1,checklist:2,rider:1,mais:0,equipe:0};
+    var D={agenda:2,lancar:1,acoes:1,contatos:1,checklist:2,rider:1,mais:0,equipe:0,midia:0};
     var ok=function(k){return !eu||adm||((pm[k]!=null?pm[k]:D[k])||0)>=1};
     var semAc=!ok('acoes');document.documentElement.classList.toggle('nav-sem-ac',semAc);
-    var temM=adm||['mais','equipe','checklist','rider','acoes','contatos'].some(function(k){return eu&&ok(k)});
+    var temM=adm||['mais','equipe','checklist','rider','acoes','contatos','midia'].some(function(k){return eu&&ok(k)});
     if(eu)['agenda','lancar'].forEach(function(k){document.querySelectorAll('#appNav a[data-k="'+k+'"]').forEach(function(a){if(!ok(k))a.style.display='none'})});
     var m2=document.getElementById('navMais2');if(m2&&temM&&eu)m2.style.display='';
     navBadge();

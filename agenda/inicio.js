@@ -1,12 +1,12 @@
 /* BZD — Início: próximo show no topo (com contagem), "Com você" (checklist, Ações, o que falta alimentar) e "Próximos shows". Não muda quem vê o quê. */
 (function(){
   if(!document.getElementById('v-home'))return;
-  var PDEF={agenda:2,lancar:1,mural:2,contatos:1,checklist:2,rider:1,acoes:1,mais:0,equipe:0};
+  var PDEF={agenda:2,lancar:1,mural:2,contatos:1,checklist:2,rider:1,acoes:1,mais:0,equipe:0,midia:0};
   var ST={papel:'',perm:null,tem:false};
   try{var eu=JSON.parse(localStorage.getItem('bzd_eu')||'null');if(eu){ST.papel=eu.papel||'';ST.tem=true;}}catch(e){}
   try{var pm=JSON.parse(localStorage.getItem('bzd_perm')||'null');if(pm){ST.perm=pm;ST.tem=true;}}catch(e){}
   function pode(k,n){n=n||1;if(!ST.tem)return k!=='mais'&&k!=='equipe'&&(PDEF[k]||0)>=n;if(ST.papel==='admin')return true;var p=ST.perm||{};var v=(p[k]!=null?p[k]:PDEF[k])||0;return v>=n;}
-  function temMais(){return ST.papel==='admin'||['mais','equipe','checklist','rider','acoes','contatos'].some(function(k){return pode(k);});}
+  function temMais(){return ST.papel==='admin'||['mais','equipe','checklist','rider','acoes','contatos','midia'].some(function(k){return pode(k);});}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function menu(){
     var nav=document.getElementById('appNav');if(!nav)return;
@@ -96,8 +96,16 @@
       cr.classList.add('ckRow');
       cr.classList.toggle('ok',!!(sit&&sit.fim));
     }else if(cr)cr.remove();
-    /* ordem: Checklist, Ações e depois o que falta alimentar */
-    [vC?cr:null,vA?ac:null].filter(Boolean).forEach(function(el,i){if(L.children[i]!==el)L.insertBefore(el,L.children[i]||null);});
+    /* Mídia social: aparece para quem tem a área quando há post para hoje ou para aprovar (ou antes de abrir a primeira vez) */
+    var md=document.getElementById('hmMdRow'),vM=pode('midia'),mi=null;
+    try{mi=JSON.parse(localStorage.getItem('bzd_ini_midia')||'null');}catch(e){}
+    var mHj=mi&&mi.em===hojeI()?mi.hoje:0,mAp=mi?mi.aprovar:0,mN=(ST.papel==='admin'||pode('midia',2))?2:1;
+    if(vM&&(!mi||(mN>=2&&mHj)||(mN<2&&mAp))){
+      var ms=!mi?'Novo: posts dos shows e números das redes':mN>=2?'<b>'+mHj+'</b> '+(mHj===1?'post para hoje':'posts para hoje')+(mAp?' · '+mAp+' esperando aprovação':''):'<b>'+mAp+'</b> '+(mAp===1?'post para você aprovar':'posts para você aprovar');
+      md=linha('hmMdRow','midia.html#cal','Mídia social',ms);
+    }else{if(md)md.remove();md=null;}
+    /* ordem: Checklist, Ações, Mídia e depois o que falta alimentar */
+    [vC?cr:null,vA?ac:null,md].filter(Boolean).forEach(function(el,i){if(L.children[i]!==el)L.insertBefore(el,L.children[i]||null);});
     document.getElementById('hmPend').hidden=!L.children.length;
   }
   window.bzTopo=function(){topo();};
