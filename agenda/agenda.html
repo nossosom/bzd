@@ -486,14 +486,14 @@ async function rcComparar(){const id=$('rcShow').value;if(!id)return aviso('rcMs
 function rcResultado(){const r=RCR;if(!r)return;$('rcMais').classList.add('hide');$('rcBt').classList.add('hide');$('rcX').textContent='Fechar';const adm=pode('acoes',3);const F=r.faltas||[];
   let h=`<div class="sub" style="margin-top:12px">${esc(r.resumo||'')}</div>`;
   if((r.atende||[]).length)h+=`<details style="margin-top:8px"><summary>A casa atende (${r.atende.length})</summary><ul class="sub">${r.atende.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`;
-  const rf=r.ficha||{},rfOk=['pa','mesa','monitores','energia','outros'].some(k=>String(rf[k]||'').trim());
+  const rf=r.ficha||{},rfOk=['pa','mesa','monitores','outros'].some(k=>String(rf[k]||'').trim());
   if(rfOk&&pode('agenda',2)&&window.bzFichaSalvar)h+=`<button class="btn sec" id="rcFi" style="margin-top:10px" onclick="rcFicha()">📋 Salvar na ficha da casa</button>`;
   if(!F.length)h+=`<div class="sub" style="margin-top:10px">Nada faltando em relação ao nosso rider.</div>`;
   else h+=`<div class="tt" style="margin-top:12px">Falta ou precisa confirmar (${F.length})</div>`+F.map((f,i)=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)"><input type="checkbox" class="rcCk" data-i="${i}" checked style="width:22px;height:22px;flex-shrink:0;margin-top:2px"${adm?'':' disabled'}><span style="min-width:0"><b>${esc(f.acao)}</b>${f.tipo==='confirmar'?' <span class="sub">(confirmar)</span>':''}<br><span class="sub">${esc(f.porque||'')} · ${esc(f.setor)}</span></span></label>`).join('')
     +(adm?`<button class="btn" id="rcCriar" onclick="rcCriar()">Criar as ações marcadas</button>`:`<div class="sub" style="margin-top:8px">Quem cuida das Ações transforma isso em ação.</div>`)+`<button class="btn sec" onclick="rcCopiar()">Copiar a lista</button>`;
   $('rcRes').innerHTML=h}
 /* o que o rider da casa diz vai para a ficha técnica da casa (campo vazio no rider mantém o que já estava salvo) */
-async function rcFicha(){const r=RCR,s=SHOWS.find(x=>x.id===r.show.id)||r.show,b=$('rcFi');const k=bzCasaChave(s),ant=bzFichaDe(s)||{};const d={};['pa','mesa','monitores','energia','outros'].forEach(c=>{d[c]=String((r.ficha||{})[c]||'').trim()||String(ant[c]||'')});
+async function rcFicha(){const r=RCR,s=SHOWS.find(x=>x.id===r.show.id)||r.show,b=$('rcFi');const k=bzCasaChave(s),ant=bzFichaDe(s)||{};const d={};['pa','mesa','monitores','outros'].forEach(c=>{d[c]=String((r.ficha||{})[c]||'').trim()||String(ant[c]||'')});
   b.disabled=true;b.innerHTML='<span class="spin"></span> Salvando…';try{await bzFichaSalvar(k,bzCasaNome(s),d,'rider da casa');b.textContent='✓ Ficha da casa atualizada';if(window.bzFita)bzFita(b,'cola')}catch(e){b.disabled=false;b.textContent='📋 Salvar na ficha da casa';aviso('rcMsg',e instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':e.message,'er')}}
 function rcTxt(){const r=RCR,s=SHOWS.find(x=>x.id===r.show.id)||r.show;return '*Rider da casa · '+(s.titulo||'')+' ('+rDt(s.data)+')*\n'+(r.faltas||[]).map(f=>'• '+f.acao+(f.porque?' ('+f.porque+')':'')).join('\n')}
 function rcCopiar(){const t=rcTxt();if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard.writeText(t).then(()=>aviso('rcMsg','Lista copiada.','ok'),()=>{})}

@@ -1,5 +1,5 @@
 /* BZD: lista de Casas dentro de Contatos (ficha de cada lugar a partir dos shows) — dez/2026
-   Ficha técnica da casa (PA, mesa, monitores, energia, outros): fica salva na casa e aparece em todo show dela. */
+   Ficha técnica da casa (PA, mesa, monitores, outros): fica salva na casa e aparece em todo show dela. */
 (function(){
   var tela=document.getElementById('t-contatos');if(!tela)return;
   var modo='contatos',aberta=null,busca='';
@@ -101,15 +101,16 @@
   }
 
   /* ===== Ficha técnica da casa: salva no banco (casa_fichas), por casa ===== */
-  var CAMPOS=[['pa','PA'],['mesa','Mesa'],['monitores','Monitores'],['energia','Energia'],['outros','Outros']];
+  var CAMPOS=[['pa','PA'],['mesa','Mesa'],['monitores','Monitores'],['outros','Outros']];
   function fichas(){try{return JSON.parse(localStorage.getItem('bzd_fichas')||'[]')||[];}catch(e){return [];}}
   function salva(k){return fichas().find(function(f){return f.chave===k;})||null;}
   function temDado(f){return !!f&&CAMPOS.some(function(c){return String(f[c[0]]||'').trim();});}
   function podeEd(){try{return pode('agenda',2);}catch(e){return false;}}
   /* rascunho só com linhas reais de shows desta mesma casa */
-  function rascunho(g){var o={pa:'',mesa:'',monitores:'',energia:'',outros:''};if(!g)return o;
+  function rascunho(g){var o={pa:'',mesa:'',monitores:'',outros:''};if(!g)return o;
     ficha(g).linhas.forEach(function(l){var t=l.replace(/^\s*(PA)\s*:\s*/i,function(m,a){return '';});var k=
-      /^\s*pa\b/i.test(l)?'pa':/^\s*mesa de som|^\s*mesa\b(?! de luz)/i.test(l)?'mesa':/^\s*(monitor|side fill|in.?ear)/i.test(l)?'monitores':/^\s*(gerador|energia|quadro|voltagem)/i.test(l)?'energia':'outros';
+      /^\s*pa\b/i.test(l)?'pa':/^\s*mesa de som|^\s*mesa\b(?! de luz)/i.test(l)?'mesa':/^\s*(monitor|side fill|in.?ear)/i.test(l)?'monitores':/^\s*(gerador|energia|quadro|voltagem)/i.test(l)?'':'outros';
+      if(!k)return; /* energia não entra na ficha (pedido do Artur) */
       var v=k==='pa'?t:l.trim();o[k]=o[k]?o[k]+'\n'+v:v;});
     return o;}
   function quando(iso){if(!iso)return '';var d=new Date(iso);if(isNaN(d))return '';return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');}
