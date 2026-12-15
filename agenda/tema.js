@@ -359,7 +359,7 @@ window.bzCkHtml=function(t){
 (function () {
   if (window.bzAvisoFita) return; window.bzAvisoFita = 1;
   var st = document.createElement('style');
-  st.textContent = '#bzNota{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147483000;width:min(92vw,440px);box-sizing:border-box;transform:translateX(-50%);background:#111113;color:#f3f3ef;border:1px solid #2d2d32;border-left:4px solid #ffd60a;border-radius:6px;padding:14px 52px 14px 14px;font:600 15px/1.4 Arquivo,system-ui,sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.6);white-space:pre-line;overflow-wrap:anywhere}' +
+  st.textContent = '#bzNota{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147483000;width:min(92vw,440px);box-sizing:border-box;transform:translateX(-50%);background:var(--sup);color:var(--tx1);border:1px solid var(--linha);border-left:4px solid var(--destL);border-radius:6px;padding:14px 52px 14px 14px;font:600 15px/1.4 Arquivo,system-ui,sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.6);white-space:pre-line;overflow-wrap:anywhere}' +
     '#bzNota button{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-width:44px;min-height:44px;border:0;background:none;color:inherit;font:700 20px/1 Painel,Arquivo,sans-serif;cursor:pointer}';
   (document.head || document.documentElement).appendChild(st);
   var tm;
@@ -379,7 +379,7 @@ window.bzCkHtml=function(t){
   navigator.serviceWorker.addEventListener('message', function (ev) {
     if (!ev.data || ev.data.bzd !== 'nova' || document.getElementById('bzNova')) return;
     var st = document.createElement('style');
-    st.textContent = '#bzNova{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));z-index:2147483001;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#ffd60a;color:#111111;border-radius:6px;padding:8px 10px 8px 16px;font:600 14px/1.3 Arquivo,system-ui,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.5);max-width:92vw}#bzNova button{min-height:44px;border:0;border-radius:8px;background:#111111;color:#ffd60a;font:700 15px Painel,Arquivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;border-radius:4px;padding:0 14px;cursor:pointer}';
+    st.textContent = '#bzNova{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));z-index:2147483001;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--dest);color:var(--destTx);border-radius:6px;padding:8px 10px 8px 16px;font:600 14px/1.3 Arquivo,system-ui,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.5);max-width:92vw}#bzNova button{min-height:44px;border:0;border-radius:8px;background:var(--destTx);color:var(--destL);font:700 15px Painel,Arquivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;border-radius:4px;padding:0 14px;cursor:pointer}';
     document.head.appendChild(st);
     var n = document.createElement('div'); n.id = 'bzNova'; n.setAttribute('role', 'status');
     n.innerHTML = '<span>Tem versão nova do app.</span><button type="button">Atualizar</button>';
@@ -387,4 +387,37 @@ window.bzCkHtml=function(t){
     document.body.appendChild(n);
     if (window.bzFita) try { window.bzFita(n, 'cola'); } catch (e) {}
   });
+})();
+
+/* Modo dia e noite (15/12/2026). Padrão: igual ao celular. Mais > Aparência troca à mão e guarda em bzd_modo.
+   Cada página já põe html[data-modo] no <head> antes de desenhar, para não piscar. */
+(function () {
+  var K = 'bzd_modo', H = document.documentElement;
+  function le() { try { var m = localStorage.getItem(K); return m === 'dia' || m === 'noite' ? m : 'auto'; } catch (e) { return 'auto'; } }
+  function aplica(m) { if (m === 'auto') delete H.dataset.modo; else H.dataset.modo = m; }
+  aplica(le());
+  window.bzModo = function (m) {
+    if (m !== 'dia' && m !== 'noite') m = 'auto';
+    try { if (m === 'auto') localStorage.removeItem(K); else localStorage.setItem(K, m); } catch (e) {}
+    aplica(m); marca();
+  };
+  var NOMES = [['auto', 'Igual ao celular'], ['dia', 'Dia'], ['noite', 'Noite']];
+  function marca() {
+    var m = le();
+    document.querySelectorAll('.bzModoC button[data-m]').forEach(function (b) {
+      var on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  }
+  function poe() {
+    var mx = document.getElementById('mxLinks');
+    if (!mx || document.querySelector('.bzModoC')) return;
+    var c = document.createElement('div'); c.className = 'card bzModoC';
+    c.innerHTML = '<div class="bzModoT"><b>Aparência</b><span>Fundo claro de dia, escuro à noite, ou igual ao celular</span></div>' +
+      '<div class="seg" role="radiogroup" aria-label="Aparência">' +
+      NOMES.map(function (n) { return '<button type="button" role="radio" data-m="' + n[0] + '">' + n[1] + '</button>'; }).join('') + '</div>';
+    c.addEventListener('click', function (e) { var b = e.target.closest('button[data-m]'); if (b) window.bzModo(b.dataset.m); });
+    mx.parentNode.insertBefore(c, mx.nextSibling);
+    marca();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poe); else poe();
 })();
