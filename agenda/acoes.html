@@ -621,7 +621,8 @@ function pessoasMarcar() {
 $('cArroba').onclick = pessoasMarcar;
 $('cTexto').addEventListener('input', (e) => { if (e.data === '@') { $('cPes').hidden = true; pessoasMarcar(); } });
 $('cEnviar').onclick = async () => {
-  const t = $('cTexto'), texto = t.value.trim(); if (!texto) { t.focus(); return; }
+  const t = $('cTexto'); let texto = t.value.trim(); if (!texto) { t.focus(); return; }
+  if (window.bzIA) { $('cEnviar').disabled = true; const r = await bzIA({ tipo: 'conversa', campos: { texto }, rotulos: { texto: 'Mensagem' }, contexto: EVA ? 'Ação: ' + EVA.acao : '' }); $('cEnviar').disabled = false; if (!r) return; texto = String(r.campos.texto || texto).trim(); }
   const men = MEN.filter((id) => { const p = PESSOAS.find((x) => x.id === id); return p && texto.includes('@' + nomeC(p.nome)); });
   $('cEnviar').disabled = true; $('cMsg').textContent = '';
   try {
@@ -637,9 +638,10 @@ $('eFechar').onclick = () => { $('evo').hidden = true; EVA = null; };
 $('evo').onclick = (e) => { if (e.target.id === 'evo') { $('evo').hidden = true; EVA = null; } };
 $('eEditar').onclick = () => { const a = EVA; $('evo').hidden = true; abrir(a); };
 $('eSalvar').onclick = async () => {
-  const texto = $('eTexto').value.trim(); if (!texto) { $('eMsg').textContent = 'Escreva o que foi feito.'; $('eTexto').focus(); return; }
+  let texto = $('eTexto').value.trim(); if (!texto) { $('eMsg').textContent = 'Escreva o que foi feito.'; $('eTexto').focus(); return; }
   $('eSalvar').disabled = true;
   if (subindo()) { $('eMsg').textContent = 'Espere as fotos terminarem de subir.'; $('eSalvar').disabled = false; return; }
+  if (window.bzIA) { const r = await bzIA({ tipo: 'evolucao', campos: { texto }, rotulos: { texto: 'O que foi feito' }, contexto: EVA ? 'Ação: ' + EVA.acao : '' }); if (!r) { $('eSalvar').disabled = false; return; } texto = String(r.campos.texto || texto).trim(); }
   try { await api('acao_evoluir', { id: EVA.id, status: $('eStatus').value, texto, fotos: FOT_EV }); $('evo').hidden = true; EVA = null; await carregar(); }
   catch (e) { $('eMsg').textContent = 'Não foi salvo: ' + e.message; }
   $('eSalvar').disabled = false;
@@ -650,8 +652,15 @@ $('sheet').onclick = (e) => { if (e.target.id === 'sheet') fechar(); };
 $('bExcluir').onclick = () => { $('bExcluir').hidden = true; $('bExcluirOk').hidden = false; };
 $('bExcluirOk').onclick = async () => { try { await api('acao_excluir', { id: EDIT }); fechar(); carregar(); } catch (e) { $('shMsg').className = 'msg'; $('shMsg').textContent = 'Não foi excluído: ' + e.message; } };
 $('bSalvar').onclick = async () => {
-  const acao = $('fAcao').value.trim(); if (!acao) { $('fAcao').focus(); return; }
+  let acao = $('fAcao').value.trim(); if (!acao) { $('fAcao').focus(); return; }
   if (subindo()) { $('shMsg').className = 'msg'; $('shMsg').textContent = 'Espere as fotos terminarem de subir.'; return; }
+  const ant = EDIT ? (ACOES.find((x) => x.id === EDIT) || {}) : {};
+  if (window.bzIA && acao !== String(ant.acao || '').trim()) {
+    $('bSalvar').disabled = true; const pz = $('fPrazo').value.trim();
+    const r = await bzIA({ tipo: 'acao', campos: pz ? { acao, prazo: pz } : { acao }, rotulos: { acao: 'Ação', prazo: 'Prazo' } });
+    $('bSalvar').disabled = false; if (!r) return;
+    acao = String(r.campos.acao || acao).trim(); if (pz && r.campos.prazo) $('fPrazo').value = String(r.campos.prazo).trim(); $('fAcao').value = acao;
+  }
   const dados = { acao, tema: $('fTema').value, setor: $('fSetor').value, prazo: $('fPrazo').value.trim() || ($('fPrazoD').value ? dm($('fPrazoD').value) : 'A definir'), prazo_data: $('fPrazoD').value || null, responsavel_id: $('fResp').value ? +$('fResp').value : null, fotos: FOT_ED };
   $('bSalvar').disabled = true;
   try { await api('acao_salvar', EDIT ? { id: EDIT, dados } : { dados }); fechar(); carregar(); } catch (e) { $('shMsg').className = 'msg'; $('shMsg').textContent = 'Não foi salvo: ' + e.message; }
@@ -828,7 +837,7 @@ carregar().then(abreHash);
 pushEstado();
 </script>
 <div id="appNav"><a href="./" id="navIni" data-k="inicio"><i>🏠</i>Início</a><a href="agenda.html" data-k="agenda"><i>📅</i>Agenda</a><a href="agenda.html#lancar" class="navMeio" data-k="lancar"><i>➕</i>Lançar</a><a href="acoes.html" data-k="acoes" class="navAc on"><i>✅</i>Ações</a><a href="agenda.html#mapa" data-k="contatos" class="navCt"><i>👥</i>Contatos</a><a href="agenda.html#mais" id="navMais2" data-k="mais" style="display:none"><i>☰</i>Mais</a></div>
-<script src="tema.js?v=26"></script><script src="busca.js?v=10"></script>
+<script src="tema.js?v=26"></script><script src="busca.js?v=10"></script><script src="revisar.js?v=1"></script>
 <script>document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.classList&&t.classList.contains('tap')&&t.getAttribute('role')==='button'){e.preventDefault();t.click()}})</script>
 </body>
 </html>

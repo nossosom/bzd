@@ -322,8 +322,9 @@ function folhaPost(p, ideia) {
 <div class="acoes"><button class="btn" type="button" id="pOk">Salvar</button>${p.id ? '<button class="btn sec del" type="button" id="pDel">Apagar post</button>' : ''}<button class="btn sec" type="button" id="pX0">Cancelar</button></div>`);
   $('pX0').onclick = fechaFolha;
   $('pOk').onclick = async () => {
-    const post = { id: p.id, titulo: $('pT').value, data: $('pD').value, rede: $('pR').value, show_id: $('pS').value, descricao: $('pX').value, ideia_id: ideia ? ideia.id : undefined };
+    let post = { id: p.id, titulo: $('pT').value, data: $('pD').value, rede: $('pR').value, show_id: $('pS').value, descricao: $('pX').value, ideia_id: ideia ? ideia.id : undefined };
     $('pOk').disabled = true;
+    post = await iaMidia(post, p, { titulo: 'Título do post', rede: 'Onde', descricao: 'Detalhes' }); if (!post) { $('pOk').disabled = false; return; }
     try { const j = await api('midia_post_salvar', { post }); const i = D.posts.findIndex((x) => x.id === j.post.id); if (i >= 0) D.posts[i] = j.post; else D.posts.push(j.post); if (ideia) ideia.status = 'calendario'; guarda(); fechaFolha(); render(); }
     catch (e) { $('pOk').disabled = false; alert(e.message); }
   };
@@ -359,6 +360,14 @@ function ideias() {
     try { await api('midia_ideia_excluir', { id: b.dataset.exi }); D.ideias = L.filter((i) => String(i.id) !== b.dataset.exi); guarda(); ideias(); } catch (e) { alert(e.message); }
   });
 }
+/* A IA confere o que foi escrito (título, legenda, detalhes) antes de salvar; manda só o que mudou */
+async function iaMidia(obj, ant, rot) {
+  if (!window.bzIA) return obj; const C = {};
+  for (const k of Object.keys(rot)) if (String(obj[k] || '').trim() && String(obj[k] || '').trim() !== String((ant || {})[k] || '').trim()) C[k] = String(obj[k]).trim();
+  if (!Object.keys(C).length) return obj;
+  const r = await bzIA({ tipo: 'midia', campos: C, rotulos: rot }); if (!r) return null;
+  const o = { ...obj }; for (const k of Object.keys(C)) if (r.campos[k] != null && String(r.campos[k]).trim()) o[k] = String(r.campos[k]).trim(); return o;
+}
 async function salvaIdeia(ideia) {
   try { const j = await api('midia_ideia_salvar', { ideia }); const i = D.ideias.findIndex((x) => x.id === j.ideia.id); if (i >= 0) D.ideias[i] = j.ideia; else D.ideias.unshift(j.ideia); guarda(); fechaFolha(); ideias(); }
   catch (e) { alert(e.message); }
@@ -369,7 +378,7 @@ function folhaIdeia(i) {
 <label for="iB">De onde veio (opcional)</label><input id="iB" maxlength="200" value="${esc(i.base || '')}" placeholder="Ex.: YouTube, 10 mi de views">
 <div class="acoes"><button class="btn" type="button" id="iOk">Salvar</button><button class="btn sec" type="button" id="iX0">Cancelar</button></div>`);
   $('iX0').onclick = fechaFolha;
-  $('iOk').onclick = () => { if (!$('iT').value.trim()) return alert('Coloque o título da ideia'); salvaIdeia({ id: i.id, titulo: $('iT').value, texto: $('iX').value, base: $('iB').value }); };
+  $('iOk').onclick = async () => { if (!$('iT').value.trim()) return alert('Coloque o título da ideia'); $('iOk').disabled = true; const o = await iaMidia({ id: i.id, titulo: $('iT').value, texto: $('iX').value, base: $('iB').value }, i, { titulo: 'Título da ideia', texto: 'Ideia' }); $('iOk').disabled = false; if (o) salvaIdeia(o); };
 }
 
 function acervo() {
@@ -405,9 +414,10 @@ function folhaVideo(a, novo) {
 <div class="acoes"><button class="btn" type="button" id="vOk">Salvar</button>${a.link ? `<a class="btn sec" href="${esc(a.link)}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">Abrir ↗</a>` : ''}${a.id ? '<button class="btn sec del" type="button" id="vDel">Apagar</button>' : ''}<button class="btn sec" type="button" id="vX0">Cancelar</button></div>`);
   $('vX0').onclick = fechaFolha;
   $('vOk').onclick = async () => {
-    const item = { id: a.id, titulo: $('vT').value, tipo: $('vY').value, link: $('vL').value.trim(), quem: $('vQ').value, show_id: $('vS').value, data: $('vD').value, detalhe: $('vX').value };
+    let item = { id: a.id, titulo: $('vT').value, tipo: $('vY').value, link: $('vL').value.trim(), quem: $('vQ').value, show_id: $('vS').value, data: $('vD').value, detalhe: $('vX').value };
     if (!item.titulo.trim()) return alert('Coloque o nome do vídeo');
     $('vOk').disabled = true;
+    item = await iaMidia(item, a, { titulo: 'Nome do vídeo', detalhe: 'Detalhe' }); if (!item) { $('vOk').disabled = false; return; }
     try { const j = await api('midia_acervo_salvar', { item }); const i = D.acervo.findIndex((x) => x.id === j.item.id); if (i >= 0) D.acervo[i] = j.item; else D.acervo.unshift(j.item); guarda(); fechaFolha(); acervo(); }
     catch (e) { $('vOk').disabled = false; alert(e.message); }
   };
@@ -488,7 +498,7 @@ function resumo() {
 })();
 carregar();
 </script>
-<script src="tema.js?v=26"></script><script src="busca.js?v=10"></script>
+<script src="tema.js?v=26"></script><script src="busca.js?v=10"></script><script src="revisar.js?v=1"></script>
 <script>document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.classList&&t.classList.contains('tap')&&t.getAttribute('role')==='button'){e.preventDefault();t.click()}})</script>
 </body>
 </html>

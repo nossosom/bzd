@@ -760,7 +760,9 @@ pdItem=id;pdTipo="Danificado";$("#pdTitle").textContent="Problema: "+itemName(id
 document.querySelectorAll("#pendDlg .pops button").forEach(b=>b.classList.toggle("on",b.dataset.t===pdTipo));$("#pendDlg").classList.add("on");}
 $("#pendDlg").addEventListener("click",e=>{const b=e.target.closest(".pops button");if(b){pdTipo=b.dataset.t;document.querySelectorAll("#pendDlg .pops button").forEach(x=>x.classList.toggle("on",x===b));}
 if(e.target.id==="pendDlg"||e.target.id==="pdCancel")$("#pendDlg").classList.remove("on");});
-$("#pdSave").addEventListener("click",async()=>{const obs=$("#pdObs").value.trim();$("#pendDlg").classList.remove("on");setSync("wait");
+$("#pdSave").addEventListener("click",async()=>{let obs=$("#pdObs").value.trim();
+if(obs&&window.bzIA){const r=await bzIA({tipo:"pendencia",campos:{obs:obs},rotulos:{obs:"Observação"},contexto:pdTipo+": "+itemName(pdItem)});if(!r)return;obs=String(r.campos.obs||obs).trim();}
+$("#pendDlg").classList.remove("on");setSync("wait");
 try{PENDS=await gs("addPend",curShow,pdItem,etapa,pdTipo,obs);setSync("live");showBanner("info","Pendência registrada.");}
 catch(err){setSync("off");showBanner("warn",(err&&err.message)||"Não foi possível salvar a pendência.");}
 renderChecklist();});
@@ -945,6 +947,7 @@ bs.addEventListener("click",function(){var b=this;b.disabled=true;var go=functio
 </script><script src="tema.js?v=26"></script><script src="avisos.js?v=15"></script><script src="inicio.js?v=10"></script><script src="dia-show.js?v=12"></script><script src="busca.js?v=10"></script><script src="roteiro.js?v=13"></script><script src="voos.js?v=14"></script>
 <script src="extras.js?v=9"></script>
 <script src="rider-ia.js?v=7"></script>
+<script src="revisar.js?v=1"></script>
 </body>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   </html>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   

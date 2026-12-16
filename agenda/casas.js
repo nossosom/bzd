@@ -140,9 +140,14 @@
     if(b.classList.contains('bzFi-ed')){c.innerHTML=formHtml(box.dataset.k);var t=c.querySelector('textarea');if(t)t.focus();return;}
     if(b.classList.contains('bzFi-x')){redesenhar();return;}
     var d={};c.querySelectorAll('textarea').forEach(function(t){d[t.dataset.c]=t.value.trim();});var m=c.querySelector('.bzFi-m');
-    b.disabled=true;b.textContent='Salvando…';
-    window.bzFichaSalvar(box.dataset.k,box.dataset.n,d,'').then(function(){var n=document.querySelector('.bzFicha[data-k="'+CSS.escape(box.dataset.k)+'"] .bzFi-c');if(n&&window.bzFita)bzFita(n,'cola');})
-      .catch(function(er){b.disabled=false;b.textContent='Salvar ficha';if(m)m.textContent=er instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':'Não consegui salvar: '+er.message;});
+    b.disabled=true;b.textContent='Conferindo…';
+    /* a IA confere a ficha antes de salvar (nomes de equipamento, uma coisa por linha, cada coisa no campo certo) */
+    var rot={};CAMPOS.forEach(function(x){rot[x[0]]=x[1];});var ant=salva(box.dataset.k)||{};
+    var mudou=CAMPOS.some(function(x){return (d[x[0]]||'')!==String(ant[x[0]]||'').trim();});
+    (typeof window.bzIA==='function'&&mudou?window.bzIA({tipo:'ficha',campos:d,rotulos:rot,contexto:'Casa: '+box.dataset.n}):Promise.resolve({campos:d})).then(function(r){
+    if(!r){b.disabled=false;b.textContent='Salvar ficha';return;}CAMPOS.forEach(function(x){if(x[0] in r.campos)d[x[0]]=String(r.campos[x[0]]).trim();});b.textContent='Salvando…';
+    return window.bzFichaSalvar(box.dataset.k,box.dataset.n,d,'').then(function(){var n=document.querySelector('.bzFicha[data-k="'+CSS.escape(box.dataset.k)+'"] .bzFi-c');if(n&&window.bzFita)bzFita(n,'cola');})
+      ;}).catch(function(er){b.disabled=false;b.textContent='Salvar ficha';if(m)m.textContent=er instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':'Não consegui salvar: '+er.message;});
   });
   /* aba Técnica do show: a ficha da casa no topo */
   window.bzFichaCard=function(s){var k=chave(s);if(!k||k.length<2)return '';return cardHtml(k,nomeCasa(s),grupo(k));};

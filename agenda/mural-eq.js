@@ -99,11 +99,30 @@ window.muConfirmar=async function(b){const P=window.__muPend;if(!P)return;if(b){
   try{const {id,novo,mud}=P;await api('salvar_show',{show:novo});window.__muPend=null;window.__muAnt={id,show:P.antes};await carregar();abrirShow(id);
   if(typeof shAba==='function')shAba('mur');const el=$('shMural');if(el){el.insertAdjacentHTML('afterbegin','<div class="msg ok" id="muAuto" style="margin:0 0 10px">✅ Salvo no show: '+mud.map(([k,v])=>'<b>'+esc(k)+'</b>: '+esc(rot(v))).join(' · ')+' · <a href="#" style="color:inherit" onclick="muDesfazer();return false">desfazer</a></div>')}}
   catch(e){alert(e instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':e.message);if(b&&document.body.contains(b)){b.disabled=false;b.textContent='Salvar no show'}}};
+// A IA leu a mensagem do mural e a pessoa já conferiu o que muda no show (folha "Confira antes de salvar"): grava direto
+window.muAplicarIA=async function(id,ia,acao){const s=SHOWS.find(x=>x.id===id);if(!s)return;const mud=[],novo={...s};const NOM={inicio:'Início',fim:'Fim',local:'Local',hotel:'Hotel'};
+  if(ia){if(ia.titulo){const t=tituloNovo(s.titulo,ia.titulo);if(t&&t!==s.titulo){novo.titulo=t;mud.push(['Título',t])}}
+    for(const k of ['inicio','fim','local','hotel'])if(ia[k]&&String(s[k]||'').trim()!==ia[k]){novo[k]=ia[k];mud.push([NOM[k],ia[k]])}
+    const base={...eqEf(s).o},o={...base};let eqMud=false;
+    for(const [k,v0] of Object.entries(ia.equipamentos||{})){const v=k==='Mesa de som'?mesaJunta(o[k],v0):v0;if(o[k]!==v){o[k]=v;eqMud=true;mud.push([k,v])}}
+    const rem=new Set((ia.remover||[]).map(x=>String(x).trim()));let resto=eqTirar(s.info).split('\n').filter(l=>!rem.has(l.trim())).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+    if(rem.size)mud.push(['Tirado',rem.size+' linha(s) velha(s)']);
+    if((ia.info||[]).length){const d=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});resto=(resto+'\n\nDo mural ('+d+'):\n'+ia.info.join('\n')).trim();mud.push(['Informações',ia.info.length+' linha(s)'])}
+    if(eqMud||rem.size||(ia.info||[]).length){const ms=o['Mesa de som'];const L=(ms?['Mesa de som: '+ms]:[]).concat(EQN.filter(k=>o[k]).map(k=>k+': '+o[k]));novo.info=((L.length?'Equipamentos do contratante:\n'+L.join('\n')+'\n\n':'')+resto).trim()}}
+  let erA='';
+  if(acao){try{const x=await fetch('https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd-acoes',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({acao:'acao_salvar',codigo:COD,dados:{acao:acao.texto,prazo:acao.prazo_texto||'',prazo_data:acao.prazo_data||null,tema:acao.tema||'Show',setor:acao.setor||'Produção',responsavel_id:acao.responsavel_id||null}})});const j=await x.json().catch(()=>({erro:'sem resposta'}));if(j.erro)throw new Error(j.erro);mud.push(['Ação criada',acao.texto])}catch(e){erA=' Não consegui criar a ação: '+e.message}}
+  try{if(novo!==s&&JSON.stringify(novo)!==JSON.stringify(s)){await api('salvar_show',{show:novo});window.__muAnt={id,show:{...s}}}}
+  catch(e){alert(e instanceof TypeError?'Sem internet agora. A mensagem foi para o mural, mas o show não mudou.':e.message);return}
+  await carregar();abrirShow(id);if(typeof shAba==='function')shAba('mur');
+  const el=$('shMural');if(el&&(mud.length||erA))el.insertAdjacentHTML('afterbegin','<div class="msg '+(erA?'q':'ok')+'" id="muAuto" style="margin:0 0 10px">✅ '+mud.map(([k,v])=>'<b>'+esc(k)+'</b>: '+esc(rot(v))).join(' · ')+esc(erA)+(window.__muAnt&&window.__muAnt.id===id?' · <a href="#" style="color:inherit" onclick="muDesfazer();return false">desfazer no show</a>':'')+'</div>')};
 window.muDesfazer=async function(){const a=window.__muAnt;if(!a)return;const s=SHOWS.find(x=>x.id===a.id);if(!s)return;try{await api('salvar_show',{show:{...s,...a.show}});window.__muAnt=null;await carregar();abrirShow(a.id)}catch(e){alert(e.message)}};
 })();
 
 window.muReler=async function(id,b){const t0=b&&b.textContent;try{if(b){b.disabled=true;b.innerHTML='<span class="spin"></span> Lendo…'}const r=await api('mural_listar',{show_id:id});const it=(r.itens||[]).filter(m=>m.texto).sort((a,c)=>String(a.criado_em).localeCompare(String(c.criado_em)));
   if(!it.length){alert('Não tem texto no mural deste show.');return}
   // junta do mais antigo ao mais novo: o mais novo prevalece
-  const inf={};it.forEach(m=>Object.assign(inf,muInfo(m.texto)));const tx=it.map(m=>m.texto).join('\n');
+  const tx=it.map(m=>m.texto).join('\n');
+  if(typeof bzIA==='function'){const IA=await bzIA({tipo:'mural',soShow:true,campos:{texto:tx.slice(-7500)},rotulos:{texto:'Mural inteiro'},show_id:id,contexto:'É o mural inteiro do show, da mensagem mais antiga para a mais nova; a mais nova prevalece. Não reescreva o texto: só diga o que vai para o show.'});
+    if(!IA)return;if(IA.ia){if(IA.show||IA.acao)await muAplicarIA(id,IA.show,IA.acao);else alert('Nada novo para atualizar pelo mural.');return}}
+  const inf={};it.forEach(m=>Object.assign(inf,muInfo(m.texto)));
   const ok=await muEq(id,tx,inf);if(!ok)alert('Nada novo para atualizar pelo mural.')}catch(e){alert(e.message)}finally{if(b&&document.body.contains(b)){b.disabled=false;b.textContent=t0}}};
