@@ -1,7 +1,11 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<style id="bzAbreCss">@font-face{font-family:Plaqueta;src:url(fontes/mono.woff2) format('woff2');font-weight:100 800;font-display:block}@media (prefers-reduced-motion:no-preference){html.bzAbre::before{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:var(--fundo);animation:bzAbreF .9s ease-in forwards}html.bzAbre::after{content:"BZD";position:fixed;left:50%;top:44%;width:200px;margin-left:-100px;z-index:2147483647;pointer-events:none;box-sizing:border-box;padding:16px 0 14px;text-align:center;font:700 64px/1 Plaqueta,ui-monospace,monospace;letter-spacing:.12em;text-indent:.12em;color:var(--destL);background:linear-gradient(#2a2a2f 0 calc(50% - .5px),#000 calc(50% - .5px) calc(50% + .5px),#1a1a1d calc(50% + .5px));border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 0 0 1px var(--linha);animation:bzAbreT .9s cubic-bezier(.23,1,.32,1) forwards}@keyframes bzAbreF{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}@keyframes bzAbreT{0%{opacity:0;transform:perspective(600px) rotateX(-90deg)}30%{opacity:1;transform:perspective(600px) rotateX(14deg)}42%{transform:perspective(600px) rotateX(-5deg)}52%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px);visibility:hidden}}}</style><script>try{if(!sessionStorage.bzAbriu&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('bzAbre');sessionStorage.bzAbriu=1;setTimeout(function(){document.documentElement.classList.remove('bzAbre')},1000)}}catch(e){}</script>
+<style id="bzAbreCss">@font-face{font-family:Plaqueta;src:url(fontes/mono.woff2) format('woff2');font-weight:100 800;font-display:block}@media (prefers-reduced-motion:no-preference){html.bzAbre::before{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:var(--fundo);animation:bzAbreF .9s ease-in forwards}html.bzAbre::after{content:"BZD";position:fixed;left:50%;top:44%;width:200px;margin-left:-100px;z-index:2147483647;pointer-events:none;box-sizing:border-box;padding:16px 0 14px;text-align:center;font:700 64px/1 Plaqueta,ui-monospace,monospace;letter-spacing:.12em;text-indent:.12em;color:var(--destL);background:linear-gradient(#2a2a2f 0 calc(50% - .5px),#000 calc(50% - .5px) calc(50% + .5px),#1a1a1d calc(50% + .5px));border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 0 0 1px var(--linha);animation:bzAbreT .9s cubic-bezier(.23,1,.32,1) forwards}@keyframes bzAbreF{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}@keyframes bzAbreT{0%{opacity:0;transform:perspective(600px) rotateX(-90deg)}30%{opacity:1;transform:perspective(600px) rotateX(14deg)}42%{transform:perspective(600px) rotateX(-5deg)}52%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px);visibility:hidden}}}.tap{cursor:pointer;border-radius:8px;-webkit-tap-highlight-color:transparent;transition:background-color .15s}
+.tap:active{background:color-mix(in srgb,var(--destL) 16%,transparent)}
+.tap:focus-visible{outline:2px solid var(--destL);outline-offset:2px}
+#eTit.tap::after{content:" ✎";font-size:13px;opacity:.55}
+</style><script>try{if(!sessionStorage.bzAbriu&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('bzAbre');sessionStorage.bzAbriu=1;setTimeout(function(){document.documentElement.classList.remove('bzAbre')},1000)}}catch(e){}</script>
 
 <meta charset="utf-8"><script>try{var m=localStorage.getItem('bzd_modo');if(m==='dia'||m==='noite')document.documentElement.dataset.modo=m}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -572,7 +576,9 @@ function abrirEvo(a) {
   EVA = a; $('eMsg').textContent = ''; $('eTit').textContent = (a.codigo ? a.codigo + ' · ' : '') + a.acao;
   $('eInfo').replaceChildren(document.createTextNode('Responsável: '), el('b', null, a.responsavel || 'A definir'), document.createTextNode(' · Status: '), el('b', null, a.status));
   { const pz = pzInfo(a); if (pz) { $('eInfo').append(document.createTextNode(' · Prazo: '), el('b', null, pz.t)); if (a.prazo_data && temPz(a) && a.prazo !== dm(a.prazo_data)) $('eInfo').append(document.createTextNode(' (' + a.prazo + ')')); } }
-  const pode = podeEvoluir(a); $('eForm').hidden = !pode; $('eSalvar').hidden = !pode; $('eEditar').hidden = !EU.editaTudo;
+  const pode = podeEvoluir(a); $('eForm').hidden = !pode; $('eSalvar').hidden = !pode; $('eEditar').hidden = true;
+  /* tocar no título ou nas informações edita a ação (sem botão "Editar ação") */
+  ['eTit', 'eInfo'].forEach((k) => { const x = $(k); x.classList.toggle('tap', !!EU.editaTudo); if (EU.editaTudo) { x.setAttribute('role', 'button'); x.tabIndex = 0; x.setAttribute('aria-label', 'Editar ação: ' + a.acao); x.onclick = () => $('eEditar').onclick(); } else { x.removeAttribute('role'); x.removeAttribute('tabindex'); x.removeAttribute('aria-label'); x.onclick = null; } });
   $('eStatus').value = a.status === 'A fazer' ? 'Em andamento' : a.status; $('eTexto').value = '';
   grade('eFotosAcao', a.fotos || [], false, null, a.acao); FOT_EV = []; if (pode) grade('eFotos', FOT_EV, true, () => EVA && EVA.id);
   const evs = EVO.filter((e) => e.acao_id === a.id);
@@ -823,5 +829,6 @@ pushEstado();
 </script>
 <div id="appNav"><a href="./" id="navIni" data-k="inicio"><i>🏠</i>Início</a><a href="agenda.html" data-k="agenda"><i>📅</i>Agenda</a><a href="agenda.html#lancar" class="navMeio" data-k="lancar"><i>➕</i>Lançar</a><a href="acoes.html" data-k="acoes" class="navAc on"><i>✅</i>Ações</a><a href="agenda.html#mapa" data-k="contatos" class="navCt"><i>👥</i>Contatos</a><a href="agenda.html#mais" id="navMais2" data-k="mais" style="display:none"><i>☰</i>Mais</a></div>
 <script src="tema.js?v=26"></script><script src="busca.js?v=10"></script>
+<script>document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.classList&&t.classList.contains('tap')&&t.getAttribute('role')==='button'){e.preventDefault();t.click()}})</script>
 </body>
 </html>

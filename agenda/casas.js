@@ -119,9 +119,10 @@
   function cardHtml(k,nome,g){
     var f=salva(k),ed=podeEd();
     if(!temDado(f)&&!ed)return '';
-    var corpo=temDado(f)?verHtml(f):'<p class="sub">Sem ficha técnica desta casa ainda.'+(ficha(g).linhas.length?' Dá para começar com o que já veio de shows anteriores aqui.':'')+'</p>';
-    return '<div class="bzFicha" data-k="'+E(k)+'" data-n="'+E(nome)+'"><div class="sec">Ficha técnica da casa</div><div class="card bzFi-c">'+corpo+
-      (ed?'<button type="button" class="mini bzFi-ed">'+(temDado(f)?'✏️ Editar ficha':'➕ Preencher ficha')+'</button>':'')+'</div></div>';
+    var corpo=temDado(f)?verHtml(f):'<p class="sub">Sem ficha técnica desta casa ainda.'+(ficha(g).linhas.length?' Dá para começar com o que já veio de shows anteriores aqui.':'')+(ed?' <span class="rsLk">Toque para preencher.</span>':'')+'</p>';
+    /* tocar na ficha edita (sem botão "Editar ficha") */
+    if(ed)corpo='<div class="bzFi-ed tap" role="button" tabindex="0" data-tap aria-label="'+(temDado(f)?'Editar ficha técnica da casa':'Preencher ficha técnica da casa')+'">'+corpo+'</div>';
+    return '<div class="bzFicha" data-k="'+E(k)+'" data-n="'+E(nome)+'"><div class="sec">Ficha técnica da casa</div><div class="card bzFi-c">'+corpo+'</div></div>';
   }
   function grupo(k){return agrupar().find(function(x){return x.k===k;})||null;}
   function formHtml(k,dados,aviso){var f=salva(k);var base=dados||(temDado(f)?f:rascunho(grupo(k)));
