@@ -1,7 +1,41 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<style id="bzAbreCss">@font-face{font-family:Plaqueta;src:url(fontes/mono.woff2) format('woff2');font-weight:100 800;font-display:block}@media (prefers-reduced-motion:no-preference){html.bzAbre::before{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:var(--fundo);animation:bzAbreF .9s ease-in forwards}html.bzAbre::after{content:"BZD";position:fixed;left:50%;top:44%;width:200px;margin-left:-100px;z-index:2147483647;pointer-events:none;box-sizing:border-box;padding:16px 0 14px;text-align:center;font:700 64px/1 Plaqueta,ui-monospace,monospace;letter-spacing:.12em;text-indent:.12em;color:var(--destL);background:linear-gradient(#2a2a2f 0 calc(50% - .5px),#000 calc(50% - .5px) calc(50% + .5px),#1a1a1d calc(50% + .5px));border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 0 0 1px var(--linha);animation:bzAbreT .9s cubic-bezier(.23,1,.32,1) forwards}@keyframes bzAbreF{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}@keyframes bzAbreT{0%{opacity:0;transform:perspective(600px) rotateX(-90deg)}30%{opacity:1;transform:perspective(600px) rotateX(14deg)}42%{transform:perspective(600px) rotateX(-5deg)}52%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px);visibility:hidden}}}</style><script>try{if(!sessionStorage.bzAbriu&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('bzAbre');sessionStorage.bzAbriu=1;setTimeout(function(){document.documentElement.classList.remove('bzAbre')},1000)}}catch(e){}</script>
+<style id="bzAbreCss">@font-face{font-family:Plaqueta;src:url(fontes/mono.woff2) format('woff2');font-weight:100 800;font-display:block}@media (prefers-reduced-motion:no-preference){html.bzAbre::before{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:var(--fundo);animation:bzAbreF .9s ease-in forwards}html.bzAbre::after{content:"BZD";position:fixed;left:50%;top:44%;width:200px;margin-left:-100px;z-index:2147483647;pointer-events:none;box-sizing:border-box;padding:16px 0 14px;text-align:center;font:700 64px/1 Plaqueta,ui-monospace,monospace;letter-spacing:.12em;text-indent:.12em;color:var(--destL);background:linear-gradient(#2a2a2f 0 calc(50% - .5px),#000 calc(50% - .5px) calc(50% + .5px),#1a1a1d calc(50% + .5px));border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 0 0 1px var(--linha);animation:bzAbreT .9s cubic-bezier(.23,1,.32,1) forwards}@keyframes bzAbreF{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}@keyframes bzAbreT{0%{opacity:0;transform:perspective(600px) rotateX(-90deg)}30%{opacity:1;transform:perspective(600px) rotateX(14deg)}42%{transform:perspective(600px) rotateX(-5deg)}52%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px);visibility:hidden}}}/* Resumo do show em bloco único (16/12): rótulos de painel de embarque, toque edita */
+.rsB{padding:2px 14px}.rsR{padding:12px 0;border-top:1px solid var(--line)}.rsB>.rsR:first-child{border-top:0}
+.rsK{display:flex;align-items:center;gap:6px;margin:0 0 8px;font:700 12px/1.2 Arquivo,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+button.rsK{background:none;border:0;padding:0;min-height:36px;margin:-6px 0 2px;cursor:pointer;color:var(--mut);touch-action:manipulation}
+.rsK .pl{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#ffd60a;color:#111;font-size:15px;letter-spacing:0}
+.tap{cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent;transition:background-color .15s}
+.tap:active{background:color-mix(in srgb,var(--destL) 16%,transparent)}
+@media (hover:hover) and (pointer:fine){.tap:hover{background:color-mix(in srgb,var(--tx) 6%,transparent)}}
+.tap:focus-visible{outline:2px solid var(--destL);outline-offset:2px}
+.rsBx{padding:6px 8px;margin:-6px -8px}
+.shTop h2.tap{display:inline-block;padding:0 6px;margin-left:-6px;border-bottom:1px dashed color-mix(in srgb,var(--tx) 25%,transparent);border-radius:6px 6px 0 0}
+.rsTopo .rsCn{font:800 21px/1.2 Arquivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.rsMu{color:var(--mut);font-size:13.5px;line-height:1.45}
+.rsHs{display:flex;flex-wrap:wrap;gap:8px}
+.rsHp{display:flex;flex-direction:column;min-width:84px;padding:8px 12px 9px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--tx) 3%,transparent)}
+.rsHp small{font:700 11px/1.2 Arquivo,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+.rsHp b{font:800 22px/1.15 Arquivo,system-ui,sans-serif;color:var(--destL);font-variant-numeric:tabular-nums;margin-top:3px}
+.rsHp i{font-style:normal;font-size:11px;color:var(--mut);margin-top:1px}
+.rsHp.est b{color:var(--tx)}
+.rsHs+.rsHl{margin-top:8px}.rsBx .rsHl{border-top:0;padding:3px 0}
+.rsAd{display:flex;align-items:center;gap:10px}
+.rsAd .tx{flex:1;min-width:0;font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;padding:8px;margin:-8px}
+.rsWz{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;background:#33ccff;color:#05222e;font:800 14px/1 Arquivo,system-ui,sans-serif;text-decoration:none;letter-spacing:.02em}
+.rsWz svg{width:20px;height:20px}
+.rsLk{display:inline-flex;align-items:center;min-height:36px;background:none;border:0;padding:4px 0 0;color:var(--mut);font:600 13px Arquivo,system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.rsEq{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px;margin:-6px -8px}
+.rsTx{font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}.rsTx>div+div{margin-top:2px}
+.rsEq+.rsTx,.rsMu+.rsTx,.rsTx+.rsTx{margin-top:12px}
+.rsAnt{color:var(--mut)}.rsAnt small{display:block;font:700 11px/1.3 Arquivo,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;margin-bottom:3px}
+.rsP{display:flex;align-items:center;gap:6px;padding:4px 0}.rsP+.rsP{border-top:1px dashed var(--line)}
+.rsP .nm{flex:1;min-width:0;padding:6px 8px;margin:0 0 0 -8px}.rsP .nm b{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.rsP .nm span{display:block;font-size:12.5px;color:var(--mut);line-height:1.35}
+.rsIc{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;font-size:17px;text-decoration:none;cursor:pointer;padding:0}
+.rsRoles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rsRoles button{min-height:52px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--tx);font:600 14px/1.25 Arquivo,system-ui,sans-serif;text-align:left;cursor:pointer}.rsRoles button span{display:inline-block;min-width:20px;padding:1px 6px;border-radius:99px;background:#ffd60a;color:#111;font-size:12px;text-align:center}
+.rsAcs{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+</style><script>try{if(!sessionStorage.bzAbriu&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('bzAbre');sessionStorage.bzAbriu=1;setTimeout(function(){document.documentElement.classList.remove('bzAbre')},1000)}}catch(e){}</script>
 
 <meta charset="utf-8"><script>try{var m=localStorage.getItem('bzd_modo');if(m==='dia'||m==='noite')document.documentElement.dataset.modo=m}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -348,15 +382,25 @@ function ctTel(t){const d=String(t||'').replace(/\D/g,'');return d.length>=10?(d
 /* Contatos do evento: cada função guarda uma LISTA de ids ({produtor:[12,34]}); aceita o formato antigo (um id solto). */
 function cevIds(ce,k){const v=(ce||{})[k];return (Array.isArray(v)?v:(v===undefined||v===null||v===''?[]:[v])).filter(x=>x!==null&&x!=='')}
 function cevCt(s,k,cid){const det=(s.contatos_evento_det||{})[k];const l=Array.isArray(det)?det:det?[det]:[];return (CONT||[]).find(x=>String(x.id)===String(cid))||l.find(x=>String(x.id)===String(cid))||null}
-function ctEvHtml(s){const ce=s.contatos_evento||{};const ed=pode('agenda',2);const tem=CEV.filter(([k])=>cevIds(ce,k).length);
-  if(!CONT&&ed){carregarContatos().then(()=>{const el=$('ctEv');const x=SHOWS.find(y=>y.id===s.id);if(el&&x)el.outerHTML=ctEvHtml(x)});}
-  const pessoa=(k,rot,cid)=>{const c=cevCt(s,k,cid);const w=c&&ctTel(c.telefone);const ref=c?[c.funcao,c.empresa].filter(Boolean).join(' · '):'';const nm=c?esc(c.nome):rot;
-    return `<div class="cep"><div class="cn">${c?esc(c.nome):'<span class="sub">Carregando…</span>'}${ref?`<div class="sub">${esc(ref)}</div>`:''}</div><div class="cb">${w?`<a href="tel:+${w}" aria-label="Ligar para ${nm}">📞</a><a href="https://wa.me/${w}" target="_blank" aria-label="WhatsApp de ${nm}">💬</a><button onclick='vcfEv(${JSON.stringify(s.id)},"${k}",${JSON.stringify(cid)})' aria-label="Salvar ${nm} nos contatos do celular" title="Salvar no celular">📇</button>`:''}${ed?`<button onclick='ctEvAbrir(${JSON.stringify(s.id)},"${k}",${JSON.stringify(cid)})' aria-label="Editar ou trocar ${nm}">✏️</button>`:''}</div></div>`};
-  const linha=([k,rot])=>{const l=cevIds(ce,k);if(!l.length)return '';
-    return `<div class="cev"><div class="cr">${rot}${l.length>1?` <span class="cq">${l.length}</span>`:''}</div>${l.map(cid=>pessoa(k,rot,cid)).join('')}${ed?`<button class="cevMais" onclick="ctEvAbrir('${esc(s.id)}','${k}')">➕ Outra pessoa em ${rot}</button>`:''}</div>`};
-  if(!tem.length&&!ed)return '';
-  const add=ed?`<details class="cevAdd"${tem.length?'':' open'}><summary>➕ Adicionar contato do evento</summary><div class="cevRoles">${CEV.map(([k,rot])=>{const n=cevIds(ce,k).length;return `<button class="mini" onclick="ctEvAbrir('${esc(s.id)}','${k}')">${rot}${n?` (${n})`:''}</button>`}).join('')}</div></details>`:'';
-  return `<div id="ctEv"><div class="sec">Contatos do evento</div>${tem.length?`<div class="card" style="padding:4px 12px">${CEV.map(linha).join('')}</div>`:''}${add}</div>`}
+function ctEvHtml(s){const ce=s.contatos_evento||{},ed=pode('agenda',2),id=s.id;
+  if(!CONT&&(ed||pode('contatos',1))&&CEV.some(([k])=>cevIds(ce,k).length)){carregarContatos().then(()=>{const el=$('ctEv');const x=SHOWS.find(y=>y.id===s.id);if(el&&x)el.outerHTML=ctEvHtml(x)});}
+  const P=[],vis=new Set();
+  CEV.forEach(([k,rot])=>cevIds(ce,k).forEach(cid=>{const c=cevCt(s,k,cid),w=c?ctTel(c.telefone):'';if(w)vis.add(w);
+    P.push({nome:c?c.nome:(CONT||!pode('contatos',1)?rot.replace(/\(a\)/g,''):'Carregando…'),papel:rot.replace(/\(a\)/g,''),ref:c?[c.funcao,c.empresa].filter(Boolean).join(' · '):'',w,
+      edit:ed?`ctEvAbrir(${JSON.stringify(id)},${JSON.stringify(k)},${JSON.stringify(cid)})`:'',vcf:w?`vcfEv(${JSON.stringify(id)},${JSON.stringify(k)},${JSON.stringify(cid)})`:''})}));
+  const ci=window.bzCasaInfo?bzCasaInfo(s):null;
+  (ci&&ci.tecnicos||[]).forEach(c=>{const w=ctTel(c.tel);if(w&&vis.has(w))return;if(w)vis.add(w);P.push({nome:c.nome,papel:'Técnico da casa',w})});
+  fonesDe(s.info||'').forEach(f=>{const w=ctTel(f.num);if(w&&vis.has(w))return;if(w)vis.add(w);P.push({nome:f.nome||f.num,papel:'Anotado no show',w})});
+  if(!P.length&&!ed)return '';
+  const pes=p=>`<div class="rsP"><div class="nm${p.edit?' tap':''}"${rsTap(!!p.edit,p.edit,'Editar ou trocar '+p.nome)}><b>${esc(p.nome)}</b><span>${esc([p.papel,p.ref].filter(Boolean).join(' · '))}</span></div>${p.w?`<a class="rsIc" href="tel:+${p.w}" aria-label="Ligar para ${esc(p.nome)}">📞</a><a class="rsIc" href="https://wa.me/${p.w}" target="_blank" rel="noopener" aria-label="WhatsApp de ${esc(p.nome)}">💬</a>`:''}${p.vcf?`<button type="button" class="rsIc" onclick="${esc(p.vcf)}" aria-label="Salvar ${esc(p.nome)} nos contatos do celular">📇</button>`:''}</div>`;
+  return `<div class="rsR" id="ctEv">${ed?`<button type="button" class="rsK rsKb" onclick="ctEvPapel(${esc(JSON.stringify(id))})" aria-label="Pôr ou trocar contatos do evento">Contatos do evento <span class="pl" aria-hidden="true">＋</span></button>`:'<div class="rsK">Contatos do evento</div>'}
+  ${P.length?P.map(pes).join(''):'<div class="rsMu">Nenhum contato ainda. Toque em Contatos do evento para pôr.</div>'}</div>`}
+/* título "Contatos do evento": escolhe a função e abre a busca de contatos */
+function ctEvPapel(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const ce=s.contatos_evento||{};
+  let d=$('cevSh');if(!d){d=document.createElement('div');d.id='cevSh';d.onclick=e=>{if(e.target===d)ctEvFechar()};document.body.appendChild(d)}
+  d.innerHTML=`<div class="bx" role="dialog" aria-label="Contatos do evento"><div class="tt">Contatos do evento</div><div class="sub" style="margin-bottom:10px">Escolha a função. Para trocar alguém que já está, toque no nome dele no show.</div>
+  <div class="rsRoles">${CEV.map(([k,rot])=>{const n=cevIds(ce,k).length;return `<button type="button" onclick="${esc(`ctEvAbrir(${JSON.stringify(id)},${JSON.stringify(k)})`)}">${esc(rot)}${n?` <span>${n}</span>`:''}</button>`}).join('')}</div>
+  <button class="btn sec" style="margin-top:12px" onclick="ctEvFechar()">Fechar</button></div>`;d.style.display='flex'}
 /* cid = contato que está sendo editado/trocado; sem cid = somar mais uma pessoa à função */
 function ctEvAbrir(id,k,cid){const s=SHOWS.find(x=>x.id===id);if(!s)return;const ce=s.contatos_evento||{};const rot=(CEV.find(x=>x[0]===k)||[])[1];const c=cid!=null?cevCt(s,k,cid):null;CEV_ED={id,k,cid:c?cid:null};
   const ja=cevIds(ce,k).map(x=>cevCt(s,k,x)).filter(Boolean);
@@ -448,7 +492,7 @@ async function ctEvSalvarCt(cid){const ant=cid!=null?(CONT||[]).find(x=>String(x
   if(!c.nome)return aviso('cevM','Informe o nome.','er');const b=$('cevS');b.disabled=true;b.innerHTML='<span class="spin"></span> Salvando…';
   try{const r=await api('salvar_contato',{contato:c});CONT=CONT||[];const i=CONT.findIndex(x=>x.id===r.contato.id);if(i>=0)CONT[i]=r.contato;else CONT.push(r.contato);ls('bzd_cont',JSON.stringify(CONT));await ctEvSet(r.contato.id)}
   catch(e){b.disabled=false;b.textContent='Salvar contato';aviso('cevM',e.message,'er')}}
-function editar(id,eq,tit){const s=SHOWS.find(x=>x.id===id);document.body.classList.add('editando');EQS={...eqEf(s).o};const adm=pode('agenda',3);const STL=['CONFIRMADO','ON','NEGOCIANDO','RESERVADO','PARTICIPAÇÃO','A CONFIRMAR','REALIZADO'];const sts=STL.includes(s.status||'')||!s.status?STL:[s.status,...STL];
+function editar(id,eq,tit,campo){const s=SHOWS.find(x=>x.id===id);if(!s)return;if(SHTAB.p!=='res')shAba('res');document.body.classList.add('editando');EQS={...eqEf(s).o};const adm=pode('agenda',3);const STL=['CONFIRMADO','ON','NEGOCIANDO','RESERVADO','PARTICIPAÇÃO','A CONFIRMAR','REALIZADO'];const sts=STL.includes(s.status||'')||!s.status?STL:[s.status,...STL];
   $('shInfo').innerHTML=`<div class="tt" style="font-family:'Arquivo';font-weight:800;font-size:20px;text-transform:uppercase">Editar show</div>
   <label for="eTt">Nome do evento</label><input id="eTt" maxlength="90" autocomplete="off" enterkeyhint="next" placeholder="Ex.: Confraternização – Brasília/DF" value="${esc(s.titulo)}"><div class="sub" style="font-size:12px;margin-top:4px">É o título do show no app e na agenda Google Benza Deus.</div>
   <div style="display:flex;gap:8px"><div style="flex:1"><label>Início</label><input id="ei" placeholder="21h" value="${esc(s.inicio)}"></div><div style="flex:1"><label>Fim</label><input id="ef" placeholder="23h" value="${esc(s.fim)}"></div></div>
@@ -463,7 +507,7 @@ function editar(id,eq,tit){const s=SHOWS.find(x=>x.id===id);document.body.classL
   ${EQ.map(([g,l])=>`<div class="eqg">${g}<span class="ga"><a onclick="eqGrp('${g}','SIM')">tudo sim</a><a onclick="eqGrp('${g}','')">limpar</a></span></div>`+(g==='Áudio'?'<div id="mesaSlot"></div>':'')+(CHG[g]?grpHTML(g,l):l.map(n=>`<div class="eqr"><span class="n">${esc(n)}</span><button class="s ${EQS[n]==='SIM'?'on':''}" data-n="${esc(n)}" data-v="SIM" onclick="eqTg(this)">Sim</button><button class="x ${EQS[n]==='NÃO'?'on':''}" data-n="${esc(n)}" data-v="NÃO" onclick="eqTg(this)">Não</button></div>`).join(''))).join('')}</div>
   <label>Informações</label><textarea id="ex" style="min-height:180px">${esc(eqTirar(s.info))}</textarea>
   <div class="svbar"><button class="btn" style="flex:1;background:none;color:var(--tx);border:1px solid var(--line)" onclick="abrirShow('${esc(id)}')">Cancelar</button><button class="btn" id="bSalvar" style="flex:2" onclick="salvar('${esc(id)}')">Salvar</button></div>`;
-  {const tp=$('mesaTpl'),sl=$('mesaSlot');if(tp&&sl){sl.replaceWith(tp.content.cloneNode(true));tp.remove()}}MSN=mesaInf(EQS['Mesa de som']).sn;const alvo=eq?$('eqBox'):$('shInfo');const hd=document.querySelector('.shTop');setTimeout(()=>{scrollTo(0,alvo.getBoundingClientRect().top+scrollY-(hd?hd.getBoundingClientRect().bottom:80)-8);if(tit){const t=$('eTt');if(t){t.focus({preventScroll:true});t.select()}}},30)}
+  {const tp=$('mesaTpl'),sl=$('mesaSlot');if(tp&&sl){sl.replaceWith(tp.content.cloneNode(true));tp.remove()}}MSN=mesaInf(EQS['Mesa de som']).sn;const cf=campo&&$(campo),alvo=eq?$('eqBox'):cf?(cf.previousElementSibling&&cf.previousElementSibling.tagName==='LABEL'?cf.previousElementSibling:cf.closest('div')||cf):$('shInfo');const hd=document.querySelector('.shTop');setTimeout(()=>{scrollTo(0,alvo.getBoundingClientRect().top+scrollY-(hd?hd.getBoundingClientRect().bottom:80)-8);if(tit){const t=$('eTt');if(t){t.focus({preventScroll:true});t.select()}}else if(cf)cf.focus({preventScroll:true})},30)}
 function horaNoTitulo(t,ini,fim){t=String(t||'');const H='\\d{1,2}(?:[:hH]\\d{0,2})';const nova=ini?(ini+(fim?'–'+fim:'')):'';
   const rf=new RegExp('('+H+')\\s*[–—-]\\s*('+H+'|\\d{1,2})(?![\\d/])');if(rf.test(t))return nova?t.replace(rf,nova):t.replace(new RegExp('\\s*[,·]?\\s*'+rf.source),'').replace(/\(\s*,\s*/,'(').replace(/\(\s*\)/,'').trim();
   const r1=new RegExp('(^|[\\s(])(\\d{1,2}[hH]\\d{0,2}|\\d{1,2}:\\d{2})(?![\\d/])');if(r1.test(t))return nova?t.replace(r1,(m,p)=>p+nova):t;return t}
@@ -678,27 +722,13 @@ function alZap(s){const l=alLista(s);if(!l.length)return '';return '\n\n'+l.map(
 let SHTAB={id:null,p:'res'};
 function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;$('t-show').dataset.id=id;const d=new Date(s.data+'T12:00:00');
   const dia=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
-  const loc=(s.local&&!/indefinid/i.test(s.local))?s.local:s.titulo;const qy=encodeURIComponent(loc);
-  const fs=fonesDe(s.info||'');const cid=nrm(String(loc).split(/[\/\-–,]/)[0]);
-  const cc=(CONT||JSON.parse(ls('bzd_cont')||'[]')).filter(c=>cid&&nrm(c.cidade).startsWith(cid)&&!fs.some(f=>f.num===telBR(c.telefone))).slice(0,12);
-  $('t-show').innerHTML=`<div class="shTop"><button class="bk" onclick="aba('agenda')">‹ Voltar à agenda</button><button class="edTop" onclick="editar('${esc(s.id)}',0,1)" aria-label="Editar show (nome, horário, local…)">✏️ Editar</button>
-  <h2>${esc(s.titulo)}</h2><div class="shDt">${esc(dia)}${s.inicio?` · ${esc(hF(s.inicio))}${s.fim?'–'+esc(hF(s.fim)):''}`:''} <span class="chip ${esc(s.status)}" data-id="${esc(s.id)}" style="margin:0 0 0 4px;vertical-align:middle">${esc(s.status||'A CONFIRMAR')}</span></div><div class="shTabs" role="tablist"><button type="button" role="tab" data-p="res" onclick="shAba('res')">Resumo</button><button type="button" role="tab" data-p="tec" onclick="shAba('tec')">Técnica</button><button type="button" role="tab" data-p="mur" onclick="shAba('mur')">Mural</button><button type="button" role="tab" data-p="pas" onclick="shAba('pas')">Pasta</button></div></div>${alShow(s)}
+  $('t-show').innerHTML=`<div class="shTop"><button class="bk" onclick="aba('agenda')">‹ Voltar à agenda</button>
+  <h2${pode('agenda',2)?` class="tap"${rsTap(1,`editar('${esc(s.id)}',0,1)`,'Editar nome, data e status do show')}`:''}>${esc(s.titulo)}</h2><div class="shDt">${esc(dia)}${s.inicio?` · ${esc(hF(s.inicio))}${s.fim?'–'+esc(hF(s.fim)):''}`:''} <span class="chip ${esc(s.status)}" data-id="${esc(s.id)}" style="margin:0 0 0 4px;vertical-align:middle">${esc(s.status||'A CONFIRMAR')}</span></div><div class="shTabs" role="tablist"><button type="button" role="tab" data-p="res" onclick="shAba('res')">Resumo</button><button type="button" role="tab" data-p="tec" onclick="shAba('tec')">Técnica</button><button type="button" role="tab" data-p="mur" onclick="shAba('mur')">Mural</button><button type="button" role="tab" data-p="pas" onclick="shAba('pas')">Pasta</button></div></div>${alShow(s)}
 <div class="shPane" data-p="res">
-  ${horCard(s)}
-  ${tecResumo(s)}
-  <div class="sec">Endereço</div><div class="card rsEnd"><div class="rsLoc">${esc(s.local&&!/indefinid/i.test(s.local)?s.local:'Local a confirmar')}</div>
-  <div class="acts"><a class="wz" href="https://waze.com/ul?q=${qy}&navigate=yes" target="_blank" rel="noopener">🚗 Waze</a><a class="wz" href="https://www.google.com/maps/search/?api=1&query=${qy}" target="_blank" rel="noopener">🗺️ Maps</a></div>
-  <button type="button" class="mini" onclick="locTog()"><span id="locSeta">▾ deslocamento e trajetos</span></button>
-  <div id="locBox" class="hide" style="margin:6px 0 4px"><div class="sec">Deslocamento</div><div class="card" id="shLeg"><span class="sub">Calculando distância…</span></div>
-  <div class="sec">Trajetos</div><div class="card" id="shTraj"><div class="chips" style="flex-wrap:wrap;margin-top:0">${trajChips(s)}</div>
-  <label>De</label><input id="tjDe" placeholder="Ex.: Aeroporto de Salvador, Minha localização…"><label>Para</label><input id="tjPara" placeholder="Ex.: hotel, local do show, endereço…">
-  <button class="btn sec" onclick="calcTraj()">Calcular trajeto</button><div id="tjRes"></div></div></div></div>
-  ${window.bzCasaResumo?bzCasaResumo(s):''}
-  ${(()=>{const h=ctEvHtml(s)+(fs.length?`<div class="sec">Contatos do show</div><div class="card" style="padding:0">${fs.map(f=>`<div class="pc"><div class="nm">${esc(f.nome)}</div><div class="sub">${esc(f.txt)}</div>${botoes(f.num)}</div>`).join('')}</div>`:'');return h.trim()||'<div class="sec">Contatos do evento</div><div class="card sub bz-vazio">Nenhum contato deste show ainda.</div>'})()}
-  <div class="rsFim">
-  <div class="sec">Mais do show</div>
-  ${s.hotel||s.transporte?`<div class="kv">${s.hotel?`<span>Hotel</span><b>${esc(s.hotel)}</b>`:''}${s.transporte?`<span>Transporte</span><b>${esc(s.transporte)}</b>`:''}</div>`:''}
+  ${rsCasa(s)}
+  ${rsViagem(s)}
   <div class="rsAcs"><button type="button" class="btn sec rtBt" onclick="bzRoteiro('${esc(s.id)}')">📲 Mandar roteiro no WhatsApp</button><button type="button" class="btn sec" onclick="zapShow('${esc(s.id)}')">💬 Mandar o show no WhatsApp</button></div>
+  <div class="rsFim">
   <div class="bzFim" data-id="${esc(s.id)}"></div>
   ${pode('agenda',3)?`<button class="btn sec" style="margin-top:18px;color:var(--warn);border-color:var(--warn)" onclick="excluirShow('${esc(s.id)}')">🗑️ Excluir show</button>`:''}
   </div>
@@ -706,6 +736,7 @@ function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;$('t-show')
 <div class="shPane" data-p="tec" id="shTec">
   ${window.bzFichaCard?bzFichaCard(s):''}
   ${eqVer(s)}
+  ${tecAnot(s)}
   ${confCard(s)}
   ${ckCard(s.id)}
   ${ultimoCard(s)}
@@ -721,13 +752,76 @@ const RE_HOR=/(hor[áa]rio|chegada|chegar|montagem|soundcheck|passagem de som|\b
 function horLinhas(info){const v=new Set(),o=[];String(info||'').split(/\n/).forEach(l=>{let x=l.replace(/^\[[^\]]*\]\s*/,'').replace(/^[-•]\s*/,'').trim();if(!x||x.length>140||/^(contato|status|cidade|local|endere[çc]o|data|show)\s*:/i.test(x)&&!/hor/i.test(x))return;if(/^equipamentos do contratante/i.test(x))return;if(!RE_HOR.test(x))return;if(/^(mesa|multicabo|corpo|ferragens|pratos|luz|painel|palco|pa|console)\b/i.test(x))return;const k=x.toLowerCase();if(v.has(k))return;v.add(k);o.push(x)});return o.slice(0,6)}
 /* montagem estimada: 2 h antes do show, só quando ninguém escreveu a montagem (nada é gravado) */
 function montEst(s){var inf=String(s.info||'').split(/—\s*Do último show aqui/i)[0];if(/montag/i.test(inf))return '';var m=String(s.inicio||'').match(/(\d{1,2})(?:[:hH](\d{2}))?/);if(!m)return '';var ini=+m[1]*60+(+(m[2]||0)),t=((ini-120)%1440+1440)%1440,p=inf.match(/passagem[^\n\d]{0,30}(\d{1,2})(?:[:hH](\d{2}))?/i);if(p){var pm=+p[1]*60+(+(p[2]||0));if(pm<=t||(ini<120&&pm>ini))return '';}var h=Math.floor(t/60),mi=t%60;return h+'h'+(mi?('0'+mi).slice(-2):'');}
-function horCard(s){const L=horLinhas(s.info);const me=montEst(s);const sh=s.inicio?esc(hF(s.inicio))+(s.fim?'–'+esc(hF(s.fim)):''):'';
-  return `<div class="sec">Horários</div><div class="card rsHor">${sh?`<div class="rsH1"><span>Show</span><b>${sh}</b></div>`:''}${me?`<div class="rsHl rsEst">Montagem: ${me} <span>estimada, 2 h antes do show</span></div>`:''}${L.map(x=>`<div class="rsHl">${esc(x)}</div>`).join('')}${!sh&&!L.length?'<div class="sub">Horário ainda não informado.</div>':''}${pode('agenda',2)?`<button class="mini" onclick="editar('${esc(s.id)}',0,1)">✏️ Editar horário</button>`:''}</div>`}
-function tecResumo(s){const E=eqEf(s),o=E.o;const mi=mesaInf(o['Mesa de som']);const tem=(mi.sn==='SIM'?[`Mesa de som${mi.mod?': '+esc(mi.mod):''}`]:[]).concat(eqGrupos(o).map(([g,l])=>`${esc(g)}: ${esc(l.join(', '))}`));const nao=(mi.sn==='NÃO'?['Mesa de som']:[]).concat(EQN.filter(n=>o[n]==='NÃO').map(eqCurto));
-  const tx=eqTirar(s.info).split(/\n/).filter(l=>!horLinhas(l).length&&!/^\s*(\[[^\]]*\]\s*)?[-•]?\s*(cidade|local|endere[çc]o)\s*:/i.test(l)).join('\n').replace(/\n{3,}/g,'\n\n').trim();
-  return `<div class="sec">Informações técnicas</div><div class="card" id="shInfo">${tem.length?`<div class="eqv">${tem.map(x=>`<span class="s">✓ ${x}</span>`).join('')}</div>`:''}${nao.length?`<div class="sub" style="margin:6px 0 8px">A banda leva: ${esc(nao.join(', '))}</div>`:''}<div class="txi">${esc(tx)||(tem.length||nao.length?'':'<span class="sub">Sem informações ainda.</span>')}</div><button class="mini" onclick="editar('${esc(s.id)}')">✏️ Editar</button> <button class="mini" onclick="shAba('tec')">Técnica completa ›</button>${s.atualizado_por?`<span class="sub" style="margin-left:8px;font-size:12px">por ${esc(s.atualizado_por)}</span>`:''}</div>`}
+/* Resumo do show (16/12, pedido do Artur): tudo da casa num bloco só (horários, endereço com Waze, técnica e contatos)
+   e a viagem com localizador e cartão à vista. Tocar no item edita (só quem edita a agenda); sem botões "Editar X". */
+function rsTap(ok,js,rot){return ok?` role="button" tabindex="0" data-tap onclick="${esc(js)}" aria-label="${esc(rot)}"`:''}
+document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.matches&&t.matches('[data-tap]')){e.preventDefault();t.click()}});
+function rsNotas(s){const p=String(eqTirar(s.info)||'').split(/—\s*Do último show aqui[^\n]*\n?/i);
+  const ok=l=>{const x=l.replace(/^\[[^\]]*\]\s*/,'').replace(/^[-•*]\s*/,'').trim();if(!x)return '';
+    if(/^(status|cidade|local|endere[çc]o|data|show|contatos?|contato t[ée]cnico da casa)\s*:/i.test(x))return '';
+    if(/^(do mural\b|📋|—|equipamentos do contratante|o que a casa tem)/i.test(x))return '';
+    if(/^(pratos|gerador)\s*:\s*(sim|n[ãa]o)\s*$/i.test(x))return '';
+    if(horLinhas(x).length||fonesDe(x).length)return '';return x};
+  const li=t=>{const v=new Set();return String(t||'').split('\n').map(ok).filter(x=>{const k=x.toLowerCase();if(!x||v.has(k))return false;v.add(k);return true})};
+  return {aqui:li(p[0]),ant:li(p.slice(1).join('\n'))}}
+function rsCasa(s){const ed=pode('agenda',2),id=esc(s.id),ci=window.bzCasaInfo?bzCasaInfo(s):null;
+  const nome=ci?ci.nome:String(s.titulo||'Show').split(/\s+[–—-]\s+/)[0];
+  const sub=ci?(ci.n===1?'1 show da banda aqui':ci.n+' shows da banda aqui')+(ci.ultimo?' · último em '+ci.ultimo:' · primeira vez'):'';
+  return `<div class="sec">Casa de show</div><div class="card rsB" id="shInfo">
+  <div class="rsR rsTopo"><div class="rsCn">${esc(nome)}</div>${sub?`<div class="rsMu">${esc(sub)}</div>`:''}${ci?`<button type="button" class="rsLk" onclick="aba('contatos');bzAbrirCasa(${esc(JSON.stringify(ci.k))});scrollTo(0,0)">ficha da casa ›</button>`:''}</div>
+  ${rsHorarios(s,ed)}${rsEndereco(s,ed)}${rsTecnica(s,ed,ci)}${ctEvHtml(s)}</div>`}
+/* "Montagem às 18h30", "Passagem de som: 17h" viram plaquinhas; o resto fica em linha */
+const RS_PL=/^(montagem|passagem de som|soundcheck|chegada(?: da equipe| da banda)?|entrada|abertura(?: dos port[õo]es)?|jantar|almo[çc]o)\s*(?:[:\-–]|[àa]s|as)?\s*(\d{1,2}(?:[:hH]\d{2})?\s*h?)\s*$/i;
+function rsHorarios(s,ed){const L0=horLinhas(s.info),me=montEst(s),sh=s.inicio?esc(hF(s.inicio))+(s.fim?'–'+esc(hF(s.fim)):''):'';
+  const pl=[];if(sh)pl.push(`<span class="rsHp"><small>Show</small><b>${sh}</b></span>`);if(me)pl.push(`<span class="rsHp est"><small>Montagem</small><b>${me}</b><i>estimada</i></span>`);
+  const L=L0.filter(x=>{const m=x.match(RS_PL);if(!m)return true;const r=m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase();pl.push(`<span class="rsHp"><small>${esc(r)}</small><b>${esc(hF(m[2].replace(/\s/g,'')))}</b></span>`);return false});
+  return `<div class="rsR"><div class="rsK">Horários</div><div class="rsBx${ed?' tap':''}"${rsTap(ed,`rsEd('${esc(s.id)}','hor')`,'Editar horários')}>${pl.length?`<div class="rsHs">${pl.join('')}</div>`:''}${L.map(x=>`<div class="rsHl">${esc(x)}</div>`).join('')}${!pl.length&&!L.length?`<div class="rsMu">Horário a definir${ed?'. Toque para pôr.':'.'}</div>`:''}</div></div>`}
+function rsEndereco(s,ed){const loc=s.local&&!/indefinid/i.test(s.local)?s.local:'',qy=encodeURIComponent(loc||s.titulo);
+  return `<div class="rsR"><div class="rsK">Endereço</div><div class="rsAd"><div class="tx${ed?' tap':''}"${rsTap(ed,`rsEd('${esc(s.id)}','loc')`,'Editar endereço')}>${loc?esc(loc):'<span class="rsMu">Local a confirmar</span>'}</div><a class="rsWz" href="https://waze.com/ul?q=${qy}&navigate=yes" target="_blank" rel="noopener" aria-label="Abrir ${esc(loc||'o local')} no Waze"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5c5 0 9 3.6 9 8.1 0 3-1.8 5.6-4.5 7l-.2.1a2.3 2.3 0 0 1-4.4.6H10a2.3 2.3 0 0 1-4.5-.4A6.7 6.7 0 0 1 3 13.2c.6 0 1-.5 1-1.1v-1.4C4 6.2 7.6 2.5 12 2.5Zm-2.6 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm5.2 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm-5.5 4a.6.6 0 0 0-.5.9 4 4 0 0 0 6.8 0 .6.6 0 0 0-1-.6 2.8 2.8 0 0 1-4.8 0 .6.6 0 0 0-.5-.3Z"/></svg>Waze</a></div>
+  <button type="button" class="rsLk" onclick="locTog()" aria-controls="locBox"><span id="locSeta">distância e trajetos ›</span></button>
+  <div id="locBox" class="hide" style="margin:6px 0 4px"><div class="rsK" style="margin-top:8px">Deslocamento</div><div id="shLeg"><span class="sub">Calculando distância…</span></div>
+  <div class="rsK" style="margin-top:12px">Trajetos</div><div id="shTraj"><div class="chips" style="flex-wrap:wrap;margin-top:0">${trajChips(s)}</div>
+  <label>De</label><input id="tjDe" placeholder="Ex.: Aeroporto de Salvador, Minha localização…"><label>Para</label><input id="tjPara" placeholder="Ex.: hotel, local do show, endereço…">
+  <button class="btn sec" onclick="calcTraj()">Calcular trajeto</button><div id="tjRes"></div></div></div></div>`}
+function rsTecnica(s,ed,ci){const o=eqEf(s).o,de=eqEf(s).de,mi=mesaInf(o['Mesa de som']),id=esc(s.id);
+  const tem=(mi.sn==='SIM'?[`Mesa de som${mi.mod?': '+esc(mi.mod):''}`]:[]).concat(EQN.filter(n=>o[n]==='SIM').map(esc));
+  const nao=(mi.sn==='NÃO'?['Mesa de som']:[]).concat(EQN.filter(n=>o[n]==='NÃO').map(eqCurto));
+  const N=rsNotas(s),fi=ci&&ci.daFicha?ci.daFicha:[],eqT=rsTap(ed,`editar('${id}',1)`,'Editar equipamentos do contratante'),txT=rsTap(ed,`rsEd('${id}','inf')`,'Editar informações técnicas');
+  const vazio=!tem.length&&!nao.length&&!N.aqui.length&&!N.ant.length&&!fi.length;
+  return `<div class="rsR"><div class="rsK">Informações técnicas</div>
+  ${de?`<div class="rsMu" style="color:var(--destL);margin-bottom:6px">↺ Do último show neste local (${rDt(de.data)}). Confira.</div>`:''}
+  ${tem.length?`<div class="eqv rsEq${ed?' tap':''}"${eqT}>${tem.map(x=>`<span class="s">✓ ${x}</span>`).join('')}</div>`:''}
+  ${nao.length?`<div class="rsMu rsBx${ed?' tap':''}"${eqT} style="margin-top:6px">A banda leva: ${esc(nao.join(', '))}</div>`:''}
+  ${N.aqui.length?`<div class="rsTx rsBx${ed?' tap':''}"${txT}>${N.aqui.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}
+  ${N.ant.length?`<div class="rsTx rsAnt rsBx${ed?' tap':''}"${txT}><small>Do último show aqui</small>${N.ant.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}
+  ${fi.length?`<div class="rsTx rsAnt"><small>Da ficha da casa</small>${fi.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}
+  ${vazio?`<div class="rsMu rsBx${ed?' tap':''}"${eqT}>Nada informado ainda${ed?'. Toque para marcar os equipamentos.':'.'}</div>`:''}
+  ${ci&&ci.guardar?`<button type="button" class="rsLk" onclick="bzFichaDoShow('${id}')">guardar na ficha da casa ›</button>`:''}</div>`}
+function rsViagem(s){const ed=pode('agenda',2),id=esc(s.id),u=window.bzUfShow?bzUfShow(s):'',fora=!!u&&u!=='DF';
+  if(!fora&&!s.hotel&&!s.transporte)return '';
+  const lin=(rot,v,f)=>v||(ed&&fora)?`<div class="rsR"><div class="rsK">${rot}</div><div class="rsTx rsBx${ed?' tap':''}"${rsTap(ed,`rsEd('${id}','${f}')`,'Editar '+rot.toLowerCase())}>${v?esc(v):`<span class="rsMu">Toque para pôr o ${rot.toLowerCase()}.</span>`}</div></div>`:'';
+  return `<div class="sec">Viagem</div><div class="card rsB rsVia">${fora?`<div class="rsR rsViaV" data-id="${id}"><span class="rsMu">Carregando a viagem…</span></div>`:''}${lin('Hotel',s.hotel,'hot')}${lin('Transporte',s.transporte,'tra')}</div>`}
+/* tocar num item do Resumo: painel pequeno só com aquele campo; salvar grava o show inteiro como antes */
+const RS_ED={hor:['Horários',s=>`<div style="display:flex;gap:8px"><div style="flex:1"><label for="rsI">Início do show</label><input id="rsI" placeholder="21h" value="${esc(s.inicio)}" enterkeyhint="next"></div><div style="flex:1"><label for="rsF">Fim</label><input id="rsF" placeholder="23h" value="${esc(s.fim)}" enterkeyhint="done"></div></div><div class="sub" style="font-size:12px;margin-top:6px">Montagem, passagem de som e outros horários ficam nas informações técnicas.</div>`,(s,o)=>{o.inicio=$('rsI').value.trim();o.fim=$('rsF').value.trim()}],
+  loc:['Endereço',s=>`<label for="rsL">Endereço ou local</label><input id="rsL" value="${esc(s.local)}" placeholder="Rua, número, bairro, cidade" enterkeyhint="done">`,(s,o)=>{o.local=$('rsL').value.trim()}],
+  hot:['Hotel',s=>`<label for="rsH">Hotel</label><input id="rsH" value="${esc(s.hotel||'')}" placeholder="Nome e endereço do hotel" enterkeyhint="done">`,(s,o)=>{o.hotel=$('rsH').value.trim()}],
+  tra:['Transporte',s=>`<label for="rsT">Transporte</label><input id="rsT" value="${esc(s.transporte||'')}" placeholder="Van, voo, motorista, horário de saída…" enterkeyhint="done">`,(s,o)=>{o.transporte=$('rsT').value.trim()}],
+  inf:['Informações técnicas',s=>`<label for="rsX">Informações do show</label><textarea id="rsX" style="min-height:220px">${esc(eqTirar(s.info))}</textarea><div class="sub" style="font-size:12px;margin-top:6px">Os equipamentos do contratante (Sim e Não) se editam tocando neles.</div>`,(s,o)=>{const q=eqLer(s.info),ms=q['Mesa de som'];const L=(ms?['Mesa de som: '+ms]:[]).concat(EQN.filter(n=>q[n]).map(n=>n+': '+q[n]));o.info=(L.length?'Equipamentos do contratante:\n'+L.join('\n')+'\n\n':'')+eqTirar($('rsX').value).trim()}]};
+function rsEd(id,k){const s=SHOWS.find(x=>x.id===id),E=RS_ED[k];if(!s||!E||!pode('agenda',2))return;
+  let d=$('cevSh');if(!d){d=document.createElement('div');d.id='cevSh';d.onclick=e=>{if(e.target===d)ctEvFechar()};document.body.appendChild(d)}
+  d.innerHTML=`<div class="bx" role="dialog" aria-label="${esc(E[0])}"><div class="tt">${esc(E[0])}</div><div class="sub" style="margin-bottom:4px">${esc(s.titulo)}</div>${E[1](s)}
+  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn sec" style="flex:1" onclick="ctEvFechar()">Cancelar</button><button class="btn" id="rsSv" style="flex:2" onclick="rsEdSalvar('${esc(id)}','${k}')">Salvar</button></div></div>`;
+  d.style.display='flex';setTimeout(()=>{const f=d.querySelector('input,textarea');if(f){f.focus();if(f.select&&f.tagName==='INPUT')f.select()}},60);
+  d.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const t=[...d.querySelectorAll('input')],n=t[t.indexOf(i)+1];n?n.focus():rsEdSalvar(id,k)}}))}
+async function rsEdSalvar(id,k){const s0=SHOWS.find(x=>x.id===id);if(!s0)return;const o={...s0};RS_ED[k][2](s0,o);normTit(o);
+  const b=$('rsSv');if(b){b.disabled=true;b.innerHTML='<span class="spin"></span> Salvando…'}
+  try{await api('salvar_show',{show:o});ctEvFechar();await carregar();abrirShow(id);brinde(RS_ED[k][0]+' salvo')}
+  catch(e){if(b){b.disabled=false;b.textContent='Salvar'}alert(e instanceof TypeError?'Sem internet agora. Tente salvar quando o sinal voltar.':e.message)}}
+/* aba Técnica: o texto inteiro do show, como foi escrito (o Resumo mostra só o que importa num golpe de vista) */
+function tecAnot(s){const ed=pode('agenda',2),tx=eqTirar(s.info).trim();if(!tx&&!ed)return '';
+  return `<div class="sec">Anotações do show</div><div class="card"><div class="txi rsBx${ed?' tap':''}"${rsTap(ed,`rsEd('${esc(s.id)}','inf')`,'Editar anotações do show')}>${tx?esc(tx):'<span class="sub">Nada escrito ainda. Toque para escrever.</span>'}</div>${s.atualizado_por?`<div class="sub" style="margin-top:8px;font-size:12px">Última mudança por ${esc(s.atualizado_por)}</div>`:''}</div>`}
 function shAba(p){const t=$('t-show');if(!t)return;if(p==='con')p='res';if(p==='mur'&&!pode('mural'))p='res';SHTAB.p=p;t.dataset.aba=p;t.querySelectorAll('.shPane').forEach(x=>x.classList.toggle('hide',x.dataset.p!==p));t.querySelectorAll('.shTabs button').forEach(b=>{const on=b.dataset.p===p;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});const tp=t.querySelector('.shTop');if(tp&&tp.getBoundingClientRect().top<=0)scrollTo(0,0)}
-function locTog(){const b=$('locBox');if(!b)return;const ab=b.classList.toggle('hide');const t=$('locSeta');if(t)t.textContent=(ab?'▾':'▴')+' deslocamento e trajetos'}
+function locTog(){const b=$('locBox');if(!b)return;const ab=b.classList.toggle('hide');const t=$('locSeta');if(t)t.textContent=ab?'distância e trajetos ›':'esconder distância e trajetos'}
 let MUARQ=[];
 function muSel(fs){for(const f of [...fs]){if(MUARQ.length>=6)break;if(/^video/.test(f.type)&&f.size>50*1024*1024){alert('O vídeo "'+f.name+'" passa de 50 MB. Mande um mais curto.');continue}MUARQ.push(f)}muPrevR()}
 function muPrevR(){const d=$('muPrev');if(d)d.innerHTML=MUARQ.map((f,i)=>'<span class="chip" style="margin:6px 6px 0 0;cursor:pointer" onclick="MUARQ.splice('+i+',1);muPrevR()">'+(/^video/.test(f.type)?'🎬 ':'🖼️ ')+esc(f.name.slice(0,24))+' ✕</span>').join('')}
@@ -919,7 +1013,7 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=26"></script><script src="avisos.js?v=15"></script><script src="casas.js?v=11"></script><script src="busca.js?v=10"></script><script src="roteiro.js?v=13"></script><script src="painel.js?v=6"></script><script src="pasta.js?v=8"></script><script src="voos.js?v=13"></script><script src="voz.js?v=6"></script>
+<script src="tema.js?v=26"></script><script src="avisos.js?v=15"></script><script src="casas.js?v=12"></script><script src="busca.js?v=10"></script><script src="roteiro.js?v=13"></script><script src="painel.js?v=6"></script><script src="pasta.js?v=8"></script><script src="voos.js?v=14"></script><script src="voz.js?v=6"></script>
 <script src="extras.js?v=9"></script>
 <script src="mural-eq.js?v=12"></script>
 <script src="lixeira.js?v=6"></script>

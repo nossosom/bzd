@@ -49,6 +49,16 @@
     '.bzVo-b{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line,#232327);background:transparent;color:inherit;font:600 14px Arquivo,sans-serif;cursor:pointer;touch-action:manipulation}',
     '.bzVo-b.pr{background:var(--fita,#ffd60a);border-color:var(--destL,#ffd60a);color:var(--marca,#111111);clip-path:var(--rasgoL)}',
     '.bzVo-x{flex-shrink:0;min-width:44px;min-height:36px;border:0;background:transparent;color:var(--mut,#a8a8a3);font-size:13px;cursor:pointer}',
+    '.rsViaV .bzVo-v{padding:4px 0 12px}.rsViaV .bzVo-v+.bzVo-v{border-top:1px dashed var(--line,#232327);padding-top:12px}',
+    '.bzVo-loc{display:inline-flex;flex-direction:column;align-items:flex-start;margin:0 0 10px;padding:8px 14px 9px;border:1px solid var(--line,#232327);border-radius:10px;background:#111;color:#ffd60a;border-color:#111;cursor:pointer;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent}',
+    '.bzVo-loc small{font:700 11px/1.2 Arquivo,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#a8a8a3}',
+    '.bzVo-loc b{font:800 28px/1.1 Arquivo,sans-serif;letter-spacing:.16em;margin-top:3px;font-variant-numeric:tabular-nums}',
+    '.bzVo-loc i{font-style:normal;font-size:11px;color:#a8a8a3;margin-top:2px}',
+    '.bzVo-cart{display:block;margin-top:10px;border:1px solid var(--line,#232327);border-radius:12px;overflow:hidden;color:inherit;text-decoration:none;background:#fff}',
+    '.bzVo-cart img{display:block;width:100%;max-height:260px;object-fit:contain;background:#fff}',
+    '.bzVo-cart span{display:block;padding:8px 12px;font:600 13px Arquivo,sans-serif;background:var(--card,#161618);color:var(--tx,#f3f3ef)}',
+    '.bzVo-cart.pdf,.bzVo-cart.sem{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;background:none;font:600 14px Arquivo,sans-serif}.bzVo-cart.pdf span{display:inline;padding:0;margin-left:auto;background:none;color:var(--destL,#ffd60a)}',
+    '.rsViaV .bzVo-a{margin-top:4px}.rsViaV .bzVo-b{min-height:40px;font-size:13px}',
     '.bzVo-c{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line,#161618)}',
     '.bzVo-c .nm{flex:1;min-width:0;font-size:14px;line-height:1.35;overflow-wrap:anywhere}',
     '.bzVo-c a{flex-shrink:0;color:var(--destL,#ffd60a);font-weight:700;font-size:14px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}',
@@ -156,6 +166,29 @@
       '<div class="bzVo-s">' + E([dTx(v.data), [hTx(v.partida), hTx(v.chegada)].filter(Boolean).join('–'), v.numero ? v.cia : '', v.localizador ? 'localizador ' + v.localizador : ''].filter(Boolean).join(' · ')) + '</div>' +
       '<div class="bzVo-p">' + (ps.length ? E(ps.join(', ')) : '<span class="bzVo-s">Ninguém da equipe ligado a esta viagem ainda.</span>') + '</div></div>';
   }
+  /* uma viagem no Resumo: localizador em destaque (toque copia), trecho, quem vai e o cartão de embarque da própria pessoa */
+  var CART_LIDO = 0;
+  function meusCartoes(v) {
+    var l = (J('bzd_cartoes', []) || []).filter(function (c) { return (c.voo_id === v.id || (!c.voo_id && c.show_id === v.show_id && c.numero === v.numero)) && vale(c); });
+    return l.map(function (c) {
+      var rot = 'Seu cartão de embarque' + (c.assento ? ' · assento ' + c.assento : '');
+      if (!c.url) return '<div class="bzVo-cart sem">' + E(rot) + ' · abra com internet</div>';
+      if (/pdf/i.test(c.tipo || '')) return '<a class="bzVo-cart pdf" href="' + E(c.url) + '" target="_blank" rel="noopener">🎫 ' + E(rot) + ' <span>abrir</span></a>';
+      return '<a class="bzVo-cart" href="' + E(c.url) + '" target="_blank" rel="noopener" aria-label="' + E(rot) + ', abrir em tela cheia"><img src="' + E(c.url) + '" alt="' + E(rot) + '" loading="lazy"><span>' + E(rot) + '</span></a>';
+    }).join('');
+  }
+  function vooBloco(v, editar) {
+    var ps = (v.pessoas || []).map(function (p) { return p.nome; });
+    return '<div class="bzVo-v">' +
+      (v.localizador ? '<button type="button" class="bzVo-loc" data-vcp="' + E(v.localizador) + '" aria-label="Localizador ' + E(v.localizador) + '. Toque para copiar"><small>Localizador</small><b>' + E(v.localizador) + '</b><i>toque para copiar</i></button>' : '') +
+      '<div class="bzVo-t"><b>' + ico(v) + ' ' + E(nomeV(v)) + '</b><span>' + E(rota(v.origem, v.destino)) + '</span>' + (editar ? '<button type="button" class="bzVo-x" data-vx="' + v.id + '" aria-label="Apagar a viagem ' + E(nomeV(v)) + '">Apagar</button>' : '') + '</div>' +
+      '<div class="bzVo-s">' + E([dTx(v.data), [hTx(v.partida), hTx(v.chegada)].filter(Boolean).join('–'), v.numero ? v.cia : ''].filter(Boolean).join(' · ')) + '</div>' +
+      '<div class="bzVo-p">' + (ps.length ? E(ps.join(', ')) : '<span class="bzVo-s">Ninguém da equipe ligado a esta viagem ainda.</span>') + '</div>' + meusCartoes(v) + '</div>';
+  }
+  async function buscaCartoes() {
+    if (!ls('bzd_cod')) return;
+    try { var j = await call('cartoes_meus'); var n = JSON.stringify(j.itens || []); if (n !== ls('bzd_cartoes')) { ls('bzd_cartoes', n); varre(); } } catch (e) { }
+  }
   function montaShow(pa) {
     var id = pa.dataset.id, res = pa.closest('.shPane'); if (!res) return;
     var s = shows().filter(function (x) { return x.id === id; })[0];
@@ -164,9 +197,16 @@
     if (cf.length) { var hc = '<div><b>⚠️ Possível conflito</b></div>' + cf.map(function (c) { return '<div>' + c.txt + '</div>'; }).join(''); if (!cb) { cb = document.createElement('div'); cb.className = 'bzCf'; cb.setAttribute('role', 'status'); res.insertBefore(cb, res.firstChild); } if (cb.dataset.h !== hc) { cb.dataset.h = hc; cb.innerHTML = hc; } } else if (cb) cb.remove();
     /* viagem */
     var ed = pode('agenda', 2), L = voos().filter(function (v) { return v.show_id === id; });
-    var vb = res.querySelector('.bzVo');
+    var slot = res.querySelector('.rsViaV[data-id]');
+    if (slot) {
+      var hs = L.length ? L.map(function (v) { return vooBloco(v, ed); }).join('') : '<p class="bzVo-s">' + (ed ? 'Nenhuma viagem lançada para este show.' : 'Nenhuma viagem lançada ainda.') + '</p>';
+      hs += (ed || (admin() && L.some(function (v) { return meio(v) === 'aviao'; }))) ? '<div class="bzVo-a">' + (ed ? '<button type="button" class="bzVo-b" data-vlan="' + E(id) + '">＋ Lançar viagem</button>' : '') + (admin() && L.some(function (v) { return meio(v) === 'aviao'; }) ? '<button type="button" class="bzVo-b" data-vtodos="' + E(id) + '">Ver todos os cartões</button>' : '') + '</div><div class="bzVo-ct bzVo"></div>' : '';
+      if (slot.dataset.h !== hs) { slot.dataset.h = hs; slot.innerHTML = hs; }
+      if (!CART_LIDO) { CART_LIDO = 1; buscaCartoes(); }
+    }
+    var vb = res.querySelector('.bzVo:not(.bzVo-ct)');
     /* Viagem só aparece quando o show é em outro estado (base: DF). Sem estado no cadastro: não mostra */
-    if (!foraDF(s) || (!L.length && !ed)) { if (vb) vb.remove(); } else {
+    if (slot || !foraDF(s) || (!L.length && !ed)) { if (vb) vb.remove(); } else {
       var hv = '<h3>Viagem</h3>' + (L.length ? L.map(function (v) { return vooLinha(v, ed); }).join('') : '<p class="bzVo-s">Nenhuma viagem lançada para este show.</p>') +
         '<div class="bzVo-a">' + (ed ? '<button type="button" class="bzVo-b" data-vlan="' + E(id) + '">🧳 Lançar viagem (avião, ônibus ou van)</button>' : '') + (admin() && L.some(function (v) { return meio(v) === 'aviao'; }) ? '<button type="button" class="bzVo-b" data-vtodos="' + E(id) + '">Ver todos os cartões</button>' : '') + '</div><div class="bzVo-ct"></div>';
       if (!vb) { vb = document.createElement('div'); vb.className = 'bzVo'; pa.insertBefore(vb, pa.firstChild); }
@@ -207,7 +247,7 @@
     } catch (e) { b.innerHTML = '<p class="bzVo-s">' + E(erroTx(e)) + '</p>'; }
   }
   async function verTodos(bt) {
-    var box = bt.closest('.bzVo').querySelector('.bzVo-ct'); bt.disabled = true; bt.textContent = 'Carregando…';
+    var box = (bt.closest('.bzVo') || bt.closest('.rsViaV')).querySelector('.bzVo-ct'); bt.disabled = true; bt.textContent = 'Carregando…';
     try {
       var j = await call('cartoes_todos', { show_id: bt.dataset.vtodos }), it = j.itens || [];
       box.innerHTML = it.length ? it.map(function (c) { return '<div class="bzVo-c"><span class="nm">' + E(c.pessoa_nome) + ' · ' + E(c.numero) + (c.assento ? ' · ' + E(c.assento) : '') + '</span>' + (c.url ? '<a href="' + E(c.url) + '" target="_blank" rel="noopener">Abrir</a>' : '') + '<button type="button" class="bzVo-x" data-cx="' + c.id + '" aria-label="Apagar o cartão de ' + E(c.pessoa_nome) + '">Apagar</button></div>'; }).join('') : '<p class="bzVo-s">Nenhum cartão de embarque lançado para este show.</p>';
@@ -218,11 +258,13 @@
   async function recarregar() { if (typeof window.carregar === 'function') { try { await window.carregar(); } catch (e) { } } varre(); }
 
   document.addEventListener('click', async function (e) {
+    var cp = e.target.closest && e.target.closest('[data-vcp]');
+    if (cp) { var txl = cp.dataset.vcp, i = cp.querySelector('i'); try { await navigator.clipboard.writeText(txl); if (i) { i.textContent = 'copiado'; setTimeout(function () { i.textContent = 'toque para copiar'; }, 1600); } } catch (er) { if (i) i.textContent = txl; } return; }
     var t = e.target.closest && e.target.closest('[data-vlan],[data-vtodos],[data-vx],[data-cx],#bzVoLan');
     if (!t) return;
     if (t.id === 'bzVoLan') return folha('');
     if (t.dataset.vlan != null) return folha(t.dataset.vlan);
-    if (t.dataset.vtodos != null) { if (t.dataset.aberto) { t.closest('.bzVo').querySelector('.bzVo-ct').innerHTML = ''; delete t.dataset.aberto; t.textContent = 'Ver todos os cartões'; return; } return verTodos(t); }
+    if (t.dataset.vtodos != null) { if (t.dataset.aberto) { (t.closest('.bzVo') || t.closest('.rsViaV')).querySelector('.bzVo-ct').innerHTML = ''; delete t.dataset.aberto; t.textContent = 'Ver todos os cartões'; return; } return verTodos(t); }
     if (t.dataset.vx) {
       if (!confirm('Apagar esta viagem e os cartões de embarque dela? A viagem some do show para toda a equipe.')) return;
       t.disabled = true; try { await call('voo_excluir', { id: +t.dataset.vx }); await recarregar(); } catch (er) { alert(erroTx(er)); t.disabled = false; }

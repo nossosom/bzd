@@ -169,6 +169,19 @@
       '<div class="rsCb">'+(ed?'<button type="button" class="mini" onclick="bzFichaDoShow(\''+E(s.id).replace(/'/g,"\\'")+'\')">📌 Guardar na ficha da casa</button>':'')+
       '<button type="button" class="mini" onclick="aba(\'contatos\');bzAbrirCasa(\''+kk+'\');scrollTo(0,0)">Ver a ficha da casa ›</button></div></div>';
   };
+  /* Dados da casa para o bloco "Casa de show" do Resumo (16/12): nome, histórico, técnicos da casa e o que a ficha
+     guarda que o show não trouxe. Não desenha nada: o Resumo monta tudo num bloco só. */
+  window.bzCasaInfo=function(s){
+    var k=chave(s);if(!k||k.length<2)return null;var g=agrupar().find(function(x){return x.k===k;});if(!g||/\/[A-Z]{2}$/.test(g.nome))return null;
+    var ant=g.shows.filter(function(x){return x.id!==s.id&&x.data<s.data&&String(x.status||'').toUpperCase()!=='EXCLUIDO';});
+    var n=g.shows.filter(function(x){return String(x.status||'').toUpperCase()!=='EXCLUIDO';}).length;
+    var fs=salva(k),ns=window.bzCasaRoteiro?bzCasaRoteiro(s):[],doShow=ns.filter(function(l){return !/\(ficha da casa\)$/.test(l);});
+    var daFicha=ns.filter(function(l){return /\(ficha da casa\)$/.test(l);}).map(function(l){return l.replace(/\s*\(ficha da casa\)$/,'');});
+    if(!doShow.length&&!daFicha.length&&!temDado(fs)){var f=ficha(g);daFicha=(f.linhas||[]).slice(0,4);}
+    return {k:k,nome:g.nome,n:n,ultimo:ant[0]?dtc(ant[0].data):'',temFicha:temDado(fs),daFicha:daFicha,
+      guardar:podeEd()&&doShow.length>0&&!jaNaFicha(fs,doShow),
+      tecnicos:contatosDe(g).filter(function(c){return c.papel==='Técnico da casa';}).slice(0,2)};
+  };
   /* linhas do show -> campos da ficha (PA, Mesa, Monitores, Outros); energia nunca entra */
   function doShowFicha(L){var o={pa:'',mesa:'',monitores:'',outros:''};
     L.forEach(function(l){if(/\(ficha da casa\)$/.test(l)||/(gerador|energia|voltagem|kva)/i.test(l))return;
