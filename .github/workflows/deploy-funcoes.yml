@@ -19,13 +19,15 @@ jobs:
         with:
           deno-version: v2.x
       - name: Conferir se as funções compilam antes de publicar
-        run: deno check --config testes/deno-funcoes.json supabase/functions/bzd/index.ts supabase/functions/bzd-acoes/index.ts
+        run: deno check --config testes/deno-funcoes.json supabase/functions/bzd/index.ts supabase/functions/bzd-acoes/index.ts supabase/functions/bzd-banco/index.ts
       - uses: actions/setup-node@v4
         if: env.SUPABASE_ACCESS_TOKEN != ''
         with:
           node-version: 20
-      - name: Publicar bzd e bzd-acoes
+      - name: Publicar bzd, bzd-acoes e bzd-banco
         if: env.SUPABASE_ACCESS_TOKEN != ''
         run: |
           npx -y supabase@latest functions deploy bzd --remote="$PROJECT_REF" --no-verify-jwt --use-api --yes
           npx -y supabase@latest functions deploy bzd-acoes --remote="$PROJECT_REF" --no-verify-jwt --use-api --yes
+          # bzd-banco confere sozinha o token de identidade do GitHub (github.ts); o Supabase não lê esse token
+          npx -y supabase@latest functions deploy bzd-banco --remote="$PROJECT_REF" --no-verify-jwt --use-api --yes
