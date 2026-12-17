@@ -1,0 +1,193 @@
+// Servidor do app BZD: gravar e criar show num caminho só, histórico, dados da casa e formulário técnico.
+// Parte da função bzd (etapa 7: servidor por área). O index.ts confere quem chamou e passa para cá.
+import { EQUIP, EQ_FORM } from "../_shared/catalogo.ts";
+import { eqLinhas, eqNormalizar, eqPorNome } from "../_shared/equip.ts";
+import { CAMPOS_SHOW, mesclar, soCampos } from "../_shared/gravar.ts";
+import { assinar, db } from "./base.ts";
+
+// link do contratante: versão 0 é o link antigo; cada "cancelar" faz o próximo envio usar outra versão
+export async function tokForm(id: string, v: number) { return await assinar(v ? id + ":" + v : id); }
+
+// o que ainda falta da parte do contratante (sem expor nada interno: só itens combinados com ele)
+export function faltaForm(s: any) {
+  const falta: { k: string; n: string }[] = [], ok: string[] = [];
+  if (s.inicio) ok.push("Horário do show: " + s.inicio + (s.fim ? " às " + s.fim : "")); else falta.push({ k: "inicio", n: "Horário do show" });
+  if (/passagem/i.test(String(s.info || ""))) ok.push("Passagem de som"); else falta.push({ k: "passagem_ini", n: "Horário da passagem de som" });
+  if (String(s.local || "").trim()) ok.push("Endereço"); else falta.push({ k: "endereco", n: "Endereço completo" });
+  const tec = ((s.contatos_evento || {}).tecnico); if ((Array.isArray(tec) ? tec.length : tec)) ok.push("Contato do técnico da casa"); else falta.push({ k: "ct_nome", n: "Contato do técnico da casa" });
+  const eq = eqPorNome(s.equip);
+  for (const [n, k] of EQ_FORM) {
+    const v = eq[n];
+    if (!v) falta.push({ k, n });
+    else ok.push(v === "SIM" ? n + " (a casa tem)" : v === "NÃO" ? n + " (a casa não tem)" : n + ": " + v);
+  }
+  return { falta, ok };
+}
+
+export const FORM_AUTOR = "Formulário técnico";
+
+// nome antigo continua valendo para achar respostas de antes (locadora, técnico ou produção também respondem)
+export const FORM_AUTORES = [FORM_AUTOR, "Formulário do contratante"];
+
+export function textoForm(r: any) {
+  const S = (k: string, n = 300) => String((r || {})[k] ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+  const SN = (k: string) => { const v = S(k).toLowerCase(); return v === "sim" ? "sim" : v === "nao" ? "nao" : ""; };
+  const L: string[] = [];
+  L.push("📋 " + FORM_AUTOR);
+  const ini = S("inicio", 10), fim = S("fim", 10);
+  if (ini && fim) L.push(`Show das ${ini} às ${fim}`); else if (ini) L.push(`Show às ${ini}`); else if (fim) L.push(`Término do show às ${fim}`);
+  const pi = S("passagem_ini", 10) || S("passagem", 10), pf = S("passagem_fim", 10);
+  if (pi && pf) L.push(`Passagem de som: ${pi} às ${pf}`); else if (pi) L.push("Passagem de som: " + pi); else if (pf) L.push("Passagem de som termina às " + pf);
+  if (S("endereco")) L.push("Endereço: " + S("endereco"));
+  const ct = [S("ct_nome", 80), S("ct_tel", 30)].filter(Boolean).join(" · ");
+  if (ct) L.push("Contato técnico da casa: " + ct);
+  const C: string[] = [];
+  if (S("palco")) C.push("Palco: " + S("palco"));
+  if (S("pa")) C.push("PA: " + S("pa"));
+  if (S("mesa")) C.push("Mesa de som: " + S("mesa"));
+  const item = (k: string, nome: string, extra?: string) => { const v = SN(k); if (v === "sim") C.push(nome + (extra && S(extra) ? ": " + S(extra) : "") + " (sim)"); else if (v === "nao") C.push("sem " + nome.toLowerCase()); };
+  for (const e of EQUIP) {
+    if (!e.form) continue;
+    item(e.chave, e.texto || e.nome, e.form[1]);
+    if (e.chave === "luz" && S("mesa_luz")) C.push("Mesa de luz: " + S("mesa_luz"));
+  }
+  if (C.length) { L.push("— O que a casa tem —"); L.push(...C); }
+  if (S("obs", 1500)) L.push("Observações: " + S("obs", 1500));
+  return L.join("\n");
+}
+
+// Contatos do evento: { funcao: [id, id, ...] }. Aceita o formato antigo (um id solto por função).
+export const CEV_PAP = ["locadora", "tecnico", "produtor", "prod_camarim", "mot_banda", "mot_artistas", "mot_tecnica", "mot_equip"];
+
+export function cevNorm(ce: any): Record<string, any[]> {
+  const o: Record<string, any[]> = {};
+  for (const k of CEV_PAP) {
+    const v = (ce || {})[k];
+    const l = (Array.isArray(v) ? v : [v]).filter((x) => x !== undefined && x !== null && x !== "").map((x) => Number(x) || String(x));
+    const u = [...new Map(l.map((x) => [String(x), x])).values()];
+    if (u.length) o[k] = u;
+  }
+  return o;
+}
+
+export const casaKey = (t: string) => String(t || "").replace(/\[[^\]]*\]/g, "").split(/\s[–—-]\s/)[0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+
+export const CASA_GENERICA = /^(show|shows|evento|festa|ensaio|lembretes?|casamento|aniversario|particular|corporativo|formatura|confraternizacao|a definir|sem nome)$/;
+
+export const CEV_CASA = ["locadora", "tecnico", "produtor", "prod_camarim"];
+
+ // motoristas mudam a cada viagem: não copia
+// Show novo numa casa onde já tocamos: traz SÓ o que foi registrado no show anterior da MESMA casa
+// (endereço, contatos da casa e observações técnicas). Nada de horário, status ou equipamento marcado (a ficha da casa já aparece sozinha).
+export async function daCasa(db: any, s: any) {
+  try {
+    const k = casaKey(s.titulo);
+    if (k.length < 4 || CASA_GENERICA.test(k)) return null;
+    const { data: cands } = await db.from("shows").select("id,data,titulo,local,info,contatos_evento,status").neq("id", s.id).neq("status", "EXCLUIDO").order("data", { ascending: false }).limit(2000);
+    const mesmos = (cands || []).filter((x: any) => casaKey(x.titulo) === k && !/^(ENSAIO|LEMBRETES)$/i.test(x.status || ""));
+    const ant = mesmos.find((x: any) => x.data <= s.data) || null;
+    if (!ant) return null;
+    const { data: novo } = await db.from("shows").select("local,info,contatos_evento").eq("id", s.id).maybeSingle();
+    if (!novo) return null;
+    const up: any = {}, trouxe: string[] = [];
+    const locVazio = (l: string, t: string) => !String(l || "").trim() || /indefinid|a definir/i.test(l) || String(l).trim().toLowerCase() === String(t || "").trim().toLowerCase();
+    if (locVazio(novo.local, s.titulo) && !locVazio(ant.local, ant.titulo)) { up.local = ant.local; trouxe.push("endereço"); }
+    const cAnt = cevNorm(ant.contatos_evento), cNovo = cevNorm(novo.contatos_evento);
+    const cev: Record<string, any[]> = { ...cNovo };
+    let nc = 0;
+    for (const f of CEV_CASA) if (!cNovo[f] && cAnt[f]) { cev[f] = cAnt[f]; nc += cAnt[f].length; }
+    if (nc) { up.contatos_evento = cev; trouxe.push(nc === 1 ? "1 contato da casa" : nc + " contatos da casa"); }
+    // observações do show anterior: tira horários e linhas de controle (equipamento fica em shows.equip, não no texto)
+    const HOR = /(chegad|montag|desmont|passagem|soundcheck|sound check|\balô\b|hor[áa]rio|show às|show as|in[íi]cio|t[ée]rmino|abertura|^data\s*:|^status\s*:|^cidade\s*:|^local\s*:)/i;
+    const notas = String(ant.info || "").split("\n").map((l: string) => l.trim()).filter((l: string) => {
+      if (!l || /^—\s*Do último show aqui/i.test(l)) return false;
+      if (/motorista|hotel|hospedagem|voo|passagem a[ée]rea/i.test(l)) return false; // logística muda a cada show
+      if (HOR.test(l) || /\b\d{1,2}\s*(h|:)\s*\d{0,2}\b/.test(l) && /(antes|at[ée]|a partir|às|as)\b/i.test(l)) return false;
+      return true;
+    });
+    const unicas = notas.filter((l: string, i: number) => notas.indexOf(l) === i).slice(0, 40);
+    const info = String(novo.info || "");
+    if (unicas.length && !info.includes(unicas[0])) {
+      const dt = ant.data.split("-").reverse().join("/");
+      up.info = (info.trim() ? info.trim() + "\n\n" : "") + "— Do último show aqui (" + dt + ") —\n" + unicas.join("\n");
+      trouxe.push("observações técnicas");
+    }
+    if (!trouxe.length) return { de: ant.data, titulo: ant.titulo, trouxe };
+    const r = await gravarShow(s.id, up, "BZD", { campos: [...CAMPOS_SHOW, "contatos_evento"], hist: [{ campo: "da_casa", para: (trouxe.join(", ") + " (show de " + ant.data.split("-").reverse().join("/") + ")").slice(0, 200) }] });
+    if (r.erro) throw new Error(r.erro);
+    return { de: ant.data, titulo: ant.titulo, trouxe };
+  } catch (e) { console.error("daCasa", (e as Error).message); return null; }
+}
+
+// ---------- Histórico do show ("quem mudou o quê") ----------
+export const HCAMPOS = ["data", "inicio", "fim", "titulo", "local", "status", "hotel", "transporte", "info", "equip"];
+
+export function hLinhas(t: any) { return String(t || "").split("\n").map((l) => l.trim()).filter(Boolean); }
+
+export function hDiff(velho: any, novo: any) {
+  const r: { campo: string; de: string; para: string }[] = [];
+  for (const c of HCAMPOS) {
+    if (!(c in novo)) continue;
+    const a = c === "equip" ? eqLinhas(velho?.equip).join("\n") : String(velho?.[c] ?? "").trim();
+    const n = c === "equip" ? eqLinhas(novo.equip).join("\n") : String(novo[c] ?? "").trim();
+    if (a === n) continue;
+    if (c === "info" || c === "equip") {
+      const A = hLinhas(a), N = hLinhas(n), sa = new Set(A), sn = new Set(N);
+      const tir = A.filter((l) => !sn.has(l)), pos = N.filter((l) => !sa.has(l));
+      if (!tir.length && !pos.length) continue;
+      r.push({ campo: c, de: tir.slice(0, 4).map((l) => l.slice(0, 140)).join("\n"), para: pos.slice(0, 4).map((l) => l.slice(0, 140)).join("\n") });
+    } else r.push({ campo: c, de: a.slice(0, 200), para: n.slice(0, 200) });
+  }
+  return r;
+}
+
+export async function hGravar(show_id: string, quem: string, linhas: { campo: string; de?: string; para?: string }[]) {
+  if (!show_id || !linhas.length) return;
+  try { await db.from("show_hist").insert(linhas.map((l) => ({ show_id, quem, campo: l.campo, de: l.de ?? null, para: l.para ?? null }))); } catch (_) { /* histórico nunca derruba a gravação */ }
+}
+
+// ---------- Um caminho só para gravar no show ----------
+// Toda gravação em shows passa por aqui (telas, Lançar, mural, limpeza da IA, show anterior da casa, agenda Google).
+// Grava só o que mudou, junta com o que outra pessoa gravou no meio tempo, normaliza equipamentos e guarda o histórico.
+// Exceções de propósito: status EXCLUIDO/restaurar (lixeira), vínculo cal_id e "importar" (restaura uma cópia inteira).
+export type GravarOpts = { antes?: Record<string, unknown> | null; podeStatus?: boolean; campos?: readonly string[]; extra?: Record<string, unknown>; doCalendario?: boolean; hist?: { campo: string; de?: string; para?: string }[] };
+
+export async function gravarShow(id: string, mudou: any, quem: string, o: GravarOpts = {}): Promise<any> {
+  const { data: atual } = await db.from("shows").select("*").eq("id", id).maybeSingle();
+  if (!atual) return { erro: "Show não encontrado" };
+  const m = soCampos(mudou, o.campos || CAMPOS_SHOW);
+  if (!o.podeStatus) delete m.status;
+  const { mud, conflito } = mesclar(atual, m, o.antes);
+  if (conflito.length) return { conflito, show: atual };
+  if ("info" in mud || "equip" in mud) {
+    // linhas "Multicabo: SIM" que ainda cheguem no texto vão para o campo próprio
+    const n = eqNormalizar({ info: "info" in mud ? mud.info : atual.info, ...("equip" in mud ? { equip: mud.equip } : {}) }, atual);
+    if (n.info !== atual.info) mud.info = n.info; else delete mud.info;
+    if (n.equip !== undefined && eqLinhas(n.equip).join() !== eqLinhas(atual.equip).join()) mud.equip = n.equip; else delete mud.equip;
+  }
+  const hist = [...hDiff(atual, mud), ...(o.hist || [])];
+  if (!Object.keys(mud).length && !Object.keys(o.extra || {}).length) { if (o.hist?.length) await hGravar(id, quem, o.hist); return { ok: true, nada: true, show: atual }; }
+  const up: any = { ...mud, ...(o.extra || {}), atualizado_em: new Date().toISOString(), atualizado_por: quem };
+  if (!o.doCalendario && Object.keys(mud).length) up.cal_pendente = true;
+  const { error } = await db.from("shows").update(up).eq("id", id);
+  if (error) throw error;
+  await hGravar(id, quem, hist);
+  return { ok: true, mudou: Object.keys(mud), show: { ...atual, ...up } };
+}
+
+/** show novo: só os campos permitidos; se o id já existe, não grava por cima */
+export async function criarShow(s: any, quem: string, o: { podeStatus?: boolean; extra?: Record<string, unknown>; doCalendario?: boolean; casa?: boolean } = {}): Promise<any> {
+  const id = String(s?.id || "").trim();
+  if (!id || !s.data || !s.titulo) return { erro: "Faltam id, data ou título" };
+  const { data: ja } = await db.from("shows").select("id").eq("id", id).maybeSingle();
+  if (ja) return { ok: true, ja_existia: true };
+  const row: any = { ...soCampos(s), ...(o.extra || {}), id, atualizado_em: new Date().toISOString(), atualizado_por: quem, cal_pendente: !o.doCalendario };
+  if (!o.podeStatus) row.status = "";
+  eqNormalizar(row);
+  const { error } = await db.from("shows").insert(row);
+  if (error) throw error;
+  await hGravar(id, quem, [{ campo: "criado", para: String(row.titulo || "").slice(0, 200) }]);
+  // já houve show na mesma casa: traz o que foi registrado lá
+  const da_casa = o.casa === false ? null : await daCasa(db, row);
+  return { ok: true, criado: true, da_casa };
+}
