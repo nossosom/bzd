@@ -437,21 +437,30 @@ async function ctEvSet(cid){if(!CEV_ED)return;const {id,k}=CEV_ED,velho=CEV_ED.c
   try{const r=await api('show_contatos',p);s.contatos_evento=r.contatos_evento;ctEvRedesenhar(s);ctEvFechar()}catch(e){aviso('cevM',e.message,'er')}}
 function ctEvRedesenhar(s){s.contatos_evento_det={};Object.keys(s.contatos_evento||{}).forEach(kk=>{const l=cevIds(s.contatos_evento,kk).map(v=>cevCt(s,kk,v)).filter(Boolean);if(l.length)s.contatos_evento_det[kk]=l});
   ls('bzd_cache',JSON.stringify(SHOWS));const el=$('ctEv');if(el)el.outerHTML=ctEvHtml(s)}
-/* Agenda do celular. O Android novo abre o app Contatos fora do Chrome e o Chrome cancela a escolha (devolve lista vazia).
-   Por isso o caminho que sempre funciona é o Compartilhar: no app Contatos, Compartilhar › BZD. Guardamos para onde o contato vai (show e função) por 30 min. */
+/* Agenda do celular. No Android novo o Chrome abre o app Contatos fora da aba e cancela a escolha (devolve lista vazia); não há conserto pela página.
+   Então: na primeira falha o app guarda bzd_celmodo='compartilhar' e daí em diante o botão vai direto ao caminho que funciona, sem erro:
+   abre o Telefone (tel:) na lista de contatos, a pessoa toca Compartilhar › BZD e o contato volta para o show e a função certos (bzd_celpend, 30 min).
+   Também aceita um arquivo .vcf e colar nome e telefone. */
 function celPend(ctx){if(ctx===null)return ls('bzd_celpend',null);if(ctx)return ls('bzd_celpend',JSON.stringify({...ctx,ts:Date.now()}));try{const x=JSON.parse(ls('bzd_celpend')||'null');return x&&Date.now()-x.ts<30*60e3?x:null}catch(e){return null}}
-function celAjuda(el,motivo){const id='cp'+Date.now();
-  $(el).innerHTML=`<div class="msg er">${esc(motivo)}</div><div class="card celAj" style="margin-top:8px"><b>Traga o contato pelo Compartilhar:</b>
-  <ol style="margin:6px 0 0 18px;padding:0;line-height:1.55"><li>Abra o contato na agenda do celular.</li><li>Toque em <b>⋮</b> ou <b>Compartilhar</b>. Se perguntar o formato, escolha <b>Arquivo vCard</b> (ou Texto).</li><li>Escolha <b>BZD</b>. O app volta sozinho com o contato no lugar certo.</li></ol>
-  <details style="margin-top:8px"><summary>Ou cole o nome e o telefone</summary><textarea id="${id}" style="min-height:70px;margin-top:6px" placeholder="Dani Camarim&#10;(12) 99999-9999"></textarea><button class="btn sec" style="margin-top:6px" onclick="celColar('${id}')">Usar este contato</button></details></div>`}
-function celColar(id){const c=lerContatoTexto($(id).value);if(!c||!c.telefone)return alert('Não achei um telefone no texto.');const pd=celPend();celPend(null);(pd&&pd.show?ctEvUsar:ctUsar)(c)}
+function celPlaca(n){return `<span style="display:inline-block;min-width:22px;text-align:center;font:700 14px Plaqueta,ui-monospace,monospace;background:var(--dest);color:#0b0b0c;border-radius:4px;padding:2px 6px;margin-right:10px">${n}</span>`}
+function celCaminho(el){const id='cp'+Date.now(),inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  $(el).innerHTML=`<div class="card celAj" style="margin-top:8px;border:1px solid var(--dest)"><div style="margin-bottom:10px"><span style="font:700 13px Painel,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:#0b0b0c;color:#ffd60a;border-radius:4px;padding:4px 9px">Trazer do celular</span></div>
+  <a class="btn" href="tel:" onclick="ls('bzd_celtel','1')" style="display:block;text-align:center;text-decoration:none">📞 Abrir os contatos do celular</a>
+  <div style="margin-top:10px;line-height:1.5"><div style="margin:6px 0">${celPlaca(1)}Na aba <b>Contatos</b>, toque na pessoa.</div><div style="margin:6px 0">${celPlaca(2)}Toque em <b>Compartilhar</b> (ou <b>⋮</b> › Compartilhar). Se perguntar, escolha <b>vCard</b>.</div><div style="margin:6px 0">${celPlaca(3)}Escolha <b>BZD</b>. O contato volta para esta função.</div></div>
+  ${inst?'':'<div class="sub" style="margin-top:6px">O BZD só aparece no Compartilhar com o app instalado: no Chrome, ⋮ › Instalar app.</div>'}
+  <label class="btn sec" style="display:block;text-align:center;margin-top:10px">📄 Escolher arquivo de contato (.vcf)<input type="file" accept=".vcf,text/vcard,text/x-vcard,text/directory" style="display:none" onchange="celArquivo(this)"></label>
+  <details style="margin-top:8px"><summary>Ou cole o nome e o telefone</summary><textarea id="${id}" style="min-height:70px;margin-top:6px" placeholder="Dani Camarim&#10;(12) 99999-9999"></textarea><button class="btn sec" style="margin-top:6px" onclick="celColar('${id}')">Usar este contato</button></details>
+  ${navigator.contacts&&navigator.contacts.select?`<div class="sub" style="margin-top:8px;text-align:center"><a href="#" onclick="ls('bzd_celmodo',null);return false" style="color:var(--tx2)">usar o seletor do Chrome da próxima vez</a></div>`:''}</div>`;const b=$(el).previousElementSibling;if(b&&b.id==='cevCel')b.style.display='none'}
+function celUsar(c){const pd=celPend();if(pd&&pd.show&&!CEV_ED)return receberContatoCel(c,1);celPend(null);(pd&&pd.show?ctEvUsar:ctUsar)(c)}
+function celColar(id){const c=lerContatoTexto($(id).value);if(!c||!c.telefone)return alert('Não achei um telefone no texto.');celUsar(c)}
+async function celArquivo(inp){const f=inp.files&&inp.files[0];if(!f)return;const t=await f.text();const v=lerVcards(t);inp.value='';if(!v.length||!(v[0].telefone||v[0].nome))return alert('Não achei um contato nesse arquivo.');if(v.length>1)brinde('O arquivo tem '+v.length+' contatos; usei o primeiro');celUsar(v[0])}
 async function agendaCel(el,ctx){celPend(ctx||{});
-  if(!(navigator.contacts&&navigator.contacts.select)){celAjuda(el,'Este navegador não abre a agenda do celular direto.');return null}
+  if(!(navigator.contacts&&navigator.contacts.select)||ls('bzd_celmodo')==='compartilhar'){celCaminho(el);if(ls('bzd_celtel')==='1'&&/Android/i.test(navigator.userAgent))location.href='tel:';return null}
   aviso(el,'Abrindo a agenda do celular…','ok');let sumiu=false;const vis=()=>{if(document.hidden)sumiu=true};document.addEventListener('visibilitychange',vis);const t0=Date.now();
   try{const r=await navigator.contacts.select(['name','tel'],{multiple:false});
-    if(!r||!r.length){celAjuda(el,sumiu?'O Android abriu os Contatos fora do app e o Chrome cancelou a escolha.':(Date.now()-t0<1500?'O Chrome não conseguiu abrir a agenda (pode estar sem permissão de Contatos).':'Nenhum contato foi escolhido.'));return null}
+    if(!r||!r.length){if(sumiu||Date.now()-t0<1500){ls('bzd_celmodo','compartilhar');celCaminho(el)}else aviso(el,'','');return null}
     celPend(null);aviso(el,'','');const tels=[...new Set((r[0].tel||[]).map(t=>String(t).trim()).filter(Boolean))];return{nome:String((r[0].name||[])[0]||'').trim(),telefone:tels[0]||'',tels}}
-  catch(e){celAjuda(el,'A agenda do celular deu erro: '+((e&&e.message)||(e&&e.name)||''));return null}
+  catch(e){ls('bzd_celmodo','compartilhar');celCaminho(el);return null}
   finally{document.removeEventListener('visibilitychange',vis)}}
 /* lê vCard (2.1/3.0/4.0, com quoted-printable e linhas dobradas) ou texto solto com nome e telefone */
 function qpDec(v){const b=[];v=v.replace(/=\r?\n/g,'');for(let i=0;i<v.length;i++){if(v[i]==='='&&/^[0-9A-F]{2}$/i.test(v.substr(i+1,2))){b.push(parseInt(v.substr(i+1,2),16));i+=2}else b.push(...new TextEncoder().encode(v[i]))}return new TextDecoder().decode(new Uint8Array(b))}
