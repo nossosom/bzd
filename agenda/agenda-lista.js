@@ -35,7 +35,7 @@ function ultimoCard(s){const u=ultimoNaCasa(s);if(!u)return '';const nt=String(u
   return `<div class="sec">↺ Último show neste local · ${rDt(u.data)}/${u.data.slice(2,4)}</div><div class="card"><div class="sub" style="margin-bottom:6px">${esc(u.titulo)} (${esc(u.status||'')})</div>${nt?`<div class="txi">${esc(nt)}</div>`:''}<button class="mini" onclick="usarUltimo('${esc(s.id)}')">📥 Copiar para este show</button> <button class="mini" onclick="abrirShow('${esc(u.id)}')">Abrir</button></div>`}
 /* na lista da agenda só o aviso curto; a conferência completa fica dentro do show (e na ficha da casa, por eqResumo) */
 function eqAviso(s){const E=eqEf(s),o=E.o,mi=mesaInf(o['Mesa de som']);const marcou=EQN.some(n=>o[n]==='SIM'||o[n]==='NÃO')||mi.sn==='SIM'||mi.sn==='NÃO';
-  if(!marcou)return /^(CONFIRMADO|ON)$/.test(s.status||'')?'<div class="eqs"><span class="w">falta conferir equipamento</span></div>':'';
+  if(!marcou)return /^(CONFIRMADO|ON)$/.test(s.status||'')?'<div class="eqs"><span class="no">falta conferir equipamento</span></div>':'';
   return E.de?`<div class="eqs"><span class="w">↺ equipamento do último show (${rDt(E.de.data)}): confira</span></div>`:''}
 function eqResumo(s){const E=eqEf(s),o=E.o;const mi=mesaInf(o['Mesa de som']);const sim=EQN.filter(n=>o[n]==='SIM').length+(mi.sn==='SIM'&&!mi.mod?1:0),ms=mi.mod,nao=EQN.filter(n=>o[n]==='NÃO').length+(mi.sn==='NÃO'?1:0);
   if(!sim&&!ms&&!nao)return /^(CONFIRMADO|ON)$/.test(s.status||'')?'<div class="eqs"><span class="w">⚠ Equipamentos do contratante a marcar</span></div>':'';

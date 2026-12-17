@@ -59,7 +59,8 @@ html body .shd .shTop.bz .shDt .chip::before{content:"";width:8px;height:8px;bor
 .alDt>summary:focus-visible{outline:2px solid var(--destL);outline-offset:2px}
 /* contatos do evento com botões que dizem o que fazem */
 .rsPc{flex-wrap:wrap}
-.rsPc .nm{flex:1 1 100%}
+.rsPc .nm{flex:1 1 0}
+.rsPc .rsSv{flex:none;padding:0 0 0 8px;align-self:flex-start;margin-top:6px}
 .rsBts{display:flex;flex-wrap:wrap;gap:6px;width:100%;padding:0 0 6px}
-.rsBt{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:0 8px;border:1px solid var(--linha);border-radius:var(--r);background:var(--sup2);color:var(--tx1);font:600 13.5px/1.1 var(--fCorpo);text-decoration:none;white-space:nowrap;cursor:pointer}
+.rsBt{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:0 6px;border:1px solid var(--linha);border-radius:var(--r);background:var(--sup2);color:var(--tx1);font:600 13px/1.1 var(--fCorpo);text-decoration:none;white-space:nowrap;cursor:pointer}
 .rsBt:focus-visible{outline:2px solid var(--destL);outline-offset:2px}
