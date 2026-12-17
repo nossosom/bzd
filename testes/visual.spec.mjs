@@ -55,6 +55,15 @@ for (const modo of ['noite', 'dia']) {
       if (extra) { await extra(page); await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {}); }
       await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}' });
       await page.waitForTimeout(1500);
+      // diagnóstico: se algo ainda muda sozinho na tela, mostra o trecho no registro
+      const h1 = await page.evaluate(() => document.documentElement.outerHTML);
+      await page.waitForTimeout(700);
+      const h2 = await page.evaluate(() => document.documentElement.outerHTML + ' ' + JSON.stringify({ y: scrollY, h: document.documentElement.scrollHeight }));
+      if (h1 !== h2.replace(/ \{"y".*$/, '')) {
+        let i = 0; while (i < h1.length && h1[i] === h2[i]) i++;
+        console.log(`MUDA SOZINHO em ${nome}/${modo}: …${h1.slice(Math.max(0, i - 200), i + 200)}… => …${h2.slice(Math.max(0, i - 200), i + 200)}…`);
+      }
+      console.log(`TAMANHO ${nome}/${modo}: ${h2.match(/\{"y".*$/)?.[0]}`);
       await expect(page).toHaveScreenshot(`${nome}-${modo}.png`, { fullPage: true, animations: 'disabled', caret: 'hide', maxDiffPixels: 0 });
     });
   }
