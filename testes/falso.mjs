@@ -20,11 +20,13 @@ const PERFIS_LISTA = [
   { chave: 'banda', nome: 'Banda', perm: PERFIS.banda.perm, setores: ['Banda'] },
   { chave: 'videomaker', nome: 'Videomaker', perm: PERFIS.videomaker.perm, setores: [] },
 ];
-const INFO = 'Som: Locadora Teste\nMulticabo: SIM\nMonitores: SIM\nSide fill: NÃO\nCorpo de bateria: SIM\nCamarim: SIM\nPasssagem de som às 16h';
+const INFO = 'Som: Locadora Teste\nPasssagem de som às 16h';
+// equipamentos do contratante: campo próprio do show (shows.equip), chaves do catálogo único (agenda/catalogo.js)
+const EQUIP = { mesa: 'Yamaha QL1', multicabo: 'SIM', monitores: 'SIM', sidefill: 'NÃO', corpo: 'SIM', camarim: 'SIM' };
 const SHOWS = [
-  { id: 'show-teste-1', data: dia(2), titulo: 'Show de Teste Um', inicio: '21:00', fim: '23:00', local: 'Casa de Teste, Brasília - DF', status: 'CONFIRMADO', info: INFO, contatos_evento: { producao: [{ nome: 'Contato Teste', tel: '61900000009' }] }, alertas: [], hotel: '', transporte: '', cal_id: null, cal_pendente: false, atualizado_em: hoje.toISOString(), atualizado_por: 'Pessoa Admin' },
-  { id: 'show-teste-2', data: dia(9), titulo: 'Show de Teste Dois', inicio: '20:00', fim: '', local: 'Outra Casa, Goiânia - GO', status: 'A CONFIRMAR', info: '', contatos_evento: {}, alertas: [], hotel: 'Hotel Teste', transporte: 'Van', cal_id: null, cal_pendente: false, atualizado_em: hoje.toISOString(), atualizado_por: 'Pessoa Admin' },
-  { id: 'show-teste-0', data: dia(-1), titulo: 'Show que Passou', inicio: '22:00', fim: '', local: 'Casa de Teste, Brasília - DF', status: 'CONFIRMADO', info: INFO, contatos_evento: {}, alertas: [], hotel: '', transporte: '', cal_id: null, cal_pendente: false, atualizado_em: hoje.toISOString(), atualizado_por: 'Pessoa Admin' },
+  { id: 'show-teste-1', data: dia(2), titulo: 'Show de Teste Um', inicio: '21:00', fim: '23:00', local: 'Casa de Teste, Brasília - DF', status: 'CONFIRMADO', info: INFO, equip: EQUIP, contatos_evento: { producao: [{ nome: 'Contato Teste', tel: '61900000009' }] }, alertas: [], hotel: '', transporte: '', cal_id: null, cal_pendente: false, atualizado_em: hoje.toISOString(), atualizado_por: 'Pessoa Admin' },
+  { id: 'show-teste-2', data: dia(9), titulo: 'Show de Teste Dois', inicio: '20:00', fim: '', local: 'Outra Casa, Goiânia - GO', status: 'A CONFIRMAR', info: '', equip: {}, contatos_evento: {}, alertas: [], hotel: 'Hotel Teste', transporte: 'Van', cal_id: null, cal_pendente: false, atualizado_em: hoje.toISOString(), atualizado_por: 'Pessoa Admin' },
+  { id: 'show-teste-0', data: dia(-1), titulo: 'Show que Passou', inicio: '22:00', fim: '', local: 'Casa de Teste, Brasília - DF', status: 'CONFIRMADO', info: INFO, equip: EQUIP, contatos_evento: {}, alertas: [], hotel: '', transporte: '', cal_id: null, cal_pendente: false, atualizado_em: hoje.toISOString(), atualizado_por: 'Pessoa Admin' },
 ];
 const EQN = ['Multicabo', 'Monitores', 'Side fill', 'Corpo de bateria', 'Ferragens de bateria', 'Banco de bateria', 'Tapete para bateria', 'Kit de percussão', 'Estantes de percussão', 'Praticáveis', 'Luz', 'Camarim'];
 const ACOES = [

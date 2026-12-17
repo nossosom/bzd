@@ -14,8 +14,14 @@ const POS=/\btem\b|\btera\b|vai ter|\bha\b|fornec|disponi|da casa|do evento|do l
 const PERTO_NAO=/(\bsem|\bmenos|\bexceto|\bnao tem|\bnao ha|\bfalta|\bfaltando)\s+(\S+\s+){0,2}$/;
 function frases(t){return nrm(t).split(/\n|(?<=[.!;?])\s+|\s+(?:mas|porem|entretanto)\s+|,?\s+e\s+(?=(?:a |o )?(?:banda|benza|nos|a gente|casa|contratante|producao|eles|voces)\b)|,\s*(?=(?:a |o )?(?:banda|benza|nos|a gente|casa|contratante|producao)\b)/).filter(Boolean)}
 window.eqInterp=function(texto){const sug={},mesas=[];let mesaSN='';
-  for(let f of frases(texto)){f=f.trim();if(!f||/\?\s*$/.test(f))continue;f=f.replace(RUIDO,' ');
-    const neg=NEG.test(f)&&!NLEVA.test(f),pos=NLEVA.test(f)||POS.test(f);const pol=neg?'NÃO':pos?'SIM':'';
+  // Cada trecho entre vírgulas tem o seu sim ou não ("luz da casa, banco e tapete a banda leva": luz Sim, banco e tapete Não).
+  // Trecho sem sim nem não pega o do trecho seguinte que tiver; se nenhum seguinte tiver, o do anterior.
+  const polDe=f=>{const neg=NEG.test(f)&&!NLEVA.test(f),pos=NLEVA.test(f)||POS.test(f);return neg?'NÃO':pos?'SIM':''};
+  const trechos=[];
+  for(let fr of frases(texto)){fr=fr.trim();if(!fr||/\?\s*$/.test(fr))continue;
+    const cl=fr.split(/,\s+/).map(x=>x.replace(RUIDO,' ').trim()).filter(Boolean),pl=cl.map(polDe);
+    cl.forEach((f,i)=>{let p=pl[i];for(let j=i+1;!p&&j<cl.length;j++)p=pl[j];for(let j=i-1;!p&&j>=0;j--)p=pl[j];trechos.push([f,p])})}
+  for(const [f,pol] of trechos){
     const achou=[];let t=f;
     for(const [re,l] of GRUPOS){const m=t.match(re);if(m){l.forEach(n=>achou.push([n,m.index,m[0].length]));t=t.replace(re,x=>' '.repeat(x.length))}}
     let mesaMods=[];for(const [n,re] of MOD){const m=t.match(re);if(m){mesaMods.push([n,m.index,m[0].length]);t=t.replace(re,x=>' '.repeat(x.length))}}
@@ -67,12 +73,12 @@ window.muEq=async function(id,tx,inf0){try{if(typeof pode==='function'&&!pode('a
   for(const k of ['inicio','fim','local','hotel'])if(inf[k]&&String(s[k]||'').trim()!==inf[k]){novo[k]=inf[k];mud.push([NOM[k],inf[k]])}
   if(inf.inicio&&!inf.fim&&s.fim&&s.inicio!==inf.inicio){novo.fim='';}
   // tudo o que veio no mural e ainda não está nas informações entra no fim (o mural alimenta o evento inteiro)
-  const resto=eqTirar(s.info).trim(),jaTem=nrm(resto).replace(/\s+/g,' ');
+  const resto=String(s.info||'').trim(),jaTem=nrm(resto).replace(/\s+/g,' ');
   const novas=String(tx).split(/\n+/).map(l=>l.replace(/^\[[^\]]*\]\s*[^:]{1,40}:\s*/,'').trim()).filter(l=>l&&!RE_TIT.test(l)&&!RE_TIT_SO.test(l)&&!(inf.titulo&&nrm(l)===nrm(inf.titulo))&&!jaTem.includes(nrm(l).replace(/\s+/g,' ')));
   const unic=[...new Set(novas)];
   let extra='';if(unic.length){const d=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});extra='\n\nDo mural ('+d+'):\n'+unic.join('\n');mud.push(['Informações',unic.length+' linha(s)'])}
   if(!mud.length)return false;
-  if(Object.keys(sug).length||extra){const ms=o['Mesa de som'];const L=(ms?['Mesa de som: '+ms]:[]).concat(EQN.filter(k=>o[k]).map(k=>k+': '+o[k]));novo.info=(L.length?'Equipamentos do contratante:\n'+L.join('\n')+'\n\n':'')+(resto+extra).trim()}
+  if(Object.keys(sug).length)novo.equip=BZD_CAT.porChave(o);if(extra)novo.info=(resto+extra).trim();
   // Prévia: a IA mostra o que muda e só salva quando a pessoa confirma
   window.__muPend={id,novo,mud,antes:{...s}};
   if(typeof shAba==='function')shAba('mur');
@@ -92,10 +98,10 @@ window.muAplicarIA=async function(id,ia,acao){const s=SHOWS.find(x=>x.id===id);i
     for(const k of ['inicio','fim','local','hotel'])if(ia[k]&&String(s[k]||'').trim()!==ia[k]){novo[k]=ia[k];mud.push([NOM[k],ia[k]])}
     const base={...eqEf(s).o},o={...base};let eqMud=false;
     for(const [k,v0] of Object.entries(ia.equipamentos||{})){const v=k==='Mesa de som'?mesaJunta(o[k],v0):v0;if(o[k]!==v){o[k]=v;eqMud=true;mud.push([k,v])}}
-    const rem=new Set((ia.remover||[]).map(x=>String(x).trim()));let resto=eqTirar(s.info).split('\n').filter(l=>!rem.has(l.trim())).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+    const rem=new Set((ia.remover||[]).map(x=>String(x).trim()));let resto=String(s.info||'').split('\n').filter(l=>!rem.has(l.trim())).join('\n').replace(/\n{3,}/g,'\n\n').trim();
     if(rem.size)mud.push(['Tirado',rem.size+' linha(s) velha(s)']);
     if((ia.info||[]).length){const d=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});resto=(resto+'\n\nDo mural ('+d+'):\n'+ia.info.join('\n')).trim();mud.push(['Informações',ia.info.length+' linha(s)'])}
-    if(eqMud||rem.size||(ia.info||[]).length){const ms=o['Mesa de som'];const L=(ms?['Mesa de som: '+ms]:[]).concat(EQN.filter(k=>o[k]).map(k=>k+': '+o[k]));novo.info=((L.length?'Equipamentos do contratante:\n'+L.join('\n')+'\n\n':'')+resto).trim()}}
+    if(eqMud)novo.equip=BZD_CAT.porChave(o);if(rem.size||(ia.info||[]).length)novo.info=resto.trim()}
   let erA='';
   if(acao){try{const x=await fetch('https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd-acoes',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({acao:'acao_salvar',codigo:COD,dados:{acao:acao.texto,prazo:acao.prazo_texto||'',prazo_data:acao.prazo_data||null,tema:acao.tema||'Show',setor:acao.setor||'Produção',responsavel_id:acao.responsavel_id||null}})});const j=await x.json().catch(()=>({erro:'sem resposta'}));if(j.erro)throw new Error(j.erro);mud.push(['Ação criada',acao.texto])}catch(e){erA=' Não consegui criar a ação: '+e.message}}
   try{if(novo!==s&&JSON.stringify(novo)!==JSON.stringify(s)){await api('salvar_show',{show:novo});window.__muAnt={id,show:{...s}}}}

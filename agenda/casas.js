@@ -22,7 +22,7 @@
   /* o que a casa tem: linhas de equipamento e do formulário do contratante, do show mais recente que tiver */
   var RE_FICHA=/^(palco|pa|mesa de luz|luz|ilumina|praticáve|praticave|gerador|camarim|side fill|monitores|multicabo|corpo|ferragens|mesa de som)\b/i;
   function ficha(g){
-    var base=g.shows.find(function(s){var o={};try{o=eqLer(s.info);}catch(e){}return Object.keys(o).length||/— O que a casa tem —/.test(s.info||'');})||null;
+    var base=g.shows.find(function(s){return Object.keys(s.equip||{}).length||/— O que a casa tem —/.test(s.info||'');})||null;
     if(!base)return {base:null,html:'',linhas:[]};
     var linhas=[],dentro=false;
     String(base.info||'').split(/\n/).forEach(function(l){var t=l.trim();if(!t)return;if(/^— O que a casa tem —/.test(t)){dentro=true;return;}if(/^—/.test(t)){dentro=false;return;}

@@ -121,11 +121,20 @@ test('Catálogo: mural reconhece equipamentos e a tela tem os 4 grupos', async (
   const erros = await preparar(page, 'admin');
   await page.goto('agenda/agenda.html');
   await expect(page.locator('#app')).toBeVisible();
+  await page.waitForFunction(() => typeof SHOWS !== 'undefined' && SHOWS.length > 0);
   const r = await page.evaluate(() => ({
     grupos: (typeof EQ !== 'undefined' ? EQ : []).map((g) => g[0]),
     sug: window.eqInterp('A casa tem multicabo e monitores. Não tem side fill. Bateria só corpo. Mesa CL5.'),
+    // cada trecho entre vírgulas tem o seu sim ou não
+    sug2: window.eqInterp('sem praticáveis, camarim ok, luz da casa, banco e tapete a banda leva'),
+    // equipamentos vêm do campo próprio do show (shows.equip), não das linhas do texto
+    eq: eqEf(SHOWS.find((s) => s.id === 'show-teste-1')).o,
+    ida: BZD_CAT.porChave({ 'Mesa de som': 'Midas M32', 'Luz': 'sim', 'Nada': 'SIM' }),
   }));
   expect(r.grupos).toEqual(['Áudio', 'Bateria', 'Percussão', 'Palco e luz']);
   expect(r.sug).toMatchObject({ 'Multicabo': 'SIM', 'Monitores': 'SIM', 'Side fill': 'NÃO', 'Corpo de bateria': 'SIM', 'Ferragens de bateria': 'NÃO', 'Mesa de som': 'Yamaha CL5' });
+  expect(r.sug2).toEqual({ 'Praticáveis': 'NÃO', 'Camarim': 'SIM', 'Luz': 'SIM', 'Banco de bateria': 'NÃO', 'Tapete para bateria': 'NÃO' });
+  expect(r.eq).toMatchObject({ 'Mesa de som': 'Yamaha QL1', 'Multicabo': 'SIM', 'Side fill': 'NÃO', 'Camarim': 'SIM' });
+  expect(r.ida).toEqual({ mesa: 'Midas M32', luz: 'SIM' });
   expect(erros, erros.join('\n')).toEqual([]);
 });

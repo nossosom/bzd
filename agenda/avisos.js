@@ -80,7 +80,7 @@
   }
 
   /* 3. Painel do produtor (só admin, no topo do Início): o que falta alimentar nos próximos shows */
-  function temEq(info){info=String(info||'');return /^[^\n:]+:[ \t]*(SIM|N[ÃA]O)[ \t]*$/mi.test(info)||/^[ \t]*Mesa de som[ \t]*:[ \t]*\S/mi.test(info);}
+  function temEq(s){return !!(s&&s.equip&&Object.keys(s.equip).length);}
   function painel(){
     /* desenha já com a cópia guardada do Início e troca quando a resposta nova chega (uma chamada só, a mesma do Próximo show) */
     try{var c=JSON.parse(localStorage.getItem('bzd_ini_shows')||'null');if(c&&c.shows)painelDe(c);}catch(e){}
@@ -97,7 +97,7 @@
         var f=[];
         var hi=String(s.inicio||'').trim(),hf=String(s.fim||'').trim();if(!hi&&!hf)f.push('horário');else if(!hi)f.push('início');else if(!hf)f.push('fim');
         if(!String(s.local||'').trim())f.push('endereço');
-        if(/^(CONFIRMADO|ON)$/.test(st)&&!temEq(s.info))f.push('equipamentos');
+        if(/^(CONFIRMADO|ON)$/.test(st)&&!temEq(s))f.push('equipamentos');
         if(!st)f.push('status');
         if(f.length||s.form_novo)itens.push({s:s,f:f});
       });

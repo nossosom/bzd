@@ -2,6 +2,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { PDFDocument } from "npm:pdf-lib@1.17.1";
 import { EQUIP, EQ_FORM, EQ_NOMES, EQ_NOMES_SIM_NAO, EQ_LE_IA } from "../_shared/catalogo.ts";
+import { eqLinhas, eqNormalizar, eqPorNome, infoCompleto } from "../_shared/equip.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const GEMINI = Deno.env.get("GEMINI_API_KEY") || "";
@@ -123,15 +124,6 @@ const _ENC = new TextEncoder();
 let _HK: CryptoKey | null = null;
 // link do contratante: versão 0 é o link antigo; cada "cancelar" faz o próximo envio usar outra versão
 async function tokForm(id: string, v: number) { return await assinar(v ? id + ":" + v : id); }
-function eqDoInfo(info: string) {
-  const o: Record<string, string> = {}; const t = String(info || "");
-  for (const [n] of EQ_FORM) {
-    const m = t.match(new RegExp("^[ \\t]*" + n + "[ \\t]*:[ \\t]*(.+?)[ \\t]*$", "mi"));
-    if (!m) continue; const v = m[1].trim();
-    o[n] = /^s(im)?$/i.test(v) ? "SIM" : /^n[ãa]o$/i.test(v) ? "NÃO" : (n === "Mesa de som" ? v.slice(0, 60) : "");
-  }
-  return o;
-}
 // o que ainda falta da parte do contratante (sem expor nada interno: só itens combinados com ele)
 function faltaForm(s: any) {
   const falta: { k: string; n: string }[] = [], ok: string[] = [];
@@ -139,7 +131,7 @@ function faltaForm(s: any) {
   if (/passagem/i.test(String(s.info || ""))) ok.push("Passagem de som"); else falta.push({ k: "passagem_ini", n: "Horário da passagem de som" });
   if (String(s.local || "").trim()) ok.push("Endereço"); else falta.push({ k: "endereco", n: "Endereço completo" });
   const tec = ((s.contatos_evento || {}).tecnico); if ((Array.isArray(tec) ? tec.length : tec)) ok.push("Contato do técnico da casa"); else falta.push({ k: "ct_nome", n: "Contato do técnico da casa" });
-  const eq = eqDoInfo(s.info);
+  const eq = eqPorNome(s.equip);
   for (const [n, k] of EQ_FORM) {
     const v = eq[n];
     if (!v) falta.push({ k, n });
@@ -272,14 +264,10 @@ async function daCasa(db: any, s: any) {
     let nc = 0;
     for (const f of CEV_CASA) if (!cNovo[f] && cAnt[f]) { cev[f] = cAnt[f]; nc += cAnt[f].length; }
     if (nc) { up.contatos_evento = cev; trouxe.push(nc === 1 ? "1 contato da casa" : nc + " contatos da casa"); }
-    // observações do show anterior: tira equipamentos marcados, horários e linhas de controle
-    let dentro = false;
+    // observações do show anterior: tira horários e linhas de controle (equipamento fica em shows.equip, não no texto)
     const HOR = /(chegad|montag|desmont|passagem|soundcheck|sound check|\balô\b|hor[áa]rio|show às|show as|in[íi]cio|t[ée]rmino|abertura|^data\s*:|^status\s*:|^cidade\s*:|^local\s*:)/i;
     const notas = String(ant.info || "").split("\n").map((l: string) => l.trim()).filter((l: string) => {
-      if (/^Equipamentos do contratante:?$/i.test(l)) { dentro = true; return false; }
-      if (dentro) { if (!l) { dentro = false; } return false; }
       if (!l || /^—\s*Do último show aqui/i.test(l)) return false;
-      if (/^[^:]{2,40}:\s*(SIM|N[ÃA]O)\s*$/i.test(l) || /^Mesa de som\s*:/i.test(l)) return false;
       if (/motorista|hotel|hospedagem|voo|passagem a[ée]rea/i.test(l)) return false; // logística muda a cada show
       if (HOR.test(l) || /\b\d{1,2}\s*(h|:)\s*\d{0,2}\b/.test(l) && /(antes|at[ée]|a partir|às|as)\b/i.test(l)) return false;
       return true;
@@ -299,15 +287,16 @@ async function daCasa(db: any, s: any) {
 }
 
 // ---------- Histórico do show ("quem mudou o quê") ----------
-const HCAMPOS = ["data", "inicio", "fim", "titulo", "local", "status", "hotel", "transporte", "info"];
+const HCAMPOS = ["data", "inicio", "fim", "titulo", "local", "status", "hotel", "transporte", "info", "equip"];
 function hLinhas(t: any) { return String(t || "").split("\n").map((l) => l.trim()).filter(Boolean); }
 function hDiff(velho: any, novo: any) {
   const r: { campo: string; de: string; para: string }[] = [];
   for (const c of HCAMPOS) {
     if (!(c in novo)) continue;
-    const a = String(velho?.[c] ?? "").trim(), n = String(novo[c] ?? "").trim();
+    const a = c === "equip" ? eqLinhas(velho?.equip).join("\n") : String(velho?.[c] ?? "").trim();
+    const n = c === "equip" ? eqLinhas(novo.equip).join("\n") : String(novo[c] ?? "").trim();
     if (a === n) continue;
-    if (c === "info") {
+    if (c === "info" || c === "equip") {
       const A = hLinhas(a), N = hLinhas(n), sa = new Set(A), sn = new Set(N);
       const tir = A.filter((l) => !sn.has(l)), pos = N.filter((l) => !sa.has(l));
       if (!tir.length && !pos.length) continue;
@@ -417,7 +406,7 @@ Deno.serve(async (req) => {
       const { data: fl } = id ? await db.from("form_links").select("versao,cancelado").eq("show_id", id).maybeSingle() : { data: null };
       if (!id || !t || t !== await tokForm(id, (fl && fl.versao) || 0)) { await db.from("login_falhas").insert({ ip, funcao: "form" }); return out({ erro: "Este link não vale mais. Peça um novo para a produção do Benzadeus." }, 403); }
       if (fl && fl.cancelado) return out({ erro: "Este link foi cancelado pela produção. Peça um novo para a produção do Benzadeus." }, 410);
-      const { data: s } = await db.from("shows").select("id,data,titulo,inicio,fim,local,status,info,contatos_evento").eq("id", id).maybeSingle();
+      const { data: s } = await db.from("shows").select("id,data,titulo,inicio,fim,local,status,info,equip,contatos_evento").eq("id", id).maybeSingle();
       if (!s || s.status === "EXCLUIDO") return out({ erro: "Show não encontrado." }, 404);
       if (b.acao === "form_ver") {
         const { data: ult } = await db.from("mural").select("criado_em").eq("show_id", id).in("autor", FORM_AUTORES).order("criado_em", { ascending: false }).limit(1);
@@ -542,6 +531,7 @@ Deno.serve(async (req) => {
         s.atualizado_por = eu.nome;
         s.cal_pendente = true;
         const { data: ja } = await db.from("shows").select("*").eq("id", s.id).maybeSingle();
+        eqNormalizar(s, ja);
         const { error } = await db.from("shows").upsert(s);
         if (error) throw error;
         await hGravar(s.id, eu.nome, ja ? hDiff(ja, s) : [{ campo: "criado", para: String(s.titulo || "").slice(0, 200) }]);
@@ -609,7 +599,7 @@ Deno.serve(async (req) => {
         IMGS = (Array.isArray(b.imagens) ? b.imagens : []).filter((i: any) => i && typeof i.b64 === "string" && i.b64.length < 6000000).slice(0, 4).map((i: any) => ({ mime: String(i.mime || "image/jpeg"), b64: i.b64 }));
         const hoje = hojeBR(0), dsem = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"][new Date(hoje + "T12:00:00Z").getUTCDay()];
         let sh: any = null;
-        if (b.show_id) { const { data } = await db.from("shows").select("id,data,titulo,inicio,fim,local,hotel,transporte,info").eq("id", String(b.show_id)).maybeSingle(); sh = data; }
+        if (b.show_id) { const { data } = await db.from("shows").select("id,data,titulo,inicio,fim,local,hotel,transporte,info,equip").eq("id", String(b.show_id)).maybeSingle(); sh = data; }
         const SETORES = ["Produção", "Capas", "Técnica", "Direção musical", "Banda"], TEMAS = ["Comunicação", "Horários", "Técnica", "Show"];
         const EQ_ITENS = EQ_NOMES;
         const querAcao = tipo === "mural" || tipo === "acao";
@@ -631,7 +621,7 @@ Deno.serve(async (req) => {
         let LOCAIS: string[] = [];
         if (tipo === "mural" || tipo === "show") { const { data: _l } = await db.from("shows").select("local").neq("status", "EXCLUIDO").not("local", "is", null).gte("data", hojeBR(-730)).limit(2000); LOCAIS = [...new Set((_l || []).map((x: any) => String(x.local || "").trim()).filter((x: string) => x.length >= 4))].slice(0, 160) as string[]; }
         const lista = chaves.map((k) => `- ${k} (${ROT[k]}): ${JSON.stringify(C0[k])}`).join("\n");
-        const shTxt = (sh ? `SHOW: ${sh.data} · ${sh.titulo} · início ${sh.inicio || "?"} fim ${sh.fim || "?"} · local ${sh.local || "?"} · hotel ${sh.hotel || "-"}\nINFORMAÇÕES JÁ SALVAS NO SHOW (uma por linha; não repita):\n${String(sh.info || "").slice(0, 2500)}` : "") + (LOCAIS.length ? "\nLOCAIS JÁ USADOS PELA BANDA: " + LOCAIS.join(" | ") : "");
+        const shTxt = (sh ? `SHOW: ${sh.data} · ${sh.titulo} · início ${sh.inicio || "?"} fim ${sh.fim || "?"} · local ${sh.local || "?"} · hotel ${sh.hotel || "-"}\nINFORMAÇÕES JÁ SALVAS NO SHOW (uma por linha; não repita):\n${infoCompleto(sh).slice(0, 2500)}` : "") + (LOCAIS.length ? "\nLOCAIS JÁ USADOS PELA BANDA: " + LOCAIS.join(" | ") : "");
         const prompt = `Você é o assistente de produção da banda de samba BENZADEUS (Brasil). Hoje é ${dsem}, ${hoje} (horário de Brasília). Escreva com linguagem de gênero neutra e inclusiva.
 Uma pessoa da equipe (${eu.nome}) vai salvar ${ONDE[tipo] || ONDE.texto}
 ${b.contexto ? "CONTEXTO: " + String(b.contexto).slice(0, 600) + "\n" : ""}${shTxt}
@@ -727,7 +717,7 @@ ${tipo === "mural" ? "Itens de equipamento possíveis: " + EQ_ITENS.join(", ") +
         const exportada = /\n/.test(texto) && (texto.match(/^\[?\d{1,2}\/\d{1,2}\/\d{2,4}[ ,]/gm) || []).length > 8;
         const _dm = _tx.slice(0, 400).match(/(\d{1,2})[-\/.](\d{1,2})(?:[-\/.](\d{2,4}))?/);
         const dica = _dm ? `O cabeçalho/nome da conversa indica a data ${_dm[0]} (dia-mês) — provavelmente a data de um show.` : "";
-        const { data: shows } = await db.from("shows").select("id,data,inicio,fim,status,titulo,local,hotel,info")
+        const { data: shows } = await db.from("shows").select("id,data,inicio,fim,status,titulo,local,hotel,info,equip")
           .gte("data", hojeBR(exportada ? -3 : -7)).lte("data", hojeBR(150)).order("data");
         // casas/locais já usados pela banda: a IA reconhece mesmo com sigla ou erro de digitação (CCIB = CICB)
         const { data: _locs } = await db.from("shows").select("local").neq("status", "EXCLUIDO").not("local", "is", null).gte("data", hojeBR(-730)).limit(2000);
@@ -747,7 +737,7 @@ ${tipo === "mural" ? "Itens de equipamento possíveis: " + EQ_ITENS.join(", ") +
         GLOG.push("contatos " + Math.round((Date.now() - _ta) / 1000) + "s");
         const _ds = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
         const lista = vivos.map((s: any) =>
-          `- id=${s.id} | ${s.data} (${_ds[new Date(s.data + "T12:00:00Z").getUTCDay()]}) | início ${s.inicio || "?"} fim ${s.fim || "?"} | ${s.status || ""} | ${s.titulo} | local: ${s.local || "?"} | info: ${(s.info || "").slice(0, 700).replace(/\n/g, " ⏎ ")}`
+          `- id=${s.id} | ${s.data} (${_ds[new Date(s.data + "T12:00:00Z").getUTCDay()]}) | início ${s.inicio || "?"} fim ${s.fim || "?"} | ${s.status || ""} | ${s.titulo} | local: ${s.local || "?"} | info: ${infoCompleto(s).slice(0, 700).replace(/\n/g, " ⏎ ")}`
         ).join("\n");
         const EQ_ITENS = EQ_NOMES_SIM_NAO;
         const prompt = `Escreva com linguagem de gênero neutra e inclusiva, que contemple mulheres (ex.: técnico(a), produtor(a), a equipe técnica, a produção). Você é o assistente de produção técnica da banda Benzadeus (Brasil). Hoje é ${hojeBR()}. ${dica}
@@ -848,7 +838,7 @@ Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA
       
 case "limpar_info": {
         if (!admin) return out({ erro: "Só admin" }, 403);
-        const { data: s } = await db.from("shows").select("id,titulo,data,local,info").eq("id", b.show_id).maybeSingle();
+        const { data: s } = await db.from("shows").select("id,titulo,data,local,info,equip").eq("id", b.show_id).maybeSingle();
         if (!s) return out({ erro: "Show não encontrado" }, 404);
         const antigo = String(s.info || "").trim();
         if (!antigo) return out({ ok: true, vazio: true, info: "" });
@@ -867,7 +857,8 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         if (b.aplicar) {
           if (!limpo) return out({ erro: "A IA não devolveu texto" }, 500);
           await db.from("entradas").insert({ autor: "backup limpeza", texto: antigo, show_id: s.id, resumo: "info antes da limpeza", aplicado: false });
-          const { error } = await db.from("shows").update({ info: limpo, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }).eq("id", s.id);
+          const _n = eqNormalizar({ info: limpo }, s);
+          const { error } = await db.from("shows").update({ ..._n, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }).eq("id", s.id);
           if (error) throw error;
         }
         return out({ ok: true, info: limpo, antes: antigo.length });
@@ -1181,12 +1172,14 @@ Responda só JSON: {"voos":[{"meio":"aviao","cia":"","numero":"ex.: G3 1234 ou v
     case "aplicar": {
         const { show_id, registro, entrada_id } = b;
       const _end = String(b.endereco || "").trim().slice(0, 200);
-        const { data: s } = await db.from("shows").select("info,titulo,inicio,fim,local").eq("id", show_id).maybeSingle();
+        const { data: s } = await db.from("shows").select("info,equip,titulo,inicio,fim,local").eq("id", show_id).maybeSingle();
         if (!s) return out({ erro: "Show não encontrado" }, 404);
         // linhas velhas que a IA mostrou e a pessoa deixou marcadas para sair
         const _rem = new Set((Array.isArray(b.remover) ? b.remover : []).map((x: any) => String(x || "").trim()).filter(Boolean));
         const _infoV = String(s.info || "").split("\n").filter((l: string) => !_rem.has(l.trim())).join("\n").replace(/\n{3,}/g, "\n\n").trim();
-        const info = `${String(registro || "").trim()}\n\n${_infoV}`.trim();
+        // o registro do Lançar traz as linhas "Multicabo: SIM" que a pessoa conferiu: vão para shows.equip, o resto para o texto
+        const _novo = eqNormalizar({ info: `${String(registro || "").trim()}\n\n${_infoV}`.trim() }, s);
+        const info = _novo.info, _eqMuda = _novo.equip !== undefined && eqLinhas(_novo.equip).join() !== eqLinhas(s.equip).join();
         const _hh = (t: any) => /^\d{2}:\d{2}$/.test(String(t || "")) ? String(t) : "";
         const _ini = _hh(b.inicio), _fim = _hh(b.fim);
         // nome do evento vindo do Lançar troca o título (mantém " – Cidade/UF" do título antigo) e manda para a agenda Google
@@ -1194,7 +1187,7 @@ Responda só JSON: {"voos":[{"meio":"aviao","cia":"","numero":"ex.: G3 1234 ou v
         if (_tit) { const suf = (String(s.titulo || "").match(/\s[–-]\s[^–]*\/[A-Z]{2}\s*$/) || [""])[0]; if (suf && !/\/[A-Z]{2}\s*$/.test(_tit)) _tit = (_tit + suf).slice(0, 90); }
         const _mudaTit = !!_tit && _tit !== s.titulo;
         const _mudaHora = (!!_ini && _ini !== s.inicio) || (!!_fim && _fim !== s.fim);
-        const { error } = await db.from("shows").update({ info, ...(_end ? { local: _end } : {}), ...(_ini ? { inicio: _ini } : {}), ...(_fim ? { fim: _fim } : {}), ...(_mudaTit ? { titulo: _tit } : {}), ...(_mudaTit || _mudaHora || (_end && _end !== s.local) ? { cal_pendente: true } : {}), atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }).eq("id", show_id);
+        const { error } = await db.from("shows").update({ info, ...(_eqMuda ? { equip: _novo.equip } : {}), ...(_end ? { local: _end } : {}), ...(_ini ? { inicio: _ini } : {}), ...(_fim ? { fim: _fim } : {}), ...(_mudaTit ? { titulo: _tit } : {}), ...(_mudaTit || _mudaHora || _eqMuda || (_end && _end !== s.local) ? { cal_pendente: true } : {}), atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }).eq("id", show_id);
         if (error) throw error;
         if (entrada_id) await db.from("entradas").update({ aplicado: true, show_id, resumo: registro }).eq("id", entrada_id);
         await hGravar(show_id, eu.nome, [{ campo: "lancar", para: hLinhas(registro).slice(0, 4).map((l) => l.slice(0, 140)).join("\n") }, ...(_mudaTit ? [{ campo: "titulo", de: s.titulo, para: _tit }] : []), ...(_end ? [{ campo: "local", de: s.local, para: _end }] : []), ...(_ini && _ini !== s.inicio ? [{ campo: "inicio", de: s.inicio, para: _ini }] : []), ...(_fim && _fim !== s.fim ? [{ campo: "fim", de: s.fim, para: _fim }] : []), ...(_rem.size ? [{ campo: "info", de: [..._rem].join("\n").slice(0, 300), para: "(removido)" }] : [])]);
@@ -1682,7 +1675,8 @@ JSON {"leituras":[{"rede":"spotify|youtube|tiktok|instagram|facebook","valor":n�
         const { data: sh1 } = ids.length ? await db.from("shows").select("id,cal_id").in("id", ids) : { data: [] };
         const cal = Object.fromEntries((sh1 || []).map((s) => [s.id, s.cal_id]));
         const { data: shows } = await db.from("shows").select("*").eq("cal_pendente", true).gte("data", hojeBR(-7));
-        return out({ entradas: (ents || []).map((e) => ({ ...e, cal_id: cal[e.show_id] || null })), shows: shows || [] });
+        // a agenda Google só tem texto: os equipamentos vão no topo das informações
+        return out({ entradas: (ents || []).map((e) => ({ ...e, cal_id: cal[e.show_id] || null })), shows: (shows || []).map((s: any) => ({ ...s, info: infoCompleto(s) })) });
       }
 
       case "sync_confirmar": {
@@ -1695,7 +1689,7 @@ JSON {"leituras":[{"rede":"spotify|youtube|tiktok|instagram|facebook","valor":n�
       case "sync_calendario": {
         if (!admin) return out({ erro: "Só admin" }, 403);
         const evs = b.eventos || [];
-        const { data: todos } = await db.from("shows").select("id,data,titulo,cal_id,cal_pendente,status");
+        const { data: todos } = await db.from("shows").select("id,data,titulo,cal_id,cal_pendente,status,equip");
         const norm = (t: string) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
         // Itens que o Artur tirou da lista da casa (pratos, gerador/energia) não voltam pela descrição da agenda
         const semTirados = (t: string) => String(t ?? "").replace(/^[ \t]*(?:pratos|gerador|energia)[ \t]*:[ \t]*(?:sim|n[ãa]o)[ \t]*\r?\n?/gim, "");
@@ -1714,6 +1708,7 @@ JSON {"leituras":[{"rede":"spotify|youtube|tiktok|instagram|facebook","valor":n�
           const reg: any = { data: e.data, inicio: e.inicio, fim: e.fim, status: e.status, titulo: e.titulo, local: e.local, info: semTirados(e.info), cal_id: e.cal_id, atualizado_em: new Date().toISOString() };
           // Status: quem manda é a Mídia Sonora (linha "Status:" do evento). Se mudou, devolve para a agenda acertar o título [STATUS].
           if (s && /^Status:/m.test(e.info || "") && String(s.status || "").toUpperCase() !== String(e.status || "").toUpperCase()) reg.cal_pendente = true;
+          eqNormalizar(reg, s); // linhas "Multicabo: SIM" da descrição vão para shows.equip
           if (s) { await db.from("shows").update(reg).eq("id", s.id); s.cal_id = e.cal_id; atual++; }
           else {
             reg.id = e.data + "-" + norm(e.titulo).replace(/ /g, "-").slice(0, 30);
@@ -1776,7 +1771,7 @@ JSON {"leituras":[{"rede":"spotify|youtube|tiktok|instagram|facebook","valor":n�
           }
           case "getAgenda": {
             const { data } = await db.from("shows").select("*").order("data");
-            return out({ r: (data || []).map((s: any) => ({ date: s.data, ini: s.inicio, fim: s.fim, status: s.status, title: s.titulo, local: s.local, det: s.info, showId: s.id })) });
+            return out({ r: (data || []).map((s: any) => ({ date: s.data, ini: s.inicio, fim: s.fim, status: s.status, title: s.titulo, local: s.local, det: infoCompleto(s), showId: s.id })) });
           }
         }
         return out({ erro: "Função desconhecida: " + b.fn }, 400);
@@ -1786,7 +1781,7 @@ JSON {"leituras":[{"rede":"spotify|youtube|tiktok|instagram|facebook","valor":n�
         if (!admin) return out({ erro: "Só admin" }, 403);
         const linhas = b.linhas || [];
         if (b.tabela === "shows") {
-          const { error } = await db.from("shows").upsert(linhas);
+          const { error } = await db.from("shows").upsert(linhas.map((l: any) => eqNormalizar(l)));
           if (error) throw error;
         } else if (b.tabela === "contatos") {
           // Mescla mantendo os ids (contatos dos eventos apontam para eles). Contatos do celular não são apagados.

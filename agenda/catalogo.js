@@ -3,14 +3,16 @@
    Mudou algo aqui? Rode: node ferramentas/catalogo.mjs  (gera supabase/functions/_shared/catalogo.ts)
    Campos de cada item:
      chave     identificador fixo (não muda nunca; renomear muda só "nome")
-     nome      como aparece no app e como fica gravado no show ("Nome: SIM/NÃO")
+     nome      como aparece no app e nos textos (roteiro, IA, agenda Google)
      grupo     bloco na tela de equipamentos
      mesa      true só para a Mesa de som (guarda o modelo, não só sim/não)
      form      pergunta no formulário do contratante: [rótulo, campo extra, pergunta extra]
      texto     como a resposta do formulário entra nas informações do show
      le        palavras que o mural reconhece (expressão regular, sem acentos)
      leOrdem   ordem de leitura no mural (os mais específicos primeiro)
-     leIA      palavras que o servidor procura no texto que a IA escreveu */
+     leIA      palavras que o servidor procura no texto que a IA escreveu
+   No banco, o show guarda os equipamentos em shows.equip: { chave: "SIM" | "NÃO" }, e a mesa guarda o modelo
+   ({ mesa: "Yamaha CL5" }). Na tela eles viram { nome: valor } com porNome() e voltam com porChave(). */
 (function (g) {
   var EQUIP = [
     { chave: 'mesa', nome: 'Mesa de som', grupo: 'Áudio', mesa: true },
@@ -58,6 +60,26 @@
     /* [[chave, rótulo, campo extra, pergunta extra]] para o formulário do contratante */
     formulario: function () {
       return EQUIP.filter(function (e) { return e.form; }).map(function (e) { return [e.chave].concat(e.form); });
+    },
+    /* valor aceito para um item: "SIM", "NÃO", o modelo (só a mesa) ou "" (vazio = não informado) */
+    valor: function (e, v) {
+      var t = String(v == null ? '' : v).trim();
+      if (!t) return '';
+      if (/^s(im)?$/i.test(t)) return 'SIM';
+      if (/^n(ão|ao|ã|a)?$/i.test(t)) return 'NÃO';
+      return e.mesa ? t.slice(0, 80) : '';
+    },
+    /* shows.equip (por chave) -> { nome: valor } na ordem do catálogo */
+    porNome: function (eq) {
+      var o = {}; eq = eq || {};
+      EQUIP.forEach(function (e) { var v = C.valor(e, eq[e.chave]); if (v) o[e.nome] = v; });
+      return o;
+    },
+    /* { nome: valor } da tela -> shows.equip (por chave), só com valores válidos */
+    porChave: function (o) {
+      var eq = {}; o = o || {};
+      EQUIP.forEach(function (e) { var v = C.valor(e, o[e.nome]); if (v) eq[e.chave] = v; });
+      return eq;
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = C;

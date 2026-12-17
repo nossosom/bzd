@@ -64,6 +64,9 @@
     var eq = [], tem = [], nao = [], notas = [], vis = {}, modo = '';
     function add(a, x) { x = String(x || '').replace(/\s+/g, ' ').trim(); var k = nrm(x); if (!k || vis[k]) return; vis[k] = 1; a.push(x); }
     function item(t) { var n = nrm(t); return EQN.some(function (e) { var ne = nrm(e); return n === ne + ' sim' || n === ne + ' nao' || n.indexOf(ne + ' sim') === 0 && vis[ne]; }); }
+    /* equipamentos do contratante: campo próprio do show (shows.equip), lido pelo catálogo único */
+    var eqo = (window.BZD_CAT && BZD_CAT.porNome(s.equip)) || {};
+    Object.keys(eqo).forEach(function (n) { var v = eqo[n]; if (v === 'SIM') add(tem, n); else if (v === 'NÃO') add(nao, n); else add(eq, n + ': ' + v); vis[nrm(n)] = 1; });
     String(s.info || '').split(/—\s*Do último show aqui/i)[0].split('\n').forEach(function (l) {
       var t = l.trim().replace(/^[-•*]\s*/, '');
       if (!t) { modo = ''; return; }
