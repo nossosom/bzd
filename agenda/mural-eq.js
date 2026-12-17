@@ -89,7 +89,7 @@ window.muEq=async function(id,tx,inf0){try{if(typeof pode==='function'&&!pode('a
   return true}catch(e){console.warn('muEq',e);return false}};
 window.muDescartar=function(){window.__muPend=null;const v=$('muPrevia');if(v)v.remove()};
 window.muConfirmar=async function(b){const P=window.__muPend;if(!P)return;if(b){b.disabled=true;b.innerHTML='<span class="spin"></span> Salvando…'}
-  try{const {id,novo,mud}=P;await api('salvar_show',{show:novo});window.__muPend=null;window.__muAnt={id,show:P.antes};await carregar();abrirShow(id);
+  try{const {id,novo,mud}=P;await gravarShow(id,novo,P.antes);window.__muPend=null;window.__muAnt={id,show:P.antes};await carregar();abrirShow(id);
   if(typeof shAba==='function')shAba('mur');const el=$('shMural');if(el){el.insertAdjacentHTML('afterbegin','<div class="msg ok" id="muAuto" style="margin:0 0 10px">✅ Salvo no show: '+mud.map(([k,v])=>'<b>'+esc(k)+'</b>: '+esc(rot(v))).join(' · ')+' · <a href="#" style="color:inherit" onclick="muDesfazer();return false">desfazer</a></div>')}}
   catch(e){alert(e instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':e.message);if(b&&document.body.contains(b)){b.disabled=false;b.textContent='Salvar no show'}}};
 // A IA leu a mensagem do mural e a pessoa já conferiu o que muda no show (folha "Confira antes de salvar"): grava direto
@@ -104,11 +104,11 @@ window.muAplicarIA=async function(id,ia,acao){const s=SHOWS.find(x=>x.id===id);i
     if(eqMud)novo.equip=BZD_CAT.porChave(o);if(rem.size||(ia.info||[]).length)novo.info=resto.trim()}
   let erA='';
   if(acao){try{const x=await fetch('https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd-acoes',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({acao:'acao_salvar',codigo:COD,dados:{acao:acao.texto,prazo:acao.prazo_texto||'',prazo_data:acao.prazo_data||null,tema:acao.tema||'Show',setor:acao.setor||'Produção',responsavel_id:acao.responsavel_id||null}})});const j=await x.json().catch(()=>({erro:'sem resposta'}));if(j.erro)throw new Error(j.erro);mud.push(['Ação criada',acao.texto])}catch(e){erA=' Não consegui criar a ação: '+e.message}}
-  try{if(novo!==s&&JSON.stringify(novo)!==JSON.stringify(s)){await api('salvar_show',{show:novo});window.__muAnt={id,show:{...s}}}}
+  try{if(novo!==s&&JSON.stringify(novo)!==JSON.stringify(s)){await gravarShow(id,novo,s);window.__muAnt={id,show:{...s}}}}
   catch(e){alert(e instanceof TypeError?'Sem internet agora. A mensagem foi para o mural, mas o show não mudou.':e.message);return}
   await carregar();abrirShow(id);if(typeof shAba==='function')shAba('mur');
   const el=$('shMural');if(el&&(mud.length||erA))el.insertAdjacentHTML('afterbegin','<div class="msg '+(erA?'q':'ok')+'" id="muAuto" style="margin:0 0 10px">✅ '+mud.map(([k,v])=>'<b>'+esc(k)+'</b>: '+esc(rot(v))).join(' · ')+esc(erA)+(window.__muAnt&&window.__muAnt.id===id?' · <a href="#" style="color:inherit" onclick="muDesfazer();return false">desfazer no show</a>':'')+'</div>')};
-window.muDesfazer=async function(){const a=window.__muAnt;if(!a)return;const s=SHOWS.find(x=>x.id===a.id);if(!s)return;try{await api('salvar_show',{show:{...s,...a.show}});window.__muAnt=null;await carregar();abrirShow(a.id)}catch(e){alert(e.message)}};
+window.muDesfazer=async function(){const a=window.__muAnt;if(!a)return;const s=SHOWS.find(x=>x.id===a.id);if(!s)return;try{await gravarShow(a.id,{...s,...a.show},s);window.__muAnt=null;await carregar();abrirShow(a.id)}catch(e){alert(e.message)}};
 })();
 
 window.muReler=async function(id,b){const t0=b&&b.textContent;try{if(b){b.disabled=true;b.innerHTML='<span class="spin"></span> Lendo…'}const r=await api('mural_listar',{show_id:id});const it=(r.itens||[]).filter(m=>m.texto).sort((a,c)=>String(a.criado_em).localeCompare(String(c.criado_em)));

@@ -232,6 +232,9 @@
       case 'voo': return q + 'lançou a viagem ' + E(r.para) + '.';
       case 'cartoes': return q + 'lançou ' + plural(+r.para || 0, 'cartão de embarque', 'cartões de embarque') + '.';
       case 'voo_excluido': return q + 'apagou a viagem ' + E(r.de) + '.';
+      case 'equip': return q + 'mudou os equipamentos do contratante.' + (r.de ? '<div class="q">Antes: ' + E(r.de) + '</div>' : '') + (r.para ? '<div class="q">Agora: ' + E(r.para) + '</div>' : '');
+      case 'limpeza': return q + 'organizou o texto com a IA.';
+      case 'da_casa': return q + 'trouxe do show anterior nesta casa: ' + E(r.para) + '.';
       case 'info': return q + 'mudou as informações.' + (r.de ? '<div class="q">Tirou: ' + E(r.de) + '</div>' : '') + (r.para ? '<div class="q">Pôs: ' + E(r.para) + '</div>' : '');
     }
     var n = CAMPO[r.campo] || r.campo, de = vt(r.campo, r.de), pa = vt(r.campo, r.para);

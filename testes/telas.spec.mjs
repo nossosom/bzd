@@ -1,7 +1,7 @@
 // Abre cada tela do app como pessoas diferentes (admin, banda, videomaker), com um servidor falso,
 // e falha se aparecer qualquer erro de JavaScript não tratado. Roda no GitHub antes de publicar.
 import { test, expect } from '@playwright/test';
-import { responder, PERFIS } from './falso.mjs';
+import { responder, PERFIS, GRAVADOS } from './falso.mjs';
 
 const desconhecidas = new Set();
 
@@ -136,5 +136,29 @@ test('Catálogo: mural reconhece equipamentos e a tela tem os 4 grupos', async (
   expect(r.sug2).toEqual({ 'Praticáveis': 'NÃO', 'Camarim': 'SIM', 'Luz': 'SIM', 'Banco de bateria': 'NÃO', 'Tapete para bateria': 'NÃO' });
   expect(r.eq).toMatchObject({ 'Mesa de som': 'Yamaha QL1', 'Multicabo': 'SIM', 'Side fill': 'NÃO', 'Camarim': 'SIM' });
   expect(r.ida).toEqual({ mesa: 'Midas M32', luz: 'SIM' });
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
+test('Um caminho só: a tela manda só o que mudou e avisa quando outra pessoa mudou o mesmo campo', async ({ page }) => {
+  const erros = await preparar(page, 'admin');
+  await page.goto('agenda/agenda.html');
+  await expect(page.locator('#app')).toBeVisible();
+  await page.waitForFunction(() => typeof SHOWS !== 'undefined' && SHOWS.length > 0);
+  GRAVADOS.length = 0;
+  const r = await page.evaluate(async () => {
+    const s = SHOWS.find((x) => x.id === 'show-teste-1');
+    const ok = await gravarShow(s.id, { ...s, inicio: '22:00', equip: { ...s.equip } }); // equipamento igual não vai
+    const nada = await gravarShow(s.id, { ...s });
+    let conflito = null;
+    try { await gravarShow(s.id, { ...s, fim: '23:30' }, { ...s, fim: '22:45' }); } catch (e) { conflito = { flag: !!e.conflito, msg: e.message }; }
+    return { ok: ok.ok, nada: !!nada.nada, conflito };
+  });
+  expect(r.ok).toBe(true);
+  expect(r.nada).toBe(true);
+  expect(r.conflito).toMatchObject({ flag: true });
+  expect(r.conflito.msg).toContain('enquanto você editava');
+  expect(GRAVADOS[0]).toMatchObject({ acao: 'salvar_show', id: 'show-teste-1', mudou: { inicio: '22:00' }, antes: { inicio: '21:00' } });
+  expect(Object.keys(GRAVADOS[0].mudou)).toEqual(['inicio']);
+  expect(GRAVADOS.every((g) => !g.show)).toBe(true);
   expect(erros, erros.join('\n')).toEqual([]);
 });

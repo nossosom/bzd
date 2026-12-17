@@ -40,6 +40,7 @@ function quem(corpo) {
 }
 
 // devolve [status, json]; "desconhecida" marca ações que o falso ainda não conhece (o teste lista, não falha)
+export const GRAVADOS = []; // o que as telas mandaram gravar no show (o teste confere)
 let RIDER = null; // o primeiro acesso de quem edita grava a versão inicial, como no app de verdade
 export function responder(funcao, corpo, desconhecidas) {
   const a = String(corpo.acao || '');
@@ -67,6 +68,17 @@ export function responder(funcao, corpo, desconhecidas) {
 
   switch (a) {
     case 'login': return [200, { nome: p.eu.nome, papel: p.eu.papel, perfil: p.eu.perfil, perm: p.perm }];
+    case 'salvar_show': {
+      // mesmo contrato do servidor (gravarShow): { id, mudou, antes } ou { novo }; o formato antigo { show } não deve mais sair das telas
+      GRAVADOS.push(JSON.parse(JSON.stringify(corpo)));
+      if (corpo.show) return [400, { erro: 'formato antigo { show } não é mais usado pelas telas' }];
+      if (corpo.novo) return [200, { ok: true, criado: true, da_casa: null }];
+      const s = SHOWS.find((x) => x.id === corpo.id);
+      if (!s) return [404, { erro: 'Show não encontrado' }];
+      const conflito = Object.keys(corpo.mudou || {}).filter((c) => c !== 'info' && c !== 'equip' && corpo.antes && c in corpo.antes && String(corpo.antes[c] ?? '') !== String(s[c] ?? '') && String(corpo.mudou[c] ?? '') !== String(s[c] ?? ''));
+      if (conflito.length) return [200, { conflito, show: s, aviso: 'Pessoa Banda mudou o fim enquanto você editava. A tela foi atualizada: confira e salve de novo.' }];
+      return [200, { ok: true, mudou: Object.keys(corpo.mudou || {}), show: { ...s, ...corpo.mudou } }];
+    }
     case 'shows': return [200, { shows: SHOWS.filter((s) => corpo.todos || s.data >= dia(-3)), eqNomes: EQN, ck: {}, voos: [], fichas: {} }];
     case 'mural_listar': return [200, { itens: [{ id: 1, show_id: corpo.show_id || SHOWS[0].id, autor: 'Pessoa Admin', texto: 'Mensagem de teste no mural', tipo: 'texto', criado_em: hoje.toISOString() }] }];
     case 'pasta_listar': return [200, { itens: [] }];

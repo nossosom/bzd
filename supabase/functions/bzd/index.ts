@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { PDFDocument } from "npm:pdf-lib@1.17.1";
 import { EQUIP, EQ_FORM, EQ_NOMES, EQ_NOMES_SIM_NAO, EQ_LE_IA } from "../_shared/catalogo.ts";
 import { eqLinhas, eqNormalizar, eqPorNome, infoCompleto } from "../_shared/equip.ts";
+import { CAMPOS_SHOW, mesclar, soCampos } from "../_shared/gravar.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const GEMINI = Deno.env.get("GEMINI_API_KEY") || "";
@@ -280,8 +281,8 @@ async function daCasa(db: any, s: any) {
       trouxe.push("observações técnicas");
     }
     if (!trouxe.length) return { de: ant.data, titulo: ant.titulo, trouxe };
-    const { error } = await db.from("shows").update(up).eq("id", s.id);
-    if (error) throw error;
+    const r = await gravarShow(s.id, up, "BZD", { campos: [...CAMPOS_SHOW, "contatos_evento"], hist: [{ campo: "da_casa", para: (trouxe.join(", ") + " (show de " + ant.data.split("-").reverse().join("/") + ")").slice(0, 200) }] });
+    if (r.erro) throw new Error(r.erro);
     return { de: ant.data, titulo: ant.titulo, trouxe };
   } catch (e) { console.error("daCasa", (e as Error).message); return null; }
 }
@@ -308,6 +309,50 @@ function hDiff(velho: any, novo: any) {
 async function hGravar(show_id: string, quem: string, linhas: { campo: string; de?: string; para?: string }[]) {
   if (!show_id || !linhas.length) return;
   try { await db.from("show_hist").insert(linhas.map((l) => ({ show_id, quem, campo: l.campo, de: l.de ?? null, para: l.para ?? null }))); } catch (_) { /* histórico nunca derruba a gravação */ }
+}
+
+// ---------- Um caminho só para gravar no show ----------
+// Toda gravação em shows passa por aqui (telas, Lançar, mural, limpeza da IA, show anterior da casa, agenda Google).
+// Grava só o que mudou, junta com o que outra pessoa gravou no meio tempo, normaliza equipamentos e guarda o histórico.
+// Exceções de propósito: status EXCLUIDO/restaurar (lixeira), vínculo cal_id e "importar" (restaura uma cópia inteira).
+type GravarOpts = { antes?: Record<string, unknown> | null; podeStatus?: boolean; campos?: readonly string[]; extra?: Record<string, unknown>; doCalendario?: boolean; hist?: { campo: string; de?: string; para?: string }[] };
+async function gravarShow(id: string, mudou: any, quem: string, o: GravarOpts = {}): Promise<any> {
+  const { data: atual } = await db.from("shows").select("*").eq("id", id).maybeSingle();
+  if (!atual) return { erro: "Show não encontrado" };
+  const m = soCampos(mudou, o.campos || CAMPOS_SHOW);
+  if (!o.podeStatus) delete m.status;
+  const { mud, conflito } = mesclar(atual, m, o.antes);
+  if (conflito.length) return { conflito, show: atual };
+  if ("info" in mud || "equip" in mud) {
+    // linhas "Multicabo: SIM" que ainda cheguem no texto vão para o campo próprio
+    const n = eqNormalizar({ info: "info" in mud ? mud.info : atual.info, ...("equip" in mud ? { equip: mud.equip } : {}) }, atual);
+    if (n.info !== atual.info) mud.info = n.info; else delete mud.info;
+    if (n.equip !== undefined && eqLinhas(n.equip).join() !== eqLinhas(atual.equip).join()) mud.equip = n.equip; else delete mud.equip;
+  }
+  const hist = [...hDiff(atual, mud), ...(o.hist || [])];
+  if (!Object.keys(mud).length && !Object.keys(o.extra || {}).length) { if (o.hist?.length) await hGravar(id, quem, o.hist); return { ok: true, nada: true, show: atual }; }
+  const up: any = { ...mud, ...(o.extra || {}), atualizado_em: new Date().toISOString(), atualizado_por: quem };
+  if (!o.doCalendario && Object.keys(mud).length) up.cal_pendente = true;
+  const { error } = await db.from("shows").update(up).eq("id", id);
+  if (error) throw error;
+  await hGravar(id, quem, hist);
+  return { ok: true, mudou: Object.keys(mud), show: { ...atual, ...up } };
+}
+/** show novo: só os campos permitidos; se o id já existe, não grava por cima */
+async function criarShow(s: any, quem: string, o: { podeStatus?: boolean; extra?: Record<string, unknown>; doCalendario?: boolean; casa?: boolean } = {}): Promise<any> {
+  const id = String(s?.id || "").trim();
+  if (!id || !s.data || !s.titulo) return { erro: "Faltam id, data ou título" };
+  const { data: ja } = await db.from("shows").select("id").eq("id", id).maybeSingle();
+  if (ja) return { ok: true, ja_existia: true };
+  const row: any = { ...soCampos(s), ...(o.extra || {}), id, atualizado_em: new Date().toISOString(), atualizado_por: quem, cal_pendente: !o.doCalendario };
+  if (!o.podeStatus) row.status = "";
+  eqNormalizar(row);
+  const { error } = await db.from("shows").insert(row);
+  if (error) throw error;
+  await hGravar(id, quem, [{ campo: "criado", para: String(row.titulo || "").slice(0, 200) }]);
+  // já houve show na mesma casa: traz o que foi registrado lá
+  const da_casa = o.casa === false ? null : await daCasa(db, row);
+  return { ok: true, criado: true, da_casa };
 }
 
 // ---------- Voos e cartões de embarque ----------
@@ -522,22 +567,20 @@ Deno.serve(async (req) => {
       }
 
       case "salvar_show": {
-        const s = b.show || {};
-        delete s.contatos_evento_det;
-        delete s.alertas; // alertas só mudam por show_alertas (não sobrescreve com cópia antiga do celular)
-        if (!s.id || !s.data || !s.titulo) return out({ erro: "Faltam id, data ou título" }, 400);
-        if (!admin && P.agenda < 3) { const { data: velho } = await db.from("shows").select("status").eq("id", s.id).maybeSingle(); if (velho) s.status = velho.status; }
-        s.atualizado_em = new Date().toISOString();
-        s.atualizado_por = eu.nome;
-        s.cal_pendente = true;
-        const { data: ja } = await db.from("shows").select("*").eq("id", s.id).maybeSingle();
-        eqNormalizar(s, ja);
-        const { error } = await db.from("shows").upsert(s);
-        if (error) throw error;
-        await hGravar(s.id, eu.nome, ja ? hDiff(ja, s) : [{ campo: "criado", para: String(s.titulo || "").slice(0, 200) }]);
-        // show novo: se já houve show na mesma casa, traz o que foi registrado lá
-        const da_casa = ja ? null : await daCasa(db, s);
-        return out({ ok: true, da_casa });
+        // Um caminho só (gravarShow). Formato novo: { id, mudou, antes }; show novo: { novo }.
+        // App antigo no celular ainda manda { show } inteiro: vira "mudou" sem "antes" (só os campos permitidos, só o que difere).
+        const podeStatus = admin || P.agenda >= 3;
+        if (b.novo) { const r = await criarShow(b.novo, eu.nome, { podeStatus }); return out(r, r.erro ? 400 : 200); }
+        const s = b.show || null, id = String(b.id || s?.id || "");
+        if (!id) return out({ erro: "Falta o id do show" }, 400);
+        if (s) {
+          const { data: ja } = await db.from("shows").select("id").eq("id", id).maybeSingle();
+          if (!ja) { const r = await criarShow(s, eu.nome, { podeStatus }); return out(r, r.erro ? 400 : 200); }
+        }
+        const r = await gravarShow(id, s || b.mudou || {}, eu.nome, { antes: s ? null : (b.antes || null), podeStatus });
+        if (r.erro) return out(r, 404);
+        if (r.conflito) { const quem = r.show?.atualizado_por || "outra pessoa"; return out({ conflito: r.conflito, show: r.show, aviso: quem + " mudou " + r.conflito.map((c: string) => ({ data: "a data", inicio: "o início", fim: "o fim", titulo: "o título", local: "o local", status: "o status", hotel: "o hotel", transporte: "o transporte" } as any)[c] || c).join(", ") + " enquanto você editava. A tela foi atualizada: confira e salve de novo." }); }
+        return out({ ok: true, nada: !!r.nada, mudou: r.mudou || [], show: r.show });
       }
 
       case "excluir_show": {
@@ -857,9 +900,8 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         if (b.aplicar) {
           if (!limpo) return out({ erro: "A IA não devolveu texto" }, 500);
           await db.from("entradas").insert({ autor: "backup limpeza", texto: antigo, show_id: s.id, resumo: "info antes da limpeza", aplicado: false });
-          const _n = eqNormalizar({ info: limpo }, s);
-          const { error } = await db.from("shows").update({ ..._n, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }).eq("id", s.id);
-          if (error) throw error;
+          const r = await gravarShow(s.id, { info: limpo }, eu.nome, { antes: { info: s.info }, hist: [{ campo: "limpeza", para: "texto organizado pela IA" }] });
+          if (r.erro) return out(r, 404);
         }
         return out({ ok: true, info: limpo, antes: antigo.length });
       }
@@ -1178,19 +1220,19 @@ Responda só JSON: {"voos":[{"meio":"aviao","cia":"","numero":"ex.: G3 1234 ou v
         const _rem = new Set((Array.isArray(b.remover) ? b.remover : []).map((x: any) => String(x || "").trim()).filter(Boolean));
         const _infoV = String(s.info || "").split("\n").filter((l: string) => !_rem.has(l.trim())).join("\n").replace(/\n{3,}/g, "\n\n").trim();
         // o registro do Lançar traz as linhas "Multicabo: SIM" que a pessoa conferiu: vão para shows.equip, o resto para o texto
-        const _novo = eqNormalizar({ info: `${String(registro || "").trim()}\n\n${_infoV}`.trim() }, s);
-        const info = _novo.info, _eqMuda = _novo.equip !== undefined && eqLinhas(_novo.equip).join() !== eqLinhas(s.equip).join();
+        // texto novo = registro conferido + texto antigo sem as linhas marcadas; gravarShow tira as linhas de equipamento para shows.equip
+        const info = `${String(registro || "").trim()}\n\n${_infoV}`.trim();
         const _hh = (t: any) => /^\d{2}:\d{2}$/.test(String(t || "")) ? String(t) : "";
         const _ini = _hh(b.inicio), _fim = _hh(b.fim);
         // nome do evento vindo do Lançar troca o título (mantém " – Cidade/UF" do título antigo) e manda para a agenda Google
         let _tit = String(b.titulo || "").trim().replace(/\s+/g, " ").slice(0, 90);
         if (_tit) { const suf = (String(s.titulo || "").match(/\s[–-]\s[^–]*\/[A-Z]{2}\s*$/) || [""])[0]; if (suf && !/\/[A-Z]{2}\s*$/.test(_tit)) _tit = (_tit + suf).slice(0, 90); }
-        const _mudaTit = !!_tit && _tit !== s.titulo;
-        const _mudaHora = (!!_ini && _ini !== s.inicio) || (!!_fim && _fim !== s.fim);
-        const { error } = await db.from("shows").update({ info, ...(_eqMuda ? { equip: _novo.equip } : {}), ...(_end ? { local: _end } : {}), ...(_ini ? { inicio: _ini } : {}), ...(_fim ? { fim: _fim } : {}), ...(_mudaTit ? { titulo: _tit } : {}), ...(_mudaTit || _mudaHora || _eqMuda || (_end && _end !== s.local) ? { cal_pendente: true } : {}), atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }).eq("id", show_id);
-        if (error) throw error;
+        const mud: any = { info, ...(_end ? { local: _end } : {}), ...(_ini ? { inicio: _ini } : {}), ...(_fim ? { fim: _fim } : {}), ...(_tit ? { titulo: _tit } : {}) };
+        const antes: any = {}; for (const k of Object.keys(mud)) antes[k] = (s as any)[k];
+        const r = await gravarShow(show_id, mud, eu.nome, { antes, hist: hLinhas(registro).length ? [{ campo: "lancar", para: hLinhas(registro).slice(0, 4).map((l) => l.slice(0, 140)).join("\n") }] : [] });
+        if (r.erro) return out(r, 404);
+        if (r.conflito) return out({ erro: "Outra pessoa mudou " + r.conflito.join(", ") + " deste show agora há pouco. Abra o show, confira e lance de novo." }, 409);
         if (entrada_id) await db.from("entradas").update({ aplicado: true, show_id, resumo: registro }).eq("id", entrada_id);
-        await hGravar(show_id, eu.nome, [{ campo: "lancar", para: hLinhas(registro).slice(0, 4).map((l) => l.slice(0, 140)).join("\n") }, ...(_mudaTit ? [{ campo: "titulo", de: s.titulo, para: _tit }] : []), ...(_end ? [{ campo: "local", de: s.local, para: _end }] : []), ...(_ini && _ini !== s.inicio ? [{ campo: "inicio", de: s.inicio, para: _ini }] : []), ...(_fim && _fim !== s.fim ? [{ campo: "fim", de: s.fim, para: _fim }] : []), ...(_rem.size ? [{ campo: "info", de: [..._rem].join("\n").slice(0, 300), para: "(removido)" }] : [])]);
         return out({ ok: true });
       }
 
@@ -1708,12 +1750,13 @@ JSON {"leituras":[{"rede":"spotify|youtube|tiktok|instagram|facebook","valor":n�
           const reg: any = { data: e.data, inicio: e.inicio, fim: e.fim, status: e.status, titulo: e.titulo, local: e.local, info: semTirados(e.info), cal_id: e.cal_id, atualizado_em: new Date().toISOString() };
           // Status: quem manda é a Mídia Sonora (linha "Status:" do evento). Se mudou, devolve para a agenda acertar o título [STATUS].
           if (s && /^Status:/m.test(e.info || "") && String(s.status || "").toUpperCase() !== String(e.status || "").toUpperCase()) reg.cal_pendente = true;
-          eqNormalizar(reg, s); // linhas "Multicabo: SIM" da descrição vão para shows.equip
-          if (s) { await db.from("shows").update(reg).eq("id", s.id); s.cal_id = e.cal_id; atual++; }
+          // mesmo caminho das telas: grava só o que mudou, com histórico "Agenda Google"; linhas "Multicabo: SIM" vão para shows.equip
+          const extra: any = { cal_id: e.cal_id, ...(reg.cal_pendente ? { cal_pendente: true } : {}) };
+          if (s) { const r = await gravarShow(s.id, reg, "Agenda Google", { podeStatus: true, doCalendario: true, extra: s.cal_id === e.cal_id && !reg.cal_pendente ? {} : extra }); s.cal_id = e.cal_id; if (!r.nada) atual++; }
           else {
             reg.id = e.data + "-" + norm(e.titulo).replace(/ /g, "-").slice(0, 30);
             if ((todos || []).some((x) => x.id === reg.id)) reg.id += "-" + e.cal_id.slice(0, 5);
-            await db.from("shows").insert(reg); novos++;
+            const r = await criarShow(reg, "Agenda Google", { podeStatus: true, doCalendario: true, extra: { cal_id: e.cal_id }, casa: false }); if (r.criado) novos++;
           }
         }
         return out({ ok: true, novos, atual });

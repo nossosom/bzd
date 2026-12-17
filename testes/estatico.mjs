@@ -71,6 +71,11 @@ for (const sw of ['sw.js', 'agenda/sw.js']) {
     const inline = /BZD_CAT\b/.test(t.replace(/<script src="[^"]*"><\/script>/g, ''));
     if ((usos.length || inline) && (iCat < 0 || usos.some((i) => i < iCat))) erros.push(`agenda/${h}: usa o catálogo (BZD_CAT) mas não carrega catalogo.js antes`);
   }
+  // um caminho só para gravar no show: as telas usam gravarShow()/criarShow(), nunca salvar_show com o show inteiro
+  for (const f of fs.readdirSync(path.join(RAIZ, 'agenda')).filter((n) => /\.(html|js)$/.test(n))) {
+    const t = fs.readFileSync(path.join(RAIZ, 'agenda', f), 'utf8');
+    if (/salvar_show['"]\s*,\s*\{\s*show\s*:/.test(t)) erros.push(`agenda/${f}: grava o show inteiro; use gravarShow(id, novo, base)`);
+  }
   for (const f of ['agenda/agenda.html', 'agenda/roteiro.js', 'agenda/mural-eq.js', 'agenda/confirmar.html', 'supabase/functions/bzd/index.ts']) {
     const t = fs.readFileSync(path.join(RAIZ, f), 'utf8');
     if (/['"]Multicabo['"]\s*,\s*['"]Monitores['"]|['"]Mesa de som['"]\s*,\s*['"]Multicabo['"]/.test(t)) erros.push(`${f}: tem uma lista de equipamentos própria; use o catálogo (agenda/catalogo.js)`);
