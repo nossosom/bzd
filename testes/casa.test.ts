@@ -1,11 +1,7 @@
 // Testes da casa de show (supabase/functions/_shared/casa.ts). Dados inventados.
 // Rodar: deno test --config testes/deno-funcoes.json testes/casa.test.ts
 import { casaKey, casaNome, casaPalpite, cidadeDe } from "../supabase/functions/_shared/casa.ts";
-
-function igual(a: unknown, b: unknown, msg = "") {
-  const x = JSON.stringify(a), y = JSON.stringify(b);
-  if (x !== y) throw new Error(`${msg}\n  veio:     ${x}\n  esperado: ${y}`);
-}
+import { igual } from "./igual.ts";
 
 Deno.test("palpite: nome do lugar no começo do local vale mais que o nome do evento", () => {
   igual(casaPalpite("Festa da Firma – Brasília/DF", "Bar do Lago, Brasília/DF"), "Bar do Lago");

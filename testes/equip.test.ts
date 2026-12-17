@@ -1,11 +1,7 @@
 // Testes da leitura de equipamentos no servidor (supabase/functions/_shared/equip.ts). Dados inventados.
 // Rodar: deno test --config testes/deno-funcoes.json testes/equip.test.ts
 import { eqDoTexto, eqNormalizar, eqPorChave, eqPorNome, eqTexto, infoCompleto } from "../supabase/functions/_shared/equip.ts";
-
-function igual(a: unknown, b: unknown, msg = "") {
-  const x = JSON.stringify(a), y = JSON.stringify(b);
-  if (x !== y) throw new Error(`${msg}\n  veio:     ${x}\n  esperado: ${y}`);
-}
+import { igual } from "./igual.ts";
 
 Deno.test("tira o bloco e as linhas do texto, vale a primeira de cada item", () => {
   const d = eqDoTexto("Equipamentos do contratante:\nMesa de som: Yamaha QL1\nMulticabo: NÃO\nCorpo de bateria: SIM\n\nMulticabo: não \n\nChegada 2h antes\nLuz: 12 par LED");
