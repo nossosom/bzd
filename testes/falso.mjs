@@ -98,14 +98,11 @@ export function responder(funcao, corpo, desconhecidas) {
     case 'midia_dados': return [200, { nivel: p.perm.midia || 0, nome: p.eu.nome, hoje: dia(0), leituras: [], shows: SHOWS.map(({ id, data, titulo, local }) => ({ id, data, titulo, local })), publico: {}, posts: [], ideias: [], acervo: [] }];
     case 'sync_pendentes': return [200, { entradas: [], shows: [] }];
     case 'form_estado': return [200, { existe: false, cancelado: false }];
-    case 'gs': {
-      switch (corpo.fn) {
-        case 'getData': return [200, { r: { items: EQN.map((n, i) => ({ cat: i < 3 ? 'Áudio' : 'Palco', name: n, id: i + 1, fixo: true })), shows: SHOWS.map((s) => ({ id: s.id, date: s.data, name: s.titulo, alertas: [] })), pend: [] } }];
-        case 'getMarks': return [200, { r: {} }];
-        case 'getAgenda': return [200, { r: SHOWS.map((s) => ({ date: s.data, ini: s.inicio, fim: s.fim, status: s.status, title: s.titulo, local: s.local, det: s.info, showId: s.id })) }];
-        default: desconhecidas.add('gs:' + corpo.fn); return [200, { r: null }];
-      }
-    }
+    // checklist (até a etapa 7 vinha pela ação 'gs')
+    case 'checklist_dados': return [200, { r: { items: EQN.map((n, i) => ({ cat: i < 3 ? 'Áudio' : 'Palco', name: n, id: i + 1, fixo: true })), shows: SHOWS.map((s) => ({ id: s.id, date: s.data, name: s.titulo, alertas: [] })), pend: [] } }];
+    case 'checklist_marcas': return [200, { r: {} }];
+    case 'agenda_google': return [200, { r: SHOWS.map((s) => ({ date: s.data, ini: s.inicio, fim: s.fim, status: s.status, title: s.titulo, local: s.local, det: s.info, showId: s.id })) }];
+    case 'gs': desconhecidas.add('gs:' + corpo.fn); return [400, { erro: 'O app não usa mais a ação gs' }];
     default: desconhecidas.add('bzd:' + a); return [200, { ok: true }];
   }
 }

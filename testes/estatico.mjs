@@ -76,7 +76,7 @@ for (const sw of ['sw.js', 'agenda/sw.js']) {
     const t = fs.readFileSync(path.join(RAIZ, 'agenda', f), 'utf8');
     if (/salvar_show['"]\s*,\s*\{\s*show\s*:/.test(t)) erros.push(`agenda/${f}: grava o show inteiro; use gravarShow(id, novo, base)`);
   }
-  const comLista = fs.readdirSync(path.join(RAIZ, 'agenda')).filter((n) => /\.(html|js)$/.test(n) && n !== 'catalogo.js').map((n) => 'agenda/' + n).concat(['supabase/functions/bzd/index.ts']);
+  const comLista = fs.readdirSync(path.join(RAIZ, 'agenda')).filter((n) => /\.(html|js)$/.test(n) && n !== 'catalogo.js').map((n) => 'agenda/' + n).concat(fs.readdirSync(path.join(RAIZ, 'supabase/functions/bzd')).filter((n) => n.endsWith('.ts')).map((n) => 'supabase/functions/bzd/' + n));
   for (const f of comLista) {
     const t = fs.readFileSync(path.join(RAIZ, f), 'utf8');
     if (/['"]Multicabo['"]\s*,\s*['"]Monitores['"]|['"]Mesa de som['"]\s*,\s*['"]Multicabo['"]/.test(t)) erros.push(`${f}: tem uma lista de equipamentos própria; use o catálogo (agenda/catalogo.js)`);
@@ -97,6 +97,29 @@ for (const sw of ['sw.js', 'agenda/sw.js']) {
     const t = fs.readFileSync(path.join(pasta, h), 'utf8');
     for (const m of t.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)) if (m[1].length > 4000) erros.push(`agenda/${h}: tem um script grande dentro da página; ponha num arquivo ${h.replace('.html', '')}-*.js no mesmo lugar`);
     for (const m of t.matchAll(/<script src="((?:agenda|index)-[^"?]+)/g)) if (!fs.existsSync(path.join(pasta, m[1]))) erros.push(`agenda/${h}: carrega ${m[1]}, que não existe`);
+  }
+}
+
+// 5c) Servidor por área (etapa 7): o index.ts só confere quem chamou; cada ação mora em um area-*.ts só.
+//     O checklist tem ações com nome próprio; "gs" (o Apps Script antigo) só existe na tradução de checklist-nomes.ts.
+{
+  const pasta = path.join(RAIZ, 'supabase/functions/bzd');
+  const idx = fs.readFileSync(path.join(pasta, 'index.ts'), 'utf8');
+  if (/^\s*case "/m.test(idx)) erros.push('supabase/functions/bzd/index.ts: tem ação dentro do index; ponha no area-*.ts da área');
+  const dono = {};
+  for (const f of fs.readdirSync(pasta).filter((n) => /^area-.*\.ts$/.test(n))) {
+    const t = fs.readFileSync(path.join(pasta, f), 'utf8');
+    const m = t.match(/\n  switch \(b\.acao\) \{\n([\s\S]*)\n  \}\n  return null;\n\}\s*$/);
+    if (!m) { erros.push(`supabase/functions/bzd/${f}: a área precisa de um switch (b.acao) que termina em return null`); continue; }
+    for (const [, a] of m[1].split('\n').filter((l) => /^\s*case "/.test(l)).flatMap((l) => [...l.matchAll(/case "([a-z_]+)":/g)])) {
+      if (dono[a] && dono[a] !== f) erros.push(`ação "${a}" aparece em ${dono[a]} e em ${f}`);
+      dono[a] = f;
+    }
+  }
+  if (dono.gs) erros.push('a ação "gs" voltou; use as ações do checklist (checklist-nomes.ts)');
+  for (const f of fs.readdirSync(path.join(RAIZ, 'agenda')).filter((n) => /\.(html|js)$/.test(n))) {
+    const t = fs.readFileSync(path.join(RAIZ, 'agenda', f), 'utf8');
+    if (/chamar\(\s*['"]bzd['"]\s*,\s*['"]gs['"]/.test(t)) erros.push(`agenda/${f}: chama a ação "gs"; use ckPedido (index-estado.js)`);
   }
 }
 
