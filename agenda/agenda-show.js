@@ -1,0 +1,104 @@
+// Agenda: tela do show (Resumo e Técnica)
+// Parte da tela agenda.html (etapa 6: telas em módulos). Script comum: as partes dividem as mesmas variáveis globais
+// e são carregadas na ordem em que aparecem na página.
+let SHTAB={id:null,p:'res'};
+function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;$('t-show').dataset.id=id;const d=new Date(s.data+'T12:00:00');
+  const dia=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  $('t-show').innerHTML=`<div class="shTop"><button class="bk" onclick="aba('agenda')">‹ Voltar à agenda</button>
+  <h2${pode('agenda',2)?` class="tap"${rsTap(1,`editar('${esc(s.id)}',0,1)`,'Editar nome, data e status do show')}`:''}>${esc(s.titulo)}</h2><div class="shDt">${esc(dia)}${s.inicio?` · ${esc(hF(s.inicio))}${s.fim?'–'+esc(hF(s.fim)):''}`:''} <span class="chip ${esc(s.status)}" data-id="${esc(s.id)}" style="margin:0 0 0 4px;vertical-align:middle">${esc(s.status||'A CONFIRMAR')}</span></div><div class="shTabs" role="tablist"><button type="button" role="tab" data-p="res" onclick="shAba('res')">Resumo</button><button type="button" role="tab" data-p="tec" onclick="shAba('tec')">Técnica</button><button type="button" role="tab" data-p="mur" onclick="shAba('mur')">Mural</button></div></div>${alShow(s)}
+<div class="shPane" data-p="res">
+  ${rsCasa(s)}
+  ${rsViagem(s)}
+  <div class="rsAcs"><button type="button" class="btn sec rtBt" onclick="bzRoteiro('${esc(s.id)}')">📲 Mandar roteiro no WhatsApp</button><button type="button" class="btn sec" onclick="zapShow('${esc(s.id)}')">💬 Mandar o show no WhatsApp</button></div>
+  <div class="rsFim">
+  <div class="bzFim" data-id="${esc(s.id)}"></div>
+  ${pode('agenda',3)?`<button class="btn sec" style="margin-top:18px;color:var(--atc);border-color:var(--atc)" onclick="excluirShow('${esc(s.id)}')">🗑️ Excluir show</button>`:''}
+  </div>
+</div>
+<div class="shPane" data-p="tec" id="shTec">
+  ${window.bzFichaCard?bzFichaCard(s):''}
+  ${eqVer(s)}
+  ${tecAnot(s)}
+  ${ckCard(s.id)}
+  ${ultimoCard(s)}
+</div>
+<div class="shPane" data-p="mur"><div class="card"><div id="muLista"><span class="sub">Carregando…</span></div><div id="shMural">${muCampo(s.id)}</div></div></div>`;
+  aba('show');shAba(SHTAB.id===id?SHTAB.p:'res');SHTAB.id=id;legShow(s);muLimpaArq();muCarregar(s.id)}
+/* Resumo do show: 1) horários, 2) informações técnicas, 3) endereço, 4) casa, 5) contatos do evento */
+const RE_HOR=/(hor[áa]rio|chegada|chegar|montagem|soundcheck|passagem de som|\bin[íi]cio\b|t[ée]rmino|entram?\b|\bshow (às|as|das)\b|\b\d{1,2}(:\d{2})?\s?h(\d{2})?\b)/i;
+function horLinhas(info){const v=new Set(),o=[];String(info||'').split(/\n/).forEach(l=>{let x=l.replace(/^\[[^\]]*\]\s*/,'').replace(/^[-•]\s*/,'').trim();if(!x||x.length>140||/^(contato|status|cidade|local|endere[çc]o|data|show)\s*:/i.test(x)&&!/hor/i.test(x))return;if(/^equipamentos do contratante/i.test(x))return;if(!RE_HOR.test(x))return;if(/^(mesa|multicabo|corpo|ferragens|pratos|luz|painel|palco|pa|console)\b/i.test(x))return;const k=x.toLowerCase();if(v.has(k))return;v.add(k);o.push(x)});return o.slice(0,6)}
+/* montagem estimada: 2 h antes do show, só quando ninguém escreveu a montagem (nada é gravado) */
+function montEst(s){var inf=String(s.info||'').split(/—\s*Do último show aqui/i)[0];if(/montag/i.test(inf))return '';var m=String(s.inicio||'').match(/(\d{1,2})(?:[:hH](\d{2}))?/);if(!m)return '';var ini=+m[1]*60+(+(m[2]||0)),t=((ini-120)%1440+1440)%1440,p=inf.match(/passagem[^\n\d]{0,30}(\d{1,2})(?:[:hH](\d{2}))?/i);if(p){var pm=+p[1]*60+(+(p[2]||0));if(pm<=t||(ini<120&&pm>ini))return '';}var h=Math.floor(t/60),mi=t%60;return h+'h'+(mi?('0'+mi).slice(-2):'');}
+/* Resumo do show (16/12, pedido do Artur): tudo da casa num bloco só (horários, endereço com Waze, técnica e contatos)
+   e a viagem com localizador e cartão à vista. Tocar no item edita (só quem edita a agenda); sem botões "Editar X". */
+function rsTap(ok,js,rot){return ok?` role="button" tabindex="0" data-tap onclick="${esc(js)}" aria-label="${esc(rot)}"`:''}
+document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.matches&&t.matches('[data-tap]')){e.preventDefault();t.click()}});
+function rsNotas(s){const p=String(s.info||'').split(/—\s*Do último show aqui[^\n]*\n?/i);
+  const ok=l=>{const x=l.replace(/^\[[^\]]*\]\s*/,'').replace(/^[-•*]\s*/,'').trim();if(!x)return '';
+    if(/^(status|cidade|local|endere[çc]o|data|show|contatos?|contato t[ée]cnico da casa)\s*:/i.test(x))return '';
+    if(/^(do mural\b|📋|—|equipamentos do contratante|o que a casa tem)/i.test(x))return '';
+    if(/^(pratos|gerador)\s*:\s*(sim|n[ãa]o)\s*$/i.test(x))return '';
+    if(horLinhas(x).length||fonesDe(x).length)return '';return x};
+  const li=t=>{const v=new Set();return String(t||'').split('\n').map(ok).filter(x=>{const k=x.toLowerCase();if(!x||v.has(k))return false;v.add(k);return true})};
+  return {aqui:li(p[0]),ant:li(p.slice(1).join('\n'))}}
+function rsCasa(s){const ed=pode('agenda',2),id=esc(s.id),ci=window.bzCasaInfo?bzCasaInfo(s):null;
+  const nome=ci?ci.nome:String(s.titulo||'Show').split(/\s+[–—-]\s+/)[0];
+  const sub=ci?(ci.n===1?'1 show da banda aqui':ci.n+' shows da banda aqui')+(ci.ultimo?' · último em '+ci.ultimo:' · primeira vez'):'';
+  return `<div class="sec">Casa de show</div><div class="card rsB" id="shInfo">
+  <div class="rsR rsTopo"><div class="rsCn">${esc(nome)}</div>${sub?`<div class="rsMu">${esc(sub)}</div>`:''}${ci?`<button type="button" class="rsLk" onclick="aba('contatos');bzAbrirCasa(${esc(JSON.stringify(ci.k))});scrollTo(0,0)">ficha da casa ›</button>`:''}</div>
+  ${rsHorarios(s,ed)}${rsEndereco(s,ed)}${rsTecnica(s,ed,ci)}${ctEvHtml(s)}</div>`}
+/* "Montagem às 18h30", "Passagem de som: 17h" viram plaquinhas; o resto fica em linha */
+const RS_PL=/^(montagem|passagem de som|soundcheck|chegada(?: da equipe| da banda)?|entrada|abertura(?: dos port[õo]es)?|jantar|almo[çc]o)\s*(?:[:\-–]|[àa]s|as)?\s*(\d{1,2}(?:[:hH]\d{2})?\s*h?)\s*$/i;
+function rsHorarios(s,ed){const L0=horLinhas(s.info),me=montEst(s),sh=s.inicio?esc(hF(s.inicio))+(s.fim?'–'+esc(hF(s.fim)):''):'';
+  const pl=[];if(sh)pl.push(`<span class="rsHp"><small>Show</small><b>${sh}</b></span>`);if(me)pl.push(`<span class="rsHp est"><small>Montagem</small><b>${me}</b><i>estimada</i></span>`);
+  const L=L0.filter(x=>{const m=x.match(RS_PL);if(!m)return true;const r=m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase();pl.push(`<span class="rsHp"><small>${esc(r)}</small><b>${esc(hF(m[2].replace(/\s/g,'')))}</b></span>`);return false});
+  return `<div class="rsR"><div class="rsK">Horários</div><div class="rsBx${ed?' tap':''}"${rsTap(ed,`rsEd('${esc(s.id)}','hor')`,'Editar horários')}>${pl.length?`<div class="rsHs">${pl.join('')}</div>`:''}${L.map(x=>`<div class="rsHl">${esc(x)}</div>`).join('')}${!pl.length&&!L.length?`<div class="rsMu">Horário a definir${ed?'. Toque para pôr.':'.'}</div>`:''}</div></div>`}
+function rsEndereco(s,ed){const loc=s.local&&!/indefinid/i.test(s.local)?s.local:'',qy=encodeURIComponent(loc||s.titulo);
+  return `<div class="rsR"><div class="rsK">Endereço</div><div class="rsAd"><div class="tx${ed?' tap':''}"${rsTap(ed,`rsEd('${esc(s.id)}','loc')`,'Editar endereço')}>${loc?esc(loc):'<span class="rsMu">Local a confirmar</span>'}</div><a class="rsWz" href="https://waze.com/ul?q=${qy}&navigate=yes" target="_blank" rel="noopener" aria-label="Abrir ${esc(loc||'o local')} no Waze"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5c5 0 9 3.6 9 8.1 0 3-1.8 5.6-4.5 7l-.2.1a2.3 2.3 0 0 1-4.4.6H10a2.3 2.3 0 0 1-4.5-.4A6.7 6.7 0 0 1 3 13.2c.6 0 1-.5 1-1.1v-1.4C4 6.2 7.6 2.5 12 2.5Zm-2.6 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm5.2 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm-5.5 4a.6.6 0 0 0-.5.9 4 4 0 0 0 6.8 0 .6.6 0 0 0-1-.6 2.8 2.8 0 0 1-4.8 0 .6.6 0 0 0-.5-.3Z"/></svg>Waze</a></div>
+  <button type="button" class="rsLk" onclick="locTog()" aria-controls="locBox"><span id="locSeta">distância e trajetos ›</span></button>
+  <div id="locBox" class="hide" style="margin:6px 0 4px"><div class="rsK" style="margin-top:8px">Deslocamento</div><div id="shLeg"><span class="sub">Calculando distância…</span></div>
+  <div class="rsK" style="margin-top:12px">Trajetos</div><div id="shTraj"><div class="chips" style="flex-wrap:wrap;margin-top:0">${trajChips(s)}</div>
+  <label>De</label><input id="tjDe" placeholder="Ex.: Aeroporto de Salvador, Minha localização…"><label>Para</label><input id="tjPara" placeholder="Ex.: hotel, local do show, endereço…">
+  <button class="btn sec" onclick="calcTraj()">Calcular trajeto</button><div id="tjRes"></div></div></div></div>`}
+function rsTecnica(s,ed,ci){const o=eqEf(s).o,de=eqEf(s).de,mi=mesaInf(o['Mesa de som']),id=esc(s.id);
+  const tem=(mi.sn==='SIM'?[`Mesa de som${mi.mod?': '+esc(mi.mod):''}`]:[]).concat(EQN.filter(n=>o[n]==='SIM').map(esc));
+  const nao=(mi.sn==='NÃO'?['Mesa de som']:[]).concat(EQN.filter(n=>o[n]==='NÃO').map(eqCurto));
+  const N=rsNotas(s),fi=ci&&ci.daFicha?ci.daFicha:[],eqT=rsTap(ed,`editar('${id}',1)`,'Editar equipamentos do contratante'),txT=rsTap(ed,`rsEd('${id}','inf')`,'Editar informações técnicas');
+  const vazio=!tem.length&&!nao.length&&!N.aqui.length&&!N.ant.length&&!fi.length;
+  return `<div class="rsR"><div class="rsK">Informações técnicas</div>
+  ${de?`<div class="rsMu" style="color:var(--destL);margin-bottom:6px">↺ Do último show neste local (${rDt(de.data)}). Confira.</div>`:''}
+  ${tem.length?`<div class="eqv rsEq${ed?' tap':''}"${eqT}>${tem.map(x=>`<span class="s">✓ ${x}</span>`).join('')}</div>`:''}
+  ${nao.length?`<div class="rsMu rsBx${ed?' tap':''}"${eqT} style="margin-top:6px">A banda leva: ${esc(nao.join(', '))}</div>`:''}
+  ${N.aqui.length?`<div class="rsTx rsBx${ed?' tap':''}"${txT}>${N.aqui.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}
+  ${N.ant.length?`<div class="rsTx rsAnt rsBx${ed?' tap':''}"${txT}><small>Do último show aqui</small>${N.ant.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}
+  ${fi.length?`<div class="rsTx rsAnt"><small>Da ficha da casa</small>${fi.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}
+  ${vazio?`<div class="rsMu rsBx${ed?' tap':''}"${eqT}>Nada informado ainda${ed?'. Toque para marcar os equipamentos.':'.'}</div>`:''}
+  ${ci&&ci.guardar?`<button type="button" class="rsLk" onclick="bzFichaDoShow('${id}')">guardar na ficha da casa ›</button>`:''}</div>`}
+function rsViagem(s){const ed=pode('agenda',2),id=esc(s.id),u=window.bzUfShow?bzUfShow(s):'',fora=!!u&&u!=='DF';
+  if(!fora&&!s.hotel&&!s.transporte)return '';
+  const lin=(rot,v,f)=>v||(ed&&fora)?`<div class="rsR"><div class="rsK">${rot}</div><div class="rsTx rsBx${ed?' tap':''}"${rsTap(ed,`rsEd('${id}','${f}')`,'Editar '+rot.toLowerCase())}>${v?esc(v):`<span class="rsMu">Toque para pôr o ${rot.toLowerCase()}.</span>`}</div></div>`:'';
+  return `<div class="sec">Viagem</div><div class="card rsB rsVia">${fora?`<div class="rsR rsViaV" data-id="${id}"><span class="rsMu">Carregando a viagem…</span></div>`:''}${lin('Hotel',s.hotel,'hot')}${lin('Transporte',s.transporte,'tra')}</div>`}
+/* tocar num item do Resumo: painel pequeno só com aquele campo; salvar grava o show inteiro como antes */
+const RS_ED={hor:['Horários',s=>`<div style="display:flex;gap:8px"><div style="flex:1"><label for="rsI">Início do show</label><input id="rsI" placeholder="21h" value="${esc(s.inicio)}" enterkeyhint="next"></div><div style="flex:1"><label for="rsF">Fim</label><input id="rsF" placeholder="23h" value="${esc(s.fim)}" enterkeyhint="done"></div></div><div class="sub" style="font-size:12px;margin-top:6px">Montagem, passagem de som e outros horários ficam nas informações técnicas.</div>`,(s,o)=>{o.inicio=$('rsI').value.trim();o.fim=$('rsF').value.trim()}],
+  loc:['Endereço',s=>`<label for="rsL">Endereço ou local</label><input id="rsL" value="${esc(s.local)}" placeholder="Rua, número, bairro, cidade" enterkeyhint="done">`,(s,o)=>{o.local=$('rsL').value.trim()}],
+  hot:['Hotel',s=>`<label for="rsH">Hotel</label><input id="rsH" value="${esc(s.hotel||'')}" placeholder="Nome e endereço do hotel" enterkeyhint="done">`,(s,o)=>{o.hotel=$('rsH').value.trim()}],
+  tra:['Transporte',s=>`<label for="rsT">Transporte</label><input id="rsT" value="${esc(s.transporte||'')}" placeholder="Van, voo, motorista, horário de saída…" enterkeyhint="done">`,(s,o)=>{o.transporte=$('rsT').value.trim()}],
+  inf:['Informações técnicas',s=>`<label for="rsX">Informações do show</label><textarea id="rsX" style="min-height:220px">${esc(s.info||'')}</textarea><div class="sub" style="font-size:12px;margin-top:6px">Os equipamentos do contratante (Sim e Não) se editam tocando neles.</div>`,(s,o)=>{o.info=$('rsX').value.trim()}]};
+function rsEd(id,k){const s=SHOWS.find(x=>x.id===id),E=RS_ED[k];if(!s||!E||!pode('agenda',2))return;shBase(id);
+  let d=$('cevSh');if(!d){d=document.createElement('div');d.id='cevSh';d.onclick=e=>{if(e.target===d)ctEvFechar()};document.body.appendChild(d)}
+  d.innerHTML=`<div class="bx" role="dialog" aria-label="${esc(E[0])}"><div class="tt">${esc(E[0])}</div><div class="sub" style="margin-bottom:4px">${esc(s.titulo)}</div>${E[1](s)}
+  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn sec" style="flex:1" onclick="ctEvFechar()">Cancelar</button><button class="btn" id="rsSv" style="flex:2" onclick="rsEdSalvar('${esc(id)}','${k}')">Salvar</button></div></div>`;
+  d.style.display='flex';setTimeout(()=>{const f=d.querySelector('input,textarea');if(f){f.focus();if(f.select&&f.tagName==='INPUT')f.select()}},60);
+  d.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const t=[...d.querySelectorAll('input')],n=t[t.indexOf(i)+1];n?n.focus():rsEdSalvar(id,k)}}))}
+async function rsEdSalvar(id,k){const s0=SHOWS.find(x=>x.id===id);if(!s0)return;let o={...s0};RS_ED[k][2](s0,o);normTit(o);
+  const b=$('rsSv');if(b){b.disabled=true;b.innerHTML='<span class="spin"></span> Conferindo…'}
+  try{const o2=await iaShow(s0,o);if(!o2){if(b){b.disabled=false;b.textContent='Salvar'}return}o=o2}catch(e){}
+  if(b)b.innerHTML='<span class="spin"></span> Salvando…';
+  try{await gravarShow(id,o,SH_ABERTO[id]);ctEvFechar();await carregar();abrirShow(id);brinde(RS_ED[k][0]+' salvo')}
+  catch(e){if(b){b.disabled=false;b.textContent='Salvar'}alert(e instanceof TypeError?'Sem internet agora. Tente salvar quando o sinal voltar.':e.message)}}
+/* aba Técnica: o texto inteiro do show, como foi escrito (o Resumo mostra só o que importa num golpe de vista) */
+function tecAnot(s){const ed=pode('agenda',2),tx=String(s.info||'').trim();if(!tx&&!ed)return '';
+  return `<div class="sec">Anotações do show</div><div class="card"><div class="txi rsBx${ed?' tap':''}"${rsTap(ed,`rsEd('${esc(s.id)}','inf')`,'Editar anotações do show')}>${tx?esc(tx):'<span class="sub">Nada escrito ainda. Toque para escrever.</span>'}</div>${s.atualizado_por?`<div class="sub" style="margin-top:8px;font-size:12px">Última mudança por ${esc(s.atualizado_por)}</div>`:''}</div>`}
+function shAba(p){const t=$('t-show');if(!t)return;if(p==='con')p='res';if(p==='pas')p='mur';if(p==='mur'&&!pode('mural')&&!pode('agenda'))p='res';SHTAB.p=p;t.dataset.aba=p;t.querySelectorAll('.shPane').forEach(x=>x.classList.toggle('hide',x.dataset.p!==p));t.querySelectorAll('.shTabs button').forEach(b=>{const on=b.dataset.p===p;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});const tp=t.querySelector('.shTop');if(tp&&tp.getBoundingClientRect().top<=0)scrollTo(0,0);if(p==='mur'&&window.muFim)muFim()}
+function locTog(){const b=$('locBox');if(!b)return;const ab=b.classList.toggle('hide');const t=$('locSeta');if(t)t.textContent=ab?'distância e trajetos ›':'esconder distância e trajetos'}
+async function excluirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;if(!confirm('Excluir o show "'+s.titulo+'" ('+s.data.split('-').reverse().join('/')+')? O show some da agenda de toda a equipe.'))return;try{await api('excluir_show',{id});SHOWS=SHOWS.filter(x=>x.id!==id);ls('bzd_cache',JSON.stringify(SHOWS));aba('agenda');render()}catch(e){alert(e instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':e.message)}}

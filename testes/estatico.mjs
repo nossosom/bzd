@@ -76,9 +76,27 @@ for (const sw of ['sw.js', 'agenda/sw.js']) {
     const t = fs.readFileSync(path.join(RAIZ, 'agenda', f), 'utf8');
     if (/salvar_show['"]\s*,\s*\{\s*show\s*:/.test(t)) erros.push(`agenda/${f}: grava o show inteiro; use gravarShow(id, novo, base)`);
   }
-  for (const f of ['agenda/agenda.html', 'agenda/roteiro.js', 'agenda/mural-eq.js', 'agenda/confirmar.html', 'supabase/functions/bzd/index.ts']) {
+  const comLista = fs.readdirSync(path.join(RAIZ, 'agenda')).filter((n) => /\.(html|js)$/.test(n) && n !== 'catalogo.js').map((n) => 'agenda/' + n).concat(['supabase/functions/bzd/index.ts']);
+  for (const f of comLista) {
     const t = fs.readFileSync(path.join(RAIZ, f), 'utf8');
     if (/['"]Multicabo['"]\s*,\s*['"]Monitores['"]|['"]Mesa de som['"]\s*,\s*['"]Multicabo['"]/.test(t)) erros.push(`${f}: tem uma lista de equipamentos própria; use o catálogo (agenda/catalogo.js)`);
+  }
+}
+
+// 5b) Telas em módulos e um caminho só de lançar (etapa 6):
+//     o id e o status de show novo saem só de idDoShow()/statusInicial() (agenda-base.js);
+//     as partes agenda-*.js / index-*.js existem e não têm script grande de volta dentro da página.
+{
+  const pasta = path.join(RAIZ, 'agenda');
+  for (const f of fs.readdirSync(pasta).filter((n) => /\.(html|js)$/.test(n) && n !== 'agenda-base.js')) {
+    const t = fs.readFileSync(path.join(pasta, f), 'utf8');
+    if (/\+\s*['"]-['"]\s*\+\s*\w+\.toLowerCase\(\)\.normalize\(['"]NFD['"]\)/.test(t)) erros.push(`agenda/${f}: monta o id do show por conta própria; use novoNaAgenda() ou idDoShow() (agenda-base.js)`);
+    if (/<\s*new Date\(\)\.toISOString\(\)\.slice\(0,\s*10\)\s*\?\s*['"]REALIZADO['"]/.test(t)) erros.push(`agenda/${f}: repete o status de show novo; use statusInicial() (agenda-base.js)`);
+  }
+  for (const h of ['agenda.html', 'index.html']) {
+    const t = fs.readFileSync(path.join(pasta, h), 'utf8');
+    for (const m of t.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)) if (m[1].length > 4000) erros.push(`agenda/${h}: tem um script grande dentro da página; ponha num arquivo ${h.replace('.html', '')}-*.js no mesmo lugar`);
+    for (const m of t.matchAll(/<script src="((?:agenda|index)-[^"?]+)/g)) if (!fs.existsSync(path.join(pasta, m[1]))) erros.push(`agenda/${h}: carrega ${m[1]}, que não existe`);
   }
 }
 

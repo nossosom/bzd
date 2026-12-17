@@ -108,7 +108,7 @@ window.muAplicarIA=async function(id,ia,acao){const s=SHOWS.find(x=>x.id===id);i
   catch(e){alert(e instanceof TypeError?'Sem internet agora. A mensagem foi para o mural, mas o show não mudou.':e.message);return}
   await carregar();abrirShow(id);if(typeof shAba==='function')shAba('mur');
   const el=$('shMural');if(el&&(mud.length||erA))el.insertAdjacentHTML('afterbegin','<div class="msg '+(erA?'q':'ok')+'" id="muAuto" style="margin:0 0 10px">✅ '+mud.map(([k,v])=>'<b>'+esc(k)+'</b>: '+esc(rot(v))).join(' · ')+esc(erA)+(window.__muAnt&&window.__muAnt.id===id?' · <a href="#" style="color:inherit" onclick="muDesfazer();return false">desfazer no show</a>':'')+'</div>')};
-window.muDesfazer=async function(){const a=window.__muAnt;if(!a)return;const s=SHOWS.find(x=>x.id===a.id);if(!s)return;try{await gravarShow(a.id,{...s,...a.show},s);window.__muAnt=null;await carregar();abrirShow(a.id)}catch(e){alert(e.message)}};
+window.muDesfazer=async function(){const a=window.__muAnt;if(!a)return;const s=SHOWS.find(x=>x.id===a.id);if(!s)return;try{await gravarEAbrir(a.id,{...s,...a.show},s);window.__muAnt=null}catch(e){alert(e.message)}};
 })();
 
 window.muReler=async function(id,b){const t0=b&&b.textContent;try{if(b){b.disabled=true;b.innerHTML='<span class="spin"></span> Lendo…'}const r=await api('mural_listar',{show_id:id});const it=(r.itens||[]).filter(m=>m.texto).sort((a,c)=>String(a.criado_em).localeCompare(String(c.criado_em)));
