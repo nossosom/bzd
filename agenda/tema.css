@@ -840,3 +840,9 @@ html body .bzModoC{padding:14px!important;display:flex;flex-direction:column;gap
 .bzModoT span{display:block;font-size:14px;color:var(--tx2);margin-top:2px}
 html body .bzModoC .seg{display:flex!important}
 html body .bzModoC .seg button{flex:1 1 0;min-height:44px;font:700 15px/1.1 var(--fCond)!important;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;touch-action:manipulation}
+
+/* Toque para editar: bloco que abre a edição ao tocar (resumo do show, ações, mídia) */
+.tap{cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent;transition:background-color .15s}
+.tap:active{background:color-mix(in srgb,var(--destL) 16%,transparent)}
+@media (hover:hover) and (pointer:fine){.tap:hover{background:color-mix(in srgb,var(--tx1) 6%,transparent)}}
+.tap:focus-visible{outline:2px solid var(--destL);outline-offset:2px}

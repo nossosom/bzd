@@ -13,6 +13,7 @@ histórico do banco (`supabase_migrations.schema_migrations`). Quem aplica pelo 
 
 A estrutura atual de cada esquema fica em `supabase/esquema/<esquema>.sql`. Depois de cada migração, gere de novo
 com `ferramentas/esquema-gerar.sql` (troque ESQUEMAS pelo esquema e rode no Supabase) e grave junto com a migração.
-O fluxo "Conferir o banco" faz isso sozinho quando o token do GitHub puder ler o banco.
+O fluxo "Conferir o banco" faz isso sozinho a cada migração nova (com o segredo SUPABASE_DB_READ_TOKEN) e acusa
+migração aplicada sem arquivo aqui, arquivo daqui não aplicado, tabela sem RLS ou acesso aberto a anon/authenticated.
 
 Nada de dados reais, códigos de acesso ou segredos aqui: o repositório é público.

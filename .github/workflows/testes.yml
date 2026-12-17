@@ -30,6 +30,10 @@ jobs:
       - name: Arquivos e scripts (rápido)
         working-directory: testes
         run: node estatico.mjs
+      - name: Código repetido
+        # o mesmo trecho em dois lugares (6 linhas ou mais) faz o teste falhar: junte numa função só
+        working-directory: testes
+        run: npx jscpd --config jscpd.json
       - name: Navegador
         working-directory: testes
         run: npx playwright install --with-deps chromium

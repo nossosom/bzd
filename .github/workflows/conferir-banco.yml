@@ -1,9 +1,18 @@
 name: Conferir o banco
-# Baixa a estrutura atual do banco (os esquemas do BZD, do Mercado e do Finanças) para supabase/esquema/
-# e grava no git se mudou. Por enquanto só à mão: o token SUPABASE_ACCESS_TOKEN daqui só publica funções
-# e não lê o banco (erro "database_read"). Com um token que leia o banco, dá para voltar a rodar sozinho
-# quando entra migração nova e toda segunda, acusando mudança no banco sem migração no git.
+# Confere o banco (BZD, Mercado e Finanças, no mesmo projeto do Supabase) contra o git, só lendo:
+# estrutura dos esquemas em supabase/esquema (grava no git se mudou), migrações do registro x arquivos
+# de supabase/migrations, e segurança (RLS ligado, nada aberto para anon/authenticated).
+# Roda quando entra migração nova, toda segunda de manhã e à mão. Precisa do segredo SUPABASE_DB_READ_TOKEN
+# (token do Supabase com leitura do banco); sem ele, avisa e não confere.
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**'
+      - 'ferramentas/esquema-*'
+      - '.github/workflows/conferir-banco.yml'
+  schedule:
+    - cron: '17 11 * * 1'  # segunda, 8h17 em Brasília
   workflow_dispatch:
 permissions:
   contents: write
@@ -13,17 +22,30 @@ concurrency:
 jobs:
   conferir:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_READ_TOKEN: ${{ secrets.SUPABASE_DB_READ_TOKEN }}
       PROJECT_REF: axbpgfktzmjtlntdhape
     steps:
+      - name: Tem o token de leitura?
+        id: token
+        run: |
+          if [ -z "$SUPABASE_DB_READ_TOKEN" ]; then
+            echo "::warning::Falta o segredo SUPABASE_DB_READ_TOKEN (token do Supabase com leitura do banco). O banco não foi conferido."
+            echo "tem=nao" >> "$GITHUB_OUTPUT"
+          else
+            echo "tem=sim" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
-      - name: Baixar a estrutura do banco
+        if: steps.token.outputs.tem == 'sim'
+      - name: Conferir estrutura, migrações e segurança
+        if: steps.token.outputs.tem == 'sim'
         run: ferramentas/esquema-banco.sh
-      - name: Gravar no git se mudou
+      - name: Gravar a estrutura no git se mudou
+        if: always() && steps.token.outputs.tem == 'sim'
         run: |
           if git diff --quiet -- supabase/esquema && [ -z "$(git ls-files --others --exclude-standard supabase/esquema)" ]; then
-            echo "O banco está igual ao que o git guarda."; exit 0
+            echo "A estrutura do banco está igual à que o git guarda."; exit 0
           fi
           git diff --stat -- supabase/esquema || true
           git config user.name "github-actions[bot]"

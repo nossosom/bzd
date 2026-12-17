@@ -8,6 +8,7 @@
     "test": "node estatico.mjs && playwright test"
   },
   "devDependencies": {
-    "@playwright/test": "1.57.0"
+    "@playwright/test": "1.57.0",
+    "jscpd": "4.3.0"
   }
 }

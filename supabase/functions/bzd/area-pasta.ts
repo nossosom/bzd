@@ -8,6 +8,15 @@ export const PASTA_LIMITE = 1024 * 1024 * 1024;
 
 export const PASTA_TIPOS = /^(image\/(jpeg|png|webp|heic|heif|gif)|application\/pdf|text\/(plain|csv)|application\/(msword|rtf|vnd\.openxmlformats-officedocument\.[a-z.]+|vnd\.ms-excel|vnd\.ms-powerpoint|vnd\.oasis\.opendocument\.[a-z.]+)|audio\/[a-z0-9.+-]+)$/;
 
+// Grava o arquivo (ou link) na pasta do show e, se não for restrito, anota no histórico do show.
+async function guardarArquivo(c: Ctx, nome: string, campos: Record<string, unknown>): Promise<Response> {
+  const { b, eu } = c;
+  const { data, error } = await db.from("show_arquivos").insert({ show_id: String(b.show_id), nome, restrito: !!b.restrito, autor: eu.nome, ...campos }).select("id").single();
+  if (error) throw error;
+  if (!b.restrito) await hGravar(String(b.show_id), eu.nome, [{ campo: "pasta", para: nome }]);
+  return out({ ok: true, id: data.id });
+}
+
 // Responde só às ações desta área; devolve null quando a ação é de outra área.
 export async function areaPasta(c: Ctx): Promise<Response | null> {
   const { req, b, eu, admin, P, COMO, ip, _REQ } = c;
@@ -64,10 +73,7 @@ export async function areaPasta(c: Ctx): Promise<Response | null> {
         const tam = Number(obj.metadata?.size) || 0;
         if (tam > 50 * 1024 * 1024) { await db.storage.from("bzd-pastas").remove([cam]); return out({ erro: "Arquivo acima de 50 MB" }, 400); }
         const nome = String(b.nome || nomeArq).trim().slice(0, 140) || nomeArq;
-        const { data, error } = await db.from("show_arquivos").insert({ show_id: String(b.show_id), nome, tipo: String(obj.metadata?.mimetype || b.tipo || "").slice(0, 100), tamanho: tam, caminho: cam, restrito: !!b.restrito, autor: eu.nome }).select("id").single();
-        if (error) throw error;
-        if (!b.restrito) await hGravar(String(b.show_id), eu.nome, [{ campo: "pasta", para: nome }]);
-        return out({ ok: true, id: data.id });
+        return await guardarArquivo(c, nome, { tipo: String(obj.metadata?.mimetype || b.tipo || "").slice(0, 100), tamanho: tam, caminho: cam });
       }
 
       case "pasta_link": {
@@ -76,10 +82,7 @@ export async function areaPasta(c: Ctx): Promise<Response | null> {
         try { u = new URL(String(b.url || "").trim()); } catch (_) { return out({ erro: "Cole um link que comece com https://" }, 400); }
         if (u.protocol !== "https:") return out({ erro: "Cole um link que comece com https://" }, 400);
         const nome = String(b.nome || "").trim().slice(0, 140) || (/drive\.google\.com|docs\.google\.com/.test(u.hostname) ? "Arquivo no Google Drive" : u.hostname);
-        const { data, error } = await db.from("show_arquivos").insert({ show_id: String(b.show_id), nome, tipo: "link", tamanho: 0, link: u.toString().slice(0, 2000), restrito: !!b.restrito, autor: eu.nome }).select("id").single();
-        if (error) throw error;
-        if (!b.restrito) await hGravar(String(b.show_id), eu.nome, [{ campo: "pasta", para: nome }]);
-        return out({ ok: true, id: data.id });
+        return await guardarArquivo(c, nome, { tipo: "link", tamanho: 0, link: u.toString().slice(0, 2000) });
       }
 
       case "pasta_excluir": {

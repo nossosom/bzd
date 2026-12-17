@@ -1,0 +1,34 @@
+/* Resumo do show em bloco único (16/12): rótulos de painel de embarque, toque edita */
+.rsB{padding:2px 14px}.rsR{padding:12px 0;border-top:1px solid var(--linha)}.rsB>.rsR:first-child{border-top:0}
+.rsK{display:flex;align-items:center;gap:6px;margin:0 0 8px;font:700 12px/1.2 Arquivo,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--tx2)}
+button.rsK{background:none;border:0;padding:0;min-height:36px;margin:-6px 0 2px;cursor:pointer;color:var(--tx2);touch-action:manipulation}
+.rsK .pl{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:var(--dest);color:var(--destTx);font-size:15px;letter-spacing:0}
+.rsBx{padding:6px 8px;margin:-6px -8px}
+.shTop h2.tap{display:inline-block;padding:0 6px;margin-left:-6px;border-bottom:1px dashed color-mix(in srgb,var(--tx1) 25%,transparent);border-radius:6px 6px 0 0}
+.rsTopo .rsCn{font:800 21px/1.2 Arquivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.rsMu{color:var(--tx2);font-size:13.5px;line-height:1.45}
+.rsHs{display:flex;flex-wrap:wrap;gap:8px}
+.rsHp{display:flex;flex-direction:column;min-width:84px;padding:8px 12px 9px;border:1px solid var(--linha);border-radius:10px;background:color-mix(in srgb,var(--tx1) 3%,transparent)}
+.rsHp small{font:700 11px/1.2 Arquivo,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--tx2)}
+.rsHp b{font:800 22px/1.15 Arquivo,system-ui,sans-serif;color:var(--destL);font-variant-numeric:tabular-nums;margin-top:3px}
+.rsHp i{font-style:normal;font-size:11px;color:var(--tx2);margin-top:1px}
+.rsHp.est b{color:var(--tx1)}
+.rsHs+.rsHl{margin-top:8px}.rsBx .rsHl{border-top:0;padding:3px 0}
+.rsAd{display:flex;align-items:center;gap:10px}
+.rsAd .tx{flex:1;min-width:0;font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;padding:8px;margin:-8px}
+.rsWz{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;background:#33ccff;color:#05222e;font:800 14px/1 Arquivo,system-ui,sans-serif;text-decoration:none;letter-spacing:.02em}
+.rsWz svg{width:20px;height:20px}
+.rsLk{display:inline-flex;align-items:center;min-height:36px;background:none;border:0;padding:4px 0 0;color:var(--tx2);font:600 13px Arquivo,system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.rsEq{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px;margin:-6px -8px}
+.rsTx{font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}.rsTx>div+div{margin-top:2px}
+.rsEq+.rsTx,.rsMu+.rsTx,.rsTx+.rsTx{margin-top:12px}
+.rsAnt{color:var(--tx2)}.rsAnt small{display:block;font:700 11px/1.3 Arquivo,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;margin-bottom:3px}
+.rsP{display:flex;align-items:center;gap:6px;padding:4px 0}.rsP+.rsP{border-top:1px dashed var(--linha)}
+.rsP .nm{flex:1;min-width:0;padding:6px 8px;margin:0 0 0 -8px}.rsP .nm b{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.rsP .nm span{display:block;font-size:12.5px;color:var(--tx2);line-height:1.35}
+.rsIc{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid var(--linha);border-radius:10px;background:none;color:inherit;font-size:17px;text-decoration:none;cursor:pointer;padding:0}
+.rsRoles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rsRoles button{min-height:52px;padding:8px 10px;border:1px solid var(--linha);border-radius:12px;background:none;color:var(--tx1);font:600 14px/1.25 Arquivo,system-ui,sans-serif;text-align:left;cursor:pointer}.rsRoles button span{display:inline-block;min-width:20px;padding:1px 6px;border-radius:99px;background:var(--dest);color:var(--destTx);font-size:12px;text-align:center}
+.rsFl{display:flex;flex-direction:column;gap:2px;margin-top:10px;padding:10px 12px;border:1px dashed color-mix(in srgb,var(--tx1) 22%,transparent)}
+.rsFl b{font-size:15px}.rsFl span{font-size:12.5px;color:var(--tx2)}
+.rsFm{font-size:18px}
+.fmL .rsP .fmEnv{width:auto;margin:0;padding:0 16px;min-height:44px;flex-shrink:0}
+.rsAcs{display:flex;flex-direction:column;gap:8px;margin-top:16px}

@@ -3,7 +3,7 @@
 // não deveria mexer no visual (limpezas, troca de cor fixa por variável do tema).
 // Só roda com VISUAL=1 (workflow "Comparar visual"); no teste normal fica de fora.
 import { test, expect } from '@playwright/test';
-import { responder, PERFIS } from './falso.mjs';
+import { servidorFalso, PERFIS } from './falso.mjs';
 
 test.skip(!process.env.VISUAL, 'só na comparação de visual');
 
@@ -25,19 +25,7 @@ for (const modo of ['noite', 'dia']) {
       await page.clock.setFixedTime(AGORA);
       // sem movimento: as plaquinhas não "rodam" letras sorteadas, sem cascata nem contagem
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.route('**/*', async (route) => {
-        const u = new URL(route.request().url());
-        if (u.hostname === 'localhost') return route.continue();
-        const fn = u.hostname.endsWith('.supabase.co') && u.pathname.match(/\/functions\/v1\/([\w-]+)/);
-        if (fn) {
-          if (route.request().method() !== 'POST') return route.fulfill({ status: 200, body: 'ok' });
-          let corpo = {};
-          try { corpo = JSON.parse(route.request().postData() || '{}'); } catch (_) {}
-          const [st, j] = responder(fn[1], corpo, new Set());
-          return route.fulfill({ status: st, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(j) });
-        }
-        return route.abort();
-      });
+      await servidorFalso(page, new Set());
       const p = perfil && PERFIS[perfil];
       await page.addInitScript(([modo, p]) => {
         let semente = 7;

@@ -95,7 +95,6 @@ for (const sw of ['sw.js', 'agenda/sw.js']) {
   }
   for (const h of ['agenda.html', 'index.html']) {
     const t = fs.readFileSync(path.join(pasta, h), 'utf8');
-    for (const m of t.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)) if (m[1].length > 4000) erros.push(`agenda/${h}: tem um script grande dentro da página; ponha num arquivo ${h.replace('.html', '')}-*.js no mesmo lugar`);
     for (const m of t.matchAll(/<script src="((?:agenda|index)-[^"?]+)/g)) if (!fs.existsSync(path.join(pasta, m[1]))) erros.push(`agenda/${h}: carrega ${m[1]}, que não existe`);
   }
 }
@@ -149,7 +148,7 @@ for (const sw of ['sw.js', 'agenda/sw.js']) {
   const reAntigo = new RegExp('var\\(\\s*--(' + ANTIGOS + ')(?![\\w-])');
   const CANON = ['fundo', 'sup', 'sup2', 'linha', 'tx1', 'tx2', 'dest', 'destL', 'campo', 'destTx', 'flap', 'flapTx', 'okc', 'atc', 'erc', 'azul'];
   const reReserva = new RegExp('var\\(\\s*--(' + CANON.join('|') + ')\\s*,\\s*#');
-  for (const f of fs.readdirSync(pasta).filter((n) => /\.(html|js|css)$/.test(n) && n !== 'confirmar.html')) {
+  for (const f of fs.readdirSync(pasta).filter((n) => /\.(html|js|css)$/.test(n) && !/^confirmar\./.test(n))) {
     const t = fs.readFileSync(path.join(pasta, f), 'utf8');
     const m = t.match(reAntigo);
     if (m) erros.push(`agenda/${f}: usa a variável antiga --${m[1]}; use as do tema (tema.css: --fundo, --sup, --linha, --tx1, --tx2, --dest...)`);
@@ -166,8 +165,55 @@ for (const sw of ['sw.js', 'agenda/sw.js']) {
   }
 }
 
+// 8) Barreiras do pipeline (dez/2026): arquivo não cresce sem limite, página não guarda código grande dentro,
+//    a abertura (tema salvo e animação) mora só em abertura.js/abertura.css, e as migrações do banco seguem a ordem.
+//    O código repetido é conferido à parte pelo jscpd (testes/jscpd.json), no passo "Código repetido".
+{
+  const LIMITE = 40000; // bytes: arquivo novo maior que isso vira partes, como agenda-*.js e area-*.ts
+  // arquivos que já eram grandes: podem diminuir, não crescer. Ao dividir um deles, baixe ou tire o teto daqui.
+  const TETO = {
+    'agenda/tema.css': 87000,
+    'agenda/acoes.js': 55000,
+    'agenda/index-checklist.js': 49000,
+    'supabase/functions/bzd-acoes/index.ts': 41000,
+  };
+  const lista = [];
+  const varre = (d) => { for (const n of fs.readdirSync(path.join(RAIZ, d), { withFileTypes: true })) { const p = d + '/' + n.name; if (n.isDirectory()) { if (!/^(node_modules|fontes|esquema|migrations|\.)/.test(n.name)) varre(p); } else if (/\.(js|mjs|css|html|ts)$/.test(n.name)) lista.push(p.replace(/^\.\//, '')); } };
+  for (const d of ['.', 'agenda', 'supabase/functions', 'ferramentas', 'testes']) {
+    if (d === '.') { for (const n of fs.readdirSync(RAIZ)) if (/\.(js|css|html)$/.test(n)) lista.push(n); } else varre(d);
+  }
+  for (const f of new Set(lista)) {
+    const tam = fs.statSync(path.join(RAIZ, f)).size, max = TETO[f] || LIMITE;
+    if (tam > max) erros.push(`${f}: tem ${tam} bytes, acima do limite de ${max}; divida em partes menores no mesmo lugar`);
+  }
+  for (const f of Object.keys(TETO)) if (!fs.existsSync(path.join(RAIZ, f))) erros.push(`testes/estatico.mjs: o teto de ${f} sobrou; tire da lista TETO`);
+  for (const pasta of PASTAS) for (const h of fs.readdirSync(path.join(RAIZ, pasta)).filter((n) => n.endsWith('.html'))) {
+    const t = fs.readFileSync(path.join(RAIZ, pasta, h), 'utf8'), onde = rel(path.join(RAIZ, pasta, h));
+    for (const m of t.matchAll(/<(script|style)(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/\1>/g)) {
+      if (m[2].length > 4000) erros.push(`${onde}: tem um ${m[1] === 'style' ? 'estilo' : 'script'} de ${m[2].length} letras dentro da página; ponha num arquivo .${m[1] === 'style' ? 'css' : 'js'} no mesmo lugar`);
+      if (/bzAbre|getItem\(\s*['"]bzd_modo['"]/.test(m[2])) erros.push(`${onde}: repete a abertura (tema salvo ou animação) dentro da página; use abertura.js e abertura.css`);
+    }
+  }
+  // banco: migrações com o número do registro do Supabase (14 dígitos), sem número repetido; estrutura dos esquemas guardada
+  const mig = fs.readdirSync(path.join(RAIZ, 'supabase/migrations')).filter((n) => n.endsWith('.sql'));
+  const nums = new Map();
+  for (const n of mig) {
+    if (!/^\d{14}_[a-z0-9_]+\.sql$/.test(n)) erros.push(`supabase/migrations/${n}: o nome precisa ser AAAAMMDDHHMMSS_nome_em_minusculas.sql`);
+    const v = n.slice(0, 14);
+    if (nums.has(v)) erros.push(`supabase/migrations: ${nums.get(v)} e ${n} têm o mesmo número`);
+    nums.set(v, n);
+  }
+  for (const e of ['public', 'mercado', 'financas']) {
+    const f = path.join(RAIZ, 'supabase/esquema', e + '.sql');
+    if (!fs.existsSync(f)) { erros.push(`supabase/esquema/${e}.sql: falta a estrutura do esquema ${e}; gere com ferramentas/esquema-gerar.sql`); continue; }
+    const t = fs.readFileSync(f, 'utf8');
+    if (!t.startsWith(`-- Estrutura do esquema "${e}"`)) erros.push(`supabase/esquema/${e}.sql: não parece gerado por ferramentas/esquema-gerar.sql`);
+    if (/eyJ[A-Za-z0-9_-]{20,}|sb_secret_|sbp_[A-Za-z0-9]{20,}/.test(t)) erros.push(`supabase/esquema/${e}.sql: tem algo com cara de chave secreta`);
+  }
+}
+
 if (erros.length) {
   console.error('\n✗ ' + erros.length + ' problema(s):\n' + erros.map((e) => '  - ' + e).join('\n') + '\n');
   process.exit(1);
 }
-console.log('✓ testes estáticos: scripts compilam, arquivos existem, sem id repetido, catálogo único, núcleo comum, tema num lugar só');
+console.log('✓ testes estáticos: scripts compilam, arquivos existem, sem id repetido, catálogo único, núcleo comum, tema num lugar só, tamanhos e banco em ordem');

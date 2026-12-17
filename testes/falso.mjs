@@ -106,3 +106,21 @@ export function responder(funcao, corpo, desconhecidas) {
     default: desconhecidas.add('bzd:' + a); return [200, { ok: true }];
   }
 }
+
+// Servidor falso nas telas de teste: a página só fala com localhost e com as funções do Supabase,
+// que respondem pelo responder() acima; fontes, mapas e qualquer site de fora ficam fora do teste.
+export async function servidorFalso(page, desconhecidas = new Set()) {
+  await page.route('**/*', async (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === 'localhost') return route.continue();
+    const fn = u.hostname.endsWith('.supabase.co') && u.pathname.match(/\/functions\/v1\/([\w-]+)/);
+    if (fn) {
+      if (route.request().method() !== 'POST') return route.fulfill({ status: 200, body: 'ok' });
+      let corpo = {};
+      try { corpo = JSON.parse(route.request().postData() || '{}'); } catch (_) {}
+      const [st, j] = responder(fn[1], corpo, desconhecidas);
+      return route.fulfill({ status: st, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(j) });
+    }
+    return route.abort();
+  });
+}

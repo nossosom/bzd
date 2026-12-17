@@ -7,9 +7,8 @@
   function esc(s){return BZD.esc(s)}
   function pode(){var eu=BZD.J('bzd_eu',null)||{},p=BZD.J('bzd_perm',null);if(eu.papel!=='admin'&&!p)return true;return BZD.pode('agenda',1,{papel:eu.papel,perm:p});}
   function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
-  function hm(v){var m=String(v||'').match(/(\d{1,2})(?:[:hH](\d{2}))?/);return m?{h:+m[1],m:+(m[2]||0)}:null;}
+  var hm=BZD.textoShow.hm,hora=BZD.textoShow.hora;
   function ms(s,v){var t=hm(v);if(!t)return null;var p=s.data.split('-');var d=new Date(+p[0],+p[1]-1,+p[2],t.h,t.m);if(t.h<6)d.setDate(d.getDate()+1);return d.getTime();}
-  function hora(v){var t=hm(v);return t?t.h+'h'+(t.m?('0'+t.m).slice(-2):''):'';}
   /* o show de hoje: data de hoje, ou de ontem se ainda não acabou (show que vira a noite) */
   function doDia(shows){
     var agora=Date.now(),hj=iso(new Date()),on=iso(new Date(agora-864e5));
@@ -22,29 +21,8 @@
     }).sort(function(a,b){return (a.data+(a.inicio||'')).localeCompare(b.data+(b.inicio||''));});
     return l[0]||null;
   }
-  /* linhas do texto do show, sem o bloco de equipamentos e sem o que veio do show anterior na casa */
-  function linhas(info){
-    var out=[],dentro=false;
-    String(info||'').split('\n').some(function(l){
-      l=l.trim();
-      if(/^—\s*Do último show aqui/i.test(l))return true;
-      if(/^Equipamentos do contratante:?$/i.test(l)||/^—\s*O que a casa tem/i.test(l)){dentro=true;return false;}
-      if(dentro){if(!l||/^—/.test(l)||/^observa/i.test(l))dentro=false;else return false;}
-      if(l)out.push(l);return false;
-    });
-    return out;
-  }
-  var HOR=/(chegad|montag|desmont|passagem|soundcheck|sound check|\balô\b|camarim|abertura|show às|show as|in[íi]cio|t[ée]rmino|libera[çc][ãa]o|carga|descarga)/i;
-  /* montagem estimada: 2 h antes do show, só se ninguém escreveu a montagem */
-  function montEst(s){var inf=String(s.info||'').split(/—\s*Do último show aqui/i)[0];if(/montag/i.test(inf))return '';var m=String(s.inicio||'').match(/(\d{1,2})(?:[:hH](\d{2}))?/);if(!m)return '';var ini=+m[1]*60+(+(m[2]||0)),t=((ini-120)%1440+1440)%1440,p=inf.match(/passagem[^\n\d]{0,30}(\d{1,2})(?:[:hH](\d{2}))?/i);if(p){var pm=+p[1]*60+(+(p[2]||0));if(pm<=t||(ini<120&&pm>ini))return '';}var h=Math.floor(t/60),mi=t%60;return h+'h'+(mi?('0'+mi).slice(-2):'');}
-  function horarios(s,L){
-    var r=[];
-    var hi=hora(s.inicio),hf=hora(s.fim);
-    if(hi||hf)r.push('Show '+(hi||'?')+(hf?'–'+hf:''));
-    var me=montEst(s);if(me)r.push('Montagem '+me+' (estimada)');
-    L.forEach(function(l){if(HOR.test(l)&&!/^(contato|observa)/i.test(l)&&l.length<=140&&r.length<7)r.push(l.replace(/^[-•*]\s*/,''));});
-    return r;
-  }
+  var T=BZD.textoShow,linhas=T.linhas;
+  function horarios(s,L){return T.horarios(s,L,7);}
   function dig(t){return String(t||'').replace(/\D/g,'');}
   function wa(t){var d=dig(t);if(d.length===10||d.length===11)d='55'+d;return d.length>=12?'https://wa.me/'+d:'';}
   var PAP={locadora:'Locadora',tecnico:'Técnica da casa',produtor:'Produção da casa',prod_camarim:'Camarim',mot_banda:'Motorista da banda',mot_artistas:'Motorista de artistas',mot_tecnica:'Motorista da técnica',mot_equip:'Motorista do equipamento'};

@@ -1,7 +1,7 @@
 // Abre cada tela do app como pessoas diferentes (admin, banda, videomaker), com um servidor falso,
 // e falha se aparecer qualquer erro de JavaScript não tratado. Roda no GitHub antes de publicar.
 import { test, expect } from '@playwright/test';
-import { responder, PERFIS, GRAVADOS } from './falso.mjs';
+import { servidorFalso, PERFIS, GRAVADOS } from './falso.mjs';
 
 const desconhecidas = new Set();
 
@@ -10,19 +10,7 @@ async function preparar(page, perfil) {
   page.on('pageerror', (e) => erros.push(String(e && e.stack || e).split('\n').slice(0, 3).join(' | ')));
   page.on('console', (m) => { if (m.type() === 'error' && /(TypeError|ReferenceError|SyntaxError|is not defined|is not a function|Cannot read)/.test(m.text())) erros.push('console: ' + m.text().slice(0, 300)); });
   page.on('dialog', (d) => d.dismiss().catch(() => {}));
-  await page.route('**/*', async (route) => {
-    const u = new URL(route.request().url());
-    if (u.hostname === 'localhost') return route.continue();
-    const fn = u.hostname.endsWith('.supabase.co') && u.pathname.match(/\/functions\/v1\/([\w-]+)/);
-    if (fn) {
-      if (route.request().method() !== 'POST') return route.fulfill({ status: 200, body: 'ok' });
-      let corpo = {};
-      try { corpo = JSON.parse(route.request().postData() || '{}'); } catch (_) {}
-      const [st, j] = responder(fn[1], corpo, desconhecidas);
-      return route.fulfill({ status: st, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(j) });
-    }
-    return route.abort(); // fontes, mapas e qualquer site de fora: fora do teste
-  });
+  await servidorFalso(page, desconhecidas);
   if (perfil) {
     const p = PERFIS[perfil];
     await page.addInitScript(([cod, eu, perm]) => {

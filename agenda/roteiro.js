@@ -5,31 +5,11 @@
   var MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   var DS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
   function E(s){return BZD.esc(s)}
-  function hm(v) { var m = String(v || '').match(/(\d{1,2})(?:[:hH](\d{2}))?/); return m ? { h: +m[1], m: +(m[2] || 0) } : null; }
-  function hora(v) { var t = hm(v); return t ? t.h + 'h' + (t.m ? ('0' + t.m).slice(-2) : '') : ''; }
+  var hm = BZD.textoShow.hm, hora = BZD.textoShow.hora;
   function dig(t) { return String(t || '').replace(/\D/g, ''); }
   function foneBR(t) { var d = dig(t); if (d.length === 13 && d.indexOf('55') === 0) d = d.slice(2); if (d.length === 11) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7); if (d.length === 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6); return String(t || '').trim(); }
-  function linhas(info) {
-    var out = [], dentro = false;
-    String(info || '').split('\n').some(function (l) {
-      l = l.trim();
-      if (/^—\s*Do último show aqui/i.test(l)) return true;
-      if (/^Equipamentos do contratante:?$/i.test(l) || /^—\s*O que a casa tem/i.test(l)) { dentro = true; return false; }
-      if (dentro) { if (!l || /^—/.test(l) || /^observa/i.test(l)) dentro = false; else return false; }
-      if (l) out.push(l); return false;
-    });
-    return out;
-  }
-  var HOR = /(chegad|montag|desmont|passagem|soundcheck|sound check|\balô\b|camarim|abertura|show às|show as|in[íi]cio|t[ée]rmino|libera[çc][ãa]o|carga|descarga)/i;
-  /* montagem estimada: 2 h antes do show, só se ninguém escreveu a montagem */
-  function montEst(s){var inf=String(s.info||'').split(/—\s*Do último show aqui/i)[0];if(/montag/i.test(inf))return '';var m=String(s.inicio||'').match(/(\d{1,2})(?:[:hH](\d{2}))?/);if(!m)return '';var ini=+m[1]*60+(+(m[2]||0)),t=((ini-120)%1440+1440)%1440,p=inf.match(/passagem[^\n\d]{0,30}(\d{1,2})(?:[:hH](\d{2}))?/i);if(p){var pm=+p[1]*60+(+(p[2]||0));if(pm<=t||(ini<120&&pm>ini))return '';}var h=Math.floor(t/60),mi=t%60;return h+'h'+(mi?('0'+mi).slice(-2):'');}
-  function horarios(s, L) {
-    var r = [], hi = hora(s.inicio), hf = hora(s.fim);
-    if (hi || hf) r.push('Show ' + (hi || '?') + (hf ? '–' + hf : ''));
-    var me = montEst(s); if (me) r.push('Montagem ' + me + ' (estimada)');
-    L.forEach(function (l) { if (HOR.test(l) && !/^(contato|observa)/i.test(l) && l.length <= 140 && r.length < 8) r.push(l.replace(/^[-•*]\s*/, '')); });
-    return r;
-  }
+  var T = BZD.textoShow, linhas = T.linhas;
+  function horarios(s, L) { return T.horarios(s, L, 8); }
   var PAP = { produtor: 'Produção da casa', tecnico: 'Técnica da casa', prod_camarim: 'Camarim', locadora: 'Locadora', mot_banda: 'Motorista da banda', mot_artistas: 'Motorista de artistas', mot_tecnica: 'Motorista da técnica', mot_equip: 'Motorista do equipamento' };
   function contatos(s, L) {
     var r = [], vistos = {}, det = s.contatos_evento_det || {};
