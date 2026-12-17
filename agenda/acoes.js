@@ -85,11 +85,11 @@ function render() {
 
   // Topo enxuto: números numa linha, barra e ferramentas discretas
   const top = el('section', 'acTop');
-  const ln = el('div', 'acTopL'); const b1 = el('b', null, `${feitas} de ${total}`); ln.append(b1, document.createTextNode(total ? ` ${total===1?'concluída':'concluídas'}` : ' ações'));
-  [['Em andamento', 'em andamento'], ['A fazer', 'a fazer']].forEach(([s, lb]) => { if (!n(s)) return; const x = el('span', 'acTopS'); const d = el('i'); d.style.background = ST[s]; x.append(d, document.createTextNode(`${n(s)} ${lb}`)); ln.appendChild(x); });
+  const ab0 = total - feitas, ln = el('div', 'acTopL'); const b1 = el('b', null, String(ab0)); ln.append(b1, document.createTextNode(total ? ` ${ab0 === 1 ? 'aberta' : 'abertas'}` : ' ações'));
   const nLate = ACOES.filter(atrasada).length; if (F === '@late' && !nLate) F = '';
   if (nLate) { const x = el('span', 'acTopS acTopLate'); const d = el('i'); d.style.background = ST['A fazer']; x.append(d, document.createTextNode(`${nLate} ${nLate === 1 ? 'atrasada' : 'atrasadas'}`)); ln.appendChild(x); }
-  const bar0 = el('div', 'acBar'); const bi = el('i'); bi.style.width = pct + '%'; bar0.appendChild(bi);
+  if (n('Em andamento')) { const x = el('span', 'acTopS'); const d = el('i'); d.style.background = ST['Em andamento']; x.append(d, document.createTextNode(`${n('Em andamento')} em andamento`)); ln.appendChild(x); }
+  const bar0 = el('div', 'acBar'); bar0.setAttribute('role', 'img'); bar0.setAttribute('aria-label', `${feitas} de ${total} concluídas`); bar0.title = `${feitas} de ${total} concluídas`; const bi = el('i'); bi.style.width = pct + '%'; bar0.appendChild(bi);
   const tb = el('div', 'acTb'); const xb = el('button', 'acTbB', '📤 Compartilhar'); xb.type = 'button'; xb.setAttribute('aria-label', 'Compartilhar resumo das ações'); xb.onclick = exportar; tb.appendChild(xb);
   if (PUSH_OK && PUSH && ACOES.some((a) => a.responsavel_id && a.responsavel_id === EU.id)) {
     const pb = el('button', 'acTbB acPush ' + PUSH, PUSH === 'on' ? '🔔 Aviso 9h ✓' : PUSH === 'bloq' ? '🔕 Aviso 9h' : '🔔 Aviso 9h'); pb.type = 'button';
@@ -101,36 +101,36 @@ function render() {
   top.append(ln, bar0, tb); m.appendChild(top);
   if (!total) { m.appendChild(el('div', 'vazio', EU.editaTudo ? 'Nenhuma ação ainda. Toque em + Nova ação para criar a primeira.' : 'Nenhuma ação para o seu perfil ainda.')); }
 
-  // Filtro: todas, com você e por assunto (uma linha que rola para o lado)
+  // Filtro: todas, comigo e por assunto (quebra em mais linhas, nada cortado na direita)
   const minhas = ACOES.filter((a) => a.responsavel_id && a.responsavel_id === EU.id && a.status !== 'Concluído');
   const chips = el('div', 'chips acCh'); const ch = (lb, k, cor, q) => { const b = el('button', 'chip' + (F === k ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-pressed', F === k); if (cor) { const i = el('i'); i.style.background = cor; b.appendChild(i); } b.append(document.createTextNode(lb), el('small', null, String(q))); b.onclick = () => filtra(k); return b; };
-  if (total) { chips.appendChild(ch('Todas', '', null, total)); if (minhas.length) chips.appendChild(ch('Com você', '@eu', null, minhas.length)); if (nLate) chips.appendChild(ch('Atrasadas', '@late', ST['A fazer'], nLate)); temas().forEach((t) => chips.appendChild(ch(t, t, TEMA[t], ACOES.filter((a) => a.tema === t).length))); m.appendChild(chips); }
+  if (total) { chips.appendChild(ch('Todas', '', null, total)); if (minhas.length) chips.appendChild(ch('Comigo', '@eu', null, minhas.length)); if (nLate) chips.appendChild(ch('Atrasadas', '@late', ST['A fazer'], nLate)); temas().forEach((t) => chips.appendChild(ch(t, t, TEMA[t], ACOES.filter((a) => a.tema === t).length))); m.appendChild(chips); }
   const passa = (a) => !F || (F === '@eu' ? (a.responsavel_id === EU.id && a.status !== 'Concluído') : F === '@late' ? atrasada(a) : a.tema === F);
 
   // Cartão de ação: título e uma linha de detalhes
   const cartao = (a) => {
     const c = el('div', 'card ed acC'); c.tabIndex = 0; c.setAttribute('role', 'button'); const d = el('div', 'sdot'); d.style.background = ST[a.status] || BZD.COR.tx2;
     c.onclick = () => abrirEvo(a); c.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrirEvo(a); } };
-    const body = el('div', 'acB'); { const ct = el('div', 'ct'); if (a.codigo) ct.appendChild(el('span', 'acCod', a.codigo)); ct.appendChild(document.createTextNode(a.acao)); body.appendChild(ct); }
-    const cm = el('div', 'acM'); const pode = podeEvoluir(a);
+    const body = el('div', 'acB'); { const ct = el('div', 'ct'); ct.appendChild(document.createTextNode(a.acao)); body.appendChild(ct); }
+    const quem = el('div', 'acQ'); const cm = el('div', 'acM'); const pode = podeEvoluir(a);
     const stt = el(pode ? 'button' : 'span', 'acSt' + (pode ? ' acStB' : ''), a.status || 'A fazer'); stt.style.color = ({ 'A fazer': 'var(--erc)', 'Em andamento': 'var(--atc)', 'Concluído': 'var(--okc)' })[a.status] || 'var(--tx2)'; cm.appendChild(stt);
     if (pode) { stt.type = 'button'; stt.setAttribute('aria-expanded', 'false'); stt.setAttribute('aria-label', `Status: ${a.status}. Tocar para mudar`);
       stt.onclick = (ev) => { ev.stopPropagation(); const ja = body.querySelector('.acSeg:not(.acPzSeg)'); fechaSegs(); if (ja) return;
         const sg = el('div', 'acSeg'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', 'Mudar status');
         ORD_ST.forEach((s) => { const b = el('button', 'acSegB' + (s === a.status ? ' on' : ''), s); b.type = 'button'; b.setAttribute('aria-pressed', s === a.status); b.style.setProperty('--c', ST[s]); b.onclick = (e2) => { e2.stopPropagation(); mudaStatus(a, s); }; sg.appendChild(b); });
         sg.onclick = (e2) => e2.stopPropagation(); cm.after(sg); stt.setAttribute('aria-expanded', 'true'); }; }
-    cm.appendChild(el('span', null, a.responsavel || 'A definir'));
+    quem.appendChild(el('span', 'acRs', a.responsavel || 'A definir'));
     const pz = pzInfo(a);
     if (podeEvoluir(a) && a.status !== 'Concluído') {
       const z = el('button', 'acPz acPzB' + (pz && pz.c ? ' ' + pz.c : '') + (pz ? '' : ' vazio'), pz ? (pz.c === 'late' ? '⚠ ' : '') + pz.t : '+ Prazo'); z.type = 'button';
       z.setAttribute('aria-expanded', 'false'); z.setAttribute('aria-label', (pz ? (pz.l || 'Prazo: ' + pz.t) : 'Sem prazo') + '. Tocar para mudar o prazo');
       z.onclick = (ev) => { ev.stopPropagation(); const ja = body.querySelector('.acPzSeg'); fechaSegs(); if (ja) return; const sg = segPrazo(a); cm.after(sg); z.setAttribute('aria-expanded', 'true'); };
-      cm.appendChild(z);
-    } else if (pz) { const z = el('span', 'acPz' + (pz.c ? ' ' + pz.c : ''), (pz.c === 'late' ? '⚠ ' : '') + pz.t); if (pz.l) z.setAttribute('aria-label', pz.l); cm.appendChild(z); }
-    if (a.tema) { const t = el('span', 'acTm'); const i = el('i'); i.style.background = TEMA[a.tema] || BZD.COR.tx2; t.append(i, document.createTextNode(a.tema)); cm.appendChild(t); }
+      quem.appendChild(z);
+    } else if (pz) { const z = el('span', 'acPz' + (pz.c ? ' ' + pz.c : ''), (pz.c === 'late' ? '⚠ ' : '') + pz.t); if (pz.l) z.setAttribute('aria-label', pz.l); quem.appendChild(z); }
+    if (a.tema && a.tema !== a.setor) { const t = el('span', 'acTm'); const i = el('i'); i.style.background = TEMA[a.tema] || BZD.COR.tx2; t.append(i, document.createTextNode(a.tema)); cm.appendChild(t); }
     const evs = EVO.filter((e) => e.acao_id === a.id && !ehPz(e)); if (evs.length) cm.appendChild(el('span', null, evs.length + (evs.length === 1 ? ' registro' : ' registros')));
     { const nm = MSGS.filter((m) => m.acao_id === a.id).length; if (nm) { const s = el('span', 'acCv', '💬 ' + nm); s.setAttribute('aria-label', nm + (nm === 1 ? ' mensagem' : ' mensagens') + ' na conversa'); cm.appendChild(s); } }
-    body.appendChild(cm);
+    body.append(quem, cm);
     if (evs.length && a.status !== 'Concluído') body.appendChild(el('div', 'ultimo', evs[0].texto));
     c.append(d, body);
     const fts = a.fotos || [];

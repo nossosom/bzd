@@ -80,7 +80,7 @@
       else if(!a)s='Ver e registrar';
       else if(!a.abertas)s='Nenhuma em aberto';
       else if(a.minhas)s='<b>'+a.minhas+'</b> com você · '+a.abertas+' em aberto';
-      else s=a.abertas+' em aberto, nenhuma com você';
+      else s=a.abertas+(a.abertas>1?' ações abertas':' ação aberta')+', nenhuma com você';
       ac=linha('hmAcRow',atr?'acoes.html#atrasadas':'acoes.html','Ações',s);
       ac.classList.toggle('at',!!(atr||(av&&av.length)));
     }else if(ac)ac.remove();

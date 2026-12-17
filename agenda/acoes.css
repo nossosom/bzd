@@ -210,3 +210,11 @@ details[open]>summary .acV{transform:rotate(90deg)}
 .acToastB{min-height:40px;padding:0 12px;border-radius:8px;border:0;background:transparent;color:var(--destL);font:700 14px Arquivo,system-ui,sans-serif;cursor:pointer}
 
 #eTit.tap::after{content:" ✎";font-size:13px;opacity:.55}
+/* Ações mais fáceis de ler (17/12): filtros quebram linha, sem código no título, responsável e prazo numa linha */
+.acCh{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+.acCh .chip{white-space:nowrap}
+.acQ{display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;margin-top:4px;font-size:14px;color:var(--tx1)}
+.acQ>*+*::before{content:"·";margin:0 7px;color:var(--tx2)}
+.acQ .acPz{font-size:14px}
+.acM{margin-top:2px}
+.acTopL>b{color:var(--tx1)}

@@ -5,11 +5,12 @@ let SHTAB={id:null,p:'res'};
 function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;$('t-show').dataset.id=id;const d=new Date(s.data+'T12:00:00');
   const dia=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
   $('t-show').innerHTML=`<div class="shTop"><button class="bk" onclick="aba('agenda')">‹ Voltar à agenda</button>
-  <h2${pode('agenda',2)?` class="tap"${rsTap(1,`editar('${esc(s.id)}',0,1)`,'Editar nome, data e status do show')}`:''}>${esc(s.titulo)}</h2>${BZD.casaDifere(s)?`<div class="shCasa">📍 ${esc(BZD.casaNome(s))}</div>`:''}<div class="shDt">${esc(dia)}${s.inicio?` · ${esc(hF(s.inicio))}${s.fim?'–'+esc(hF(s.fim)):''}`:''} <span class="chip ${esc(s.status)}" data-id="${esc(s.id)}" style="margin:0 0 0 4px;vertical-align:middle">${esc(s.status||'A CONFIRMAR')}</span></div><div class="shTabs" role="tablist"><button type="button" role="tab" data-p="res" onclick="shAba('res')">Resumo</button><button type="button" role="tab" data-p="tec" onclick="shAba('tec')">Técnica</button><button type="button" role="tab" data-p="mur" onclick="shAba('mur')">Mural</button></div></div>${alShow(s)}
+  <h2${pode('agenda',2)?` class="tap"${rsTap(1,`editar('${esc(s.id)}',0,1)`,'Editar nome, data e status do show')}`:''}>${esc(s.titulo)}</h2>${BZD.casaDifere(s)?`<div class="shCasa">📍 ${esc(BZD.casaNome(s))}</div>`:''}<div class="shDt">${esc(dia)}${s.inicio?` · ${esc(hF(s.inicio))}${s.fim?'–'+esc(hF(s.fim)):''}`:''} <span class="chip ${esc(s.status)}" data-id="${esc(s.id)}" style="margin:0 0 0 4px;vertical-align:middle">${esc(s.status||'A CONFIRMAR')}</span></div>${shLoc(s,pode('agenda',2))}${shAlN(s)}<div class="shTabs" role="tablist"><button type="button" role="tab" data-p="res" onclick="shAba('res')">Resumo</button><button type="button" role="tab" data-p="tec" onclick="shAba('tec')">Técnica</button><button type="button" role="tab" data-p="mur" onclick="shAba('mur')">Mural</button></div></div>
 <div class="shPane" data-p="res">
+  ${alResumo(s)}
   ${rsCasa(s)}
   ${rsViagem(s)}
-  <div class="rsAcs"><button type="button" class="btn sec rtBt" onclick="bzRoteiro('${esc(s.id)}')">📲 Mandar roteiro no WhatsApp</button><button type="button" class="btn sec" onclick="zapShow('${esc(s.id)}')">💬 Mandar o show no WhatsApp</button></div>
+  <div class="rsAcs"><button type="button" class="btn sec rtBt" onclick="bzRoteiro('${esc(s.id)}')">💬 Mandar no WhatsApp</button></div>
   <div class="rsFim">
   <div class="bzFim" data-id="${esc(s.id)}"></div>
   ${pode('agenda',3)?`<button class="btn sec" style="margin-top:18px;color:var(--atc);border-color:var(--atc)" onclick="excluirShow('${esc(s.id)}')">🗑️ Excluir show</button>`:''}
@@ -17,7 +18,6 @@ function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;$('t-show')
 </div>
 <div class="shPane" data-p="tec" id="shTec">
   ${window.bzFichaCard?bzFichaCard(s):''}
-  ${eqVer(s)}
   ${tecAnot(s)}
   ${ckCard(s.id)}
   ${ultimoCard(s)}
@@ -46,16 +46,19 @@ function rsCasa(s){const ed=pode('agenda',2),id=esc(s.id),ci=window.bzCasaInfo?b
   const sub=ci?(ci.n===1?'1 show da banda aqui':ci.n+' shows da banda aqui')+(ci.ultimo?' · último em '+ci.ultimo:' · primeira vez'):'';
   return `<div class="sec">Casa de show</div><div class="card rsB" id="shInfo">
   <div class="rsR rsTopo"><div class="rsCn${ed?' tap':''}"${rsTap(ed,`rsEd('${id}','casa')`,'Editar o nome da casa de show')}>${nome?esc(nome):`<span class="rsMu">Casa a definir${ed?'. Toque para pôr.':'.'}</span>`}</div>${sub?`<div class="rsMu">${esc(sub)}</div>`:''}${ci?`<button type="button" class="rsLk" onclick="aba('contatos');bzAbrirCasa(${esc(JSON.stringify(ci.k))});scrollTo(0,0)">ficha da casa ›</button>`:''}</div>
-  ${rsHorarios(s,ed)}${rsEndereco(s,ed)}${rsTecnica(s,ed,ci)}${ctEvHtml(s)}</div>`}
+  ${rsHorarios(s,ed)}${rsEndereco(s)}${rsTecnica(s,ed,ci)}${ctEvHtml(s)}</div>`}
 /* "Montagem às 18h30", "Passagem de som: 17h" viram plaquinhas; o resto fica em linha */
 const RS_PL=/^(montagem|passagem de som|soundcheck|chegada(?: da equipe| da banda)?|entrada|abertura(?: dos port[õo]es)?|jantar|almo[çc]o)\s*(?:[:\-–]|[àa]s|as)?\s*(\d{1,2}(?:[:hH]\d{2})?\s*h?)\s*$/i;
 function rsHorarios(s,ed){const L0=horLinhas(s.info),me=montEst(s),sh=s.inicio?esc(hF(s.inicio))+(s.fim?'–'+esc(hF(s.fim)):''):'';
   const pl=[];if(sh)pl.push(`<span class="rsHp"><small>Show</small><b>${sh}</b></span>`);if(me)pl.push(`<span class="rsHp est"><small>Montagem</small><b>${me}</b><i>estimada</i></span>`);
   const L=L0.filter(x=>{const m=x.match(RS_PL);if(!m)return true;const r=m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase();pl.push(`<span class="rsHp"><small>${esc(r)}</small><b>${esc(hF(m[2].replace(/\s/g,'')))}</b></span>`);return false});
   return `<div class="rsR"><div class="rsK">Horários</div><div class="rsBx${ed?' tap':''}"${rsTap(ed,`rsEd('${esc(s.id)}','hor')`,'Editar horários')}>${pl.length?`<div class="rsHs">${pl.join('')}</div>`:''}${L.map(x=>`<div class="rsHl">${esc(x)}</div>`).join('')}${!pl.length&&!L.length?`<div class="rsMu">Horário a definir${ed?'. Toque para pôr.':'.'}</div>`:''}</div></div>`}
-function rsEndereco(s,ed){const loc=s.local&&!/indefinid/i.test(s.local)?s.local:'',qy=encodeURIComponent(loc||s.titulo);
-  return `<div class="rsR"><div class="rsK">Endereço</div><div class="rsAd"><div class="tx${ed?' tap':''}"${rsTap(ed,`rsEd('${esc(s.id)}','loc')`,'Editar endereço')}>${loc?esc(loc):'<span class="rsMu">Local a confirmar</span>'}</div><a class="rsWz" href="https://waze.com/ul?q=${qy}&navigate=yes" target="_blank" rel="noopener" aria-label="Abrir ${esc(loc||'o local')} no Waze"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5c5 0 9 3.6 9 8.1 0 3-1.8 5.6-4.5 7l-.2.1a2.3 2.3 0 0 1-4.4.6H10a2.3 2.3 0 0 1-4.5-.4A6.7 6.7 0 0 1 3 13.2c.6 0 1-.5 1-1.1v-1.4C4 6.2 7.6 2.5 12 2.5Zm-2.6 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm5.2 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm-5.5 4a.6.6 0 0 0-.5.9 4 4 0 0 0 6.8 0 .6.6 0 0 0-1-.6 2.8 2.8 0 0 1-4.8 0 .6.6 0 0 0-.5-.3Z"/></svg>Waze</a></div>
-  <button type="button" class="rsLk" onclick="locTog()" aria-controls="locBox"><span id="locSeta">distância e trajetos ›</span></button>
+function rsLocal(s){return s.local&&!/indefinid/i.test(s.local)?s.local:''}
+/* começo do Resumo: endereço e Waze à vista, sem rolar (o endereço se edita na Casa de show) */
+function shLoc(s,ed){const loc=rsLocal(s),qy=encodeURIComponent(loc||s.titulo);
+  return `<div class="shLoc"><span class="tx${ed?' tap':''}"${rsTap(ed,`rsEd('${esc(s.id)}','loc')`,'Editar endereço')}>${loc?esc(loc):'Local a confirmar'}</span><a class="rsWz" href="https://waze.com/ul?q=${qy}&navigate=yes" target="_blank" rel="noopener" aria-label="Abrir ${esc(loc||'o local')} no Waze"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5c5 0 9 3.6 9 8.1 0 3-1.8 5.6-4.5 7l-.2.1a2.3 2.3 0 0 1-4.4.6H10a2.3 2.3 0 0 1-4.5-.4A6.7 6.7 0 0 1 3 13.2c.6 0 1-.5 1-1.1v-1.4C4 6.2 7.6 2.5 12 2.5Zm-2.6 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm5.2 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm-5.5 4a.6.6 0 0 0-.5.9 4 4 0 0 0 6.8 0 .6.6 0 0 0-1-.6 2.8 2.8 0 0 1-4.8 0 .6.6 0 0 0-.5-.3Z"/></svg>Waze</a></div>`}
+function rsEndereco(s){
+  return `<div class="rsR"><button type="button" class="rsLk" onclick="locTog()" aria-controls="locBox"><span id="locSeta">distância e trajetos ›</span></button>
   <div id="locBox" class="hide" style="margin:6px 0 4px"><div class="rsK" style="margin-top:8px">Deslocamento</div><div id="shLeg"><span class="sub">Calculando distância…</span></div>
   <div class="rsK" style="margin-top:12px">Trajetos</div><div id="shTraj"><div class="chips" style="flex-wrap:wrap;margin-top:0">${trajChips(s)}</div>
   <label>De</label><input id="tjDe" placeholder="Ex.: Aeroporto de Salvador, Minha localização…"><label>Para</label><input id="tjPara" placeholder="Ex.: hotel, local do show, endereço…">

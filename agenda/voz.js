@@ -2,7 +2,7 @@
 (function () {
   var ACOES = BZD.ACOES;
   var MAX = 60, rec = null, cron = 0, t0 = 0, modoToque = false, soltou = false, iniciando = false, R = null;
-  var DICA = 'Ex.: “Raul tem que trocar o cabo do baixo até sexta” ou um recado de show.';
+  var DICA = 'Segure Falar e diga o recado. Ex.: “Raul tem que trocar o cabo do baixo até sexta”.';
   var g = function (id) { return document.getElementById(id); };
   var e2 = BZD.esc;
   var fita = function (el, m) { try { if (window.bzFita && el) window.bzFita(el, m); } catch (x) {} };
@@ -27,15 +27,15 @@
 
   function monta() {
     var sec = g('t-lancar'); if (!sec || g('vozBt')) return;
-    var c1 = sec.querySelector('.card'); var tt = c1 && c1.querySelector('.tt'); if (!tt) return;
+    var c1 = sec.querySelector('.card'); var fer = g('lcFer'); if (!c1 || !fer) return;
     var bt = document.createElement('button');
     bt.type = 'button'; bt.id = 'vozBt'; bt.className = 'btn sec bzVoz';
     bt.setAttribute('aria-describedby', 'vozEst');
-    bt.innerHTML = '<span class="vLed" aria-hidden="true"></span><span class="vL">🎙️ Segure para falar</span><span class="vT"></span>';
+    bt.innerHTML = '<span class="vLed" aria-hidden="true"></span><span class="vL">🎙️ Falar</span><span class="vT"></span>';
     var est = document.createElement('div'); est.id = 'vozEst'; est.className = 'sub'; est.setAttribute('aria-live', 'polite');
     est.textContent = DICA;
     var m = document.createElement('div'); m.id = 'vozMsg';
-    tt.after(bt, est, m);
+    fer.prepend(bt); fer.after(est, m);
     var box = document.createElement('div'); box.id = 'vozBox'; box.className = 'card hide';
     c1.after(box);
     bt.addEventListener('pointerdown', baixa);
@@ -92,7 +92,7 @@
   function para() {
     clearInterval(cron);
     var b = g('vozBt'); if (b) { b.classList.remove('on'); b.removeAttribute('aria-pressed'); }
-    rotulo('🎙️ Segure para falar', '');
+    rotulo('🎙️ Falar', '');
     modoToque = false;
     if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (x) {} }
     rec = null;
@@ -126,7 +126,7 @@
     } catch (x) {
       msg(x instanceof TypeError ? 'Sem internet agora. O áudio não foi enviado; tente de novo quando tiver sinal.' : (x.message || 'Não consegui ouvir o áudio.'), 'er');
       estado('');
-    } finally { b.disabled = false; rotulo('🎙️ Segure para falar', ''); }
+    } finally { b.disabled = false; rotulo('🎙️ Falar', ''); }
   }
 
   function praMensagem(tr) {

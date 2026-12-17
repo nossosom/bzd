@@ -100,3 +100,13 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .cevAdd{margin-top:8px}.cevAdd summary{cursor:pointer;color:var(--destL);font-weight:700;padding:8px 2px;list-style:none}.cevRoles{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .lcHr{display:flex;gap:8px}.lcHr input{flex:1;min-width:0}
 .lcRem{margin:10px 0 0;padding:10px 12px;border:1px solid var(--linha);border-radius:10px;background:var(--sup2)}.lcRem label{display:flex;gap:10px;align-items:flex-start;margin:6px 0 0;font-size:15px;color:var(--tx1)}.lcRem input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--dest)}.lcRem s{color:var(--tx2)}
+/* Lançar com um campo só (17/12): texto em cima, Falar / Foto ou PDF / Colar numa linha, Analisar em destaque, viagem como link */
+.lcCard>.tt{display:block;margin:0 0 8px}
+.lcCard textarea{min-height:120px}
+.lcFer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.lcFer .btn{margin:0;min-height:52px;padding:6px 4px;white-space:normal}
+html body .lcFer .btn{font-size:15px!important;letter-spacing:.03em!important;line-height:1.15!important}
+.lcFer .bzVoz.on,.lcFer .bzVoz:disabled{grid-column:1/-1}
+.lcFer:not(:has(.bzVoz)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.lcCard #bAn{margin-top:10px}
+.lcCard .lcVia{display:flex;margin-top:4px}

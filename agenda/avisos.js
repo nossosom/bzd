@@ -114,7 +114,8 @@
     })();
   }
 
-  /* 4. Confirmação do contratante: link com formulário (horários, endereço, contato técnico e o que a casa tem) */
+  /* 4. Botão Pedir do painel: manda ao contratante o link do formulário (horários, endereço, contato técnico e o que a casa tem).
+     O cartão do formulário no show fica em Contatos do evento (agenda-formulario.js). */
   var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
   function pedir(sh,btn){
     var t0=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Gerando link…';}
@@ -126,32 +127,9 @@
       window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
     }).catch(function(e){alert(e.message||'Não consegui gerar o link.');}).finally(function(){if(btn){btn.disabled=false;btn.textContent=t0;}});
   }
-  function quando(iso){var d=new Date(iso);return isNaN(d)?'':String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' às '+String(d.getHours()).padStart(2,'0')+'h'+String(d.getMinutes()).padStart(2,'0');}
-  function cartaoShow(){
-    var tela=document.getElementById('t-show');if(!tela||tela.classList.contains('hide'))return;
-    var ed=tela.querySelector('[onclick^="editar(\'"]');if(!ed)return;
-    var id=(ed.getAttribute('onclick').match(/editar\('([^']+)'/)||[])[1];if(!id)return;
-    var velho=tela.querySelector('.bz-conf');if(velho&&velho.dataset.id===id)return;if(velho)velho.remove();
-    var lista=(typeof SHOWS!=='undefined'&&SHOWS)||[];var sh=lista.find(function(x){return x.id===id;});if(!sh)return;
-    var box=document.createElement('div');box.className='card bz-conf';box.dataset.id=id;
-    var novo=sh.form_novo?'<div class="bz-conf-novo"><span>O contratante respondeu em '+esc(quando(sh.form_novo))+'. As respostas estão no mural deste show.</span><button type="button" class="btn" data-a="aplicar">Aplicar no show</button></div>':'';
-    box.innerHTML='<div class="bz-conf-h"><b>Confirmação do contratante</b><span>O contratante ou o técnico da casa preenche horários, endereço, contato do técnico e o que a casa tem (palco, mesa, multicabo, bateria, luz).</span></div>'+novo+'<button type="button" class="btn sec" data-a="pedir">🔗 Enviar formulário ao contratante</button>';
-    box.querySelector('[data-a=pedir]').addEventListener('click',function(){pedir(sh,this);});
-    var ap=box.querySelector('[data-a=aplicar]');if(ap)ap.addEventListener('click',function(){if(typeof muReler==='function')muReler(id,this);});
-    var tec=tela.querySelector('#shTec');if(tec){var ck=tec.querySelector('.shCk');tec.insertBefore(box,ck||null);return;}
-    var acts=tela.querySelector('.acts');var ref=acts||tela.querySelector('.shTop');
-    if(ref&&ref.parentNode)ref.parentNode.insertBefore(box,ref.nextSibling);else tela.insertBefore(box,tela.firstChild);
-  }
-  function vigiarShow(){
-    var tela=document.getElementById('t-show');if(!tela)return;var ag=0;
-    new MutationObserver(function(){if(ag)return;ag=1;requestAnimationFrame(function(){ag=0;try{cartaoShow();}catch(e){}});}).observe(tela,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
-  }
-
   function iniciar(){
     if(pode('acoes',1))avisos();
     if(HOME&&ADM)painel();
-    /* o cartão do show agora é desenhado pelo próprio agenda.html (confCard); aqui só se ele faltar */
-    if(AGENDA&&pode('agenda',2)&&typeof confCard!=='function')vigiarShow();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
 })();

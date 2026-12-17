@@ -80,13 +80,15 @@
       var N=function(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');};
       var l2=N(loc.replace(new RegExp(',?\\s*'+p.cid.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')+'$'),''));
       var nl=N(loc),pular=!nl||nl===N(p.cid)||nl.indexOf(N(p.nome))===0||(l2&&N(p.nome).indexOf(l2)===0);
-      var hh=hora.match(/^(\d{1,2})(?::(\d{2})|h(\d{2})?)$/),hf=hh?('0'+hh[1]).slice(-2)+':'+(hh[2]||hh[3]||'00'):'';
+      /* hora sempre no começo da linha, no mesmo formato (21:00 ou até 23:00); o fim fica dentro do show */
+      var hh=hora.match(/^(até )?(\d{1,2})(?::(\d{2})|h(\d{2})?)?/),hf=hh?(hh[1]||'')+('0'+hh[2]).slice(-2)+':'+(hh[3]||hh[4]||'00'):'';
       if(casa&&nl.indexOf(N(casa))===0)pular=true;
-      var extra=[hf?'':hora,casa,pular?'':loc,p.cid].filter(Boolean).filter(function(v,i,a){return a.map(N).indexOf(N(v))===i;}).map(esc).join(' · ');
+      var extra=[casa,pular?'':loc,p.cid].filter(Boolean).filter(function(v,i,a){return a.map(N).indexOf(N(v))===i;}).map(esc).join(' · ');
+      if(hf)extra='<b class="lnH">'+esc(hf)+'</b>'+(extra?' · '+extra:'');
       box.innerHTML='<div class="nm">'+esc(p.nome)+'</div>'+(extra?'<div class="lin">'+extra+'</div>':'');
       var eq=c.querySelector('.eqs');if(!eq){eq=document.createElement('div');eq.className='eqs';}
       if(ch)eq.insertBefore(ch,eq.firstChild);
-      var ar=document.createElement('span');ar.className='ar';if(hf){ar.className='ar hrF fl am flz';ar.setAttribute('aria-label','às '+hf);ar.innerHTML=flz(hf);}else ar.textContent='›';
+      var ar=document.createElement('span');ar.className='ar';ar.setAttribute('aria-hidden','true');ar.textContent='›';
       c.insertBefore(ar,c.firstChild);c.insertBefore(box,c.firstChild);c.insertBefore(f,c.firstChild);
       c.appendChild(eq);
       c.classList.add('bz');
@@ -95,7 +97,7 @@
   function prox(){
     var el=document.getElementById('proxShow');if(!el||el.querySelector(':scope>.prox'))return;
     var sp=el.querySelectorAll('span');if(sp.length<3)return;
-    var cab=sp[0].textContent; var m=cab.match(/([A-ZÇ]{3})\w*,?\s*(\d{2})\/(\d{2})(?:\s*·\s*(\d{1,2}(?::\d{2}|h\d{0,2})?(?:\s*[–-]\s*\d{1,2}(?::\d{2}|h\d{0,2})?)?))?/i);
+    var cab=sp[0].textContent; var m=cab.match(/([A-ZÀ-Ú]{3})[A-Za-zÀ-ú]*,?\s*(\d{2})\/(\d{2})(?:\s*·\s*(\d{1,2}(?::\d{2}|h\d{0,2})?(?:\s*[–-]\s*\d{1,2}(?::\d{2}|h\d{0,2})?)?))?/i);
     var p=partir(sp[1].textContent);var linha=sp[2].innerHTML;var st=(sp[2].textContent.split('·')[0]||'').trim();
     var eq=linha.indexOf('·')>=0?linha.slice(linha.indexOf('·')+1):'';if(eq.indexOf('⚠')<0)eq='';/* só o que falta (equipamentos a marcar); confirmações ficam no show */
     var meses=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -106,18 +108,22 @@
       (hb?'<span><small>Hora</small><span class="fl flz am">'+flz(hb.toUpperCase())+'</span></span>':'')+'</div>':'';
     el.innerHTML='<div class="prox">'+cabP+
       '<div class="tx"><span class="rot">Próximo show</span><span class="nm">'+esc(p.nome)+'</span>'+(p.cid?'<span class="ct">'+esc(p.cid)+'</span>':'')+
-      '<span class="eq"><span class="st '+esc(st.toUpperCase())+'">'+esc(st)+'</span>'+(eq?' · '+eq:'')+'</span>'+al+'</div></div>';
+      '<span class="eq"><span class="st '+esc(st.toUpperCase())+'">'+esc(st)+'</span>'+(eq?' · '+eq:'')+'</span>'+al+
+      (d.loc?'<span class="lc">'+esc(d.loc)+'</span><span class="pxWz" role="link" tabindex="0" data-q="'+esc(d.loc)+'" aria-label="Abrir '+esc(d.loc)+' no Waze">Abrir no Waze</span>':'')+'</div></div>';
     el.dataset.tm=el.innerHTML.length+'';el.setAttribute('aria-label',rot+' · '+p.nome+(p.cid?' · '+p.cid:''));
     roda(el.querySelector('.prox'));
   }
+  /* Waze do card do próximo show: o card inteiro é link para o show, então o botão abre o Waze sem seguir o card */
+  function pxWz(e){var w=e.target.closest&&e.target.closest('.pxWz');if(!w||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();e.stopPropagation();window.open('https://waze.com/ul?q='+encodeURIComponent(w.dataset.q||'')+'&navigate=yes','_blank','noopener');}
+  document.addEventListener('click',pxWz,true);document.addEventListener('keydown',pxWz,true);
   function topo(){
     var t=document.querySelector('.shd .shTop:not(.bz)');if(!t)return;
     var h=t.querySelector('h2'),d=t.querySelector('.shDt');if(!h||!d)return;
-    var m=d.textContent.match(/^(\S{3})\S*,\s*(\d{1,2})\s+de\s+([^·]+?)\s*(·.*)?$/i);if(!m)return;
+    var ch=d.querySelector('.chip'),tx=d.textContent;if(ch)tx=tx.replace(ch.textContent,'').trim();var m=tx.match(/^(\S{3})\S*,\s*(\d{1,2})\s+de\s+([^·]+?)\s*(·.*)?$/i);if(!m)return;
     var f=document.createElement('span');f.className='fita grande';f.innerHTML='<b class="fl flz">'+flz(m[2])+'</b><i class="fl flz">'+flz(m[1])+'</i>';
     var p=partir(h.textContent);h.textContent=p.nome;
     if(p.cid){var c=document.createElement('div');c.className='ct';c.textContent=p.cid;h.after(c);}
-    d.textContent=m[3].charAt(0).toUpperCase()+m[3].slice(1)+(m[4]?' '+m[4]:'');
+    d.textContent=m[3].charAt(0).toUpperCase()+m[3].slice(1)+(m[4]?' '+m[4]:'');if(ch){d.appendChild(document.createTextNode(' '));d.appendChild(ch);}/* status com a cor dele, e quem edita ainda toca para trocar */
     t.insertBefore(f,h);t.classList.add('bz');roda(t);
   }
   function logo(){document.querySelectorAll('header img.lg, .brand img').forEach(function(i){if(!i.dataset.tm){i.src='logo.png';i.dataset.tm=1;}});}

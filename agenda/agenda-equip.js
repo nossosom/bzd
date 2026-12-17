@@ -23,9 +23,6 @@ function gTg(b,g){const n=b.dataset.gi;EQS[n]=EQS[n]==='SIM'?'':'SIM';GSN[g]='SI
 function eqTg(b){const n=b.dataset.n,v=b.dataset.v;EQS[n]=EQS[n]===v?'':v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',EQS[n]===x.dataset.v))}
 const eqCurto=n=>n.replace(/ (de|para) (bateria|percussão)$/,'');
 function eqGrupos(o){return EQ.map(([g,l])=>[g,l.filter(n=>o[n]==='SIM').map(eqCurto)]).filter(x=>x[1].length)}
-function eqVer(s){const E=eqEf(s),o=E.o;const sim=EQN.filter(n=>o[n]==='SIM'),nao=EQN.filter(n=>o[n]==='NÃO'),ms=o['Mesa de som'];const mi=mesaInf(ms);const tem=(mi.sn==='SIM'?[`✓ Mesa de som${mi.mod?': '+esc(mi.mod):''}`]:[]).concat(eqGrupos(o).map(([g,l])=>`✓ ${esc(g)}: ${esc(l.join(', '))}`));const naoL=(mi.sn==='NÃO'?['Mesa de som']:[]).concat(nao.map(eqCurto));const vazio=!tem.length&&!naoL.length;
-  const ed=pode('agenda',2);
-  return `<div class="sec">Equipamentos do contratante</div><div class="card${ed?' tap':''}"${rsTap(ed,`editar('${esc(s.id)}',1)`,vazio?'Marcar equipamentos do contratante':'Editar equipamentos do contratante')}>${E.de?`<div class="sub" style="color:var(--destL);margin-bottom:6px">↺ Do último show neste local (${rDt(E.de.data)}). Confira e salve.</div>`:''}${vazio?`<div class="sub">Nada marcado ainda.${ed?' <span class="rsLk">Toque para marcar.</span>':''}</div>`:!tem.length?'<div class="sub">O contratante não fornece nenhum dos itens.</div>':''}${tem.length?`<div class="eqv">${tem.map(x=>`<span class="s">${x}</span>`).join('')}</div>`:''}</div>`}
 const CEV=[['locadora','Empresa locadora'],['tecnico','Técnico(a) responsável'],['produtor','Produtor(a) do evento'],['prod_camarim','Produção de camarim'],['mot_banda','Motorista banda'],['mot_artistas','Motorista artistas'],['mot_tecnica','Motorista técnica'],['mot_equip','Motorista equipamentos']];
 let CEV_ED=null;
 function ctTel(t){const d=String(t||'').replace(/\D/g,'');return d.length>=10?(d.startsWith('55')?d:'55'+d):''}

@@ -30,15 +30,15 @@
   <main>
     <section id="t-agenda"></section>
     <section id="t-lancar" class="hide">
-      <div class="card">
-        <div class="tt">Lançar mensagem</div>
-        <button class="btn" onclick="colar()">📋 Colar do WhatsApp e analisar</button>
-        <input type="file" id="fFoto" accept="image/*" multiple style="display:none" onchange="addFotos(this.files);this.value=''"><button class="btn sec" onclick="$('fFoto').click()">📷 Foto / print</button><div id="fotos"></div>
-        <input type="file" id="fRider" accept="application/pdf,image/*" multiple style="display:none" onchange="rcAdd(this.files);this.value=''"><button class="btn sec" onclick="$('fRider').click()">📄 Rider da casa (PDF ou foto)</button>
-        <label for="txt">Ou digite a mensagem aqui</label>
-        <textarea id="txt" onpaste="colaImg(event)" placeholder="Ex.: Show dia 21/11, monitor DM7 e mix no rack"></textarea>
-        <button class="btn sec" id="bAn" onclick="analisar()">Analisar</button>
-        <details class="lcComo"><summary>Como usar</summary><div class="sub">No WhatsApp, segure a mensagem (ou várias) e toque em <b>Copiar</b>. Depois toque em <b>Colar do WhatsApp e analisar</b>: a IA descobre o show e prepara o registro.<br><b>Conversa inteira:</b> no WhatsApp abra a conversa → ⋮ → Mais → <b>Exportar conversa</b> → <b>Sem mídia</b> → escolha <b>BZD</b>. A IA separa por show.<br><b>Foto ou print:</b> toque em 📷 ou compartilhe a imagem do WhatsApp para o BZD.</div></details>
+      <div class="card lcCard">
+        <label class="tt" for="txt">O que aconteceu?</label>
+        <textarea id="txt" onpaste="colaImg(event)" placeholder="Cole a mensagem do WhatsApp ou escreva aqui. Ex.: Show dia 21/11, monitor DM7 e mix no rack"></textarea>
+        <div id="fotos"></div>
+        <input type="file" id="fArq" accept="image/*,application/pdf" multiple hidden onchange="lcArq(this.files);this.value=''">
+        <input type="file" id="fRider" accept="application/pdf,image/*" multiple hidden onchange="rcAdd(this.files);this.value=''">
+        <div class="lcFer" id="lcFer"><button type="button" class="btn sec" onclick="$('fArq').click()">📎 Foto ou PDF</button><button type="button" class="btn sec" onclick="colar()">📋 Colar</button></div>
+        <button class="btn" id="bAn" onclick="analisar()">Analisar</button>
+        <details class="lcComo"><summary>Como usar</summary><div class="sub">Escreva, fale ou cole a mensagem e toque em <b>Analisar</b>: a IA descobre o show e prepara o registro. <b>Colar</b> já cola e analisa.<br><b>Conversa inteira:</b> no WhatsApp abra a conversa → ⋮ → Mais → <b>Exportar conversa</b> → <b>Sem mídia</b> → escolha <b>BZD</b>. A IA separa por show.<br><b>Foto ou PDF:</b> print de conversa vai para a análise; PDF é o rider da casa. Foto de rider: depois de escolher, toque em <b>É o rider da casa</b>.</div></details>
       </div>
       <div id="rcBox" class="card hide">
         <div class="tt">Rider da casa</div>

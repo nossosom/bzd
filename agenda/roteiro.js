@@ -127,12 +127,15 @@
     box.innerHTML = '<div class="bzR-c"><div class="bzR-h"><b>Roteiro para o WhatsApp</b><button type="button" class="bzR-x">Fechar</button></div>' +
       '<div class="bzR-op"><label><input type="checkbox" data-o="casa" checked> Equipamentos da casa</label><label><input type="checkbox" data-o="contatos" checked> Contatos</label><label><input type="checkbox" data-o="hotel" checked> Hotel e transporte</label></div>' +
       '<div class="bzR-t" aria-live="polite"></div>' +
-      '<div class="bzR-b"><button type="button" class="pri" data-a="wa">Abrir no WhatsApp</button><button type="button" data-a="cp">Copiar</button><button type="button" data-a="sh" hidden>Compartilhar</button></div><div class="bzR-m" role="status"></div></div>';
+      '<div class="bzR-b"><button type="button" class="pri" data-a="wa">Abrir no WhatsApp</button><button type="button" data-a="cp">Copiar</button><button type="button" data-a="sh" hidden>Compartilhar</button><button type="button" data-a="img" hidden>Como imagem</button></div><div class="bzR-m" role="status"></div></div>';
     document.body.appendChild(box);
     if (navigator.share) box.querySelector('[data-a=sh]').hidden = false;
+    /* um botão só no show: o roteiro em texto aqui, e o cartão do show como imagem pelo "Como imagem" */
+    if (typeof zapShow === 'function') box.querySelector('[data-a=img]').hidden = false;
     box.addEventListener('click', function (e) {
       if (e.target === box || e.target.closest('.bzR-x')) return fecha();
       var b = e.target.closest('[data-a]'); if (!b) return;
+      if (b.dataset.a === 'img') { var id = S && S.id; fecha(); if (id) zapShow(id); return; }
       var t = atual(), m = box.querySelector('.bzR-m');
       if (b.dataset.a === 'wa') window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
       else if (b.dataset.a === 'sh') navigator.share({ text: t }).catch(function () {});

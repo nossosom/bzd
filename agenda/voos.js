@@ -379,9 +379,9 @@
   /* botão no Lançar */
   function botaoLancar() {
     var l = document.querySelector('#t-lancar .card'); if (!l || document.getElementById('bzVoLan') || !pode('agenda', 2)) return;
-    var b = document.createElement('button'); b.type = 'button'; b.id = 'bzVoLan'; b.className = 'btn sec'; b.textContent = '🧳 Viagem: avião, ônibus ou van';
-    var ref = l.querySelector('#fRider'); ref = ref && ref.nextElementSibling;
-    if (ref && ref.nextSibling) l.insertBefore(b, ref.nextSibling); else l.appendChild(b);
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'bzVoLan'; b.className = 'rsLk lcVia'; b.textContent = 'Lançar viagem: avião, ônibus ou van ›';
+    var ref = l.querySelector('#bAn');
+    if (ref) ref.after(b); else l.appendChild(b);
   }
 
   /* ---------- Início: o cartão de embarque da própria pessoa ---------- */

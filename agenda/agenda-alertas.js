@@ -16,7 +16,12 @@ function alShow(s){const l=alLista(s),ed=pode('agenda',2)&&!alPassou(s);if(!l.le
   const quem=a=>(a.quem||[]).length?`<div class="alq">Afeta: ${a.quem.map(n=>n===(EU&&EU.nome)?`<b class="alv">você (${esc(n)})</b>`:esc(n)).join(', ')}</div>`:'';
   const quando=a=>{try{return new Date(a.em).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}catch(e){return ''}};
   return `<div id="alBox" class="alBox">${l.map(a=>{const nv=a.nivel==='critico'?'critico':'aviso';return `<div class="alS ${nv==='critico'?'crit':'avi'}${ed?' tap':''}"${ed?rsTap(1,`alAbrir('${esc(s.id)}','${esc(a.id)}')`,'Editar alerta: '+a.texto):' role="note"'}><span class="ali" aria-hidden="true">${AL_NV[nv][0]}</span><div class="alb"><div class="aln">${AL_NV[nv][1]}</div><div class="alt">${esc(a.texto)}</div>${quem(a)}${a.por?`<div class="alp">por ${esc(String(a.por).split(' ')[0])}${quando(a)?' · '+quando(a):''}</div>`:''}</div></div>`}).join('')}
-  ${ed?`<button class="alAdd" onclick="alAbrir('${esc(s.id)}')">⚠️ ${l.length?'Outro alerta':'Adicionar alerta (algo fora do normal)'}</button>`:''}</div>`}
+  ${ed?`<button class="alAdd" onclick="alAbrir('${esc(s.id)}')">+ Novo alerta</button>`:''}</div>`}
+/* Resumo do show: os alertas numa linha só, que abre ao tocar (as caixas com quem é afetado ficam dentro) */
+function alResumo(s,ab){const l=alLista(s);if(!l.length)return alShow(s);const a=l[0],cr=l.some(x=>x.nivel==='critico');
+  return `<details id="alDt" class="alDt ${cr?'crit':'avi'}"${ab?' open':''}><summary><span class="ali" aria-hidden="true">${AL_NV[cr?'critico':'aviso'][0]}</span><span class="alx">${l.length>1?l.length+' alertas: ':''}${esc(a.texto)}</span>${l.some(alEu)?'<span class="alv">você</span>':''}<span class="alVer" aria-hidden="true"></span></summary>${alShow(s)}</details>`}
+/* nas abas Técnica e Mural: só um aviso de que há alertas, que leva ao Resumo */
+function shAlN(s){const n=alLista(s).length;return n?`<button type="button" class="shAlN" onclick="shAba('res');const d=$('alDt');if(d)d.open=true">${n===1?'1 alerta':n+' alertas'} no Resumo</button>`:''}
 function alAbrir(id,aid){const s=SHOWS.find(x=>x.id===id);if(!s)return;const a=aid?alLista(s).find(x=>x.id===aid):null;AL_ED={id,aid:a?a.id:null,nivel:a?a.nivel:'aviso',quem:new Set(a?a.quem||[]:[])};
   let d=$('cevSh');if(!d){d=document.createElement('div');d.id='cevSh';d.onclick=e=>{if(e.target===d)ctEvFechar()};document.body.appendChild(d)}
   const nomes=[...new Set([...ALEQ,...AL_ED.quem])];
@@ -38,7 +43,7 @@ async function alSalvar(apagar){if(!AL_ED)return;const {id,aid}=AL_ED;const s=SH
     const a={nivel:AL_ED.nivel,texto,quem:[...AL_ED.quem]};if(aid)p.upd={id:aid,...a};else p.add=a}
   const bt=$('alOk');if(bt)bt.disabled=true;$('alM').innerHTML='<div class="sub"><span class="spin"></span> Salvando…</div>';
   try{const r=await api('show_alertas',p);s.alertas=r.alertas;ls('bzd_cache',JSON.stringify(SHOWS));AL_ED=null;ctEvFechar();
-    const bx=$('alBox');if(bx)bx.outerHTML=alShow(s);else if($('t-show').dataset.id===id)abrirShow(id);render();brinde(apagar?'Alerta apagado':'Alerta salvo')}
+    const bx=$('alDt')||$('alBox'),nA=$('t-show').querySelector('.shAlN');if(nA)nA.outerHTML=shAlN(s);if(bx)bx.outerHTML=alResumo(s,bx.open||bx.id==='alBox');else if($('t-show').dataset.id===id)abrirShow(id);render();brinde(apagar?'Alerta apagado':'Alerta salvo')}
   catch(e){if(bt)bt.disabled=false;aviso('alM',e.message==='Failed to fetch'?'Não consegui salvar. Verifique a internet e tente de novo.':e.message,'er')}}
 /* texto do alerta para o WhatsApp */
 function alZap(s){const l=alLista(s);if(!l.length)return '';return '\n\n'+l.map(a=>(a.nivel==='critico'?'🚨':'⚠️')+' *ATENÇÃO:* '+a.texto+((a.quem||[]).length?'\n   _Afeta: '+a.quem.join(', ')+'_':'')).join('\n')}
