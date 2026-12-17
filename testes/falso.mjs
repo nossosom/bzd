@@ -1,0 +1,94 @@
+// Servidor falso para os testes de tela: responde como as funções "bzd" e "bzd-acoes", só com dados inventados.
+// Nada aqui é dado real da equipe (este repositório é público).
+
+const hoje = new Date(Date.now() - 3 * 3600e3);
+const dia = (n) => new Date(hoje.getTime() + n * 86400e3).toISOString().slice(0, 10);
+
+export const PMAX = { agenda: 3, lancar: 1, mural: 2, contatos: 2, checklist: 2, rider: 2, acoes: 3, mais: 1, equipe: 1, midia: 2 };
+export const PERFIS = {
+  admin: { codigo: '9001', eu: { id: 1, nome: 'Pessoa Admin', papel: 'admin', perfil: '' }, perm: { ...PMAX, setores: null } },
+  banda: { codigo: '9002', eu: { id: 2, nome: 'Pessoa Banda', papel: 'membro', perfil: 'banda' }, perm: { agenda: 1, lancar: 0, mural: 1, contatos: 1, checklist: 1, rider: 1, acoes: 1, mais: 0, equipe: 0, midia: 0, setores: ['Banda'] } },
+  videomaker: { codigo: '9003', eu: { id: 3, nome: 'Pessoa Vídeo', papel: 'membro', perfil: 'videomaker' }, perm: { agenda: 1, lancar: 0, mural: 1, contatos: 0, checklist: 0, rider: 0, acoes: 1, mais: 0, equipe: 0, midia: 2, setores: [] } },
+};
+
+const EQUIPE = [
+  { id: 1, nome: 'Pessoa Admin', papel: 'admin', perfil: null, cargo: 'Produção', telefone: '61900000001', ativo: true, perm: null, codigo: null },
+  { id: 2, nome: 'Pessoa Banda', papel: 'membro', perfil: 'banda', cargo: 'Músico', telefone: '61900000002', ativo: true, perm: null, codigo: null },
+  { id: 3, nome: 'Pessoa Vídeo', papel: 'membro', perfil: 'videomaker', cargo: 'Vídeo', telefone: '61900000003', ativo: true, perm: null, codigo: null },
+];
+const PERFIS_LISTA = [
+  { chave: 'banda', nome: 'Banda', perm: PERFIS.banda.perm, setores: ['Banda'] },
+  { chave: 'videomaker', nome: 'Videomaker', perm: PERFIS.videomaker.perm, setores: [] },
+];
+const INFO = 'Som: Locadora Teste\nMulticabo: SIM\nMonitores: SIM\nSide fill: NÃO\nCorpo de bateria: SIM\nCamarim: SIM\nPasssagem de som às 16h';
+const SHOWS = [
+  { id: 'show-teste-1', data: dia(2), titulo: 'Show de Teste Um', inicio: '21:00', fim: '23:00', local: 'Casa de Teste, Brasília - DF', status: 'CONFIRMADO', info: INFO, contatos_evento: { producao: [{ nome: 'Contato Teste', tel: '61900000009' }] }, alertas: [], hotel: '', transporte: '', cal_id: null, cal_pendente: false, atualizado_em: hoje.toISOString(), atualizado_por: 'Pessoa Admin' },
+  { id: 'show-teste-2', data: dia(9), titulo: 'Show de Teste Dois', inicio: '20:00', fim: '', local: 'Outra Casa, Goiânia - GO', status: 'A CONFIRMAR', info: '', contatos_evento: {}, alertas: [], hotel: 'Hotel Teste', transporte: 'Van', cal_id: null, cal_pendente: false, atualizado_em: hoje.toISOString(), atualizado_por: 'Pessoa Admin' },
+  { id: 'show-teste-0', data: dia(-1), titulo: 'Show que Passou', inicio: '22:00', fim: '', local: 'Casa de Teste, Brasília - DF', status: 'CONFIRMADO', info: INFO, contatos_evento: {}, alertas: [], hotel: '', transporte: '', cal_id: null, cal_pendente: false, atualizado_em: hoje.toISOString(), atualizado_por: 'Pessoa Admin' },
+];
+const EQN = ['Multicabo', 'Monitores', 'Side fill', 'Corpo de bateria', 'Ferragens de bateria', 'Banco de bateria', 'Tapete para bateria', 'Kit de percussão', 'Estantes de percussão', 'Praticáveis', 'Luz', 'Camarim'];
+const ACOES = [
+  { id: 1, ordem: 1, codigo: 'P-1', acao: 'Confirmar hotel do show de teste', responsavel: 'Pessoa Admin', responsavel_id: 1, prazo: '', prazo_data: dia(1), status: 'Pendente', tema: 'Horários', setor: 'Produção', atualizado_em: hoje.toISOString(), atualizado_por: 'Pessoa Admin', fotos: [] },
+  { id: 2, ordem: 2, codigo: 'B-1', acao: 'Ensaiar repertório novo', responsavel: 'Pessoa Banda', responsavel_id: 2, prazo: '', prazo_data: dia(-2), status: 'Em andamento', tema: 'Show', setor: 'Banda', atualizado_em: hoje.toISOString(), atualizado_por: 'Pessoa Banda', fotos: [] },
+];
+
+function quem(corpo) {
+  const p = Object.values(PERFIS).find((x) => x.codigo === String(corpo.codigo || ''));
+  return p || null;
+}
+
+// devolve [status, json]; "desconhecida" marca ações que o falso ainda não conhece (o teste lista, não falha)
+export function responder(funcao, corpo, desconhecidas) {
+  const a = String(corpo.acao || '');
+  if (funcao === 'bzd' && (a === 'form_ver' || a === 'form_enviar')) {
+    if (a === 'form_enviar') return [200, { ok: true }];
+    const s = SHOWS[0];
+    return [200, { show: { data: s.data, titulo: s.titulo, inicio: s.inicio, fim: s.fim, local: s.local }, falta: ['monitores', 'luz'], ok: ['multicabo'], respondido: '' }];
+  }
+  const p = quem(corpo);
+  if (!p) return [401, { erro: 'Código inválido' }];
+  const admin = p.eu.papel === 'admin';
+
+  if (funcao === 'bzd-acoes') {
+    switch (a) {
+      case 'acoes_listar': {
+        const acoes = admin ? ACOES : ACOES.filter((x) => (p.perm.setores || []).includes(x.setor) || x.responsavel_id === p.eu.id);
+        return [200, { eu: { ...p.eu, setores: p.perm.setores, perm: p.perm, admin }, acoes, evolucoes: [], mensagens: [], pessoas: EQUIPE.filter((e) => e.perfil).map(({ id, nome, perfil }) => ({ id, nome, perfil })), respSetor: {}, fotosUrl: {} }];
+      }
+      case 'acoes_buscar': return [200, { acoes: [] }];
+      case 'push_chave': return [200, { chave: 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U' }];
+      case 'push_aviso': return [200, { lista: [] }];
+      default: desconhecidas.add('bzd-acoes:' + a); return [200, { ok: true }];
+    }
+  }
+
+  switch (a) {
+    case 'login': return [200, { nome: p.eu.nome, papel: p.eu.papel, perfil: p.eu.perfil, perm: p.perm }];
+    case 'shows': return [200, { shows: SHOWS.filter((s) => corpo.todos || s.data >= dia(-3)), eqNomes: EQN, ck: {}, voos: [], fichas: {} }];
+    case 'mural_listar': return [200, { itens: [{ id: 1, show_id: corpo.show_id || SHOWS[0].id, autor: 'Pessoa Admin', texto: 'Mensagem de teste no mural', tipo: 'texto', criado_em: hoje.toISOString() }] }];
+    case 'pasta_listar': return [200, { itens: [] }];
+    case 'show_hist': return [200, { itens: [] }];
+    case 'contatos': return [200, { contatos: [{ id: 1, nome: 'Contato Teste', telefone: '61900000009', funcao: 'Produção', casa: 'Casa de Teste', email: '' }] }];
+    case 'equipe': return [200, { equipe: EQUIPE }];
+    case 'perfis': return [200, { perfis: PERFIS_LISTA }];
+    case 'rider_get': return [200, { rider: null }];
+    case 'rider_hist': return [200, { hist: [] }];
+    case 'cartoes_meus': case 'cartoes_todos': return [200, { itens: [] }];
+    case 'lixeira_listar': return [200, { dias: 30, itens: [] }];
+    case 'erros': return [200, { erros: [], backups: [] }];
+    case 'buscar': return [200, { shows: [], casas: [], contatos: [] }];
+    case 'ics_link': return [200, { url: 'https://exemplo.invalid/ics' }];
+    case 'midia_dados': return [200, { nivel: p.perm.midia || 0, nome: p.eu.nome, hoje: dia(0), leituras: [], shows: SHOWS.map(({ id, data, titulo, local }) => ({ id, data, titulo, local })), publico: {}, posts: [], ideias: [], acervo: [] }];
+    case 'sync_pendentes': return [200, { entradas: [], shows: [] }];
+    case 'form_estado': return [200, { existe: false, cancelado: false }];
+    case 'gs': {
+      switch (corpo.fn) {
+        case 'getData': return [200, { r: { items: EQN.map((n, i) => ({ cat: i < 3 ? 'Áudio' : 'Palco', name: n, id: i + 1, fixo: true })), shows: SHOWS.map((s) => ({ id: s.id, date: s.data, name: s.titulo, alertas: [] })), pend: [] } }];
+        case 'getMarks': return [200, { r: {} }];
+        case 'getAgenda': return [200, { r: SHOWS.map((s) => ({ date: s.data, ini: s.inicio, fim: s.fim, status: s.status, title: s.titulo, local: s.local, det: s.info, showId: s.id })) }];
+        default: desconhecidas.add('gs:' + corpo.fn); return [200, { r: null }];
+      }
+    }
+    default: desconhecidas.add('bzd:' + a); return [200, { ok: true }];
+  }
+}

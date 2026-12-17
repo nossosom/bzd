@@ -2,7 +2,7 @@ name: Publicar funções do Supabase
 on:
   push:
     branches: [main]
-    paths: ["supabase/functions/**"]
+    paths: ["supabase/functions/**", "testes/deno-funcoes.json"]
   workflow_dispatch:
 jobs:
   deploy:
@@ -15,6 +15,11 @@ jobs:
       - name: Sem token, não publica
         if: env.SUPABASE_ACCESS_TOKEN == ''
         run: echo "Falta o segredo SUPABASE_ACCESS_TOKEN; publique pelo painel." 
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Conferir se as funções compilam antes de publicar
+        run: deno check --config testes/deno-funcoes.json supabase/functions/bzd/index.ts supabase/functions/bzd-acoes/index.ts
       - uses: actions/setup-node@v4
         if: env.SUPABASE_ACCESS_TOKEN != ''
         with:

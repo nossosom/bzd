@@ -1,0 +1,13 @@
+{
+  "name": "bzd-testes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "estatico": "node estatico.mjs",
+    "telas": "playwright test",
+    "test": "node estatico.mjs && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0"
+  }
+}

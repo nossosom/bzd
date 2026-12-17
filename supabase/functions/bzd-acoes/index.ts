@@ -388,7 +388,7 @@ Deno.serve(async (req) => {
       let ok: any[] = [], fora: string[] = [];
       if (pedidos.length) {
         const { data: gente } = await sb.from('equipe').select('id,nome,papel,perfil,perm,ativo').in('id', pedidos).eq('ativo', true);
-        for (const g of gente || []) { g._p = await permDe(g); if (podeVer(g, a.setor) || a.responsavel_id === g.id) ok.push(g); else fora.push(String(g.nome).split(' (')[0]); }
+        for (const g of (gente || []) as any[]) { g._p = await permDe(g); if (podeVer(g, a.setor) || a.responsavel_id === g.id) ok.push(g); else fora.push(String(g.nome).split(' (')[0]); }
       }
       const autor = String(eu.nome || '').split(' (')[0];
       const { data: m, error } = await sb.from('acao_mensagens').insert({ acao_id: a.id, autor_id: eu.id, autor, texto, mencoes: ok.map((g) => g.id) }).select('id,acao_id,autor_id,autor,texto,mencoes,criado_em').single();

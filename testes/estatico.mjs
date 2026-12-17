@@ -1,0 +1,65 @@
+// Testes que não precisam de navegador: rodam em segundos e pegam os erros que derrubam uma página inteira.
+// 1) todo <script> das páginas e todo .js compila (um erro de sintaxe deixa a tela em branco);
+// 2) todo arquivo que uma página ou o service worker pede existe (um arquivo faltando quebra a instalação do app);
+// 3) nenhum id repetido dentro de uma página (já causou bug: "IDs duplicados com o Lançar").
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PASTAS = ['.', 'agenda'];
+const erros = [];
+const rel = (f) => path.relative(RAIZ, f);
+
+function compila(codigo, onde, modulo) {
+  try {
+    new vm.Script(modulo ? '(async()=>{' + codigo.replace(/^\s*(import|export)\b[^\n]*$/gm, '') + '\n})' : codigo, { filename: onde });
+  } catch (e) { erros.push(`${onde}: erro de sintaxe: ${e.message}`); }
+}
+
+for (const pasta of PASTAS) {
+  const dir = path.join(RAIZ, pasta);
+  for (const nome of fs.readdirSync(dir)) {
+    const f = path.join(dir, nome);
+    if (nome.endsWith('.js')) compila(fs.readFileSync(f, 'utf8'), rel(f));
+    if (!nome.endsWith('.html')) continue;
+    const html = fs.readFileSync(f, 'utf8');
+    // scripts dentro da página
+    let n = 0;
+    for (const m of html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi)) {
+      n++;
+      if (/type=["']?(application\/(ld\+)?json|text\/template)/i.test(m[1])) continue;
+      compila(m[2], `${rel(f)} (script ${n})`, /type=["']?module/i.test(m[1]));
+    }
+    // arquivos pedidos pela página
+    for (const m of html.matchAll(/\b(?:src|href)=["']([^"'#?:]+?)(?:\?[^"']*)?["']/g)) {
+      const alvo = m[1];
+      if (/^(\/\/|mailto|tel|data|javascript|whatsapp|https?)/i.test(alvo) || alvo.includes('${') || alvo.includes("'+") || alvo.includes('"+') || alvo.endsWith('/') ) continue;
+      if (!/\.(js|css|png|svg|webmanifest|woff2|ico|json|html)$/i.test(alvo)) continue;
+      if (!fs.existsSync(path.join(dir, alvo))) erros.push(`${rel(f)}: pede "${alvo}", que não existe`);
+    }
+    // ids repetidos no HTML fixo da página (fora dos scripts)
+    const semScript = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
+    const vistos = new Map();
+    for (const m of semScript.matchAll(/\sid=["']([^"'${}]+)["']/g)) vistos.set(m[1], (vistos.get(m[1]) || 0) + 1);
+    for (const [id, q] of vistos) if (q > 1) erros.push(`${rel(f)}: id "${id}" aparece ${q} vezes`);
+  }
+}
+
+// service worker: tudo o que ele guarda na instalação precisa existir (senão o app não instala nem atualiza)
+for (const sw of ['sw.js', 'agenda/sw.js']) {
+  const f = path.join(RAIZ, sw), t = fs.readFileSync(f, 'utf8'), base = path.dirname(f);
+  const lista = [...t.matchAll(/(?:addAll\(|const F=)\[([^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]));
+  if (!lista.length) erros.push(`${sw}: não achei a lista de arquivos guardados na instalação`);
+  for (const a of lista) {
+    if (a === './') continue;
+    if (!fs.existsSync(path.join(base, a))) erros.push(`${sw}: guarda "${a}", que não existe`);
+  }
+}
+
+if (erros.length) {
+  console.error('\n✗ ' + erros.length + ' problema(s):\n' + erros.map((e) => '  - ' + e).join('\n') + '\n');
+  process.exit(1);
+}
+console.log('✓ testes estáticos: scripts compilam, arquivos existem, sem id repetido');

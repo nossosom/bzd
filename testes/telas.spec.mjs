@@ -1,0 +1,115 @@
+// Abre cada tela do app como pessoas diferentes (admin, banda, videomaker), com um servidor falso,
+// e falha se aparecer qualquer erro de JavaScript não tratado. Roda no GitHub antes de publicar.
+import { test, expect } from '@playwright/test';
+import { responder, PERFIS } from './falso.mjs';
+
+const desconhecidas = new Set();
+
+async function preparar(page, perfil) {
+  const erros = [];
+  page.on('pageerror', (e) => erros.push(String(e && e.stack || e).split('\n').slice(0, 3).join(' | ')));
+  page.on('console', (m) => { if (m.type() === 'error' && /(TypeError|ReferenceError|SyntaxError|is not defined|is not a function|Cannot read)/.test(m.text())) erros.push('console: ' + m.text().slice(0, 300)); });
+  page.on('dialog', (d) => d.dismiss().catch(() => {}));
+  await page.route('**/*', async (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === 'localhost') return route.continue();
+    const fn = u.hostname.endsWith('.supabase.co') && u.pathname.match(/\/functions\/v1\/([\w-]+)/);
+    if (fn) {
+      if (route.request().method() !== 'POST') return route.fulfill({ status: 200, body: 'ok' });
+      let corpo = {};
+      try { corpo = JSON.parse(route.request().postData() || '{}'); } catch (_) {}
+      const [st, j] = responder(fn[1], corpo, desconhecidas);
+      return route.fulfill({ status: st, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(j) });
+    }
+    return route.abort(); // fontes, mapas e qualquer site de fora: fora do teste
+  });
+  if (perfil) {
+    const p = PERFIS[perfil];
+    await page.addInitScript(([cod, eu, perm]) => {
+      if (!sessionStorage.getItem('bzdTesteIni')) {
+        sessionStorage.setItem('bzdTesteIni', '1');
+        localStorage.setItem('bzd_cod', cod);
+        localStorage.setItem('bzd_eu', JSON.stringify(eu));
+        localStorage.setItem('bzd_perm', JSON.stringify(perm));
+      }
+    }, [p.codigo, { nome: p.eu.nome, papel: p.eu.papel, perfil: p.eu.perfil, perm: p.perm }, p.perm]);
+  }
+  return erros;
+}
+
+const calma = (page) => page.waitForLoadState('networkidle').catch(() => {}).then(() => page.waitForTimeout(400));
+
+test.afterAll(() => {
+  if (desconhecidas.size) console.log('Ações que o servidor falso ainda não conhece (responde {ok:true}): ' + [...desconhecidas].sort().join(', '));
+});
+
+test('entrar com o código leva ao Início', async ({ page }) => {
+  const erros = await preparar(page, null);
+  await page.goto('agenda/agenda.html');
+  await expect(page.locator('#cod')).toBeVisible();
+  await page.fill('#cod', PERFIS.admin.codigo);
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.waitForURL(/\/agenda\/(index\.html)?(\?.*)?$/);
+  await calma(page);
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
+test('código errado mostra aviso e não entra', async ({ page }) => {
+  const erros = await preparar(page, null);
+  await page.goto('agenda/agenda.html');
+  await page.fill('#cod', '0000');
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.locator('#lmsg')).not.toBeEmpty();
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
+for (const perfil of ['admin', 'banda']) {
+  test(`Início (${perfil}): todas as telas abrem sem erro`, async ({ page }) => {
+    const erros = await preparar(page, perfil);
+    await page.goto('agenda/');
+    await calma(page);
+    const telas = await page.evaluate(() => [...document.querySelectorAll('[id^="v-"]')].map((e) => e.id.slice(2)));
+    for (const t of telas) {
+      await page.evaluate((t) => { try { window.go && window.go(t); } catch (e) { setTimeout(() => { throw e; }); } }, t);
+      await calma(page);
+    }
+    expect(erros, erros.join('\n')).toEqual([]);
+  });
+
+  test(`Agenda (${perfil}): menu, show e abas abrem sem erro`, async ({ page }) => {
+    const erros = await preparar(page, perfil);
+    await page.goto('agenda/agenda.html');
+    await expect(page.locator('#app')).toBeVisible();
+    await calma(page);
+    await expect(page.locator('#t-agenda')).toContainText('Show de Teste Um');
+    for (const b of await page.locator('nav button[data-t]:visible').all()) { await b.click(); await calma(page); }
+    await page.evaluate(() => window.abrirShow && window.abrirShow('show-teste-1'));
+    await calma(page);
+    await expect(page.locator('#t-show')).toContainText('Show de Teste Um');
+    for (const b of await page.locator('#t-show .shTabs button:visible').all()) { await b.click(); await calma(page); }
+    expect(erros, erros.join('\n')).toEqual([]);
+  });
+
+  test(`Ações (${perfil}): lista abre sem erro`, async ({ page }) => {
+    const erros = await preparar(page, perfil);
+    await page.goto('agenda/acoes.html');
+    await calma(page);
+    await expect(page.locator('body')).toContainText(perfil === 'admin' ? 'Confirmar hotel' : 'Ensaiar repertório');
+    expect(erros, erros.join('\n')).toEqual([]);
+  });
+}
+
+test('Mídia (videomaker): abre sem erro', async ({ page }) => {
+  const erros = await preparar(page, 'videomaker');
+  await page.goto('agenda/midia.html');
+  await calma(page);
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
+test('Formulário do contratante abre pelo link e mostra o show', async ({ page }) => {
+  const erros = await preparar(page, null);
+  await page.goto('agenda/confirmar.html?s=show-teste-1&t=teste');
+  await calma(page);
+  await expect(page.locator('body')).toContainText('Show de Teste Um');
+  expect(erros, erros.join('\n')).toEqual([]);
+});
