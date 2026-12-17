@@ -4,7 +4,7 @@
 (function () {
   var MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   var DS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-  function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function E(s){return BZD.esc(s)}
   function hm(v) { var m = String(v || '').match(/(\d{1,2})(?:[:hH](\d{2}))?/); return m ? { h: +m[1], m: +(m[2] || 0) } : null; }
   function hora(v) { var t = hm(v); return t ? t.h + 'h' + (t.m ? ('0' + t.m).slice(-2) : '') : ''; }
   function dig(t) { return String(t || '').replace(/\D/g, ''); }

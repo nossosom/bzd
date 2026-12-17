@@ -4,7 +4,7 @@
   var tela=document.getElementById('t-contatos');if(!tela)return;
   var modo='contatos',aberta=null,busca='';
   var MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],DS=['dom','seg','ter','qua','qui','sex','sáb'];
-  function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function E(s){return BZD.esc(s)}
   function lista(){return (typeof SHOWS!=='undefined'&&SHOWS)||[];}
   function chave(s){try{return casaKey(s);}catch(e){return String(s.titulo||'').toLowerCase().trim();}}
   function nomeCasa(s){return String(s.titulo||'').replace(/\[[^\]]*\]/g,'').split(/\s[–—-]\s/)[0].trim()||'Sem nome';}

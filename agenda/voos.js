@@ -3,16 +3,15 @@
    - Início: cada pessoa vê só o próprio cartão, até umas horas depois da partida. O servidor apaga cartões 7 dias depois do voo.
    - Show: voos do show, alertas de conflito e "quem mudou o quê". O admin vê os cartões de todos só quando toca em "Ver todos os cartões". */
 (function () {
-  var API = 'https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd';
+  var API = BZD.API;
   var MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   var SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
-  function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function E(s){return BZD.esc(s)}
   function J(k, d) { try { var x = JSON.parse(ls(k) || 'null'); return x == null ? d : x; } catch (e) { return d; } }
   function eu() { return J('bzd_eu', {}) || {}; }
   function admin() { return eu().papel === 'admin'; }
-  var PDEF = { agenda: 2, lancar: 1 };
-  function pode(k, n) { n = n || 1; if (typeof window.pode === 'function') return window.pode(k, n); if (admin()) return true; var p = J('bzd_perm', {}) || {}; return ((p[k] != null ? p[k] : PDEF[k]) || 0) >= n; }
+  function pode(k, n) { n = n || 1; if (typeof window.pode === 'function') return window.pode(k, n); return BZD.pode(k, n, { papel: eu().papel, perm: J('bzd_perm', null) }); }
   async function call(acao, d) {
     if (typeof window.api === 'function') return window.api(acao, d || {});
     var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ acao: acao, codigo: ls('bzd_cod') }, d || {})) });

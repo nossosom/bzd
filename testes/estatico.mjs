@@ -82,8 +82,26 @@ for (const sw of ['sw.js', 'agenda/sw.js']) {
   }
 }
 
+// 6) Núcleo comum (etapa 4): endereço do servidor, escape de texto e "pode" só em agenda/nucleo.js.
+//    Toda página que tem script carrega nucleo.js antes de qualquer outro script.
+{
+  const pasta = path.join(RAIZ, 'agenda');
+  for (const f of fs.readdirSync(pasta).filter((n) => /\.(html|js)$/.test(n) && n !== 'nucleo.js')) {
+    const t = fs.readFileSync(path.join(pasta, f), 'utf8');
+    if (f !== 'sw.js' && /axbpgfktzmjtlntdhape\.supabase\.co/.test(t)) erros.push(`agenda/${f}: escreve o endereço do servidor; use BZD.API, BZD.ACOES ou BZD.FN (nucleo.js)`);
+    if (/\.replace\(\s*\/\[&<>"/.test(t)) erros.push(`agenda/${f}: tem um escape de texto próprio; use BZD.esc (nucleo.js)`);
+    if (/['"]?mural['"]?\s*:\s*2\s*,\s*['"]?contatos['"]?\s*:\s*1/.test(t)) erros.push(`agenda/${f}: repete os níveis padrão de acesso; use BZD.PDEF (nucleo.js)`);
+  }
+  for (const h of fs.readdirSync(pasta).filter((n) => n.endsWith('.html'))) {
+    const t = fs.readFileSync(path.join(pasta, h), 'utf8');
+    if (!/BZD\./.test(t) && !/<script src=/.test(t)) continue;
+    const iN = t.search(/<script src="nucleo\.js/), i1 = t.search(/<script\b/);
+    if (iN < 0 || iN !== i1) erros.push(`agenda/${h}: precisa carregar nucleo.js antes de qualquer outro script`);
+  }
+}
+
 if (erros.length) {
   console.error('\n✗ ' + erros.length + ' problema(s):\n' + erros.map((e) => '  - ' + e).join('\n') + '\n');
   process.exit(1);
 }
-console.log('✓ testes estáticos: scripts compilam, arquivos existem, sem id repetido, catálogo único');
+console.log('✓ testes estáticos: scripts compilam, arquivos existem, sem id repetido, catálogo único, núcleo comum');

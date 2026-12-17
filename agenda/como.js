@@ -3,7 +3,7 @@
    e o servidor recusa qualquer gravação nesse modo. Nada fica salvo no nome da outra pessoa. */
 (function () {
   if (window.bzComoOk) return; window.bzComoOk = 1;
-  var API = 'https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/';
+  var API = BZD.FN;
   // cópias guardadas no aparelho que dependem de quem está vendo: saem na entrada e voltam na saída
   var CH = ['bzd_eu', 'bzd_perm', 'bzd_cache', 'bzd_cache_em', 'bzd_cont', 'bzd_ini_acoes', 'bzd_ini_shows', 'bzd_fichas', 'bzd_acoes', 'bzd_acoes_em', 'bzd_voos', 'bzd_rider', 'bzd_ck', 'bzd_cartoes', 'bzd_eqn', 'bzd_rot', 'bzd_midia', 'bzd_midia_em', 'bzd_ini_midia'];
   function g(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }

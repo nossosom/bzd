@@ -3,17 +3,16 @@
   var COD=null,EU=null,PERM=null;
   try{COD=localStorage.getItem('bzd_cod');EU=JSON.parse(localStorage.getItem('bzd_eu')||'null');PERM=JSON.parse(localStorage.getItem('bzd_perm')||'null');}catch(e){}
   if(!COD)return;
-  var PDEF={agenda:2,checklist:2,acoes:1};
   var ADM=!!(EU&&EU.papel==='admin');
-  function pode(k,n){if(ADM)return true;var p=PERM||PDEF;return ((p[k]!=null?p[k]:PDEF[k])||0)>=n;}
+  function pode(k,n){return BZD.pode(k,n,{papel:ADM?'admin':'',perm:PERM});}
   var HOME=!!document.getElementById('v-home');
   var AGENDA=!!document.getElementById('t-agenda');
 
   /* 1. Modo consulta removido em dez/2026: todo mundo abre no Início, que ficou simples */
 
-  var BASE='https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/';
-  function api(fn,acao,dados){return fetch(BASE+fn,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({acao:acao,codigo:COD},dados||{}))}).then(function(r){return r.json();}).then(function(j){if(j&&j.erro)throw new Error(j.erro);return j;});}
-  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  var BASE=BZD.FN;
+  function api(fn,acao,dados){return BZD.chamar(fn,acao,dados,{codigo:COD});}
+  function esc(s){return BZD.esc(s)}
   function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
   var hoje=iso(new Date());var hojeShow=iso(new Date(Date.now()-5*36e5));/* até 5h conta como a noite anterior */
   function dias(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);}

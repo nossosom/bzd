@@ -163,3 +163,31 @@ test('Um caminho só: a tela manda só o que mudou e avisa quando outra pessoa m
   expect(GRAVADOS.every((g) => !g.show)).toBe(true);
   expect(erros, erros.join('\n')).toEqual([]);
 });
+
+test('Núcleo comum: todas as telas usam o mesmo BZD (endereço, escape, permissões e chamada)', async ({ page }) => {
+  const erros = await preparar(page, 'banda');
+  for (const pg of ['agenda/index.html', 'agenda/agenda.html', 'agenda/acoes.html', 'agenda/midia.html']) {
+    await page.goto(pg);
+    await calma(page);
+    const r = await page.evaluate(async () => {
+      const B = window.BZD;
+      let inval = null;
+      try { await B.chamar('bzd', 'login', {}, { codigo: '0000' }); } catch (e) { inval = !!e.codigoInvalido; }
+      return {
+        tem: !!B, api: B.API.endsWith('/functions/v1/bzd'), acoes: B.ACOES.endsWith('/functions/v1/bzd-acoes'),
+        esc: B.esc(`<a href="x">'&`), vazio: B.esc(null),
+        pAgenda1: B.pode('agenda', 1), pAgenda2: B.pode('agenda', 2), pMidia: B.pode('midia'),
+        pAdmin: B.pode('equipe', 1, { papel: 'admin', perm: {} }), pSemPerfil: B.pode('agenda', 2, { papel: '', perm: null }),
+        ninguem: B.pode('agenda', 1, null), inval,
+        login: (await B.chamar('bzd', 'login', {})).nome || null,
+      };
+    });
+    expect(r, pg).toEqual({
+      tem: true, api: true, acoes: true,
+      esc: '&lt;a href=&quot;x&quot;&gt;&#39;&amp;', vazio: '',
+      pAgenda1: true, pAgenda2: false, pMidia: false,
+      pAdmin: true, pSemPerfil: true, ninguem: false, inval: true, login: 'Pessoa Banda',
+    });
+  }
+  expect(erros, erros.join('\n')).toEqual([]);
+});

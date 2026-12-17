@@ -4,7 +4,7 @@
   var MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   var DS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
   var FORA = /^(EXCLUIDO|ENSAIO|LEMBRETES|CANCELADO)$/i;
-  function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function E(s){return BZD.esc(s)}
   function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function lista() { var l = (typeof SHOWS !== 'undefined' && SHOWS) || []; if (!l.length) { try { l = JSON.parse(localStorage.getItem('bzd_cache') || '[]'); } catch (e) {} } return l.filter(function (s) { return s && s.data && !FORA.test(s.status || ''); }); }
   function partes(s) { return String(s.titulo || '').replace(/\[[^\]]*\]/g, '').split(/\s[–—-]\s/); }

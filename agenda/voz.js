@@ -1,10 +1,10 @@
 /* Lançar por voz: segure o botão e fale. A IA transcreve e monta a ação (responsável, prazo, setor) ou leva o texto para a análise de show. */
 (function () {
-  var ACOES = 'https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd-acoes';
+  var ACOES = BZD.ACOES;
   var MAX = 60, rec = null, cron = 0, t0 = 0, modoToque = false, soltou = false, iniciando = false, R = null;
   var DICA = 'Ex.: “Raul tem que trocar o cabo do baixo até sexta” ou um recado de show.';
   var g = function (id) { return document.getElementById(id); };
-  var e2 = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var e2 = BZD.esc;
   var fita = function (el, m) { try { if (window.bzFita && el) window.bzFita(el, m); } catch (x) {} };
   var msg = function (t, c) { if (typeof aviso === 'function') aviso('vozMsg', t, c); };
   var dm = function (iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); };

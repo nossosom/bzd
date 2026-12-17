@@ -10,7 +10,7 @@
   var SEMSINAL = 'Sem internet agora. Tente de novo quando o sinal voltar.';
   var ARQ = [], DADOS = {}, FILTRO = 'tudo';
 
-  function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function E(s){return BZD.esc(s)}
   function tamTx(n) { n = +n || 0; if (n < 1048576) return Math.max(1, Math.round(n / 1024)) + ' KB'; if (n < 1073741824) return (n / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: n < 1e7 ? 1 : 0 }) + ' MB'; return (n / 1073741824).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' GB'; }
   function quando(t) { var d = new Date(t), h = new Date(); var dia = d.toDateString() === h.toDateString() ? 'hoje' : d.getDate() + ' ' + MES[d.getMonth()]; return dia + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
   function icone(x) { var t = String(x.tipo || ''); if (x.link) return '🔗'; if (/pdf/.test(t)) return '📄'; if (/sheet|excel|csv/.test(t)) return '📊'; if (/presentation|powerpoint/.test(t)) return '📽️'; if (/^audio\//.test(t)) return '🎵'; return '📝'; }

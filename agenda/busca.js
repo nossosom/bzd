@@ -4,12 +4,12 @@
 (function () {
   var COD = null; try { COD = localStorage.getItem('bzd_cod'); } catch (e) {}
   if (!COD) return;
-  var F = 'https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/';
+  var F = BZD.FN;
   var MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   var aqui = location.pathname.split('/').pop() || 'index.html';
   var naAgenda = /agenda\.html$/.test(aqui), nasAcoes = /acoes\.html$/.test(aqui);
 
-  function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function E(s){return BZD.esc(s)}
   function nz(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim(); }
   function dt(d) { if (!d) return ''; var p = String(d).split('-'); return +p[2] + ' ' + MES[+p[1] - 1] + (p[0] !== String(new Date().getFullYear()) ? ' ' + p[0].slice(2) : ''); }
   function hoje() { return new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10); }

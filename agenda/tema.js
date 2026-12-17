@@ -64,7 +64,7 @@
       cs.forEach(function(c,i){if(n>=3+i){if(c.classList.contains('rd')){c.textContent=fim[i];c.classList.remove('rd');}}else{vivo=1;c.textContent=AZ.charAt(Math.random()*AZ.length|0);}});
       if(!vivo)clearInterval(t);},55);
   }
-  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function esc(s){return BZD.esc(s)}
   function partir(t){var p=String(t||'').split(/\s+[–-]\s+/);var c=p.length>1?p.pop():'';return{nome:p.join(' – ')||t,cid:c};}
   function cards(){
     document.querySelectorAll('.card.sh:not(.bz)').forEach(function(c){

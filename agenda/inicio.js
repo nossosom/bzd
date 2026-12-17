@@ -1,13 +1,13 @@
 /* BZD — Início: próximo show no topo (com contagem), "Com você" (checklist, Ações, o que falta alimentar) e "Próximos shows". Não muda quem vê o quê. */
 (function(){
   if(!document.getElementById('v-home'))return;
-  var PDEF={agenda:2,lancar:1,mural:2,contatos:1,checklist:2,rider:1,acoes:1,mais:0,equipe:0,midia:0};
+  var PDEF=BZD.PDEF;
   var ST={papel:'',perm:null,tem:false};
   try{var eu=JSON.parse(localStorage.getItem('bzd_eu')||'null');if(eu){ST.papel=eu.papel||'';ST.tem=true;}}catch(e){}
   try{var pm=JSON.parse(localStorage.getItem('bzd_perm')||'null');if(pm){ST.perm=pm;ST.tem=true;}}catch(e){}
-  function pode(k,n){n=n||1;if(!ST.tem)return k!=='mais'&&k!=='equipe'&&(PDEF[k]||0)>=n;if(ST.papel==='admin')return true;var p=ST.perm||{};var v=(p[k]!=null?p[k]:PDEF[k])||0;return v>=n;}
+  function pode(k,n){n=n||1;if(!ST.tem)return k!=='mais'&&k!=='equipe'&&(PDEF[k]||0)>=n;return BZD.pode(k,n,{papel:ST.papel,perm:ST.perm});}
   function temMais(){return ST.papel==='admin'||['mais','equipe','checklist','rider','acoes','contatos','midia'].some(function(k){return pode(k);});}
-  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function esc(s){return BZD.esc(s)}
   function menu(){
     var nav=document.getElementById('appNav');if(!nav)return;
     ['agenda','lancar','contatos','acoes'].forEach(function(k){var a=nav.querySelector('a[data-k="'+k+'"]');if(a)a.style.display=pode(k)?'':'none';});

@@ -1,11 +1,11 @@
 /* Rider com IA: dados do rider no banco + editor por IA (Gemini) */
 (function(){
-  var API='https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd';
+  var API=BZD.API;
   var COD=null;try{COD=localStorage.getItem('bzd_cod')}catch(e){}
   if(!COD)return;
   var PODE=false,PROP=null,PEDIDO='',ARQS=[];
-  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function api(acao,d){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({acao:acao,codigo:COD},d||{}))}).then(function(r){return r.json()}).then(function(j){if(j.erro)throw new Error(j.erro);return j})}
+  function esc(s){return BZD.esc(s)}
+  function api(acao,d){return BZD.chamar('bzd',acao,d,{codigo:COD})}
   function atual(){return {input:INPUT,output:OUTPUT,bandejas:BANDEJAS,resumo:RESUMO}}
   function redesenha(){['renderInput','renderBandejas','renderOutput','renderRider'].forEach(function(f){try{if(typeof window[f]==='function')window[f]();else eval(f+'()')}catch(e){}})}
   function aplica(d){if(!d)return;INPUT=d.input;OUTPUT=d.output;BANDEJAS=d.bandejas;RESUMO=d.resumo;redesenha()}

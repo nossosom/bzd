@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+<script src="nucleo.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0c">
@@ -164,12 +165,12 @@ input:focus,textarea:focus{outline:2px solid var(--destL);outline-offset:1px}
 <script src="catalogo.js?v=1"></script>
 <script>
 (function(){
-  var API='https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd';
+  var API=BZD.API;
   var q=new URLSearchParams(location.search),SID=q.get('s')||'',TK=q.get('t')||'';
   var app=document.getElementById('app');
-  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function esc(s){return BZD.esc(s)}
   function fcs(t){return String(t).split("").map(function(c){return '<span class="fc">'+esc(c)+'</span>';}).join("");}
-  function api(acao,d){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({acao:acao,show_id:SID,t:TK},d||{}))}).then(function(r){return r.json();}).then(function(j){if(j.erro)throw new Error(j.erro);return j;});}
+  function api(acao,d){return BZD.chamar('bzd',acao,Object.assign({show_id:SID,t:TK},d||{}),{semCodigo:true});}
   function erro(m){app.innerHTML='<div class="marca">BENZADEUS</div><p class="sub">Confirmação técnica do show</p><div class="ok"><h2>Não deu para abrir</h2><p>'+esc(m)+'</p></div>';}
   if(!SID||!TK){erro('Link incompleto. Peça um novo link para a produção.');return;}
   var ITENS=BZD_CAT.formulario(); // catálogo único: agenda/catalogo.js

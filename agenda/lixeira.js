@@ -1,7 +1,7 @@
 /* BZD – Mais: Lixeira (o que foi apagado fica 30 dias e volta com um toque) e "Ver o app como outra pessoa" (só o admin). */
 (function () {
   if (window.bzLixOk) return; window.bzLixOk = 1;
-  var E = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var E = BZD.esc;
   var TIPO = { show: 'Show', pasta: 'Arquivo da pasta', viagem: 'Viagem', mural: 'Mural', perfil: 'Perfil de acesso', acao: 'Ação', mensagem: 'Conversa de ação', midia_post: 'Post da mídia', midia_ideia: 'Ideia de post', midia_acervo: 'Vídeo do acervo' };
   // data do show (AAAA-MM-DD) ou momento em que foi apagado (com hora): sempre no horário de Brasília
   var dm = function (d) { d = String(d || ''); if (d.length > 10) { try { return new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }); } catch (e) {} } var p = d.slice(0, 10).split('-'); return p.length === 3 ? p[2] + '/' + p[1] : ''; };

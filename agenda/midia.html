@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+<script src="nucleo.js?v=1"></script>
 <style id="bzAbreCss">@font-face{font-family:Plaqueta;src:url(fontes/mono.woff2) format('woff2');font-weight:100 800;font-display:block}@media (prefers-reduced-motion:no-preference){html.bzAbre::before{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:var(--fundo);animation:bzAbreF .9s ease-in forwards}html.bzAbre::after{content:"BZD";position:fixed;left:50%;top:44%;width:200px;margin-left:-100px;z-index:2147483647;pointer-events:none;box-sizing:border-box;padding:16px 0 14px;text-align:center;font:700 64px/1 Plaqueta,ui-monospace,monospace;letter-spacing:.12em;text-indent:.12em;color:var(--destL);background:linear-gradient(#2a2a2f 0 calc(50% - .5px),#000 calc(50% - .5px) calc(50% + .5px),#1a1a1d calc(50% + .5px));border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 0 0 1px var(--linha);animation:bzAbreT .9s cubic-bezier(.23,1,.32,1) forwards}@keyframes bzAbreF{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}@keyframes bzAbreT{0%{opacity:0;transform:perspective(600px) rotateX(-90deg)}30%{opacity:1;transform:perspective(600px) rotateX(14deg)}42%{transform:perspective(600px) rotateX(-5deg)}52%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px);visibility:hidden}}}.tap{cursor:pointer;border-radius:8px;-webkit-tap-highlight-color:transparent;transition:background-color .15s}
 .tap:active{background:color-mix(in srgb,var(--destL) 16%,transparent)}
 .tap:focus-visible{outline:2px solid var(--destL);outline-offset:2px}
@@ -131,11 +132,11 @@ h2.tt small{font:600 13px Arquivo,sans-serif;color:var(--poeira)}
 <script>
 /* BZD · Mídia social: números das redes, posts de cada show (pacote), ideias, acervo de vídeos e relatório.
    Ninguém publica nada nas redes por aqui: o app só organiza. Acesso pela área "midia": 1 ver e aprovar, 2 editar. */
-const API = 'https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd';
+const API = BZD.API;
 const COD = (() => { try { return localStorage.getItem('bzd_cod') } catch (e) { return null } })();
 if (!COD) location.replace('agenda.html');
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = BZD.esc;
 const NST = ['A fazer', 'Gravado', 'Editado', 'Aprovado', 'Publicado'];
 const CST = ['var(--vermelho)', 'var(--laranja)', 'var(--azul)', 'var(--led)', 'var(--verde)'];
 /* pacote de cada show aberto ao público: dias em relação ao show */
@@ -155,10 +156,8 @@ const curto = (v) => { v = Number(v || 0); if (v >= 1e6) return (v / 1e6).toLoca
 const quando = (iso) => { const n = diasAte(iso); if (n === 0) return 'hoje'; if (n === 1) return 'amanhã'; if (n === -1) return 'ontem'; return DSEM[new Date(iso + 'T12:00').getDay()] + ' ' + dm(iso); };
 
 async function api(acao, dados = {}) {
-  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ acao, codigo: COD, ...dados }) });
-  const j = await r.json().catch(() => ({ erro: 'Sem resposta do servidor' }));
-  if (j.erro) { if (/Código inválido/.test(j.erro)) location.replace('agenda.html'); throw new Error(j.erro); }
-  return j;
+  try { return await BZD.chamar('bzd', acao, dados, { codigo: COD }); }
+  catch (e) { if (e.codigoInvalido) location.replace('agenda.html'); throw e; }
 }
 function semSinal(on) {
   let b = $('semSinal');

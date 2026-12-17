@@ -3,8 +3,8 @@
 // A pessoa confere, mexe se quiser e salva. Devolve {campos, show, acao, ia} ou null se ela voltar.
 // Se a IA não mudar nada, nem abre a folha. Se a IA falhar, oferece salvar como foi escrito.
 (function(){
-const API='https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd';
-const h=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const API=BZD.API;
+const h=BZD.esc;
 function cod(){try{return (typeof COD!=='undefined'&&COD)||localStorage.getItem('bzd_cod')}catch(e){return null}}
 function css(){if(document.getElementById('bzIAcss'))return;const s=document.createElement('style');s.id='bzIAcss';s.textContent=`
 #bzIA{position:fixed;inset:0;z-index:10080;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}

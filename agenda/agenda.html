@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+<script src="nucleo.js?v=1"></script>
 <style id="bzAbreCss">@font-face{font-family:Plaqueta;src:url(fontes/mono.woff2) format('woff2');font-weight:100 800;font-display:block}@media (prefers-reduced-motion:no-preference){html.bzAbre::before{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:var(--fundo);animation:bzAbreF .9s ease-in forwards}html.bzAbre::after{content:"BZD";position:fixed;left:50%;top:44%;width:200px;margin-left:-100px;z-index:2147483647;pointer-events:none;box-sizing:border-box;padding:16px 0 14px;text-align:center;font:700 64px/1 Plaqueta,ui-monospace,monospace;letter-spacing:.12em;text-indent:.12em;color:var(--destL);background:linear-gradient(#2a2a2f 0 calc(50% - .5px),#000 calc(50% - .5px) calc(50% + .5px),#1a1a1d calc(50% + .5px));border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 0 0 1px var(--linha);animation:bzAbreT .9s cubic-bezier(.23,1,.32,1) forwards}@keyframes bzAbreF{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}@keyframes bzAbreT{0%{opacity:0;transform:perspective(600px) rotateX(-90deg)}30%{opacity:1;transform:perspective(600px) rotateX(14deg)}42%{transform:perspective(600px) rotateX(-5deg)}52%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px);visibility:hidden}}}/* Resumo do show em bloco único (16/12): rótulos de painel de embarque, toque edita */
 .rsB{padding:2px 14px}.rsR{padding:12px 0;border-top:1px solid var(--line)}.rsB>.rsR:first-child{border-top:0}
 .rsK{display:flex;align-items:center;gap:6px;margin:0 0 8px;font:700 12px/1.2 Arquivo,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
@@ -272,12 +273,12 @@ html body .btn.eqWaG{background:#25D366!important;color:#08260f!important;border
   </nav>
 </div>
 <script>
-const API='https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd';
+const API=BZD.API;
 let COD=null, EU=null, SHOWS=[], ULT=null;
-const PDEF={agenda:2,lancar:1,mural:2,contatos:1,checklist:2,rider:1,acoes:1,mais:0,equipe:0,midia:0};
+const PDEF=BZD.PDEF;
 const PAREAS=[['agenda','Agenda',['Sem acesso','Ver','Editar shows','Editar + status e excluir']],['lancar','Lançar',['Sem acesso','Usar']],['mural','Mural dos shows',['Sem acesso','Ver','Ver e postar']],['contatos','Contatos',['Sem acesso','Ver','Ver e editar']],['checklist','Checklist',['Sem acesso','Ver','Ver e marcar']],['rider','Rider, input e bandejas',['Sem acesso','Ver','Ver e editar (com IA)']],['acoes','Ações',['Sem acesso','Só setores escolhidos','Ver todas','Ver e editar todas']],['mais','Mais (relatórios e ferramentas)',['Sem acesso','Acesso']],['midia','Mídia social',['Sem acesso','Ver e aprovar posts','Ver e editar']],['equipe','Equipe, perfis e acessos',['Sem acesso','Gerenciar']]];
 const SETORES=['Produção','Técnica','Direção musical','Banda','Capas'];
-function pode(k,n=1){if(!EU)return false;if(EU.papel==='admin')return true;const p=EU.perm||PDEF;return ((p[k]??PDEF[k])||0)>=n}
+function pode(k,n=1){return !!EU&&BZD.pode(k,n,{papel:EU.papel,perm:EU.perm})}
 async function icsAbrir(){const b=$('icsBox');if(!b.classList.contains('hide')&&b.innerHTML){b.classList.add('hide');return}b.classList.remove('hide');b.innerHTML='<span class="sub"><span class="spin"></span> Gerando seu link…</span>';
   try{const r=await api('ics_link');const u=r.url,w=u.replace(/^https:/,'webcal:');const g='https://calendar.google.com/calendar/render?cid='+encodeURIComponent(w);
   b.innerHTML='<div class="sub" style="margin-bottom:8px">Assine uma vez e os shows entram no calendário do celular. Mudou horário ou local no app, o calendário atualiza sozinho (o Google pode levar algumas horas).</div>'
@@ -300,11 +301,11 @@ function ckCard(id){if(!bzTemVoo(id))return '';const u=e=>`./?show=${encodeURICo
 function temMais(){return ['mais','equipe','checklist','rider','acoes','contatos','midia'].some(k=>pode(k))}
 function aplicaPerm(){const b=document.body;PAREAS.forEach(([k,,nv])=>{for(let n=1;n<nv.length;n++)b.classList.toggle('sem-'+k+n,!pode(k,n))})}
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=BZD.esc;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 /* leituras com limite de espera: com sinal fraco caem na cópia guardada em vez de ficar carregando (gravações nunca têm limite) */
 const LEIT={shows:10000,contatos:12000};
-async function api(acao,dados={}){const ac=LEIT[acao]?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),LEIT[acao]):0;let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({acao,codigo:COD,...dados}),...(ac?{signal:ac.signal}:{})})}catch(e){if(e&&e.name==='AbortError')throw new TypeError('Sinal fraco');throw e}finally{if(tm)clearTimeout(tm)}const j=await r.json().catch(()=>({erro:'Sem resposta do servidor'}));if(j.erro)throw new Error(j.erro);return j}
+async function api(acao,dados={}){return BZD.chamar('bzd',acao,dados,{codigo:COD,limite:LEIT[acao]})}
 /* Um caminho só para gravar no show: manda só o que mudou e como estava quando a tela abriu (base).
    O servidor junta com o que outra pessoa gravou no meio tempo (texto por linha, equipamento por item) e avisa se os dois mudaram o mesmo campo. */
 const CAMPOS_SHOW=['data','inicio','fim','titulo','local','status','hotel','transporte','info','equip'],SH_ABERTO={};
@@ -592,7 +593,7 @@ function rcTxt(){const r=RCR,s=SHOWS.find(x=>x.id===r.show.id)||r.show;return '*
 function rcCopiar(){const t=rcTxt();if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard.writeText(t).then(()=>aviso('rcMsg','Lista copiada.','ok'),()=>{})}
 async function rcCriar(){const r=RCR,s=SHOWS.find(x=>x.id===r.show.id)||r.show;const sel=[...document.querySelectorAll('.rcCk:checked')].map(c=>r.faltas[+c.dataset.i]);if(!sel.length)return aviso('rcMsg','Marque pelo menos uma.','er');const b=$('rcCriar');b.disabled=true;b.innerHTML='<span class="spin"></span> Criando…';
   const hj=new Date(Date.now()-3*36e5).toISOString().slice(0,10);const d=new Date(s.data+'T12:00:00');d.setDate(d.getDate()-2);let pz=d.toISOString().slice(0,10);if(pz<hj)pz=hj;const casa=String(s.titulo||'').split(/\s[–—-]\s/)[0].trim();let n=0,er='';
-  for(const f of sel){try{const x=await fetch('https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd-acoes',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({acao:'acao_salvar',codigo:COD,dados:{acao:casa+' '+rDt(s.data)+': '+f.acao,tema:f.setor==='Produção'?'Show':'Técnica',setor:f.setor,prazo:'Antes do show '+rDt(s.data),prazo_data:pz}})}).then(r=>r.json());if(x.erro)throw new Error(x.erro);n++}catch(e){er=e.message;break}}
+  for(const f of sel){try{const x=await fetch(BZD.ACOES,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({acao:'acao_salvar',codigo:COD,dados:{acao:casa+' '+rDt(s.data)+': '+f.acao,tema:f.setor==='Produção'?'Show':'Técnica',setor:f.setor,prazo:'Antes do show '+rDt(s.data),prazo_data:pz}})}).then(r=>r.json());if(x.erro)throw new Error(x.erro);n++}catch(e){er=e.message;break}}
   if(n)aviso('rcMsg',(n===1?'1 ação criada':n+' ações criadas')+', com prazo '+rDt(pz)+'. Elas já estão em Ações.'+(er?' Parou em uma: '+er:''),'ok');else aviso('rcMsg','Não criei as ações: '+er,'er');
   if(n){RC=[];$('rcArqs').innerHTML='';$('rcRes').innerHTML='<a class="btn sec" href="acoes.html" style="display:block;text-align:center;text-decoration:none">Ver em Ações</a>'}else{b.disabled=false;b.textContent='Criar as ações marcadas'}}
 async function reduz(b){const im=await createImageBitmap(b);const k=Math.min(1,1600/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);const u=cv.toDataURL('image/jpeg',0.85);return{mime:'image/jpeg',b64:u.split(',')[1]}}
