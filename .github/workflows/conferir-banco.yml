@@ -1,0 +1,42 @@
+name: Conferir o banco
+# Baixa a estrutura atual do banco (os esquemas do BZD, do Mercado e do Finanças) para supabase/esquema/
+# e grava no git se mudou. Roda quando entra migração nova, toda segunda e à mão.
+# Se o banco mudou sem migração nova no git, grava assim mesmo e fica vermelho para alguém olhar.
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**", "ferramentas/esquema-*"]
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: conferir-banco
+  cancel-in-progress: false
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: axbpgfktzmjtlntdhape
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar a estrutura do banco
+        run: ferramentas/esquema-banco.sh
+      - name: Gravar no git se mudou
+        run: |
+          if git diff --quiet -- supabase/esquema && [ -z "$(git ls-files --others --exclude-standard supabase/esquema)" ]; then
+            echo "O banco está igual ao que o git guarda."; exit 0
+          fi
+          git diff --stat -- supabase/esquema || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add supabase/esquema
+          git commit -q -m "Esquema do banco atualizado"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "::error::O banco mudou sem migração nova no git. A mudança foi gravada em supabase/esquema; falta a migração em supabase/migrations."
+            exit 1
+          fi
