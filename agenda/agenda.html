@@ -116,8 +116,7 @@ details.ci{border-top:1px solid var(--line)}details.ci summary{list-style:none;c
 body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm .chip[data-id]::after{content:" ▾";opacity:.7}
 #stMenu{position:fixed;z-index:500;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.7);min-width:170px}#stMenu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx);font:600 14px Arquivo,system-ui;padding:10px 12px;border-radius:8px}#stMenu button.on{background:var(--card2);color:var(--destL)}#stMenu button.cf{background:var(--fundo);color:#9fe3bb;margin-bottom:4px}
 .sem-agenda2 [onclick^="editar("],.sem-agenda2 [onclick^="usarUltimo("],.sem-agenda2 [onclick^="muReler("],.sem-agenda2 [onclick^="autoEq("],.sem-agenda2 [onclick^="muDesfazer("]{display:none!important}
-.sem-mural2 #shMural>:not(#muLista){display:none!important}
-.sem-mural1 #shMural,.sem-mural1 .sec:has(+#shMural),.sem-mural1 .shTabs [data-p=mur],.sem-checklist1 .shCkL{display:none!important}
+.sem-checklist1 .shCkL{display:none!important}
 #t-show[data-aba]:not([data-aba=res]) .alAdd{display:none}
 .sem-lancar1 nav button[data-t="lancar"],.sem-contatos1 nav button[data-t="contatos"],.sem-agenda1 nav button[data-t="agenda"]{display:none!important}
 .sem-mais1 .mxRel,.sem-mais1 #lcNovo,.sem-checklist1 .mx-ck,.sem-rider1 .mx-rd,.sem-acoes1 .mx-ac,.sem-midia1 .mx-md,.sem-contatos1 .mx-ct,.sem-agenda1 .mx-cal,.sem-agenda2 .mx-fm,.sem-agenda1 .mx-pn,.sem-agenda1 #icsBox{display:none!important}
@@ -792,7 +791,7 @@ let SHTAB={id:null,p:'res'};
 function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;$('t-show').dataset.id=id;const d=new Date(s.data+'T12:00:00');
   const dia=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
   $('t-show').innerHTML=`<div class="shTop"><button class="bk" onclick="aba('agenda')">‹ Voltar à agenda</button>
-  <h2${pode('agenda',2)?` class="tap"${rsTap(1,`editar('${esc(s.id)}',0,1)`,'Editar nome, data e status do show')}`:''}>${esc(s.titulo)}</h2><div class="shDt">${esc(dia)}${s.inicio?` · ${esc(hF(s.inicio))}${s.fim?'–'+esc(hF(s.fim)):''}`:''} <span class="chip ${esc(s.status)}" data-id="${esc(s.id)}" style="margin:0 0 0 4px;vertical-align:middle">${esc(s.status||'A CONFIRMAR')}</span></div><div class="shTabs" role="tablist"><button type="button" role="tab" data-p="res" onclick="shAba('res')">Resumo</button><button type="button" role="tab" data-p="tec" onclick="shAba('tec')">Técnica</button><button type="button" role="tab" data-p="mur" onclick="shAba('mur')">Mural</button><button type="button" role="tab" data-p="pas" onclick="shAba('pas')">Pasta</button></div></div>${alShow(s)}
+  <h2${pode('agenda',2)?` class="tap"${rsTap(1,`editar('${esc(s.id)}',0,1)`,'Editar nome, data e status do show')}`:''}>${esc(s.titulo)}</h2><div class="shDt">${esc(dia)}${s.inicio?` · ${esc(hF(s.inicio))}${s.fim?'–'+esc(hF(s.fim)):''}`:''} <span class="chip ${esc(s.status)}" data-id="${esc(s.id)}" style="margin:0 0 0 4px;vertical-align:middle">${esc(s.status||'A CONFIRMAR')}</span></div><div class="shTabs" role="tablist"><button type="button" role="tab" data-p="res" onclick="shAba('res')">Resumo</button><button type="button" role="tab" data-p="tec" onclick="shAba('tec')">Técnica</button><button type="button" role="tab" data-p="mur" onclick="shAba('mur')">Mural</button></div></div>${alShow(s)}
 <div class="shPane" data-p="res">
   ${rsCasa(s)}
   ${rsViagem(s)}
@@ -809,12 +808,8 @@ function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;$('t-show')
   ${ckCard(s.id)}
   ${ultimoCard(s)}
 </div>
-<div class="shPane" data-p="mur">
-  ${pode('lancar')?`<a class="card shCk" href="#" onclick="lcDoShow('${esc(s.id)}');return false"><b>Lançar com a IA neste show</b><span>Mensagem do WhatsApp, conversa exportada ou print</span></a>`:''}
-  <div class="sec">Mural</div><div class="card" id="shMural"><textarea id="muTx" placeholder="Escreva algo para a equipe…" style="min-height:70px"></textarea><input type="file" id="muArq" accept="image/*,video/*" multiple style="display:none" onchange="muSel(this.files);this.value=''"><div id="muPrev"></div><button class="btn sec" onclick="$('muArq').click()">📎 Foto / vídeo</button><button class="btn" id="muBt" onclick="muPostar('${esc(s.id)}')">Enviar</button><button class="btn sec" onclick="muReler('${esc(s.id)}',this)">🔄 Reler mural e atualizar o show</button><div id="muLista" style="margin-top:10px"><span class="sub">Carregando…</span></div></div>
-</div>
-<div class="shPane" data-p="pas"><div class="bzPa" data-id="${esc(s.id)}"></div></div>`;
-  aba('show');shAba(SHTAB.id===id?SHTAB.p:'res');SHTAB.id=id;legShow(s);MUARQ=[];muCarregar(s.id)}
+<div class="shPane" data-p="mur"><div class="card" id="shMural">${muCampo(s.id)}<div id="muLista"><span class="sub">Carregando…</span></div></div></div>`;
+  aba('show');shAba(SHTAB.id===id?SHTAB.p:'res');SHTAB.id=id;legShow(s);muLimpaArq();muCarregar(s.id)}
 /* Resumo do show: 1) horários, 2) informações técnicas, 3) endereço, 4) casa, 5) contatos do evento */
 const RE_HOR=/(hor[áa]rio|chegada|chegar|montagem|soundcheck|passagem de som|\bin[íi]cio\b|t[ée]rmino|entram?\b|\bshow (às|as|das)\b|\b\d{1,2}(:\d{2})?\s?h(\d{2})?\b)/i;
 function horLinhas(info){const v=new Set(),o=[];String(info||'').split(/\n/).forEach(l=>{let x=l.replace(/^\[[^\]]*\]\s*/,'').replace(/^[-•]\s*/,'').trim();if(!x||x.length>140||/^(contato|status|cidade|local|endere[çc]o|data|show)\s*:/i.test(x)&&!/hor/i.test(x))return;if(/^equipamentos do contratante/i.test(x))return;if(!RE_HOR.test(x))return;if(/^(mesa|multicabo|corpo|ferragens|pratos|luz|painel|palco|pa|console)\b/i.test(x))return;const k=x.toLowerCase();if(v.has(k))return;v.add(k);o.push(x)});return o.slice(0,6)}
@@ -890,27 +885,8 @@ async function rsEdSalvar(id,k){const s0=SHOWS.find(x=>x.id===id);if(!s0)return;
 /* aba Técnica: o texto inteiro do show, como foi escrito (o Resumo mostra só o que importa num golpe de vista) */
 function tecAnot(s){const ed=pode('agenda',2),tx=eqTirar(s.info).trim();if(!tx&&!ed)return '';
   return `<div class="sec">Anotações do show</div><div class="card"><div class="txi rsBx${ed?' tap':''}"${rsTap(ed,`rsEd('${esc(s.id)}','inf')`,'Editar anotações do show')}>${tx?esc(tx):'<span class="sub">Nada escrito ainda. Toque para escrever.</span>'}</div>${s.atualizado_por?`<div class="sub" style="margin-top:8px;font-size:12px">Última mudança por ${esc(s.atualizado_por)}</div>`:''}</div>`}
-function shAba(p){const t=$('t-show');if(!t)return;if(p==='con')p='res';if(p==='mur'&&!pode('mural'))p='res';SHTAB.p=p;t.dataset.aba=p;t.querySelectorAll('.shPane').forEach(x=>x.classList.toggle('hide',x.dataset.p!==p));t.querySelectorAll('.shTabs button').forEach(b=>{const on=b.dataset.p===p;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});const tp=t.querySelector('.shTop');if(tp&&tp.getBoundingClientRect().top<=0)scrollTo(0,0)}
+function shAba(p){const t=$('t-show');if(!t)return;if(p==='con')p='res';if(p==='pas')p='mur';if(p==='mur'&&!pode('mural')&&!pode('agenda'))p='res';SHTAB.p=p;t.dataset.aba=p;t.querySelectorAll('.shPane').forEach(x=>x.classList.toggle('hide',x.dataset.p!==p));t.querySelectorAll('.shTabs button').forEach(b=>{const on=b.dataset.p===p;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});const tp=t.querySelector('.shTop');if(tp&&tp.getBoundingClientRect().top<=0)scrollTo(0,0)}
 function locTog(){const b=$('locBox');if(!b)return;const ab=b.classList.toggle('hide');const t=$('locSeta');if(t)t.textContent=ab?'distância e trajetos ›':'esconder distância e trajetos'}
-let MUARQ=[];
-function muSel(fs){for(const f of [...fs]){if(MUARQ.length>=6)break;if(/^video/.test(f.type)&&f.size>50*1024*1024){alert('O vídeo "'+f.name+'" passa de 50 MB. Mande um mais curto.');continue}MUARQ.push(f)}muPrevR()}
-function muPrevR(){const d=$('muPrev');if(d)d.innerHTML=MUARQ.map((f,i)=>'<span class="chip" style="margin:6px 6px 0 0;cursor:pointer" onclick="MUARQ.splice('+i+',1);muPrevR()">'+(/^video/.test(f.type)?'🎬 ':'🖼️ ')+esc(f.name.slice(0,24))+' ✕</span>').join('')}
-async function muPostar(id){let tx=$('muTx').value.trim();if(!tx&&!MUARQ.length)return;const b=$('muBt');b.disabled=true;
-  /* a IA confere a mensagem antes de ir para o mural e vê o que muda no show */
-  let IA=null;if(tx&&typeof bzIA==='function'){b.innerHTML='<span class="spin"></span> Conferindo…';IA=await bzIA({tipo:'mural',campos:{texto:tx},rotulos:{texto:'Mensagem do mural'},show_id:id});if(!IA){b.disabled=false;b.textContent='Enviar';return}tx=String(IA.campos.texto||tx).trim()}
-  b.innerHTML='<span class="spin"></span> Enviando…';
-  try{if(MUARQ.length){for(let i=0;i<MUARQ.length;i++){const f=MUARQ[i];let blob=f,tipo=/^video/.test(f.type)?'video':'imagem',ext=(f.name.split('.').pop()||'bin').toLowerCase().slice(0,5);
-      if(tipo==='imagem'){try{const r=await reduz(f);blob=await (await fetch('data:image/jpeg;base64,'+r.b64)).blob();ext='jpg'}catch(e){}}
-      b.innerHTML='<span class="spin"></span> Enviando '+(i+1)+' de '+MUARQ.length+'…';
-      const u=await api('mural_upload_url',{show_id:id,ext});const up=await fetch(u.signedUrl,{method:'PUT',headers:{'Content-Type':blob.type||'application/octet-stream'},body:blob});if(!up.ok)throw new Error('Falha ao enviar o arquivo ('+up.status+')');
-      await api('mural_postar',{show_id:id,texto:i===0?tx:'',arquivo:u.path,tipo})}}
-    else await api('mural_postar',{show_id:id,texto:tx,tipo:'texto'});
-    $('muTx').value='';MUARQ=[];muPrevR();if(IA&&IA.ia){if((IA.show&&pode('agenda',2))||IA.acao)await muAplicarIA(id,pode('agenda',2)?IA.show:null,IA.acao);else muCarregar(id)}else{b.innerHTML='<span class="spin"></span> Lendo…';if(!(tx&&typeof muEq==='function'&&await muEq(id,tx)))muCarregar(id)}}catch(e){alert(e instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':e.message)}
-  b.disabled=false;b.textContent='Enviar'}
-async function muCarregar(id){const el=$('muLista');if(!el)return;try{const r=await api('mural_listar',{show_id:id});const it=r.itens||[];
-  el.innerHTML=it.length?it.map(m=>'<div style="border-top:1px solid var(--line);padding:10px 0"><div class="sub" style="font-size:12px">'+esc(m.autor||'')+' · '+esc(new Date(m.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))+((EU&&(pode('agenda',3)||EU.nome===m.autor))?' · <a href="#" style="color:var(--warn)" onclick="muApagar('+Number(m.id)+',\''+esc(id)+'\');return false">apagar</a>':'')+'</div>'+(m.texto?'<div class="txi" style="margin-top:4px">'+esc(m.texto)+'</div>':'')+(m.url?(m.tipo==='video'?'<video src="'+esc(m.url)+'" controls playsinline preload="metadata" style="width:100%;max-height:360px;border-radius:8px;margin-top:6px"></video>':'<a href="'+esc(m.url)+'" target="_blank"><img src="'+esc(m.url)+'" loading="lazy" style="width:100%;border-radius:8px;margin-top:6px"></a>'):'')+'</div>').join(''):'<span class="sub">Nada no mural ainda.</span>'}
-  catch(e){el.innerHTML='<span class="sub">Não consegui carregar o mural.</span>'}}
-async function muApagar(mid,id){if(!confirm('Apagar esta mensagem do mural?'))return;try{await api('mural_apagar',{id:mid});muCarregar(id)}catch(e){alert(e.message)}}
 async function excluirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;if(!confirm('Excluir o show "'+s.titulo+'" ('+s.data.split('-').reverse().join('/')+')? O show some da agenda de toda a equipe.'))return;try{await api('excluir_show',{id});SHOWS=SHOWS.filter(x=>x.id!==id);ls('bzd_cache',JSON.stringify(SHOWS));aba('agenda');render()}catch(e){alert(e instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':e.message)}}
 async function zapShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const d=new Date(s.data+'T12:00:00');
   const dia=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
@@ -1087,7 +1063,7 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=26"></script><script src="avisos.js?v=15"></script><script src="casas.js?v=14"></script><script src="busca.js?v=10"></script><script src="roteiro.js?v=13"></script><script src="painel.js?v=6"></script><script src="pasta.js?v=8"></script><script src="voos.js?v=14"></script><script src="voz.js?v=6"></script>
+<script src="tema.js?v=26"></script><script src="avisos.js?v=15"></script><script src="casas.js?v=14"></script><script src="busca.js?v=10"></script><script src="roteiro.js?v=13"></script><script src="painel.js?v=6"></script><script src="mural.js?v=1"></script><script src="voos.js?v=15"></script><script src="voz.js?v=6"></script>
 <script src="extras.js?v=9"></script>
 <script src="revisar.js?v=1"></script>
 <script src="mural-eq.js?v=13"></script>

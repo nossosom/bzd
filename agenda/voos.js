@@ -228,7 +228,7 @@
       case 'criado': return q + 'criou o show.';
       case 'excluido': return q + 'excluiu o show.';
       case 'lancar': return q + 'lançou com a IA:<div class="q">' + E(r.para) + '</div>';
-      case 'pasta': return q + 'pôs na pasta: ' + E(r.para) + '.';
+      case 'pasta': return q + 'guardou no mural: ' + E(r.para) + '.';
       case 'voo': return q + 'lançou a viagem ' + E(r.para) + '.';
       case 'cartoes': return q + 'lançou ' + plural(+r.para || 0, 'cartão de embarque', 'cartões de embarque') + '.';
       case 'voo_excluido': return q + 'apagou a viagem ' + E(r.de) + '.';
