@@ -23,6 +23,8 @@ for (const modo of ['noite', 'dia']) {
   for (const [nome, perfil, url, extra] of TELAS) {
     test(`${nome} (${modo})`, async ({ page }) => {
       await page.clock.setFixedTime(AGORA);
+      // sem movimento: as plaquinhas não "rodam" letras sorteadas, sem cascata nem contagem
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.route('**/*', async (route) => {
         const u = new URL(route.request().url());
         if (u.hostname === 'localhost') return route.continue();
@@ -38,6 +40,8 @@ for (const modo of ['noite', 'dia']) {
       });
       const p = perfil && PERFIS[perfil];
       await page.addInitScript(([modo, p]) => {
+        let semente = 7;
+        Math.random = () => ((semente = (semente * 16807) % 2147483647) - 1) / 2147483646;
         localStorage.setItem('bzd_modo', modo);
         if (p && !sessionStorage.getItem('bzdTesteIni')) {
           sessionStorage.setItem('bzdTesteIni', '1');
@@ -49,6 +53,7 @@ for (const modo of ['noite', 'dia']) {
       await page.goto(url);
       await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
       if (extra) { await extra(page); await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {}); }
+      await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}' });
       await page.waitForTimeout(1500);
       await expect(page).toHaveScreenshot(`${nome}-${modo}.png`, { fullPage: true, animations: 'disabled', caret: 'hide', maxDiffPixels: 0 });
     });
