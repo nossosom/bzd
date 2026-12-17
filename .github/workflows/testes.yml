@@ -15,7 +15,7 @@ concurrency:
 jobs:
   testar:
     name: Testes do app
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # o navegador de teste ainda não roda no Ubuntu 26
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
