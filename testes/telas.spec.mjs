@@ -37,7 +37,7 @@ async function preparar(page, perfil) {
   return erros;
 }
 
-const calma = (page) => page.waitForLoadState('networkidle').catch(() => {}).then(() => page.waitForTimeout(400));
+const calma = (page) => page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {}).then(() => page.waitForTimeout(400));
 
 test.afterAll(() => {
   if (desconhecidas.size) console.log('Ações que o servidor falso ainda não conhece (responde {ok:true}): ' + [...desconhecidas].sort().join(', '));

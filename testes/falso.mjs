@@ -38,6 +38,7 @@ function quem(corpo) {
 }
 
 // devolve [status, json]; "desconhecida" marca ações que o falso ainda não conhece (o teste lista, não falha)
+let RIDER = null; // o primeiro acesso de quem edita grava a versão inicial, como no app de verdade
 export function responder(funcao, corpo, desconhecidas) {
   const a = String(corpo.acao || '');
   if (funcao === 'bzd' && (a === 'form_ver' || a === 'form_enviar')) {
@@ -71,7 +72,8 @@ export function responder(funcao, corpo, desconhecidas) {
     case 'contatos': return [200, { contatos: [{ id: 1, nome: 'Contato Teste', telefone: '61900000009', funcao: 'Produção', casa: 'Casa de Teste', email: '' }] }];
     case 'equipe': return [200, { equipe: EQUIPE }];
     case 'perfis': return [200, { perfis: PERFIS_LISTA }];
-    case 'rider_get': return [200, { rider: null }];
+    case 'rider_get': return [200, { rider: RIDER }];
+    case 'rider_salvar': RIDER = { id: 1, versao: 1, dados: corpo.dados, resumo: corpo.resumo || '', criado_em: new Date().toISOString(), autor: p.eu.nome }; return [200, { ok: true, rider: RIDER }];
     case 'rider_hist': return [200, { hist: [] }];
     case 'cartoes_meus': case 'cartoes_todos': return [200, { itens: [] }];
     case 'lixeira_listar': return [200, { dias: 30, itens: [] }];
