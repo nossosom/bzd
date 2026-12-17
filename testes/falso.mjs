@@ -1,7 +1,8 @@
 // Servidor falso para os testes de tela: responde como as funções "bzd" e "bzd-acoes", só com dados inventados.
 // Nada aqui é dado real da equipe (este repositório é público).
 
-const hoje = new Date(Date.now() - 3 * 3600e3);
+// Na comparação de visual a hora é fixa (VISUAL_AGORA), senão as fotos mudam ao virar a meia-noite.
+const hoje = new Date((Number(process.env.VISUAL_AGORA || 0) * 1000 || Date.now()) - 3 * 3600e3);
 const dia = (n) => new Date(hoje.getTime() + n * 86400e3).toISOString().slice(0, 10);
 
 export const PMAX = { agenda: 3, lancar: 1, mural: 2, contatos: 2, checklist: 2, rider: 2, acoes: 3, mais: 1, equipe: 1, midia: 2 };
