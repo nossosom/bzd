@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><script>/* PRÉVIA TEMPORÁRIA com dados falsos: não usa o login nem o banco de ninguém */
+<head><script>window.onerror=function(m,u,l,c){setTimeout(()=>{const d=document.createElement('pre');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#fff;color:#c00;font-size:11px;white-space:pre-wrap';d.textContent='ERRO '+m+' @'+String(u).split('/').pop()+':'+l+':'+c;document.documentElement.appendChild(d)},50)};window.addEventListener('unhandledrejection',e=>window.onerror('rej '+(e.reason&&e.reason.message||e.reason),'',0,0));
+/* PRÉVIA TEMPORÁRIA com dados falsos: não usa o login nem o banco de ninguém */
 (function(){const SS=sessionStorage,P='pv_';const fake={getItem:k=>SS.getItem(P+k),setItem:(k,v)=>SS.setItem(P+k,String(v)),removeItem:k=>SS.removeItem(P+k),clear:()=>{},key:()=>null,length:0};
 Object.defineProperty(window,'localStorage',{value:fake,configurable:true});if(!fake.getItem('bzd_cod'))fake.setItem('bzd_cod','0000');
 Object.defineProperty(navigator,'serviceWorker',{value:undefined,configurable:true});
