@@ -63,7 +63,9 @@ for (const modo of ['noite', 'dia']) {
         let i = 0; while (i < h1.length && h1[i] === h2[i]) i++;
         console.log(`MUDA SOZINHO em ${nome}/${modo}: …${h1.slice(Math.max(0, i - 200), i + 200)}… => …${h2.slice(Math.max(0, i - 200), i + 200)}…`);
       }
-      console.log(`TAMANHO ${nome}/${modo}: ${h2.match(/\{"y".*$/)?.[0]}`);
+      // a agenda abre rolada até o mês atual: a foto da página inteira sai sempre do topo
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.waitForTimeout(300);
       await expect(page).toHaveScreenshot(`${nome}-${modo}.png`, { fullPage: true, animations: 'disabled', caret: 'hide', maxDiffPixels: 0 });
     });
   }
