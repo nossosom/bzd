@@ -1,5 +1,5 @@
-/* BZD: Mural do show (dez/2026). Mensagens, fotos, vídeos, documentos e links do show numa linha do tempo só.
-   Um campo para escrever e um 📎 para anexar. O texto passa pela IA antes de ir (bzIA) e pode atualizar o show.
+/* BZD: Mural do show (dez/2026). Mensagens, fotos, vídeos, documentos e links do show numa linha do tempo só,
+   como conversa: o que já foi em cima (mais antigo primeiro) e, embaixo, um campo para escrever e um 📎 para anexar. O texto passa pela IA antes de ir (bzIA) e pode atualizar o show.
    Onde cada coisa fica no servidor:
    - texto, vídeo e foto com a equipe toda: tabela mural (área de acesso "mural")
    - documento, link do Drive e qualquer arquivo "Só produção": tabela show_arquivos (área "agenda"; só quem edita shows vê o restrito)
@@ -29,7 +29,7 @@
     '.muSo[hidden],.muLk[hidden]{display:none}',
     '.muM{min-height:0;font-size:13px;margin-top:6px}',
     '.muIA{display:block;margin-top:10px;font-size:13px;color:var(--mut,#a8a8a3)}.muIA a{color:var(--tx1,#f3f3ef);font-weight:600}',
-    '.muF{display:flex;gap:6px;margin:14px 0 4px}.muF button{flex:1;min-height:40px;border:1px solid var(--linha,#2d2d32);border-radius:4px;background:none;color:var(--tx1,#f3f3ef);font:600 13px Arquivo,system-ui,sans-serif}.muF button.on{background:var(--dest,#ffd60a);color:var(--destTx,#111);border-color:transparent}',
+    '.muF{display:flex;gap:6px;margin:0 0 4px}.muF button{flex:1;min-height:40px;border:1px solid var(--linha,#2d2d32);border-radius:4px;background:none;color:var(--tx1,#f3f3ef);font:600 13px Arquivo,system-ui,sans-serif}.muF button.on{background:var(--dest,#ffd60a);color:var(--destTx,#111);border-color:transparent}',
     '.muI{border-top:1px solid var(--line,#232327);padding:10px 0}.muI:first-child{border-top:0}',
     '.muH{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut,#a8a8a3);font-variant-numeric:tabular-nums}.muH b{color:var(--tx1,#f3f3ef);font-weight:600}.muH .muX{margin-left:auto}',
     '.muX{flex-shrink:0;min-width:40px;height:36px;border:0;background:none;color:var(--mut,#a8a8a3);font-size:18px;cursor:pointer}',
@@ -37,7 +37,7 @@
     '.muD{display:flex;align-items:center;gap:10px;margin-top:6px;padding:8px 10px;border:1px solid var(--linha,#2d2d32);border-radius:8px;color:inherit;text-decoration:none}',
     '.muD .ic{font-size:22px;width:28px;text-align:center;flex-shrink:0}.muD .nm{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.muD .mt{display:block;font-size:12px;color:var(--mut,#a8a8a3);margin-top:2px}',
     '.muRs{color:var(--laranja,#ffb020)}',
-    '#shMural .muAc~#muLista{margin-top:12px;border-top:1px solid var(--linha,#2d2d32);padding-top:2px}',
+    '#muLista+#shMural:not(:empty){margin-top:10px;border-top:1px solid var(--linha,#2d2d32);padding-top:12px}',
     '.muUso{margin-top:10px;font-size:12px;color:var(--mut,#a8a8a3)}'
   ].join('\n');
   document.head.appendChild(css);
@@ -149,15 +149,17 @@
     var pp = typeof pode === 'function' && pode('agenda') ? api('pasta_listar', { show_id: id }).catch(function (e) { return { erro: e }; }) : Promise.resolve({ itens: [] });
     var r = await Promise.all([pm, pp]);
     if (DADOS.id !== id) return;
-    DADOS = { id: id, mu: r[0].itens || [], pa: r[1].itens || [], uso: r[1].uso, er: r[0].erro || r[1].erro };
-    desenha();
+    var novo = !DADOS.mu; DADOS = { id: id, mu: r[0].itens || [], pa: r[1].itens || [], uso: r[1].uso, er: r[0].erro || r[1].erro };
+    desenha(); if (novo) muFim();
   };
+  /* abre como conversa: rola até o campo, com as últimas mensagens logo acima */
+  window.muFim = function () { var c = $('shMural'), t = $('t-show'); if (!c || !t || t.dataset.aba !== 'mur' || !DADOS.mu || !(DADOS.mu.length + DADOS.pa.length)) return; requestAnimationFrame(function () { var r = c.getBoundingClientRect(); if (r.bottom > innerHeight - 70) scrollTo(0, scrollY + r.bottom - innerHeight + 80); }); };
   window.muFiltro = function (f) { FILTRO = f; desenha(); };
   function desenha() {
     var el = $('muLista'); if (!el || !DADOS.mu) return; var id = DADOS.id;
     var adm3 = pode('agenda', 3), eu = (typeof EU === 'object' && EU) ? EU.nome : '';
     var it = DADOS.mu.map(function (m) { return { k: 'm', t: m.criado_em, x: m }; }).concat(DADOS.pa.map(function (a) { return { k: 'a', t: a.criado_em, x: a }; }));
-    it.sort(function (a, b) { return new Date(b.t) - new Date(a.t); });
+    it.sort(function (a, b) { return new Date(a.t) - new Date(b.t); }); /* como conversa: o mais antigo em cima, o mais novo junto do campo */
     var arq = function (i) { return i.k === 'a' || !!i.x.arquivo; }, msg = function (i) { return i.k === 'm' && !!i.x.texto; };
     var temA = it.some(arq), temM = it.some(msg), h = '';
     if (temA && temM) h += '<div class="muF" role="tablist">' + [['tudo', 'Tudo'], ['msg', 'Mensagens'], ['arq', 'Arquivos']].map(function (o) { return '<button type="button" role="tab" aria-selected="' + (FILTRO === o[0]) + '"' + (FILTRO === o[0] ? ' class="on"' : '') + ' onclick="muFiltro(\'' + o[0] + '\')">' + o[1] + '</button>'; }).join('') + '</div>';

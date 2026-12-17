@@ -373,11 +373,20 @@ window.bzCkHtml=function(t){
   };
 })();
 
-/* versão nova do app: a página abriu da cópia guardada e o aplicativo achou uma versão mais nova por trás */
+/* versão nova do app: a página abriu da cópia guardada e o aplicativo achou uma versão mais nova por trás.
+   Atualiza sozinho quando ninguém está digitando; se houver algo escrito, mostra o aviso com o botão Atualizar.
+   Confere ao abrir e toda vez que a pessoa volta para o app (Android deixa o app aberto em segundo plano por dias). */
 (function () {
   if (!('serviceWorker' in navigator) || window.bzNovaV) return; window.bzNovaV = 1;
-  navigator.serviceWorker.addEventListener('message', function (ev) {
-    if (!ev.data || ev.data.bzd !== 'nova' || document.getElementById('bzNova')) return;
+  var pend = false, ult = 0;
+  function digitando() {
+    if (document.body.classList.contains('editando')) return true;
+    var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+    return [].some.call(document.querySelectorAll('textarea,input[type=text],input[type=url],input[type=search]:not([role=combobox])'), function (x) { return x.value && x.offsetParent; });
+  }
+  function recarrega() { try { var t = +sessionStorage.getItem('bzdRec') || 0; if (Date.now() - t < 30000) return false; sessionStorage.setItem('bzdRec', Date.now()); } catch (e) {} location.reload(); return true; }
+  function aviso() {
+    if (document.getElementById('bzNova')) return;
     var st = document.createElement('style');
     st.textContent = '#bzNova{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));z-index:2147483001;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--dest);color:var(--destTx);border-radius:6px;padding:8px 10px 8px 16px;font:600 14px/1.3 Arquivo,system-ui,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.5);max-width:92vw}#bzNova button{min-height:44px;border:0;border-radius:8px;background:var(--destTx);color:var(--destL);font:700 15px Painel,Arquivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;border-radius:4px;padding:0 14px;cursor:pointer}';
     document.head.appendChild(st);
@@ -386,7 +395,15 @@ window.bzCkHtml=function(t){
     n.querySelector('button').onclick = function () { location.reload(); };
     document.body.appendChild(n);
     if (window.bzFita) try { window.bzFita(n, 'cola'); } catch (e) {}
-  });
+  }
+  function nova() { pend = true; if (document.visibilityState === 'visible' && !digitando() && recarrega()) return; aviso(); }
+  function checa() {
+    var c = navigator.serviceWorker.controller; if (!c || Date.now() - ult < 60000) return; ult = Date.now();
+    try { c.postMessage({ bzd: 'checar', url: location.href }); } catch (e) {}
+  }
+  navigator.serviceWorker.addEventListener('message', function (ev) { if (ev.data && ev.data.bzd === 'nova') nova(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'visible') return; if (pend && !digitando() && recarrega()) return; checa(); });
+  setTimeout(checa, 4000);
 })();
 
 /* Modo dia e noite (15/12/2026). Padrão: igual ao celular. Mais > Aparência troca à mão e guarda em bzd_modo.

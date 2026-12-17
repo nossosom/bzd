@@ -1,4 +1,4 @@
-const C='bzd-v155',SH='bzd-share',FT='bzd-fontes';
+const C='bzd-v156',SH='bzd-share',FT='bzd-fontes';
 /* instalação: guarda as páginas e os arquivos com ?v=N que elas usam, para o app abrir sem esperar a internet */
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(C);const nc=u=>new Request(u,{cache:'no-cache'});await c.addAll(['./','index.html','agenda.html','../manifest.webmanifest','icon-192.png','badge-96.png','logo.png','acoes.html','midia.html','fontes/barlow-500.woff2','fontes/barlow-600.woff2','fontes/barlow-700.woff2','fontes/barlowc-600.woff2','fontes/barlowc-700.woff2','fontes/mono.woff2'].map(nc));for(const p of ['index.html','agenda.html','acoes.html','midia.html']){try{const t=await (await c.match(p)).text();const us=[...new Set([...t.matchAll(/(?:src|href)="([^"?:#]+\?v=[\w.]+)"/g)].map(m=>m[1]))];await Promise.all(us.map(u=>c.add(nc(u)).catch(()=>{})))}catch(x){}}})());self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==SH&&x!==FT).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
@@ -30,6 +30,10 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(/^fonts\.(go
     return vel}));return}
   /* o resto (ícones, logo): o guardado na hora e atualiza por trás */
   e.respondWith(caches.match(req,{ignoreSearch:true}).then(r=>{const net=rede(req);e.waitUntil(net.then(()=>{},()=>{}));return r||net}))});
+/* a página pede para conferir se tem versão nova (ao abrir e ao voltar para o app): busca a página, guarda e avisa se mudou */
+self.addEventListener('message',e=>{const d=e.data||{};if(d.bzd!=='checar'||!d.url)return;e.waitUntil((async()=>{const u=new URL(d.url);if(u.origin!==location.origin)return;self.registration.update().catch(()=>{});
+  const k=u.origin+u.pathname,vel=await caches.match(k,{ignoreSearch:true});const r=await fetch(k,{cache:'no-cache',credentials:'same-origin'});if(!r||!r.ok)return;const b=await r.clone().text();
+  if(vel&&(await vel.text())===b)return;const c=await caches.open(C);await c.delete(k,{ignoreSearch:true});await c.put(k,r);if(vel&&e.source)e.source.postMessage({bzd:'nova'})})().catch(()=>{}))});
 // Aviso das atrasadas (notificação do próprio app): o servidor manda só um "toque"; aqui buscamos o texto e mostramos
 const BZA='https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd-acoes';
 /* aviso do app: o servidor manda só um "toque"; o texto vem de push_aviso (até dois avisos: o do dia e o resumo da semana) */

@@ -808,7 +808,7 @@ function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;$('t-show')
   ${ckCard(s.id)}
   ${ultimoCard(s)}
 </div>
-<div class="shPane" data-p="mur"><div class="card" id="shMural">${muCampo(s.id)}<div id="muLista"><span class="sub">Carregando…</span></div></div></div>`;
+<div class="shPane" data-p="mur"><div class="card"><div id="muLista"><span class="sub">Carregando…</span></div><div id="shMural">${muCampo(s.id)}</div></div></div>`;
   aba('show');shAba(SHTAB.id===id?SHTAB.p:'res');SHTAB.id=id;legShow(s);muLimpaArq();muCarregar(s.id)}
 /* Resumo do show: 1) horários, 2) informações técnicas, 3) endereço, 4) casa, 5) contatos do evento */
 const RE_HOR=/(hor[áa]rio|chegada|chegar|montagem|soundcheck|passagem de som|\bin[íi]cio\b|t[ée]rmino|entram?\b|\bshow (às|as|das)\b|\b\d{1,2}(:\d{2})?\s?h(\d{2})?\b)/i;
@@ -885,7 +885,7 @@ async function rsEdSalvar(id,k){const s0=SHOWS.find(x=>x.id===id);if(!s0)return;
 /* aba Técnica: o texto inteiro do show, como foi escrito (o Resumo mostra só o que importa num golpe de vista) */
 function tecAnot(s){const ed=pode('agenda',2),tx=eqTirar(s.info).trim();if(!tx&&!ed)return '';
   return `<div class="sec">Anotações do show</div><div class="card"><div class="txi rsBx${ed?' tap':''}"${rsTap(ed,`rsEd('${esc(s.id)}','inf')`,'Editar anotações do show')}>${tx?esc(tx):'<span class="sub">Nada escrito ainda. Toque para escrever.</span>'}</div>${s.atualizado_por?`<div class="sub" style="margin-top:8px;font-size:12px">Última mudança por ${esc(s.atualizado_por)}</div>`:''}</div>`}
-function shAba(p){const t=$('t-show');if(!t)return;if(p==='con')p='res';if(p==='pas')p='mur';if(p==='mur'&&!pode('mural')&&!pode('agenda'))p='res';SHTAB.p=p;t.dataset.aba=p;t.querySelectorAll('.shPane').forEach(x=>x.classList.toggle('hide',x.dataset.p!==p));t.querySelectorAll('.shTabs button').forEach(b=>{const on=b.dataset.p===p;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});const tp=t.querySelector('.shTop');if(tp&&tp.getBoundingClientRect().top<=0)scrollTo(0,0)}
+function shAba(p){const t=$('t-show');if(!t)return;if(p==='con')p='res';if(p==='pas')p='mur';if(p==='mur'&&!pode('mural')&&!pode('agenda'))p='res';SHTAB.p=p;t.dataset.aba=p;t.querySelectorAll('.shPane').forEach(x=>x.classList.toggle('hide',x.dataset.p!==p));t.querySelectorAll('.shTabs button').forEach(b=>{const on=b.dataset.p===p;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});const tp=t.querySelector('.shTop');if(tp&&tp.getBoundingClientRect().top<=0)scrollTo(0,0);if(p==='mur'&&window.muFim)muFim()}
 function locTog(){const b=$('locBox');if(!b)return;const ab=b.classList.toggle('hide');const t=$('locSeta');if(t)t.textContent=ab?'distância e trajetos ›':'esconder distância e trajetos'}
 async function excluirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;if(!confirm('Excluir o show "'+s.titulo+'" ('+s.data.split('-').reverse().join('/')+')? O show some da agenda de toda a equipe.'))return;try{await api('excluir_show',{id});SHOWS=SHOWS.filter(x=>x.id!==id);ls('bzd_cache',JSON.stringify(SHOWS));aba('agenda');render()}catch(e){alert(e instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':e.message)}}
 async function zapShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const d=new Date(s.data+'T12:00:00');
@@ -1063,7 +1063,7 @@ document.addEventListener('click',async function(e){const b=e.target.closest('#s
   const m=document.createElement('div');m.id='stMenu';m.innerHTML=(cur!=='CONFIRMADO'?'<button class="cf" data-id="'+esc(id)+'" data-st="CONFIRMADO">✅ Confirmar show</button>':'')+ST.map(x=>'<button data-id="'+esc(id)+'" data-st="'+x+'" class="'+(x===cur?'on':'')+'">'+(x===cur?'● ':'')+x+'</button>').join('');
   document.body.appendChild(m);const r=c.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'},true);
 addEventListener('scroll',fecha,{passive:true})})();</script>
-<script src="tema.js?v=26"></script><script src="avisos.js?v=15"></script><script src="casas.js?v=14"></script><script src="busca.js?v=10"></script><script src="roteiro.js?v=13"></script><script src="painel.js?v=6"></script><script src="mural.js?v=1"></script><script src="voos.js?v=15"></script><script src="voz.js?v=6"></script>
+<script src="tema.js?v=27"></script><script src="avisos.js?v=15"></script><script src="casas.js?v=14"></script><script src="busca.js?v=10"></script><script src="roteiro.js?v=13"></script><script src="painel.js?v=6"></script><script src="mural.js?v=2"></script><script src="voos.js?v=15"></script><script src="voz.js?v=6"></script>
 <script src="extras.js?v=9"></script>
 <script src="revisar.js?v=1"></script>
 <script src="mural-eq.js?v=13"></script>
