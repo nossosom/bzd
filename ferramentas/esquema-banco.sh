@@ -7,9 +7,13 @@ cd "$(dirname "$0")/.."
 mkdir -p supabase/esquema
 for e in public mercado financas; do
   q=$(sed "s/ESQUEMAS/$e/" ferramentas/esquema-gerar.sql)
-  resp=$(curl -sS --fail-with-body -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" \
-    -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
-    --data "$(jq -n --arg q "$q" '{query: $q}')")
+  code=$(curl -sS -o /tmp/resp.json -w '%{http_code}' -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" \
+    -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" -H "User-Agent: nossosom-bzd-conferir-banco" \
+    --data "$(jq -n --arg q "$q" '{query: $q, read_only: true}')")
+  if [ "$code" != "200" ] && [ "$code" != "201" ]; then
+    echo "::error::O Supabase recusou a leitura do esquema $e (HTTP $code): $(head -c 300 /tmp/resp.json)"; exit 1
+  fi
+  resp=$(cat /tmp/resp.json)
   {
     echo "-- Estrutura do esquema \"$e\" no banco, gerada por ferramentas/esquema-banco.sh. Não edite à mão:"
     echo "-- mudanças no banco entram por supabase/migrations, e o fluxo \"Conferir o banco\" atualiza este arquivo."
