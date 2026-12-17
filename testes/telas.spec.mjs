@@ -111,5 +111,21 @@ test('Formulário do contratante abre pelo link e mostra o show', async ({ page 
   await page.goto('agenda/confirmar.html?s=show-teste-1&t=teste');
   await calma(page);
   await expect(page.locator('body')).toContainText('Show de Teste Um');
+  // os equipamentos do formulário vêm do catálogo único (agenda/catalogo.js)
+  await expect(page.locator('.it[data-k]')).toHaveCount(8);
+  await expect(page.locator('.it[data-k="luz"]')).toContainText('Iluminação');
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
+test('Catálogo: mural reconhece equipamentos e a tela tem os 4 grupos', async ({ page }) => {
+  const erros = await preparar(page, 'admin');
+  await page.goto('agenda/agenda.html');
+  await expect(page.locator('#app')).toBeVisible();
+  const r = await page.evaluate(() => ({
+    grupos: (typeof EQ !== 'undefined' ? EQ : []).map((g) => g[0]),
+    sug: window.eqInterp('A casa tem multicabo e monitores. Não tem side fill. Bateria só corpo. Mesa CL5.'),
+  }));
+  expect(r.grupos).toEqual(['Áudio', 'Bateria', 'Percussão', 'Palco e luz']);
+  expect(r.sug).toMatchObject({ 'Multicabo': 'SIM', 'Monitores': 'SIM', 'Side fill': 'NÃO', 'Corpo de bateria': 'SIM', 'Ferragens de bateria': 'NÃO', 'Mesa de som': 'Yamaha CL5' });
   expect(erros, erros.join('\n')).toEqual([]);
 });

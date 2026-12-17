@@ -53,7 +53,7 @@
   var PRATO = /^pratos?( d[ae] bateria)?( sim| nao)?$/;
   var ENERG = /(gerador|energia|voltagem|kva|quadro de for|\b(110|127|220)\s?v\b)/i;
   var TEC = /(\bpalco|\bp\.a\.|\bpa\b|\bmesa|console|multicabo|split|monitor|side ?fill|in.?ear|\bspots?\b|bateria|ferragens|percuss|pratic[áa]ve|\bluz\b|ilumina|\bled\b|tel[ãa]o|\bhouse\b|\bfoh\b|camarim|backline|microfone|\bmics?\b|pedesta|amplificador|\bcubos?\b|\bx32\b|\bm32\b|\bcl5\b|\bql\d|\bdm\d\b|sq-?\d|\bwing\b|digico|behringer|yamaha|midas|allen)/i;
-  var EQN = ['Mesa de som', 'Multicabo', 'Monitores', 'Side fill', 'Corpo de bateria', 'Ferragens de bateria', 'Banco de bateria', 'Tapete para bateria', 'Kit de percussão', 'Estantes de percussão', 'Praticáveis', 'Luz', 'Camarim'];
+  var EQN = BZD_CAT.nomes(); /* catálogo único: agenda/catalogo.js */
   function nrm(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
   function casaKey(s) { return nrm(String(s.titulo || '').replace(/\[[^\]]*\]/g, '').split(/\s[–—-]\s/)[0]); }
   function fichaDe(s) {

@@ -1,6 +1,7 @@
 // BZD – função servidor (Supabase Edge Function "bzd")
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { PDFDocument } from "npm:pdf-lib@1.17.1";
+import { EQUIP, EQ_FORM, EQ_NOMES, EQ_NOMES_SIM_NAO, EQ_LE_IA } from "../_shared/catalogo.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const GEMINI = Deno.env.get("GEMINI_API_KEY") || "";
@@ -122,7 +123,6 @@ const _ENC = new TextEncoder();
 let _HK: CryptoKey | null = null;
 // link do contratante: versão 0 é o link antigo; cada "cancelar" faz o próximo envio usar outra versão
 async function tokForm(id: string, v: number) { return await assinar(v ? id + ":" + v : id); }
-const EQ_FORM: [string, string][] = [["Mesa de som", "mesa"], ["Multicabo", "multicabo"], ["Monitores", "monitores"], ["Side fill", "sidefill"], ["Corpo de bateria", "corpo"], ["Ferragens de bateria", "ferragens"], ["Praticáveis", "praticaveis"], ["Luz", "luz"], ["Camarim", "camarim"]];
 function eqDoInfo(info: string) {
   const o: Record<string, string> = {}; const t = String(info || "");
   for (const [n] of EQ_FORM) {
@@ -223,15 +223,11 @@ function textoForm(r: any) {
   if (S("pa")) C.push("PA: " + S("pa"));
   if (S("mesa")) C.push("Mesa de som: " + S("mesa"));
   const item = (k: string, nome: string, extra?: string) => { const v = SN(k); if (v === "sim") C.push(nome + (extra && S(extra) ? ": " + S(extra) : "") + " (sim)"); else if (v === "nao") C.push("sem " + nome.toLowerCase()); };
-  item("multicabo", "Multicabo splitado", "multicabo_vias");
-  item("monitores", "Monitores", "monitores_qtd");
-  item("sidefill", "Side fill");
-  item("corpo", "Corpo de bateria");
-  item("ferragens", "Ferragens de bateria");
-  item("praticaveis", "Praticáveis", "praticaveis_qtd");
-  item("luz", "Luz", "luz_desc");
-  if (S("mesa_luz")) C.push("Mesa de luz: " + S("mesa_luz"));
-  item("camarim", "Camarim");
+  for (const e of EQUIP) {
+    if (!e.form) continue;
+    item(e.chave, e.texto || e.nome, e.form[1]);
+    if (e.chave === "luz" && S("mesa_luz")) C.push("Mesa de luz: " + S("mesa_luz"));
+  }
   if (C.length) { L.push("— O que a casa tem —"); L.push(...C); }
   if (S("obs", 1500)) L.push("Observações: " + S("obs", 1500));
   return L.join("\n");
@@ -615,7 +611,7 @@ Deno.serve(async (req) => {
         let sh: any = null;
         if (b.show_id) { const { data } = await db.from("shows").select("id,data,titulo,inicio,fim,local,hotel,transporte,info").eq("id", String(b.show_id)).maybeSingle(); sh = data; }
         const SETORES = ["Produção", "Capas", "Técnica", "Direção musical", "Banda"], TEMAS = ["Comunicação", "Horários", "Técnica", "Show"];
-        const EQ_ITENS = ["Mesa de som", "Multicabo", "Monitores", "Side fill", "Corpo de bateria", "Ferragens de bateria", "Banco de bateria", "Tapete para bateria", "Kit de percussão", "Estantes de percussão", "Praticáveis", "Luz", "Camarim"];
+        const EQ_ITENS = EQ_NOMES;
         const querAcao = tipo === "mural" || tipo === "acao";
         let pessoas: any[] = [];
         if (querAcao) { const { data: pes } = await db.from("equipe").select("id,nome").eq("ativo", true).not("perfil", "is", null).order("nome"); pessoas = (pes || []).map((x: any) => ({ id: x.id, nome: x.nome })); }
@@ -753,7 +749,7 @@ ${tipo === "mural" ? "Itens de equipamento possíveis: " + EQ_ITENS.join(", ") +
         const lista = vivos.map((s: any) =>
           `- id=${s.id} | ${s.data} (${_ds[new Date(s.data + "T12:00:00Z").getUTCDay()]}) | início ${s.inicio || "?"} fim ${s.fim || "?"} | ${s.status || ""} | ${s.titulo} | local: ${s.local || "?"} | info: ${(s.info || "").slice(0, 700).replace(/\n/g, " ⏎ ")}`
         ).join("\n");
-        const EQ_ITENS = ["Multicabo", "Monitores", "Side fill", "Corpo de bateria", "Ferragens de bateria", "Banco de bateria", "Tapete para bateria", "Kit de percussão", "Estantes de percussão", "Praticáveis", "Luz", "Camarim"];
+        const EQ_ITENS = EQ_NOMES_SIM_NAO;
         const prompt = `Escreva com linguagem de gênero neutra e inclusiva, que contemple mulheres (ex.: técnico(a), produtor(a), a equipe técnica, a produção). Você é o assistente de produção técnica da banda Benzadeus (Brasil). Hoje é ${hojeBR()}. ${dica}
 A equipe compartilhou ${exportada ? "uma CONVERSA EXPORTADA do WhatsApp (várias mensagens, cada uma com data DD/MM/AAAA e remetente)" : "uma mensagem (geralmente do WhatsApp)"}.
 TAREFA: descubra TODOS os shows da agenda de que a conversa trata e, para CADA show, extraia só o que importa para a produção técnica.
@@ -800,7 +796,7 @@ Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA
           const eq: any = { ...(it.equipamentos || {}) };
           // se a IA escreveu o item só no texto, marca também o botão
           const regL = String(it.registro || "").toLowerCase().split("\n");
-          const RX: Record<string, RegExp> = { "Multicabo": /multi ?cabo|multivia|snake|medusa/, "Monitores": /monitor/, "Side fill": /side ?fill/, "Corpo de bateria": /corpo|\bbateria\b|\bbatera\b/, "Ferragens de bateria": /ferrag/, "Banco de bateria": /\bbanco\b|banqueta/, "Tapete para bateria": /tapete/, "Kit de percuss\u00e3o": /percuss/, "Estantes de percuss\u00e3o": /estante/, "Pratic\u00e1veis": /pratic/, "Luz": /\bluz\b|ilumina/, "Camarim": /camarim/ };
+          const RX = EQ_LE_IA;
           const NEG = /\b(n[\u00e3a]o|sem|nenhum|banda leva|levamos|levar|falta|faltam)\b/;
           for (const n of EQ_ITENS) {
             if (String(eq[n] || "").trim()) continue;

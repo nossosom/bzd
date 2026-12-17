@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 // Testes que não precisam de navegador: rodam em segundos e pegam os erros que derrubam uma página inteira.
 // 1) todo <script> das páginas e todo .js compila (um erro de sintaxe deixa a tela em branco);
 // 2) todo arquivo que uma página ou o service worker pede existe (um arquivo faltando quebra a instalação do app);
@@ -58,8 +59,26 @@ for (const sw of ['sw.js', 'agenda/sw.js']) {
   }
 }
 
+// 5) Catálogo único: o servidor tem a mesma lista que o app, e toda página que usa BZD_CAT carrega catalogo.js antes
+{
+  const r = spawnSync(process.execPath, [path.join(RAIZ, 'ferramentas/catalogo.mjs'), '--conferir'], { encoding: 'utf8' });
+  if (r.status !== 0) erros.push((r.stderr || r.stdout).trim());
+  const usa = new Set(fs.readdirSync(path.join(RAIZ, 'agenda')).filter((f) => f.endsWith('.js') && f !== 'catalogo.js' && /BZD_CAT\b/.test(fs.readFileSync(path.join(RAIZ, 'agenda', f), 'utf8'))));
+  for (const h of fs.readdirSync(path.join(RAIZ, 'agenda')).filter((f) => f.endsWith('.html'))) {
+    const t = fs.readFileSync(path.join(RAIZ, 'agenda', h), 'utf8');
+    const iCat = t.search(/<script src="catalogo\.js/);
+    const usos = [...usa].map((f) => t.search(new RegExp('<script src="' + f.replace('.', '\\.'))) ).filter((i) => i >= 0);
+    const inline = /BZD_CAT\b/.test(t.replace(/<script src="[^"]*"><\/script>/g, ''));
+    if ((usos.length || inline) && (iCat < 0 || usos.some((i) => i < iCat))) erros.push(`agenda/${h}: usa o catálogo (BZD_CAT) mas não carrega catalogo.js antes`);
+  }
+  for (const f of ['agenda/agenda.html', 'agenda/roteiro.js', 'agenda/mural-eq.js', 'agenda/confirmar.html', 'supabase/functions/bzd/index.ts']) {
+    const t = fs.readFileSync(path.join(RAIZ, f), 'utf8');
+    if (/['"]Multicabo['"]\s*,\s*['"]Monitores['"]|['"]Mesa de som['"]\s*,\s*['"]Multicabo['"]/.test(t)) erros.push(`${f}: tem uma lista de equipamentos própria; use o catálogo (agenda/catalogo.js)`);
+  }
+}
+
 if (erros.length) {
   console.error('\n✗ ' + erros.length + ' problema(s):\n' + erros.map((e) => '  - ' + e).join('\n') + '\n');
   process.exit(1);
 }
-console.log('✓ testes estáticos: scripts compilam, arquivos existem, sem id repetido');
+console.log('✓ testes estáticos: scripts compilam, arquivos existem, sem id repetido, catálogo único');

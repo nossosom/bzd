@@ -161,6 +161,7 @@ input:focus,textarea:focus{outline:2px solid var(--destL);outline-offset:1px}
   <p class="sub">Confirmação técnica do show</p>
   <div class="carr" id="carr"></div>
 </main>
+<script src="catalogo.js?v=1"></script>
 <script>
 (function(){
   var API='https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd';
@@ -171,7 +172,7 @@ input:focus,textarea:focus{outline:2px solid var(--destL);outline-offset:1px}
   function api(acao,d){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({acao:acao,show_id:SID,t:TK},d||{}))}).then(function(r){return r.json();}).then(function(j){if(j.erro)throw new Error(j.erro);return j;});}
   function erro(m){app.innerHTML='<div class="marca">BENZADEUS</div><p class="sub">Confirmação técnica do show</p><div class="ok"><h2>Não deu para abrir</h2><p>'+esc(m)+'</p></div>';}
   if(!SID||!TK){erro('Link incompleto. Peça um novo link para a produção.');return;}
-  var ITENS=[['multicabo','Multicabo splitado','multicabo_vias','Quantas vias?'],['monitores','Monitores de palco','monitores_qtd','Quantos e quais?'],['sidefill','Side fill'],['corpo','Corpo de bateria'],['ferragens','Ferragens de bateria'],['praticaveis','Praticáveis','praticaveis_qtd','Quantos e de que tamanho?'],['luz','Iluminação','luz_desc','O que tem? (moving, par LED, ribalta…)'],['camarim','Camarim']];
+  var ITENS=BZD_CAT.formulario(); // catálogo único: agenda/catalogo.js
   function campo(id,rot,ph,tipo,ajuda){return '<div class="fld"><label for="'+id+'">'+rot+(ajuda?'<small>'+ajuda+'</small>':'')+'</label><input id="'+id+'" name="'+id+'" '+(tipo?'inputmode="'+tipo+'"':'')+' placeholder="'+esc(ph||'')+'" autocomplete="off"></div>';}
   function monta(s,J){J=J||{};var FA=J.falta||[],OK=J.ok||[];
     var d=new Date(s.data+'T12:00:00'),DS=['dom','seg','ter','qua','qui','sex','sáb'],MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];

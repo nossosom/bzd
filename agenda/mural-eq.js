@@ -6,20 +6,7 @@ const RUIDO=/pilhas?|carregador\w*|bateria (aa|9 ?v|extra|reserva|fraca|acabou)|
 const GRUPOS=[[/bateria completa|kit completo de bateria|bateria (toda|inteira)|backline completo/,['Corpo de bateria','Ferragens de bateria','Banco de bateria']],[/percussao completa|kit completo de percussao/,['Kit de percussão','Estantes de percussão']]];
 // Itens que, só de serem citados (sem negação), já contam como SIM. Ex.: "multicabo splitado", "bateria só corpo"
 const DEF_SIM=new Proxy({},{get:()=>1}); // no mural/informações, item citado sem negação = o contratante tem
-const ITENS=[
-  ['Multicabo',/multi ?-?cabos?|multipar\w*|\bsnakes?\b|\bmedusas?\b/],
-  ['Side fill',/side ?-?fills?|\bsides?\b/],
-  ['Monitores',/\bmonitor(es)?\b|\bretornos?\b|\bwedges?\b/],
-  ['Ferragens de bateria',/ferragens?( d[ae] bateria)?|maquina de chimbal|estantes? de pratos?/],
-  ['Banco de bateria',/\bbanco( d[ae] bateria)?\b|\bbanqueta\b/],
-  ['Tapete para bateria',/\btapetes?( (de|para|pra|da) bateria)?\b/],
-  ['Estantes de percussão',/(estantes?|suportes?|pedestais) (de|da|para|pra) percussao/],
-  ['Kit de percussão',/kit de percussao|\bpercussao\b|\bcongas?\b|\btimbales?\b/],
-  ['Praticáveis',/praticave(l|is)|\btablados?\b|\brisers?\b/],
-  ['Luz',/\bluz\b|\bluzes\b|iluminac\w*/],
-  ['Camarim',/\bcamari(m|ns)\b/],
-  ['Corpo de bateria',/corpo d[ae] bateria|\bbateria\b|\bbatera\b/]
-];
+const ITENS=BZD_CAT.leitura(); // catálogo único: agenda/catalogo.js (ordem: os mais específicos primeiro)
 const MOD=[['Yamaha CL5',/\bcl ?5\b/],['Yamaha QL5',/\bql ?5\b/],['Yamaha QL1',/\bql ?1\b/],['Yamaha PM5D',/\bpm ?5 ?d?\b/],['Yamaha M7CL',/\bm7 ?cl\b/],['Yamaha LS9',/\bls ?9\b/],['Behringer X32',/\bx ?32\b/],['Midas M32',/\bm ?32\b/],['Allen & Heath SQ-5',/\bsq ?-?5\b/],['Allen & Heath SQ-6',/\bsq ?-?6\b/],['Allen & Heath dLive',/\bd ?live\b/],['DiGiCo',/\bdigico\b/],['Digidesign SC48',/\bsc ?48\b/],['Digidesign Venue',/\bvenue\b/],['Soundcraft Vi',/\bsoundcraft\b/],['Violet dMix 128',/\bd ?mix\b|\bviolet\b/],['Yamaha DM3',/\bdm ?3\b/],['Yamaha DM7',/\bdm ?7\b/],['Yamaha TF',/\btf ?[135]?\b/],['Yamaha Rivage',/\brivage\b/],['Behringer Wing',/\bwing\b/],['Allen & Heath SQ-7',/\bsq ?-?7\b/],['Allen & Heath Avantis',/\bavantis\b/]];
 const NEG=/\bnao (tem|ha|vai ter|tera|teremos|fornece|vai fornecer|disponibiliza|possui|tem como|inclui|esta incluso)|(banda|benza|benzadeus|\bnos\b|a gente|equipe|voces?) (vai |vamos |precisa |precisam |tem que |temos que |deve |devem )?(leva|levar|levamos|levam|trazer|traz|trazemos)\b|\bprecisa(mos|m)? (levar|trazer)|por nossa conta|por conta da banda|\bnegativo\b|❌|🚫/;
 const NLEVA=/\bnao (precisa(mos|m)? )?(leva|levar|trazer)|\bnao vamos levar/;
