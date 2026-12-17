@@ -203,7 +203,9 @@ async function icsFeed(pid: string, t: string, ip: string) {
   L.push("END:VCALENDAR");
   return new Response(L.map(icsDobra).join("\r\n") + "\r\n", { headers: { "Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "max-age=900", "Access-Control-Allow-Origin": "*" } });
 }
-const FORM_AUTOR = "Formulário do contratante";
+const FORM_AUTOR = "Formulário técnico";
+// nome antigo continua valendo para achar respostas de antes (locadora, técnico ou produção também respondem)
+const FORM_AUTORES = [FORM_AUTOR, "Formulário do contratante"];
 function textoForm(r: any) {
   const S = (k: string, n = 300) => String((r || {})[k] ?? "").replace(/\s+/g, " ").trim().slice(0, n);
   const SN = (k: string) => { const v = S(k).toLowerCase(); return v === "sim" ? "sim" : v === "nao" ? "nao" : ""; };
@@ -422,7 +424,7 @@ Deno.serve(async (req) => {
       const { data: s } = await db.from("shows").select("id,data,titulo,inicio,fim,local,status,info,contatos_evento").eq("id", id).maybeSingle();
       if (!s || s.status === "EXCLUIDO") return out({ erro: "Show não encontrado." }, 404);
       if (b.acao === "form_ver") {
-        const { data: ult } = await db.from("mural").select("criado_em").eq("show_id", id).eq("autor", FORM_AUTOR).order("criado_em", { ascending: false }).limit(1);
+        const { data: ult } = await db.from("mural").select("criado_em").eq("show_id", id).in("autor", FORM_AUTORES).order("criado_em", { ascending: false }).limit(1);
         const F = faltaForm(s);
         return out({ show: { data: s.data, titulo: s.titulo, inicio: s.inicio || "", fim: s.fim || "", local: s.local || "" }, falta: F.falta, ok: F.ok, respondido: (ult && ult[0] && ult[0].criado_em) || "" });
       }
@@ -469,13 +471,13 @@ Deno.serve(async (req) => {
         if (b.acao === "form_cancelar") {
           const { error } = await db.from("form_links").upsert({ show_id: sid, versao: (fl && fl.versao) || 0, cancelado: true, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome });
           if (error) throw error;
-          await hGravar(sid, eu.nome, [{ campo: "link do contratante", para: "cancelado" }]);
+          await hGravar(sid, eu.nome, [{ campo: "link do formulário técnico", para: "cancelado" }]);
           return out({ ok: true });
         }
         // enviar: se o link estava cancelado, nasce um novo (o antigo continua sem valer)
         const v = fl ? (fl.cancelado ? fl.versao + 1 : fl.versao) : 0;
         if (!fl || fl.cancelado) { const { error } = await db.from("form_links").upsert({ show_id: sid, versao: v, cancelado: false, atualizado_em: new Date().toISOString(), atualizado_por: eu.nome }); if (error) throw error; }
-        if (fl && fl.cancelado) await hGravar(sid, eu.nome, [{ campo: "link do contratante", para: "novo link" }]);
+        if (fl && fl.cancelado) await hGravar(sid, eu.nome, [{ campo: "link do formulário técnico", para: "novo link" }]);
         return out({ t: await tokForm(sid, v) });
       }
 
@@ -504,7 +506,7 @@ Deno.serve(async (req) => {
         const fut = (lista as any[]).filter((x: any) => x.data >= hojeBR(-7)).map((x: any) => x.id);
         const pMural = (async () => {
           if (!fut.length) return;
-          const { data: fm } = await db.from("mural").select("show_id,criado_em").eq("autor", FORM_AUTOR).in("show_id", fut);
+          const { data: fm } = await db.from("mural").select("show_id,criado_em").in("autor", FORM_AUTORES).in("show_id", fut);
           const ult: any = {};
           for (const f of (fm || []) as any[]) if (!ult[f.show_id] || f.criado_em > ult[f.show_id]) ult[f.show_id] = f.criado_em;
           for (const x of lista as any[]) if (ult[x.id] && (!x.atualizado_em || ult[x.id] > x.atualizado_em)) x.form_novo = ult[x.id];

@@ -34,6 +34,10 @@ button.rsK{background:none;border:0;padding:0;min-height:36px;margin:-6px 0 2px;
 .rsP .nm{flex:1;min-width:0;padding:6px 8px;margin:0 0 0 -8px}.rsP .nm b{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.rsP .nm span{display:block;font-size:12.5px;color:var(--mut);line-height:1.35}
 .rsIc{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;font-size:17px;text-decoration:none;cursor:pointer;padding:0}
 .rsRoles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rsRoles button{min-height:52px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--tx);font:600 14px/1.25 Arquivo,system-ui,sans-serif;text-align:left;cursor:pointer}.rsRoles button span{display:inline-block;min-width:20px;padding:1px 6px;border-radius:99px;background:#ffd60a;color:#111;font-size:12px;text-align:center}
+.rsFl{display:flex;flex-direction:column;gap:2px;margin-top:10px;padding:10px 12px;border:1px dashed color-mix(in srgb,var(--tx) 22%,transparent)}
+.rsFl b{font-size:15px}.rsFl span{font-size:12.5px;color:var(--tx2)}
+.rsFm{font-size:18px}
+.fmL .rsP .fmEnv{width:auto;margin:0;padding:0 16px;min-height:44px;flex-shrink:0}
 .rsAcs{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 </style><script>try{if(!sessionStorage.bzAbriu&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('bzAbre');sessionStorage.bzAbriu=1;setTimeout(function(){document.documentElement.classList.remove('bzAbre')},1000)}}catch(e){}</script>
 
@@ -116,7 +120,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .sem-mural1 #shMural,.sem-mural1 .sec:has(+#shMural),.sem-mural1 .shTabs [data-p=mur],.sem-checklist1 .shCkL{display:none!important}
 #t-show[data-aba]:not([data-aba=res]) .alAdd{display:none}
 .sem-lancar1 nav button[data-t="lancar"],.sem-contatos1 nav button[data-t="contatos"],.sem-agenda1 nav button[data-t="agenda"]{display:none!important}
-.sem-mais1 .mxRel,.sem-mais1 #lcNovo,.sem-checklist1 .mx-ck,.sem-rider1 .mx-rd,.sem-acoes1 .mx-ac,.sem-midia1 .mx-md,.sem-contatos1 .mx-ct,.sem-agenda1 .mx-cal,.sem-agenda1 .mx-pn,.sem-agenda1 #icsBox{display:none!important}
+.sem-mais1 .mxRel,.sem-mais1 #lcNovo,.sem-checklist1 .mx-ck,.sem-rider1 .mx-rd,.sem-acoes1 .mx-ac,.sem-midia1 .mx-md,.sem-contatos1 .mx-ct,.sem-agenda1 .mx-cal,.sem-agenda2 .mx-fm,.sem-agenda1 .mx-pn,.sem-agenda1 #icsBox{display:none!important}
 #mxEq:not(:has(>.card:not(.hide))),#mxAdm:not(:has(>.card:not(.hide))){display:none!important}
 .pfa{display:flex;flex-direction:column;gap:3px;margin-top:8px}.pfa select{margin:0}.pfx{font-size:12px;color:var(--destL)}
 .cev{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:2px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--tx1) 6%,transparent)}.cev:last-child{border-bottom:0}
@@ -224,6 +228,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
         <a class="mxr mx-md" href="midia.html"><b>Mídia social</b><span>Posts dos shows, números das redes, ideias e vídeos</span></a>
         <a class="mxr mx-rd" href="./#rider"><b>Rider, input e bandejas</b><span>Canais, vias, bandejas e rider técnico</span></a>
         
+        <a class="mxr mx-fm" href="#" onclick="formFolha();return false"><b>Formulário técnico</b><span>Mandar o link para a locadora, o técnico ou a produção de um show</span></a>
         <a class="mxr mx-pn" href="#painel" onclick="bzPainel();return false"><b>Painel do ano</b><span>Shows por mês, cidade e casa, e as próximas datas livres</span></a>
         <a class="mxr mx-cal" href="#" onclick="icsAbrir();return false"><b>Agenda no calendário do celular</b><span>Os shows confirmados aparecem e se atualizam sozinhos na agenda do celular</span></a>
         <div id="icsBox" class="hide" style="padding:4px 14px 12px"></div>
@@ -392,14 +397,14 @@ function ctEvHtml(s){const ce=s.contatos_evento||{},ed=pode('agenda',2),id=s.id;
   const P=[],vis=new Set();
   CEV.forEach(([k,rot])=>cevIds(ce,k).forEach(cid=>{const c=cevCt(s,k,cid),w=c?ctTel(c.telefone):'';if(w)vis.add(w);
     P.push({nome:c?c.nome:(CONT||!pode('contatos',1)?rot.replace(/\(a\)/g,''):'Carregando…'),papel:rot.replace(/\(a\)/g,''),ref:c?[c.funcao,c.empresa].filter(Boolean).join(' · '):'',w,
-      edit:ed?`ctEvAbrir(${JSON.stringify(id)},${JSON.stringify(k)},${JSON.stringify(cid)})`:'',vcf:w?`vcfEv(${JSON.stringify(id)},${JSON.stringify(k)},${JSON.stringify(cid)})`:''})}));
+      edit:ed?`ctEvAbrir(${JSON.stringify(id)},${JSON.stringify(k)},${JSON.stringify(cid)})`:'',fm:ed&&FORM_K.includes(k)&&c?`formMandar(${JSON.stringify(id)},${JSON.stringify(k)},${JSON.stringify(cid)},this)`:'',vcf:w?`vcfEv(${JSON.stringify(id)},${JSON.stringify(k)},${JSON.stringify(cid)})`:''})}));
   const ci=window.bzCasaInfo?bzCasaInfo(s):null;
   (ci&&ci.tecnicos||[]).forEach(c=>{const w=ctTel(c.tel);if(w&&vis.has(w))return;if(w)vis.add(w);P.push({nome:c.nome,papel:'Técnico da casa',w})});
   fonesDe(s.info||'').forEach(f=>{const w=ctTel(f.num);if(w&&vis.has(w))return;if(w)vis.add(w);P.push({nome:f.nome||f.num,papel:'Anotado no show',w})});
   if(!P.length&&!ed)return '';
-  const pes=p=>`<div class="rsP"><div class="nm${p.edit?' tap':''}"${rsTap(!!p.edit,p.edit,'Editar ou trocar '+p.nome)}><b>${esc(p.nome)}</b><span>${esc([p.papel,p.ref].filter(Boolean).join(' · '))}</span></div>${p.w?`<a class="rsIc" href="tel:+${p.w}" aria-label="Ligar para ${esc(p.nome)}">📞</a><a class="rsIc" href="https://wa.me/${p.w}" target="_blank" rel="noopener" aria-label="WhatsApp de ${esc(p.nome)}">💬</a>`:''}${p.vcf?`<button type="button" class="rsIc" onclick="${esc(p.vcf)}" aria-label="Salvar ${esc(p.nome)} nos contatos do celular">📇</button>`:''}</div>`;
+  const pes=p=>`<div class="rsP"><div class="nm${p.edit?' tap':''}"${rsTap(!!p.edit,p.edit,'Editar ou trocar '+p.nome)}><b>${esc(p.nome)}</b><span>${esc([p.papel,p.ref].filter(Boolean).join(' · '))}</span></div>${p.w?`<a class="rsIc" href="tel:+${p.w}" aria-label="Ligar para ${esc(p.nome)}">📞</a><a class="rsIc" href="https://wa.me/${p.w}" target="_blank" rel="noopener" aria-label="WhatsApp de ${esc(p.nome)}">💬</a>`:''}${p.fm?`<button type="button" class="rsIc rsFm" onclick="${esc(p.fm)}" aria-label="Mandar o formulário técnico para ${esc(p.nome)}" title="Mandar formulário técnico">📋</button>`:''}${p.vcf?`<button type="button" class="rsIc" onclick="${esc(p.vcf)}" aria-label="Salvar ${esc(p.nome)} nos contatos do celular">📇</button>`:''}</div>`;
   return `<div class="rsR" id="ctEv">${ed?`<button type="button" class="rsK rsKb" onclick="ctEvPapel(${esc(JSON.stringify(id))})" aria-label="Pôr ou trocar contatos do evento">Contatos do evento <span class="pl" aria-hidden="true">＋</span></button>`:'<div class="rsK">Contatos do evento</div>'}
-  ${P.length?P.map(pes).join(''):'<div class="rsMu">Nenhum contato ainda. Toque em Contatos do evento para pôr.</div>'}</div>`}
+  ${P.length?P.map(pes).join(''):'<div class="rsMu">Nenhum contato ainda. Toque em Contatos do evento para pôr.</div>'}${ed?formLinha(s):''}</div>`}
 /* título "Contatos do evento": escolhe a função e abre a busca de contatos */
 function ctEvPapel(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const ce=s.contatos_evento||{};
   let d=$('cevSh');if(!d){d=document.createElement('div');d.id='cevSh';d.onclick=e=>{if(e.target===d)ctEvFechar()};document.body.appendChild(d)}
@@ -693,19 +698,45 @@ function fonesDe(t){const out=[],vis=new Set();const re=/(?:\+?55\s?)?\(?\b(\d{2
     const linha=t.slice(t.lastIndexOf('\n',m.index)+1,m.index);let nome=linha.split(/[|;•,]|:\s/).pop().replace(/[\-–:(]+\s*$/,'').replace(/^\s*(contatos?|tel(efone)?|whats(app)?|fone)\s*:?\s*/i,'').trim();
     if(nome.length>40)nome=nome.slice(-40);out.push({nome:nome||'Contato',num,txt:m[0].trim()})}return out}
 function confQuando(iso){const d=new Date(iso);return isNaN(d)?'':String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' às '+String(d.getHours()).padStart(2,'0')+'h'+String(d.getMinutes()).padStart(2,'0')}
-function confCard(s){if(!pode('agenda',2))return '';
-  setTimeout(()=>formEstado(s.id),0);
-  return `<div class="card bz-conf" data-id="${esc(s.id)}"><div class="bz-conf-h"><b>Contratante</b><span>Mande o link para o contratante ou o técnico da casa. Ele vê só o que ainda falta da parte dele neste show e responde ali mesmo. Contatos, valores e o que é interno da equipe não aparecem.</span></div>${s.form_novo?`<div class="bz-conf-novo"><span>O contratante respondeu em ${esc(confQuando(s.form_novo))}. As respostas estão no mural deste show.</span><button type="button" class="btn" onclick="muReler('${esc(s.id)}',this)">Aplicar no show</button></div>`:''}<div class="bz-conf-est" id="fe_${esc(s.id)}" hidden></div><button type="button" class="btn sec" onclick="formPedir('${esc(s.id)}',this)">🔗 Mandar link ao contratante</button><div class="bz-conf-mini"><button type="button" class="mini" onclick="formPedir('${esc(s.id)}',this,1)">Copiar link</button><button type="button" class="mini bz-conf-x" id="fx_${esc(s.id)}" hidden onclick="formCancelar('${esc(s.id)}',this)">Cancelar link</button></div></div>`}
-async function formEstado(id){try{const j=await api('form_estado',{id});const e=$('fe_'+id),x=$('fx_'+id);if(e){e.hidden=!j.cancelado;e.textContent=j.cancelado?'Link cancelado. Quem tem o link antigo não consegue mais abrir; ao mandar de novo, sai um link novo.':''}if(x)x.hidden=!j.existe||j.cancelado}catch(e){}}
+const FORM_K=['locadora','tecnico','produtor'];
+const FORM_DE={locadora:'do lado do som',tecnico:'da parte técnica',produtor:'da parte da produção'};
+/* linha do formulário técnico dentro de Contatos do evento (Resumo): estado, respostas e o resto na folha */
+function formLinha(s){const id=s.id;setTimeout(()=>formEstado(id),0);
+  return `${s.form_novo?`<div class="bz-conf-novo"><span>O formulário técnico foi respondido em ${esc(confQuando(s.form_novo))}. As respostas estão no mural.</span><button type="button" class="btn" onclick="muReler('${esc(id)}',this)">Aplicar no show</button></div>`:''}<div class="rsFl tap"${rsTap(1,`formFolha(${JSON.stringify(id)},0)`,'Formulário técnico: mandar, copiar ou cancelar o link')}><b>📋 Formulário técnico</b><span id="fe_${esc(id)}">a locadora, o técnico ou a produção preenche o que falta</span></div>`}
+/* folha do formulário: escolhe para quem manda (pelo Mais, primeiro o show) */
+function formShows(){const hj=new Date(Date.now()-108e5).toISOString().slice(0,10);return SHOWS.filter(x=>x.data>=hj&&!/EXCLU|CANCEL/i.test(x.status||'')).sort((a,b)=>a.data.localeCompare(b.data))}
+function formFolha(id,doMais){if(!pode('agenda',2))return;const L=formShows();if(doMais===undefined)doMais=id?0:1;if(!id)id=(L[0]||{}).id;const s=SHOWS.find(x=>x.id===id);
+  let d=$('cevSh');if(!d){d=document.createElement('div');d.id='cevSh';d.onclick=e=>{if(e.target===d)ctEvFechar()};document.body.appendChild(d)}
+  if(!s){d.innerHTML=`<div class="bx" role="dialog" aria-label="Formulário técnico"><div class="tt">Formulário técnico</div><div class="sub">Nenhum show daqui para a frente.</div><button class="btn sec" style="margin-top:12px" onclick="ctEvFechar()">Fechar</button></div>`;d.style.display='flex';return}
+  if(!CONT&&FORM_K.some(k=>cevIds(s.contatos_evento,k).length))carregarContatos().then(()=>{if($('fmBx')&&$('fmBx').dataset.id===id)formFolha(id,doMais)}).catch(()=>{});
+  const Q=[];FORM_K.forEach(k=>cevIds(s.contatos_evento,k).forEach(cid=>{const c=cevCt(s,k,cid);if(c)Q.push({k,cid,c,rot:(CEV.find(x=>x[0]===k)||[])[1].replace(/\(a\)/g,'')})}));
+  const dt=new Date(s.data+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',weekday:'short'});
+  d.innerHTML=`<div class="bx" role="dialog" aria-label="Formulário técnico" id="fmBx" data-id="${esc(id)}"><div class="tt">Formulário técnico</div>
+  ${doMais?`<label for="fmSh">Show</label><select id="fmSh" onchange="formFolha(this.value,1)">${(L.some(x=>x.id===id)?L:[s].concat(L)).map(x=>`<option value="${esc(x.id)}"${x.id===id?' selected':''}>${esc(new Date(x.data+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}))} · ${esc(x.titulo||'')}</option>`).join('')}</select>`:`<div class="sub">${esc(s.titulo||'')} · ${esc(dt)}</div>`}
+  <div class="sub" style="margin:8px 0 6px">Quem recebe vê só o que ainda falta da parte dele neste show e responde ali mesmo. Contatos, valores e o que é interno da equipe não aparecem.</div>
+  <div class="fmL">${Q.length?Q.map(q=>`<div class="rsP"><div class="nm"><b>${esc(q.c.nome)}</b><span>${esc(q.rot)}</span></div><button type="button" class="btn fmEnv" onclick="${esc(`formMandar(${JSON.stringify(id)},${JSON.stringify(q.k)},${JSON.stringify(q.cid)},this)`)}">${ctTel(q.c.telefone)?'Mandar':'Compartilhar'}</button></div>`).join(''):`<div class="rsMu">Este show ainda não tem locadora, técnico ou produção nos contatos do evento. <button type="button" class="mini" onclick="${esc(`ctEvPapel(${JSON.stringify(id)})`)}">Pôr contato</button></div>`}</div>
+  <button type="button" class="btn sec" style="margin-top:10px" onclick="${esc(`formPedir(${JSON.stringify(id)},this)`)}">Mandar para outra pessoa</button>
+  <div class="bz-conf-est" id="fs_${esc(id)}" hidden></div>
+  <div class="bz-conf-mini"><button type="button" class="mini" onclick="${esc(`formPedir(${JSON.stringify(id)},this,1)`)}">Copiar link</button><button type="button" class="mini bz-conf-x" id="fx_${esc(id)}" hidden onclick="${esc(`formCancelar(${JSON.stringify(id)},this)`)}">Cancelar link</button></div>
+  <button class="btn sec" style="margin-top:12px" onclick="ctEvFechar()">Fechar</button></div>`;d.style.display='flex';formEstado(id)}
+/* manda o link direto no WhatsApp da pessoa (o app não envia nada: só abre a conversa com o texto pronto) */
+async function formMandar(id,k,cid,btn){const s=SHOWS.find(x=>x.id===id);if(!s)return;const c=cevCt(s,k,cid);const w=c?ctTel(c.telefone):'';const t0=btn&&btn.textContent;if(btn){btn.disabled=true;if(btn.classList.contains('fmEnv'))btn.textContent='Gerando…'}
+  try{const j=await api('form_link',{id});const msg=formMsg(s,formUrl(id,j.t),k,c&&c.nome);formEstado(id);
+    if(w)window.open('https://wa.me/'+w+'?text='+encodeURIComponent(msg),'_blank');else if(navigator.share)await navigator.share({text:msg}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')}
+  catch(e){alert(e.message||'Não consegui gerar o link. Verifique a internet e tente de novo.')}finally{if(btn){btn.disabled=false;if(t0)btn.textContent=t0}}}
+
+async function formEstado(id){try{const j=await api('form_estado',{id});const e=$('fe_'+id),f=$('fs_'+id),x=$('fx_'+id);
+  if(e)e.textContent=j.cancelado?'link cancelado; ao mandar de novo sai um link novo':j.existe?'link ativo · toque para mandar, copiar ou cancelar':'a locadora, o técnico ou a produção preenche o que falta';
+  if(f){f.hidden=!j.cancelado;f.textContent=j.cancelado?'Link cancelado. Quem tem o link antigo não consegue mais abrir; ao mandar de novo, sai um link novo.':''}if(x)x.hidden=!j.existe||j.cancelado}catch(e){}}
 function formUrl(id,t){return location.origin+location.pathname.replace(/[^\/]*$/,'')+'confirmar.html?s='+encodeURIComponent(id)+'&t='+encodeURIComponent(t)}
-function formMsg(s,url){const d=new Date(s.data+'T12:00:00');return 'Olá! Tudo bem? Para fecharmos a parte técnica do show do Benzadeus em '+d.getDate()+' de '+d.toLocaleDateString('pt-BR',{month:'long'})+' ('+(s.titulo||'show')+'), neste link você vê o que ainda falta da sua parte e já pode responder por ali. Obrigado!\n'+url}
+function formMsg(s,url,k,nome){const d=new Date(s.data+'T12:00:00');const n=k==='locadora'?'':String(nome||'').replace(/\s*\(.*$/,'').trim().split(/\s+/)[0];/* locadora costuma estar salva com o nome da empresa */return 'Olá'+(n?', '+n:'')+'! Tudo bem? Para fecharmos a parte técnica do show do Benzadeus em '+d.getDate()+' de '+d.toLocaleDateString('pt-BR',{month:'long'})+' ('+(s.titulo||'show')+'), neste link você vê o que ainda falta '+(FORM_DE[k]||'da sua parte')+' e já pode responder por ali. Obrigado!\n'+url}
 async function formPedir(id,btn,copiar){const s=SHOWS.find(x=>x.id===id);if(!s)return;const t0=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Gerando link…'}
   try{const j=await api('form_link',{id});const url=formUrl(id,j.t);formEstado(id);
     if(copiar){await navigator.clipboard.writeText(url);if(btn){btn.textContent='Link copiado';window.bzFita&&bzFita(btn,'cola');setTimeout(()=>{btn.textContent=t0},1800)}return}
     const msg=formMsg(s,url);
     if(navigator.share)await navigator.share({text:msg}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')}
   catch(e){alert(e.message||'Não consegui gerar o link. Verifique a internet e tente de novo.')}finally{if(btn){btn.disabled=false;if(!copiar)btn.textContent=t0}}}
-async function formCancelar(id,btn){if(!confirm('Cancelar o link do contratante? Quem já tem o link não vai mais conseguir abrir. Se precisar, é só mandar de novo: sai um link novo.'))return;btn.disabled=true;
+async function formCancelar(id,btn){if(!confirm('Cancelar o link do formulário técnico deste show? Quem já tem o link não vai mais conseguir abrir. Se precisar, é só mandar de novo: sai um link novo.'))return;btn.disabled=true;
   try{await api('form_cancelar',{id});await formEstado(id)}catch(e){alert(e.message||'Não consegui cancelar. Tente de novo.')}finally{btn.disabled=false}}
 /* ===== Alertas de exceção do show (algo fora do normal: alguém não vai, troca de função…) ===== */
 let ALEQ=(()=>{try{return JSON.parse(ls('bzd_eqn')||'[]')}catch(e){return []}})(),AL_ED=null;
@@ -766,7 +797,6 @@ function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;$('t-show')
   ${window.bzFichaCard?bzFichaCard(s):''}
   ${eqVer(s)}
   ${tecAnot(s)}
-  ${confCard(s)}
   ${ckCard(s.id)}
   ${ultimoCard(s)}
 </div>
