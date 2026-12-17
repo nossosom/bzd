@@ -19,7 +19,8 @@ npx playwright install chromium && npx playwright test
 ## Quando mudar o app
 - Ação nova no servidor: acrescente a resposta dela em `falso.mjs` (o teste avisa as que faltam).
 - Tela nova: acrescente um passo em `telas.spec.mjs`.
-- Não suba mais a versão `?v=` nem o nome do cache à mão: na publicação pelo GitHub Actions,
-  `ferramentas/versoes.mjs` gera tudo pela impressão digital dos arquivos.
+- Versão `?v=` e nome do cache: quando o GitHub Pages estiver em "Source: GitHub Actions",
+  `ferramentas/versoes.mjs` gera tudo na publicação e não se mexe mais à mão. Enquanto estiver
+  em "Deploy from a branch" (o aviso aparece no job "Como o site é publicado"), continue subindo à mão.
 - Funções do servidor: `deno check --config testes/deno-funcoes.json supabase/functions/*/index.ts`
   roda antes de publicar as funções.

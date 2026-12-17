@@ -1,0 +1,7 @@
+# App BZD: regras para quem mexe no código
+
+- Antes de cada envio: `cd testes && npm ci && node estatico.mjs` (segundos). O GitHub roda também os testes de telas (`testes/telas.spec.mjs`) e a checagem das funções em todo envio; confira o resultado em Actions › "Testar e publicar o site". Mudança grande: envie num ramo à parte, espere passar, depois junte no principal.
+- Ação nova no servidor ou tela nova: acrescente a resposta em `testes/falso.mjs` e o passo em `testes/telas.spec.mjs`. Dados de teste sempre inventados: o repositório é público.
+- Versões `?v=` e nome do cache: veja `testes/LEIA.md` (automáticas quando o Pages estiver em "GitHub Actions").
+- Estrutura: siga a auditoria (catálogo único, dados estruturados, um caminho só para gravar no show, núcleo comum, tema em variáveis, permissões que negam por padrão). Não crie nova cópia de lista, de `esc()` ou de `api()`.
+- Todo SQL do banco vai em `supabase/migrations`.
