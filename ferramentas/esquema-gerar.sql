@@ -1,5 +1,5 @@
 -- Gera a estrutura (sem dados) de um esquema do banco: tabelas, chaves, índices, RLS, funções, gatilhos e tarefas do cron.
--- Usado pelo fluxo "Conferir o banco" (ferramentas/esquema-banco.sh troca ESQUEMAS pelo nome do esquema).
+-- Usado pelo fluxo "Conferir o banco" (ferramentas/esquema-banco.sh troca ESQUEMAS pelo nome do esquema) ou à mão no Supabase.
 with esq(n) as (select unnest(string_to_array('ESQUEMAS', ','))),
 tabs as (
   select c.oid, n.nspname s, c.relname t from pg_class c join pg_namespace n on n.oid = c.relnamespace

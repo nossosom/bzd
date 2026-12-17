@@ -1,13 +1,9 @@
 name: Conferir o banco
 # Baixa a estrutura atual do banco (os esquemas do BZD, do Mercado e do Finanças) para supabase/esquema/
-# e grava no git se mudou. Roda quando entra migração nova, toda segunda e à mão.
-# Se o banco mudou sem migração nova no git, grava assim mesmo e fica vermelho para alguém olhar.
+# e grava no git se mudou. Por enquanto só à mão: o token SUPABASE_ACCESS_TOKEN daqui só publica funções
+# e não lê o banco (erro "database_read"). Com um token que leia o banco, dá para voltar a rodar sozinho
+# quando entra migração nova e toda segunda, acusando mudança no banco sem migração no git.
 on:
-  push:
-    branches: [main]
-    paths: ["supabase/migrations/**", "ferramentas/esquema-*"]
-  schedule:
-    - cron: "17 9 * * 1"
   workflow_dispatch:
 permissions:
   contents: write

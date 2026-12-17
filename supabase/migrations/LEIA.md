@@ -11,7 +11,8 @@ Só os servidores (funções do Supabase, com a chave service_role) entram no ba
 Toda mudança no banco, de qualquer dos três apps, vira um arquivo aqui, com o **mesmo número** que ficou no
 histórico do banco (`supabase_migrations.schema_migrations`). Quem aplica pelo Supabase usa o número que ele devolve.
 
-A estrutura atual de cada esquema fica em `supabase/esquema/<esquema>.sql`. O fluxo "Conferir o banco"
-atualiza esses arquivos quando entra migração nova e confere toda segunda se o banco mudou sem migração.
+A estrutura atual de cada esquema fica em `supabase/esquema/<esquema>.sql`. Depois de cada migração, gere de novo
+com `ferramentas/esquema-gerar.sql` (troque ESQUEMAS pelo esquema e rode no Supabase) e grave junto com a migração.
+O fluxo "Conferir o banco" faz isso sozinho quando o token do GitHub puder ler o banco.
 
 Nada de dados reais, códigos de acesso ou segredos aqui: o repositório é público.

@@ -15,8 +15,8 @@ for e in public mercado financas; do
   fi
   resp=$(cat /tmp/resp.json)
   {
-    echo "-- Estrutura do esquema \"$e\" no banco, gerada por ferramentas/esquema-banco.sh. Não edite à mão:"
-    echo "-- mudanças no banco entram por supabase/migrations, e o fluxo \"Conferir o banco\" atualiza este arquivo."
+    echo "-- Estrutura do esquema \"$e\" no banco, gerada com ferramentas/esquema-gerar.sql. Não edite à mão:"
+    echo "-- mudanças no banco entram por supabase/migrations, e depois este arquivo é gerado de novo."
     echo
     echo "$resp" | jq -r '.[0].sql // ""'
   } > "supabase/esquema/$e.sql"
