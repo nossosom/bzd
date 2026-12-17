@@ -6,7 +6,7 @@ async function zapShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const d
   const loc=(s.local&&!/indefinid/i.test(s.local))?s.local:'';const c=cidadeShow(s);let dist='';
   if(c){try{const o=origemDe(s);const r=await rota(o.c,c);if(r)dist=fmtR(r)+' (saindo de '+o.c+')'}catch(e){}}
   const q=encodeURIComponent(lugarShow(s));
-  let t='*BENZADEUS · '+String(s.titulo).toUpperCase()+'*\n📅 '+dia+(s.inicio?' · '+s.inicio+(s.fim?' – '+s.fim:''):'');t+=alZap(s)+(alLista(s).length?'\n':'');
+  let t='*BENZADEUS · '+String(s.titulo).toUpperCase()+'*'+(BZD.casaDifere(s)?'\n🏠 '+BZD.casaNome(s):'')+'\n📅 '+dia+(s.inicio?' · '+s.inicio+(s.fim?' – '+s.fim:''):'');t+=alZap(s)+(alLista(s).length?'\n':'');
   t+='\n📍 '+(loc||c||'Local a confirmar')+'\nhttps://waze.com/ul?q='+q+'&navigate=yes';
   if(dist)t+='\n🚗 '+dist;if(s.hotel)t+='\n🏨 '+s.hotel;if(s.transporte)t+='\n🚐 '+s.transporte;if(s.status)t+='\n✅ '+s.status;
   const eqo=eqDe(s);const eqS=EQN.filter(n=>eqo[n]==='SIM'),eqN=EQN.filter(n=>eqo[n]==='NÃO');const emi=mesaInf(eqo['Mesa de som']);let eqt='';if(emi.sn==='SIM')eqt+='\n✅ Mesa de som'+(emi.mod?': '+emi.mod:'');eqGrupos(eqo).forEach(([g,l])=>{eqt+='\n✅ '+g+': '+l.join(', ')});if(eqt)t+='\n\n*Equipamentos do contratante*'+eqt;

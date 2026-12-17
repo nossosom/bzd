@@ -46,8 +46,17 @@
      São as mesmas do :root de tema.css; o teste estático confere que as duas listas batem. */
   var COR = { fundo: '#0b0b0c', sup: '#161618', sup2: '#232327', linha: '#2d2d32', tx1: '#f3f3ef', tx2: '#a8a8a3', dest: '#ffd60a', destTx: '#111111', flap: '#202024', okc: '#3fdc86', atc: '#ffb020', erc: '#ff6b62', azul: '#8fb6ff' };
 
+  /* Casa de show: campo próprio do show (s.casa), separado do nome do evento (s.titulo).
+     Show guardado antes do campo existir (sem s.casa): a casa era o que vinha antes de " – " no título. */
+  function nz(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function casaNome(s) { s = s || {}; return String(s.casa != null ? s.casa : String(s.titulo || '').replace(/\[[^\]]*\]/g, '').split(/\s[–—-]\s/)[0]).trim(); }
+  function casaKey(s) { return nz(casaNome(s)); }
+  /* a casa vale ser mostrada junto do evento quando o nome do evento não a contém */
+  function casaDifere(s) { var k = casaKey(s); return k.length > 1 && nz(s && s.titulo).indexOf(k) < 0; }
+
   window.BZD = {
     FN: FN, API: FN + 'bzd', ACOES: FN + 'bzd-acoes', PDEF: PDEF, COR: COR,
-    esc: esc, J: J, cod: cod, eu: eu, pode: pode, chamar: chamar
+    esc: esc, J: J, cod: cod, eu: eu, pode: pode, chamar: chamar,
+    nz: nz, casaNome: casaNome, casaKey: casaKey, casaDifere: casaDifere
   };
 })();

@@ -35,7 +35,7 @@
   var TEC = /(\bpalco|\bp\.a\.|\bpa\b|\bmesa|console|multicabo|split|monitor|side ?fill|in.?ear|\bspots?\b|bateria|ferragens|percuss|pratic[áa]ve|\bluz\b|ilumina|\bled\b|tel[ãa]o|\bhouse\b|\bfoh\b|camarim|backline|microfone|\bmics?\b|pedesta|amplificador|\bcubos?\b|\bx32\b|\bm32\b|\bcl5\b|\bql\d|\bdm\d\b|sq-?\d|\bwing\b|digico|behringer|yamaha|midas|allen)/i;
   var EQN = BZD_CAT.nomes(); /* catálogo único: agenda/catalogo.js */
   function nrm(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
-  function casaKey(s) { return nrm(String(s.titulo || '').replace(/\[[^\]]*\]/g, '').split(/\s[–—-]\s/)[0]); }
+  function casaKey(s) { return nrm(BZD.casaNome(s)); }
   function fichaDe(s) {
     var k = casaKey(s); if (!k || k.length < 2) return null;
     try { return (JSON.parse(localStorage.getItem('bzd_fichas') || '[]') || []).find(function (f) { return f && f.chave === k; }) || null; } catch (e) { return null; }
@@ -87,7 +87,7 @@
     op = op || {};
     var L = linhas(s.info), H = horarios(s, L), C = contatos(s, L), loc = String(s.local || '').trim();
     var p = String(s.data).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
-    var t = ['*' + String(s.titulo || 'Show').trim() + '*', '📅 ' + DS[d.getDay()] + ', ' + (+p[2]) + ' de ' + MES[+p[1] - 1]];
+    var t = ['*' + String(s.titulo || 'Show').trim() + '*'].concat(BZD.casaDifere(s) ? ['🏠 ' + BZD.casaNome(s)] : [], ['📅 ' + DS[d.getDay()] + ', ' + (+p[2]) + ' de ' + MES[+p[1] - 1]]);
     if (H.length) { t.push('', '🕘 *Horários*'); H.forEach(function (x) { t.push('• ' + x); }); }
     if (loc && !/indefinid/i.test(loc)) t.push('', '📍 *Endereço:* ' + loc, 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(loc));
     var CA = op.casa !== false ? casa(s) : [];

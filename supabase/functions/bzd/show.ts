@@ -4,6 +4,7 @@ import { EQUIP, EQ_FORM } from "../_shared/catalogo.ts";
 import { eqLinhas, eqNormalizar, eqPorNome } from "../_shared/equip.ts";
 import { CAMPOS_SHOW, mesclar, soCampos } from "../_shared/gravar.ts";
 import { assinar, db } from "./base.ts";
+import { CASA_GENERICA, casaKey, casaPalpite } from "../_shared/casa.ts";
 
 // link do contratante: versão 0 é o link antigo; cada "cancelar" faz o próximo envio usar outra versão
 export async function tokForm(id: string, v: number) { return await assinar(v ? id + ":" + v : id); }
@@ -70,9 +71,8 @@ export function cevNorm(ce: any): Record<string, any[]> {
   return o;
 }
 
-export const casaKey = (t: string) => String(t || "").replace(/\[[^\]]*\]/g, "").split(/\s[–—-]\s/)[0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-
-export const CASA_GENERICA = /^(show|shows|evento|festa|ensaio|lembretes?|casamento|aniversario|particular|corporativo|formatura|confraternizacao|a definir|sem nome)$/;
+// Casa de show (shows.casa, separada do nome do evento): regras em _shared/casa.ts
+export { CASA_GENERICA, casaKey, casaNome, casaPalpite, cidadeDe } from "../_shared/casa.ts";
 
 export const CEV_CASA = ["locadora", "tecnico", "produtor", "prod_camarim"];
 
@@ -81,10 +81,10 @@ export const CEV_CASA = ["locadora", "tecnico", "produtor", "prod_camarim"];
 // (endereço, contatos da casa e observações técnicas). Nada de horário, status ou equipamento marcado (a ficha da casa já aparece sozinha).
 export async function daCasa(db: any, s: any) {
   try {
-    const k = casaKey(s.titulo);
+    const k = casaKey(s);
     if (k.length < 4 || CASA_GENERICA.test(k)) return null;
-    const { data: cands } = await db.from("shows").select("id,data,titulo,local,info,contatos_evento,status").neq("id", s.id).neq("status", "EXCLUIDO").order("data", { ascending: false }).limit(2000);
-    const mesmos = (cands || []).filter((x: any) => casaKey(x.titulo) === k && !/^(ENSAIO|LEMBRETES)$/i.test(x.status || ""));
+    const { data: cands } = await db.from("shows").select("id,data,titulo,casa,local,info,contatos_evento,status").neq("id", s.id).neq("status", "EXCLUIDO").order("data", { ascending: false }).limit(2000);
+    const mesmos = (cands || []).filter((x: any) => casaKey(x) === k && !/^(ENSAIO|LEMBRETES)$/i.test(x.status || ""));
     const ant = mesmos.find((x: any) => x.data <= s.data) || null;
     if (!ant) return null;
     const { data: novo } = await db.from("shows").select("local,info,contatos_evento").eq("id", s.id).maybeSingle();
@@ -183,6 +183,9 @@ export async function criarShow(s: any, quem: string, o: { podeStatus?: boolean;
   if (ja) return { ok: true, ja_existia: true };
   const row: any = { ...soCampos(s), ...(o.extra || {}), id, atualizado_em: new Date().toISOString(), atualizado_por: quem, cal_pendente: !o.doCalendario };
   if (!o.podeStatus) row.status = "";
+  // casa de show: campo próprio; show novo sem casa informada ganha o palpite pelo local/título (editável depois)
+  if (row.casa === undefined || row.casa === null) row.casa = casaPalpite(row.titulo, row.local);
+  row.casa = String(row.casa || "").trim().slice(0, 80);
   eqNormalizar(row);
   const { error } = await db.from("shows").insert(row);
   if (error) throw error;

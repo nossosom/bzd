@@ -14,17 +14,17 @@ function render(){SHOWS.forEach(normTit);SHOWS.sort((a,b)=>ordKey(a).localeCompa
   const mesDe=s=>{const d=new Date(s.data+'T12:00:00');return MES[d.getMonth()]+' '+d.getFullYear()};const mesAtual=mesDe({data:hoje});
   const GP=[];for(const s of PAS){const mm=mesDe(s);if(!GP.length||GP[GP.length-1].mm!==mm)GP.push({mm,l:[]});GP[GP.length-1].l.push(s)}
   for(const g of GP){const atual=g.mm===mesAtual;hp+=`<details class="mesP${atual?' atual':''}"><summary class="mes"><span>${atual?g.mm+' · já passaram':g.mm}</span><span class="mq">${QTD(g.l)}</span></summary>`;
-    for(const s of g.l){const d=new Date(s.data+'T12:00:00');hp+=`<div class="card sh" style="opacity:.75" onclick="abrirShow('${esc(s.id)}')"><div class="row"><span class="dt" style="color:var(--tx2)">${DS[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}</span><span class="tt">${esc(s.titulo)}</span><span class="ar" style="margin-left:auto">›</span></div><div class="sub">${esc(s.local)}</div></div>`}
+    for(const s of g.l){const d=new Date(s.data+'T12:00:00');hp+=`<div class="card sh" style="opacity:.75" onclick="abrirShow('${esc(s.id)}')"><div class="row"><span class="dt" style="color:var(--tx2)">${DS[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}</span><span class="tt">${esc(s.titulo)}${BZD.casaDifere(s)?`<small class="ttCasa">${esc(BZD.casaNome(s))}</small>`:''}</span><span class="ar" style="margin-left:auto">›</span></div><div class="sub">${esc(s.local)}</div></div>`}
     hp+=`</details>`}
   for(const s of SHOWS.filter(s=>s.data>=hoje)){const d=new Date(s.data+'T12:00:00');const mm=MES[d.getMonth()]+' '+d.getFullYear();if(mm!==m){m=mm;h+=`<div class="mes">${mm}${mm===mesAtual?`<span class="mq">${QTD(SHOWS.filter(x=>mesDe(x)===mm))} no mês</span>`:''}</div>`}
     h+=`<div class="card sh ${s.data===hoje?'hoje':''}" id="c-${esc(s.id)}" onclick="abrirShow('${esc(s.id)}')">
-    <div class="row"><span class="dt">${DS[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}</span><span class="tt">${esc(s.titulo)}</span><span class="chip ${esc(s.status)}" data-id="${esc(s.id)}">${esc(s.status||'A CONFIRMAR')}</span><span class="ar">›</span></div>
+    <div class="row"><span class="dt">${DS[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}</span><span class="tt">${esc(s.titulo)}${BZD.casaDifere(s)?`<small class="ttCasa">${esc(BZD.casaNome(s))}</small>`:''}</span><span class="chip ${esc(s.status)}" data-id="${esc(s.id)}">${esc(s.status||'A CONFIRMAR')}</span><span class="ar">›</span></div>
     <div class="sub">${[s.inicio&&s.fim?esc(hF(s.inicio))+'–'+esc(hF(s.fim)):s.inicio?esc(hF(s.inicio)):s.fim?'até '+esc(hF(s.fim)):'horário a definir',esc(s.local||'')].filter(Boolean).join(' · ')}</div>${alCard(s)}${eqResumo(s)}
     </div>`}
   $('t-agenda').innerHTML=(PAS.length?`<div id="agPas" style="padding-top:4px">${hp}</div>`:'')+`<div id="agHoje"></div><button class="btn sec" style="margin:6px 0 4px" onclick="aba('rota')">🗺️ Mapa e distâncias da agenda</button>`+(h||'<div class="sub bz-vazio">Nenhum show futuro. Toque em Lançar para colar a mensagem do contratante.</div>')+'<div style="height:70vh"></div>';
   if(!$('t-agenda').classList.contains('hide')&&!window._agPos){window._agPos=1;irHoje()}}
 // ===== Casa repetida: herda informações do último show no mesmo local =====
-const casaKey=s=>String(s.titulo||'').replace(/\[[^\]]*\]/g,'').split(/\s[–—-]\s/)[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const casaKey=s=>BZD.casaKey(s);/* casa de show: campo próprio (s.casa), não o nome do evento */
 function ultimoNaCasa(s){const k=casaKey(s);if(!k||k.length<2)return null;return SHOWS.filter(x=>x.id!==s.id&&x.data<s.data&&casaKey(x)===k&&String(x.info||'').trim()).sort((a,b)=>a.data<b.data?1:-1)[0]||null}
 const temEq=o=>Object.keys(o).length>0;const eqDe=s=>BZD_CAT.porNome(s&&s.equip);
 function eqEf(s){const o=eqDe(s);if(temEq(o))return{o,de:null};const u=ultimoNaCasa(s);const ou=u?eqDe(u):{};return temEq(ou)?{o:ou,de:u}:{o,de:null}}

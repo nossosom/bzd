@@ -13,7 +13,6 @@
   function nz(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim(); }
   function dt(d) { if (!d) return ''; var p = String(d).split('-'); return +p[2] + ' ' + MES[+p[1] - 1] + (p[0] !== String(new Date().getFullYear()) ? ' ' + p[0].slice(2) : ''); }
   function hoje() { return new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10); }
-  function ck(t) { return String(t || '').replace(/\[[^\]]*\]/g, '').split(/\s[–—-]\s/)[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
   function fone(t) { var d = String(t || '').replace(/\D/g, ''); if (d.length >= 10 && d.length <= 11) d = '55' + d; return d.length >= 12 ? d : ''; }
   function ls(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
 
@@ -90,15 +89,15 @@
     function bate(t) { t = nz(t); return tk.every(function (k) { return t.indexOf(k) >= 0; }); }
     var ss = ls('bzd_cache') || ls('bzd_ini_shows') || [];
     if (!Array.isArray(ss)) ss = ss.shows || [];
-    var ach = ss.filter(function (s) { return s && s.data && bate(s.titulo + ' ' + (s.local || '')); });
+    var ach = ss.filter(function (s) { return s && s.data && bate(s.titulo + ' ' + (s.casa || '') + ' ' + (s.local || '')); });
     var fut = ach.filter(function (s) { return s.data >= hj; }).sort(function (a, b) { return a.data.localeCompare(b.data); });
     var pas = ach.filter(function (s) { return s.data < hj; }).sort(function (a, b) { return b.data.localeCompare(a.data); });
     var G = {};
     ss.forEach(function (s) {
       if (!s || !s.data || /^(ENSAIO|LEMBRETES)$/i.test(s.status || '')) return;
-      var k = ck(s.titulo); if (k.length < 2) return;
-      var p = String(s.titulo || '').replace(/\[[^\]]*\]/g, '').split(/\s[–—-]\s/);
-      var g = G[k] || (G[k] = { k: k, nome: p[0].trim(), cidade: (p[1] || '').trim(), n: 0, ultimo: null, proximo: null });
+      var k = BZD.casaKey(s); if (k.length < 2) return; /* casa de show: campo próprio, não o nome do evento */
+      var m = (String(s.titulo || '') + ' | ' + String(s.local || '')).match(/([A-Za-zÀ-ú' .]{2,40})\/\s?([A-Z]{2})\b/);
+      var g = G[k] || (G[k] = { k: k, nome: BZD.casaNome(s), cidade: m ? m[1].split(/[-|,]/).pop().trim() + '/' + m[2] : '', n: 0, ultimo: null, proximo: null });
       g.n++; if (s.data < hj) { if (!g.ultimo || s.data > g.ultimo) g.ultimo = s.data; } else if (!g.proximo || s.data < g.proximo) g.proximo = s.data;
     });
     var cs = (ls('bzd_cont') || []).filter(function (c) { return bate([c.nome, c.funcao, c.empresa, c.cidade].join(' ')); });
@@ -146,7 +145,7 @@
         var st = String(s.status || '').toUpperCase();
         return '<div class="bzB-it"><span class="bzB-dt"' + (pas ? ' style="color:var(--tx2)"' : '') + '>' + (+p[2]) + '<small>' + MES[+p[1] - 1] + (p[0] !== String(new Date().getFullYear()) ? ' ' + p[0].slice(2) : '') + '</small></span>' +
           '<a class="bzB-ab" href="agenda.html?show=' + encodeURIComponent(s.id) + '" data-show="' + E(s.id) + '"><span class="bzB-n">' + marca(s.titulo, q) + '</span>' +
-          '<span class="bzB-s">' + E([s.local, s.inicio ? String(s.inicio).slice(0, 5) : '', st && st !== 'CONFIRMADO' ? st.toLowerCase() : ''].filter(Boolean).join(' · ')) + '</span></a></div>';
+          '<span class="bzB-s">' + E([BZD.casaDifere(s) ? BZD.casaNome(s) : '', s.local, s.inicio ? String(s.inicio).slice(0, 5) : '', st && st !== 'CONFIRMADO' ? st.toLowerCase() : ''].filter(Boolean).join(' · ')) + '</span></a></div>';
       }).join('');
     }
     if (R.casas && R.casas.length) {

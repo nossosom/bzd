@@ -4,7 +4,7 @@ import { infoCompleto } from "../_shared/equip.ts";
 import { Ctx, db, hojeBR, lixo, out } from "./base.ts";
 import { gemini } from "./ia.ts";
 import { ICS_BASE, icsToken } from "./ics.ts";
-import { CASA_GENERICA, CEV_PAP, FORM_AUTORES, casaKey, cevNorm, criarShow, gravarShow, hGravar, hLinhas, tokForm } from "./show.ts";
+import { CASA_GENERICA, CEV_PAP, FORM_AUTORES, casaKey, casaNome, cidadeDe, cevNorm, criarShow, gravarShow, hGravar, hLinhas, tokForm } from "./show.ts";
 
 // Responde só às ações desta área; devolve null quando a ação é de outra área.
 export async function areaShows(c: Ctx): Promise<Response | null> {
@@ -242,18 +242,17 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         const res: any = { shows: [], casas: [], contatos: [] };
         const hj = hojeBR(0);
         if (admin || (P.agenda || 0) >= 1) {
-          const { data: ss } = await db.from("shows").select("id,data,titulo,local,status,inicio").neq("status", "EXCLUIDO").order("data", { ascending: false }).limit(5000);
-          const ach = (ss || []).filter((s: any) => bate(nz(s.titulo + " " + (s.local || "") + " " + s.data.split("-").reverse().join("/"))));
+          const { data: ss } = await db.from("shows").select("id,data,titulo,casa,local,status,inicio").neq("status", "EXCLUIDO").order("data", { ascending: false }).limit(5000);
+          const ach = (ss || []).filter((s: any) => bate(nz(s.titulo + " " + (s.casa || "") + " " + (s.local || "") + " " + s.data.split("-").reverse().join("/"))));
           const fut = ach.filter((s: any) => s.data >= hj).sort((a: any, c: any) => a.data.localeCompare(c.data));
           const pas = ach.filter((s: any) => s.data < hj);
-          res.shows = [...fut, ...pas].slice(0, 8).map((s: any) => ({ id: s.id, data: s.data, titulo: s.titulo, local: s.local, status: s.status, inicio: s.inicio }));
-          // casas: pelo nome da casa (antes de " – "), com quantos shows, o último e o próximo
+          res.shows = [...fut, ...pas].slice(0, 8).map((s: any) => ({ id: s.id, data: s.data, titulo: s.titulo, casa: s.casa, local: s.local, status: s.status, inicio: s.inicio }));
+          // casas: pelo campo casa do show (separado do nome do evento), com quantos shows, o último e o próximo
           const G: Record<string, any> = {};
           for (const s of (ss || []) as any[]) {
             if (/^(ENSAIO|LEMBRETES)$/i.test(s.status || "")) continue;
-            const k = casaKey(s.titulo); if (k.length < 2 || CASA_GENERICA.test(k)) continue;
-            const nome = String(s.titulo || "").replace(/\[[^\]]*\]/g, "").split(/\s[–—-]\s/);
-            const g = G[k] || (G[k] = { k, nome: nome[0].trim(), cidade: (nome[1] || "").trim(), n: 0, ultimo: null, proximo: null });
+            const k = casaKey(s); if (k.length < 2 || CASA_GENERICA.test(k)) continue;
+            const g = G[k] || (G[k] = { k, nome: casaNome(s), cidade: cidadeDe(s), n: 0, ultimo: null, proximo: null });
             g.n++;
             if (s.data < hj) { if (!g.ultimo || s.data > g.ultimo) g.ultimo = s.data; } else if (!g.proximo || s.data < g.proximo) g.proximo = s.data;
           }

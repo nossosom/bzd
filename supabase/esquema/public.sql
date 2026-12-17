@@ -394,7 +394,8 @@ create table if not exists public.shows (
   transporte text default ''::text,
   contatos_evento jsonb default '{}'::jsonb not null,
   alertas jsonb default '[]'::jsonb not null,
-  equip jsonb default '{}'::jsonb not null
+  equip jsonb default '{}'::jsonb not null,
+  casa text default ''::text not null
 );
 
 create table if not exists public.voo_nomes (

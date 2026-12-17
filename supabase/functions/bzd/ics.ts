@@ -25,7 +25,7 @@ export async function icsFeed(pid: string, t: string, ip: string) {
   if (!eu || !t || t !== await icsToken(eu)) { await db.from("login_falhas").insert({ ip, funcao: "ics" }); return new Response("Link inválido", { status: 403 }); }
   const P: any = await permDe(db, eu);
   if (eu.papel !== "admin" && (P.agenda || 0) < 1) return new Response("Sem acesso à agenda", { status: 403 });
-  const { data } = await db.from("shows").select("id,data,titulo,inicio,fim,local,hotel,status").gte("data", hojeBR(-60)).order("data");
+  const { data } = await db.from("shows").select("id,data,titulo,casa,inicio,fim,local,hotel,status").gte("data", hojeBR(-60)).order("data");
   const agora = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
   const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//BZD//Agenda Benzadeus//PT", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     "X-WR-CALNAME:Benzadeus · BZD", "X-WR-TIMEZONE:America/Sao_Paulo", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H",
@@ -43,7 +43,10 @@ export async function icsFeed(pid: string, t: string, ip: string) {
     if (ini && fim) L.push("DTSTART;TZID=America/Sao_Paulo:" + icsLocal(ini), "DTEND;TZID=America/Sao_Paulo:" + icsLocal(fim));
     else { const d0 = String(s.data).replace(/-/g, ""); const d1 = new Date(s.data + "T00:00:00Z"); d1.setUTCDate(d1.getUTCDate() + 1); L.push("DTSTART;VALUE=DATE:" + d0, "DTEND;VALUE=DATE:" + d1.toISOString().slice(0, 10).replace(/-/g, "")); }
     L.push("SUMMARY:" + icsTxt(tit));
-    if (s.local) L.push("LOCATION:" + icsTxt(s.local));
+    // casa de show na frente do endereço, quando o local ainda não começa por ela
+    const cs = String(s.casa || "").trim(), lc = String(s.local || "").trim();
+    const onde = cs && !lc.toLowerCase().startsWith(cs.toLowerCase()) ? [cs, lc].filter(Boolean).join(", ") : lc;
+    if (onde) L.push("LOCATION:" + icsTxt(onde));
     L.push("DESCRIPTION:" + icsTxt(desc), "STATUS:" + (/^(CONFIRMADO|ON|REALIZADO)$/.test(st) ? "CONFIRMED" : "TENTATIVE"), "END:VEVENT");
   }
   L.push("END:VCALENDAR");

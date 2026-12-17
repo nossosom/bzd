@@ -7,7 +7,7 @@
 import { eqLimpo } from "./equip.ts";
 
 /** campos do show que as telas podem gravar (contatos, alertas e vínculo com a agenda têm caminho próprio) */
-export const CAMPOS_SHOW = ["data", "inicio", "fim", "titulo", "local", "status", "hotel", "transporte", "info", "equip"] as const;
+export const CAMPOS_SHOW = ["data", "inicio", "fim", "titulo", "casa", "local", "status", "hotel", "transporte", "info", "equip"] as const;
 
 const txt = (v: unknown) => v && typeof v === "object" ? JSON.stringify(v) : String(v ?? "").trim();
 const eqJson = (v: unknown) => JSON.stringify(Object.entries(eqLimpo(v)).sort(([a], [b]) => a < b ? -1 : 1));

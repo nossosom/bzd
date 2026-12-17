@@ -9,7 +9,7 @@
   function lista() { var l = (typeof SHOWS !== 'undefined' && SHOWS) || []; if (!l.length) { try { l = JSON.parse(localStorage.getItem('bzd_cache') || '[]'); } catch (e) {} } return l.filter(function (s) { return s && s.data && !FORA.test(s.status || ''); }); }
   function partes(s) { return String(s.titulo || '').replace(/\[[^\]]*\]/g, '').split(/\s[–—-]\s/); }
   function cidade(s) { var p = partes(s); var c = (p[1] || '').trim(); if (!c) { var l = String(s.local || ''); var m = l.match(/([A-Za-zÀ-ú .']+\/[A-Z]{2})\b/); c = m ? m[1].trim() : ''; } return c || 'Sem cidade'; }
-  function ck(s) { try { return casaKey(s); } catch (e) { return String(partes(s)[0]).toLowerCase().trim(); } }
+  function ck(s) { return BZD.casaKey(s); }
   function conf(s) { return String(s.status || '').toUpperCase() === 'CONFIRMADO'; }
   function plural(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
 
@@ -80,7 +80,7 @@
     var C = {}; L.forEach(function (s) { var c = cidade(s); C[c] = (C[c] || 0) + 1; });
     var cid = Object.keys(C).map(function (k) { return { nome: k, n: C[k] }; }).sort(function (a, b) { return b.n - a.n || a.nome.localeCompare(b.nome); });
     h += '<h3>Por cidade</h3>' + (cid.length ? barras(cid.slice(0, 8), cid[0].n) + (cid.length > 8 ? '<p class="bzP-sub">e mais ' + plural(cid.length - 8, 'cidade', 'cidades') + '.</p>' : '') : '<p class="bzP-vz">Nenhum show neste ano.</p>');
-    var G = {}; L.forEach(function (s) { var k = ck(s); if (!k || k.length < 2) return; var g = G[k] || (G[k] = { k: k, nome: partes(s)[0].trim(), n: 0 }); g.n++; });
+    var G = {}; L.forEach(function (s) { var k = ck(s); if (!k || k.length < 2) return; var g = G[k] || (G[k] = { k: k, nome: BZD.casaNome(s), n: 0 }); g.n++; });
     var cas = Object.keys(G).map(function (k) { return G[k]; }).sort(function (a, b) { return b.n - a.n || a.nome.localeCompare(b.nome); });
     h += '<h3>Por casa</h3>' + (cas.length ? barras(cas.slice(0, 8), cas[0].n, true) : '<p class="bzP-vz">Nenhuma casa neste ano.</p>');
     // datas livres: sextas e sábados dos próximos 90 dias sem nenhum show marcado

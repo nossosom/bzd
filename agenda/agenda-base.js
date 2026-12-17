@@ -36,7 +36,7 @@ const LEIT={shows:10000,contatos:12000};
 async function api(acao,dados={}){return BZD.chamar('bzd',acao,dados,{codigo:COD,limite:LEIT[acao]})}
 /* Um caminho só para gravar no show: manda só o que mudou e como estava quando a tela abriu (base).
    O servidor junta com o que outra pessoa gravou no meio tempo (texto por linha, equipamento por item) e avisa se os dois mudaram o mesmo campo. */
-const CAMPOS_SHOW=['data','inicio','fim','titulo','local','status','hotel','transporte','info','equip'],SH_ABERTO={};
+const CAMPOS_SHOW=['data','inicio','fim','titulo','casa','local','status','hotel','transporte','info','equip'],SH_ABERTO={};
 function shBase(id){const s=SHOWS.find(x=>x.id===id);if(s)SH_ABERTO[id]=JSON.parse(JSON.stringify(s))}
 function shIgual(c,a,b){if(c==='equip'){const j=o=>JSON.stringify(Object.entries(o||{}).filter(([,v])=>v).sort(([x],[y])=>x<y?-1:1));return j(a)===j(b)}return String(a??'').trim()===String(b??'').trim()}
 async function gravarShow(id,novo,base){const a=base||SHOWS.find(x=>x.id===id)||{},mudou={},antes={};

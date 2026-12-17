@@ -7,7 +7,7 @@
   function E(s){return BZD.esc(s)}
   function lista(){return (typeof SHOWS!=='undefined'&&SHOWS)||[];}
   function chave(s){try{return casaKey(s);}catch(e){return String(s.titulo||'').toLowerCase().trim();}}
-  function nomeCasa(s){return String(s.titulo||'').replace(/\[[^\]]*\]/g,'').split(/\s[–—-]\s/)[0].trim()||'Sem nome';}
+  function nomeCasa(s){return BZD.casaNome(s)||'Sem nome';}
   function dtc(d){var x=new Date(d+'T12:00:00');return String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0')+'/'+String(x.getFullYear()).slice(2);}
   function hojeS(){return new Date(Date.now()-3*36e5).toISOString().slice(0,10);}
   function agrupar(){

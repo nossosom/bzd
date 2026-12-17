@@ -3,7 +3,6 @@
 import { Ctx, db, lixo, out } from "./base.ts";
 import { hGravar } from "./show.ts";
 
-// Mesma casa: chave do título (o que vem antes de " – Cidade/UF"), igual à do app (casaKey)
 export const PASTA_LIMITE = 1024 * 1024 * 1024;
 
 export const PASTA_TIPOS = /^(image\/(jpeg|png|webp|heic|heif|gif)|application\/pdf|text\/(plain|csv)|application\/(msword|rtf|vnd\.openxmlformats-officedocument\.[a-z.]+|vnd\.ms-excel|vnd\.ms-powerpoint|vnd\.oasis\.opendocument\.[a-z.]+)|audio\/[a-z0-9.+-]+)$/;
