@@ -148,9 +148,10 @@ test('Um caminho só: a tela manda só o que mudou e avisa quando outra pessoa m
   const r = await page.evaluate(async () => {
     const s = SHOWS.find((x) => x.id === 'show-teste-1');
     const ok = await gravarShow(s.id, { ...s, inicio: '22:00', equip: { ...s.equip } }); // equipamento igual não vai
-    const nada = await gravarShow(s.id, { ...s });
+    const s2 = SHOWS.find((x) => x.id === 'show-teste-1'); // já com o início novo
+    const nada = await gravarShow(s2.id, { ...s2 });
     let conflito = null;
-    try { await gravarShow(s.id, { ...s, fim: '23:30' }, { ...s, fim: '22:45' }); } catch (e) { conflito = { flag: !!e.conflito, msg: e.message }; }
+    try { await gravarShow(s2.id, { ...s2, fim: '23:30' }, { ...s2, fim: '22:45' }); } catch (e) { conflito = { flag: !!e.conflito, msg: e.message }; }
     return { ok: ok.ok, nada: !!nada.nada, conflito };
   });
   expect(r.ok).toBe(true);
