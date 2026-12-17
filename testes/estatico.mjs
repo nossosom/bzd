@@ -100,8 +100,33 @@ for (const sw of ['sw.js', 'agenda/sw.js']) {
   }
 }
 
+// 7) Tema num lugar só (etapa 5): cores e fontes vêm das variáveis de agenda/tema.css (--fundo, --sup, --linha, --tx1, --dest...).
+//    Os nomes antigos (--gold, --mut, --line, --fita, --giz, --asf...) não voltam, e a cópia das cores para desenhos (BZD.COR) bate com o tema.
+{
+  const pasta = path.join(RAIZ, 'agenda');
+  const ANTIGOS = 'painel2?|sulco2?|fita2?|fitaPassou|marca|caneta|led|ledVerde|ledLaranja|ledVerm|botao|asfalto|case2?|rebite|giz|poeira|gaffer|gafferEsc|verde|laranja|vermelho|bg|panel2?|line|text|muted|gold2?|card2?|tx|mut|ac|ok|warn|bad|blue|asf|reb|poe|gaf|gafF|vd|lj|vm|az';
+  const reAntigo = new RegExp('var\\(\\s*--(' + ANTIGOS + ')(?![\\w-])');
+  const CANON = ['fundo', 'sup', 'sup2', 'linha', 'tx1', 'tx2', 'dest', 'destL', 'campo', 'destTx', 'flap', 'flapTx', 'okc', 'atc', 'erc', 'azul'];
+  const reReserva = new RegExp('var\\(\\s*--(' + CANON.join('|') + ')\\s*,\\s*#');
+  for (const f of fs.readdirSync(pasta).filter((n) => /\.(html|js|css)$/.test(n) && n !== 'confirmar.html')) {
+    const t = fs.readFileSync(path.join(pasta, f), 'utf8');
+    const m = t.match(reAntigo);
+    if (m) erros.push(`agenda/${f}: usa a variável antiga --${m[1]}; use as do tema (tema.css: --fundo, --sup, --linha, --tx1, --tx2, --dest...)`);
+    if (reReserva.test(t)) erros.push(`agenda/${f}: repete a cor do tema como reserva em var(--x, #...); tema.css já define`);
+  }
+  const css = fs.readFileSync(path.join(pasta, 'tema.css'), 'utf8');
+  const raiz = css.slice(css.indexOf(':root{'), css.indexOf('}', css.indexOf(':root{')));
+  const nuc = fs.readFileSync(path.join(pasta, 'nucleo.js'), 'utf8');
+  const cor = nuc.match(/var COR = \{([^}]*)\}/);
+  if (!cor) erros.push('agenda/nucleo.js: não achei BZD.COR');
+  else for (const [, k, v] of cor[1].matchAll(/(\w+):\s*'(#[0-9a-f]+)'/gi)) {
+    const no = raiz.match(new RegExp('--' + k + ':\\s*(#[0-9a-f]+)', 'i'));
+    if (!no || no[1].toLowerCase() !== v.toLowerCase()) erros.push(`agenda/nucleo.js: BZD.COR.${k} (${v}) não bate com --${k} de tema.css (${no ? no[1] : 'faltando'})`);
+  }
+}
+
 if (erros.length) {
   console.error('\n✗ ' + erros.length + ' problema(s):\n' + erros.map((e) => '  - ' + e).join('\n') + '\n');
   process.exit(1);
 }
-console.log('✓ testes estáticos: scripts compilam, arquivos existem, sem id repetido, catálogo único, núcleo comum');
+console.log('✓ testes estáticos: scripts compilam, arquivos existem, sem id repetido, catálogo único, núcleo comum, tema num lugar só');

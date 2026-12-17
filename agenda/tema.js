@@ -330,7 +330,7 @@ window.bzCkHtml=function(t){
 /* Imagens geradas (PNG/PDF) no padrão Painel de embarque: fundo preto, plaquinhas e rótulos em letra condensada.
    Mantém os nomes antigos (fita, rotulo) para quem já chama bzCanvas. */
 (function () {
-  var C = { painel:'#0b0b0c', sulco:'#161618', fundo:'#0b0b0c', fita:'#ffd60a', marca:'#111111', caneta:'#111111', risco:'#ff6b62', led:'#ffd60a', verde:'#3fdc86', laranja:'#ffb020', verm:'#ff6b62', giz:'#f3f3ef', poe:'#a8a8a3', linha:'#2d2d32', flap:'#202024' };
+  var C = { painel:BZD.COR.fundo, sulco:BZD.COR.sup, fundo:BZD.COR.fundo, fita:BZD.COR.dest, marca:BZD.COR.destTx, caneta:BZD.COR.destTx, risco:BZD.COR.erc, led:BZD.COR.dest, verde:BZD.COR.okc, laranja:BZD.COR.atc, verm:BZD.COR.erc, giz:BZD.COR.tx1, poe:BZD.COR.tx2, linha:BZD.COR.linha, flap:BZD.COR.flap };
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function fundo(c, W, H) {
     c.fillStyle = C.fundo; c.fillRect(0, 0, W, H);

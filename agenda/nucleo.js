@@ -42,8 +42,12 @@
       });
   }
 
+  /* Cores do Painel de embarque (modo noite) para o que não lê CSS: desenhos em imagem (canvas) e cores escolhidas no código.
+     São as mesmas do :root de tema.css; o teste estático confere que as duas listas batem. */
+  var COR = { fundo: '#0b0b0c', sup: '#161618', sup2: '#232327', linha: '#2d2d32', tx1: '#f3f3ef', tx2: '#a8a8a3', dest: '#ffd60a', destTx: '#111111', flap: '#202024', okc: '#3fdc86', atc: '#ffb020', erc: '#ff6b62', azul: '#8fb6ff' };
+
   window.BZD = {
-    FN: FN, API: FN + 'bzd', ACOES: FN + 'bzd-acoes', PDEF: PDEF,
+    FN: FN, API: FN + 'bzd', ACOES: FN + 'bzd-acoes', PDEF: PDEF, COR: COR,
     esc: esc, J: J, cod: cod, eu: eu, pode: pode, chamar: chamar
   };
 })();

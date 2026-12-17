@@ -52,9 +52,9 @@
       var px = sx.getImageData(2, Math.max(0, b - 2), 1, 1).data;
       x.fillStyle = 'rgb(' + px[0] + ',' + px[1] + ',' + px[2] + ')'; x.fillRect(0, 0, w, telaH);
       x.drawImage(src, 0, a, w, b - a, 0, MARGEM, w, b - a);
-      x.fillStyle = '#a8a8a3'; x.font = '600 ' + Math.round(w / 34) + 'px Arquivo, system-ui, sans-serif'; x.textAlign = 'right';
+      x.fillStyle = BZD.COR.tx2; x.font = '600 ' + Math.round(w / 34) + 'px Arquivo, system-ui, sans-serif'; x.textAlign = 'right';
       x.fillText((k + 1) + ' / ' + total, w - MARGEM, telaH - MARGEM / 2 - 8);
-      x.fillStyle = 'rgba(168,168,163,.25)'; x.fillRect(MARGEM, telaH - MARGEM / 2 - 22, w - MARGEM * 2 - 140, 6); x.fillStyle = '#ffd60a'; x.fillRect(MARGEM, telaH - MARGEM / 2 - 22, (w - MARGEM * 2 - 140) * (k + 1) / total, 6);
+      x.fillStyle = 'rgba(168,168,163,.25)'; x.fillRect(MARGEM, telaH - MARGEM / 2 - 22, w - MARGEM * 2 - 140, 6); x.fillStyle = BZD.COR.dest; x.fillRect(MARGEM, telaH - MARGEM / 2 - 22, (w - MARGEM * 2 - 140) * (k + 1) / total, 6);
       var blob = await new Promise(function (r) { c.toBlob(r, 'image/png'); });
       saida.push(new File([blob], nomeBase + ' (' + (k + 1) + ' de ' + total + ').png', { type: 'image/png' }));
     }
@@ -67,7 +67,7 @@
     var enc = new TextEncoder(), partes = [], tam = 0, offs = [], imgs = [];
     for (var i = 0; i < files.length; i++) {
       var bm = await createImageBitmap(files[i]), cv = document.createElement('canvas');
-      cv.width = bm.width; cv.height = bm.height; var cx = cv.getContext('2d'); cx.fillStyle = '#0b0b0c'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(bm, 0, 0);
+      cv.width = bm.width; cv.height = bm.height; var cx = cv.getContext('2d'); cx.fillStyle = BZD.COR.fundo; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(bm, 0, 0);
       var jb = await new Promise(function (r) { cv.toBlob(r, 'image/jpeg', 0.9); });
       imgs.push({ w: cv.width, h: cv.height, d: new Uint8Array(await jb.arrayBuffer()) });
     }
