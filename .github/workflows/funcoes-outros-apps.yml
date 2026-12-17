@@ -1,0 +1,36 @@
+name: Publicar funções do Mercado e do Finanças
+# Os apps Mercado e Finanças usam o mesmo projeto do Supabase do BZD, e o segredo de publicar
+# fica só aqui. Rode à mão (Actions > este fluxo > Run workflow) depois de mudar o servidor deles.
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "Qual app"
+        type: choice
+        options: [mercado, financas]
+        required: true
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: axbpgfktzmjtlntdhape
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: nossosom/${{ inputs.app }}
+          ref: main
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Conferir se as funções compilam antes de publicar
+        run: for f in supabase/functions/*/index.ts; do deno check "$f"; done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Publicar
+        run: |
+          for d in supabase/functions/*/; do
+            n=$(basename "$d")
+            npx -y supabase@latest functions deploy "$n" --remote="$PROJECT_REF" --no-verify-jwt --use-api --yes
+          done
