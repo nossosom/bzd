@@ -231,3 +231,24 @@ test('Núcleo comum: todas as telas usam o mesmo BZD (endereço, escape, permiss
   }
   expect(erros, erros.join('\n')).toEqual([]);
 });
+
+test('Checklist: o Compartilhar manda só o que foi marcado', async ({ page }) => {
+  const erros = await preparar(page, 'admin');
+  await page.goto('agenda/index.html');
+  await calma(page);
+  await page.waitForFunction(() => typeof ITEMS !== 'undefined' && ITEMS.length > 1 && SHOWS.length > 0);
+  const t = await page.evaluate(async () => {
+    curShow = SHOWS[0].id;
+    const [a, b] = ITEMS; // um marcado, um não
+    marks = { [keyOf(curShow, etapa, a.id)]: { checked: true } };
+    Object.defineProperty(navigator, 'canShare', { value: () => false, configurable: true });
+    const r = new Promise((ok) => { navigator.share = (d) => { ok({ txt: d.text, a: a.name, b: b.name }); return Promise.resolve(); }; });
+    document.getElementById('ckShare').click();
+    return r;
+  });
+  expect(t.txt).toContain('*BENZADEUS · CHECKLIST*');
+  expect(t.txt).toContain('✓ ' + t.a);
+  expect(t.txt, 'o que falta não vai').not.toContain(t.b);
+  expect(t.txt).not.toMatch(/FALTAM|•/);
+  expect(erros, erros.join('\n')).toEqual([]);
+});
