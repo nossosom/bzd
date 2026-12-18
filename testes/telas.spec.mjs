@@ -293,6 +293,8 @@ test('Convite: a entrada diz de onde vem o código e o link com #c= já entra', 
   const erros = await preparar(page, null);
   await page.goto('agenda/agenda.html');
   await expect(page.locator('#codDica')).toContainText('convite');
+  // página nova (só trocar o # na mesma página não recarrega o app)
+  await page.goto('about:blank');
   await page.goto('agenda/agenda.html#c=' + PERFIS.banda.codigo);
   await page.waitForURL(/\/agenda\/(index\.html)?(\?.*)?$/);
   await calma(page);

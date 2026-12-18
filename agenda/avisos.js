@@ -86,6 +86,46 @@
     });
   }
 
+
+  /* 3. Painel do produtor (só admin, no topo do Início): o que falta alimentar nos próximos shows */
+  function temEq(s){return !!(s&&s.equip&&Object.keys(s.equip).length);}
+  function painel(){
+    /* desenha já com a cópia guardada do Início e troca quando a resposta nova chega (uma chamada só, a mesma do Próximo show) */
+    try{var c=JSON.parse(localStorage.getItem('bzd_ini_shows')||'null');if(c&&c.shows)painelDe(c);}catch(e){}
+    var P=window.BZ_SHOWS_P?window.BZ_SHOWS_P.then(function(j){if(!j||!j.shows)throw new Error((j&&j.erro)||'sem shows');return j;}):api('bzd','shows');
+    P.then(painelDe).catch(function(){});
+  }
+  function painelDe(j){
+    (function(){
+      var lim=iso(new Date(Date.now()+60*864e5));
+      var itens=[];
+      (j.shows||[]).forEach(function(s){
+        if(!s.data||s.data<hojeShow||s.data>lim||s.status==='EXCLUIDO')return;
+        var st=String(s.status||'').toUpperCase();if(!/^(CONFIRMADO|ON|NEGOCIANDO|RESERVADO|A CONFIRMAR|)$/.test(st))return;
+        var f=[];
+        var hi=String(s.inicio||'').trim(),hf=String(s.fim||'').trim();if(!hi&&!hf)f.push('horário');else if(!hi)f.push('início');else if(!hf)f.push('fim');
+        if(!String(s.local||'').trim())f.push('endereço');
+        if(/^(CONFIRMADO|ON)$/.test(st)&&!temEq(s))f.push('equipamentos');
+        if(!st)f.push('status');
+        if(f.length||s.form_novo)itens.push({s:s,f:f});
+      });
+      if(!itens.length){var v0=document.getElementById('bzPainel');if(v0)v0.remove();if(window.bzTopo)window.bzTopo();return;}
+      itens.sort(function(a,b){return a.s.data.localeCompare(b.s.data);});
+      var tot=itens.reduce(function(n,x){return n+x.f.length;},0);
+      var box=document.createElement(HOME?'details':'section');box.id='bzPainel';box.className='bz-painel'+(HOME?' hmDet':'');
+      var lin=function(x){var d=new Date(x.s.data+'T12:00:00');return '<div class="bz-plw"><a class="bz-pl" href="agenda.html?show='+encodeURIComponent(x.s.id)+'"><span class="bz-pl-dt"><b>'+String(d.getDate()).padStart(2,'0')+'</b><i>'+['dom','seg','ter','qua','qui','sex','sáb'][d.getDay()]+'</i></span><span class="bz-pl-tx"><b>'+esc(x.s.titulo||'Show')+'</b><span>'+x.f.map(function(k){return '<em>sem '+k+'</em>';}).join('')+(x.s.form_novo?'<em class="ok">respondeu ✓</em>':'')+'</span></span></a><button type="button" class="bz-pedir" data-id="'+esc(x.s.id)+'" aria-label="Pedir confirmação ao contratante">Pedir</button></div>';};
+      var cab=tot+(tot===1?' pendência':' pendências')+' em '+itens.length+(itens.length===1?' show':' shows');
+      if(HOME)box.innerHTML='<summary class="hmRow"><span class="hmRx"><span class="hmRt">O que falta alimentar</span><span class="hmRs">'+cab+' · próximos 60 dias</span></span></summary><div class="bz-pn-l">'+itens.map(lin).join('')+'</div>';
+      else box.innerHTML='<div class="bz-pn-h"><b>O que falta alimentar</b><span>'+cab+' · próximos 60 dias</span></div>'+
+        itens.slice(0,1).map(lin).join('')+
+        (itens.length>1?'<details class="bz-pn-mais"><summary>'+(itens.length===2?'Ver o outro show':'Ver os outros '+(itens.length-1)+' shows')+' ›</summary>'+itens.slice(1).map(lin).join('')+'</details>':'');
+      var velho=document.getElementById('bzPainel');if(velho&&velho.dataset.k===box.innerHTML)return;box.dataset.k=box.innerHTML;if(velho){if(HOME)box.open=velho.open;else{var ab=velho.querySelector('details[open]');if(ab){var dt=box.querySelector('.bz-pn-mais');if(dt)dt.open=true;}}box.classList.add('bz-sem-anim');velho.replaceWith(box);}else if(HOME){var L=window.bzPendL&&window.bzPendL();if(L){L.appendChild(box);var pd=document.getElementById('hmPend');if(pd)pd.hidden=false;}else inserir(box);}else inserir(box);var MAP={};(j.shows||[]).forEach(function(x){MAP[x.id]=x;});box.querySelectorAll('.bz-pedir').forEach(function(b){b.addEventListener('click',function(){var sh=MAP[b.dataset.id];if(sh)pedir(sh,b);});});
+    })();
+  }
+
+  /* 4. Botão Pedir do painel: manda ao contratante o link do formulário (horários, endereço, contato técnico e o que a casa tem).
+     O cartão do formulário no show fica em Contatos do evento (agenda-formulario.js). */
+  var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
   function pedir(sh,btn){
     var t0=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Gerando link…';}
     return api('bzd','form_link',{id:sh.id}).then(function(j){
