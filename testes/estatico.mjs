@@ -97,6 +97,20 @@ for (const sw of ['sw.js', 'agenda/sw.js']) {
     const t = fs.readFileSync(path.join(pasta, h), 'utf8');
     for (const m of t.matchAll(/<script src="((?:agenda|index)-[^"?]+)/g)) if (!fs.existsSync(path.join(pasta, m[1]))) erros.push(`agenda/${h}: carrega ${m[1]}, que não existe`);
   }
+  // os scripts de uma página dividem as funções soltas: duas com o mesmo nome e a última apaga a primeira
+  for (const h of fs.readdirSync(pasta).filter((n) => n.endsWith('.html'))) {
+    const t = fs.readFileSync(path.join(pasta, h), 'utf8'), dono = {};
+    for (const m of t.matchAll(/<script src="([^"?:]+\.js)/g)) {
+      const f = path.join(pasta, m[1]);
+      if (!fs.existsSync(f)) continue;
+      const c = fs.readFileSync(f, 'utf8');
+      if (/^\s*[(!]\s*(?:async\s*)?(?:function\b|\()/.test(c.replace(/^\s*(?:\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*/, ''))) continue; // arquivo fechado em (function(){…})(): nada solto
+      for (const d of c.matchAll(/^(?:async\s+)?function\s+([\w$]+)\s*\(/gm)) {
+        if (dono[d[1]] && dono[d[1]] !== m[1]) erros.push(`agenda/${h}: a função ${d[1]} existe em ${dono[d[1]]} e em ${m[1]}; dê outro nome a uma delas`);
+        dono[d[1]] = m[1];
+      }
+    }
+  }
 }
 
 // 5c) Servidor por área (etapa 7): o index.ts só confere quem chamou; cada ação mora em um area-*.ts só.
@@ -216,4 +230,4 @@ if (erros.length) {
   console.error('\n✗ ' + erros.length + ' problema(s):\n' + erros.map((e) => '  - ' + e).join('\n') + '\n');
   process.exit(1);
 }
-console.log('✓ testes estáticos: scripts compilam, arquivos existem, sem id repetido, catálogo único, núcleo comum, tema num lugar só, tamanhos e banco em ordem');
+console.log('✓ testes estáticos: scripts compilam, arquivos existem, sem id nem função repetidos, catálogo único, núcleo comum, tema num lugar só, tamanhos e banco em ordem');
