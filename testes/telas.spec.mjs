@@ -450,14 +450,14 @@ test('Voltar do celular: show aberto por link volta para o Início, não sai do 
   expect(erros, erros.join('\n')).toEqual([]);
 });
 
-test('Voltar do celular: Ações fecha a folha e fica nas Ações; Mídia volta para a aba anterior', async ({ page }) => {
+test('Voltar do celular: Ações fecha a janela e fica nas Ações; Mídia volta para a aba anterior', async ({ page }) => {
   const erros = await preparar(page, 'admin');
   await page.goto('agenda/acoes.html');
   await calma(page);
-  await page.locator('.acNova').click();
-  await expect(page.locator('#sheet')).toBeVisible();
+  await page.locator('.acC').first().click();
+  await expect(page.locator('#evo')).toBeVisible();
   await voltar(page);
-  await expect(page.locator('#sheet')).toBeHidden();
+  await expect(page.locator('#evo')).toBeHidden();
   expect(page.url()).toMatch(/acoes\.html/);
   await page.goto('agenda/midia.html');
   await calma(page);
