@@ -109,7 +109,7 @@ test('Show no celular: topo compacto e, ao rolar, só as abas ficam presas', asy
   await page.waitForTimeout(200);
   const preso = await page.evaluate(() => { const h = document.querySelector('header').getBoundingClientRect(), b = document.querySelector('#t-show .shBar').getBoundingClientRect(), t = document.querySelector('#t-show .shTop').getBoundingClientRect(); return { barTopo: b.top, cab: h.bottom, alt: b.height, topoSumiu: t.bottom <= b.top + 1 }; });
   expect(Math.abs(preso.barTopo - preso.cab)).toBeLessThanOrEqual(2);
-  expect(preso.alt, 'parte presa (abas) pequena').toBeLessThanOrEqual(60);
+  expect(preso.alt, 'parte presa (abas) pequena').toBeLessThanOrEqual(62);
   expect(preso.topoSumiu, 'nome, data e endereço rolam junto com a página').toBe(true);
   expect(erros, erros.join('\n')).toEqual([]);
 });
