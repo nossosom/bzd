@@ -41,7 +41,7 @@
     if(tela.querySelector('.bz-ctmodo'))return;
     var b=document.createElement('div');b.className='seg bz-ctmodo';b.setAttribute('role','group');b.setAttribute('aria-label','Contatos ou casas');
     b.innerHTML='<button type="button" data-m="contatos" aria-pressed="true">Contatos</button><button type="button" data-m="casas" aria-pressed="false">Casas</button>';
-    b.addEventListener('click',function(e){var x=e.target.closest('button');if(!x)return;modo=x.dataset.m;aberta=null;aplicar();});
+    b.addEventListener('click',function(e){var x=e.target.closest('button');if(!x)return;modo=x.dataset.m;aberta=null;aplicar();if(window.bzMudou)bzMudou();});
     tela.insertBefore(b,tela.firstChild);
     var c=document.createElement('div');c.id='bzCasas';tela.appendChild(c);
   }
@@ -83,7 +83,7 @@
         (g.conf===1?'1 show confirmado':g.conf+' shows confirmados')+(g.ult?' · último em '+dtc(g.ult.data):'')+(g.prox?' · <b>próximo '+dtc(g.prox.data)+'</b>':'')+'</span>'+
         (temDado(salva(g.k))||f.base?'<span class="bz-cs-f">✓ ficha da casa</span>':'<span class="bz-cs-f falta">sem ficha</span>')+'</button>';},!!q||L.length<=8);
     var inp=box.querySelector('.bz-cs-busca');inp.addEventListener('input',function(){busca=inp.value;var p=inp.selectionStart;desenhar();var n=document.querySelector('.bz-cs-busca');if(n){n.focus();try{n.setSelectionRange(p,p);}catch(e){}}});
-    box.querySelectorAll('.bz-cs').forEach(function(b){b.addEventListener('click',function(){aberta=b.dataset.k;desenhar();scrollTo(0,0);});});
+    box.querySelectorAll('.bz-cs').forEach(function(b){b.addEventListener('click',function(){aberta=b.dataset.k;desenhar();scrollTo(0,0);if(window.bzMudou)bzMudou();});});
     box.querySelectorAll('.bz-cs-uf').forEach(function(d){d.addEventListener('toggle',function(){if(d.open)ABRE[d.dataset.uf]=1;else delete ABRE[d.dataset.uf];});});
   }
   function detalhe(box,g){
@@ -96,7 +96,7 @@
       '<div class="sec">'+(f.base?'O que o contratante informou':'O que a casa tem')+'</div><div class="card">'+(f.base?(f.html+(f.linhas.length?'<ul class="bz-cs-fl">'+f.linhas.map(function(l){return '<li>'+E(l)+'</li>';}).join('')+'</ul>':'')+'<p class="sub">Do show de '+dtc(f.base.data)+'.</p>'):'<p class="sub">Ainda sem ficha. Envie o link do formulário para o contratante no próximo show desta casa.</p>')+'</div>'+
       '<div class="sec">Contatos da casa</div><div class="card">'+(cs.length?cs.map(function(c){var w=waLink(c.tel);return '<div class="bz-cs-ct"><span><b>'+E(c.nome)+'</b><small>'+E(c.papel)+(c.tel?' · '+E(c.tel):'')+'</small></span>'+(w?'<a class="bz-pedir" href="'+w+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'</div>';}).join(''):'<p class="sub bz-vazio">Nenhum contato registrado nos shows desta casa.</p>')+'</div>'+
       '<div class="sec">Histórico</div><div class="card bz-cs-hist">'+g.shows.map(function(s){var d=new Date(s.data+'T12:00:00');var st=String(s.status||'A CONFIRMAR');return '<button type="button" class="bz-pl'+(s.data>=h?' fut':'')+'" data-id="'+E(s.id)+'"><span class="bz-pl-dt"><b>'+String(d.getDate()).padStart(2,'0')+'</b><i>'+MES[d.getMonth()]+'/'+String(d.getFullYear()).slice(2)+'</i></span><span class="bz-pl-tx"><b>'+E(s.titulo)+'</b><span><span class="st '+E(st.toUpperCase())+'">'+E(st.toLowerCase())+'</span></span></span><span class="bz-av-ar">›</span></button>';}).join('')+'</div>';
-    box.querySelector('.bz-cs-volta').addEventListener('click',function(){aberta=null;desenhar();});
+    box.querySelector('.bz-cs-volta').addEventListener('click',function(){aberta=null;desenhar();if(window.bzMudou)bzMudou();});
     box.querySelectorAll('.bz-cs-hist [data-id]').forEach(function(b){b.addEventListener('click',function(){if(typeof abrirShow==='function')abrirShow(b.dataset.id);});});
   }
 
@@ -208,7 +208,10 @@
       box.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});var t=c.querySelector('textarea');if(t)t.focus({preventScroll:true});},60);
   };
   /* busca geral: abre a ficha de uma casa (k) ou volta para a lista de contatos (k vazio) */
-  window.bzAbrirCasa=function(k){modo=k?'casas':'contatos';aberta=k||null;aplicar();};
+  window.bzAbrirCasa=function(k){modo=k?'casas':'contatos';aberta=k||null;aplicar();if(window.bzMudou)bzMudou();};
+  /* voltar do celular (voltar.js): qual lista ou ficha de casa está aberta, e voltar para ela */
+  window.bzCasaEstado=function(){return {m:modo,k:aberta};};
+  window.bzCasaIr=function(m,k){if(m===modo&&(k||null)===aberta)return;modo=m;aberta=k||null;aplicar();};
   new MutationObserver(function(){if(!tela.classList.contains('hide')){barra();if(modo==='casas'&&!document.querySelector('#bzCasas > *'))desenhar();}}).observe(tela,{attributes:true,attributeFilter:['class']});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',barra);else barra();
 })();

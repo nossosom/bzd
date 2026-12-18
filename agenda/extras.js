@@ -1,28 +1,6 @@
-/* BZD — voltar para a tela anterior + compartilhar como imagem no visual do app */
+/* BZD — compartilhar como imagem no visual do app */
 (function(){
-  /* ---------- Voltar (botão do celular) ---------- */
-  var pop=false;
-  function emAgenda(){return typeof aba==='function'&&typeof abrirShow==='function';}
-  function emInicio(){return typeof go==='function'&&typeof curView!=='undefined';}
-  function instalar(){
-    if(emAgenda()){
-      var a0=aba,s0=abrirShow;
-      try{history.replaceState({bz:1,aba:'agenda'},'');}catch(e){}
-      aba=function(t){var ant=(typeof ABA0!=='undefined')?ABA0:'';var r=a0.apply(this,arguments);
-        if(!pop&&t!=='show'&&t!==ant)history.pushState({bz:1,aba:t},'');return r;};
-      abrirShow=function(id){var aberto=!document.getElementById('t-show').classList.contains('hide');var r=s0.apply(this,arguments);
-        if(!pop&&!(aberto&&history.state&&history.state.id===id))history.pushState({bz:1,aba:'show',id:id},'');return r;};
-      addEventListener('popstate',function(e){var st=e.state;pop=true;
-        try{if(st&&st.aba==='show'&&st.id)abrirShow(st.id);else aba(st&&st.aba?st.aba:'agenda');}finally{pop=false;}});
-    }else if(emInicio()){
-      var g0=go;
-      try{history.replaceState({bz:1,v:curView||'home'},'');}catch(e){}
-      go=function(v){var ant=curView;var r=g0.apply(this,arguments);if(!pop&&curView!==ant)history.pushState({bz:1,v:curView},'');return r;};
-      addEventListener('popstate',function(e){var st=e.state;pop=true;try{go(st&&st.v?st.v:'home');}finally{pop=false;}});
-    }
-  }
-  if(document.readyState==='complete')instalar();else addEventListener('load',instalar);
-
+  /* o voltar do celular fica em voltar.js (um lugar só para o histórico) */
   /* ---------- Imagem no visual do app ---------- */
   var K={bg:BZD.COR.fundo,case:BZD.COR.sup,reb:BZD.COR.linha,giz:BZD.COR.tx1,poe:BZD.COR.tx2,gaf:BZD.COR.dest,verde:BZD.COR.okc,lar:BZD.COR.atc,azul:'#7fb2ff',verm:BZD.COR.erc};
   var W=1080,P=56,BC='',IN='Arquivo,system-ui,sans-serif',BCF='Marcador,"Arquivo",sans-serif';
