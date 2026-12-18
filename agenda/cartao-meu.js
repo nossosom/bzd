@@ -3,7 +3,8 @@
      se ela não está em nenhum voo do show, uma linha só para o show (o servidor cria o trecho só com ela).
    - Em "Com você" (Início): voo de avião de hoje até 3 dias, sem cartão.
    - A IA confere o nome impresso e o voo; o servidor (ação cartao_meu) grava sempre em quem está logado. Só a pessoa e o admin veem.
-   Usa as funções de voos.js (window.bzVo), carregado antes. Não abre o Lançar nem outras edições. */
+   - Compartilhar > BZD (app da companhia ou PDF do e-mail): receber() abre uma folhinha, confere e grava; mais de um show perto do voo, a pessoa escolhe.
+   Usa as funções de voos.js (window.bzVo), carregado antes. Não abre o Lançar para quem só vê a agenda. */
 (function () {
   var V = window.bzVo; if (!V) return;
   var E = BZD.esc, ST = {}, ALVO = null;
@@ -13,7 +14,8 @@
     '.bzCm small{font:500 12px/1.4 Arquivo,sans-serif;color:var(--tx2)}',
     '.bzCm.er small{color:#ffb36b}.bzCm.ok{border-style:solid;border-color:var(--linha);color:var(--tx1);cursor:default}',
     '.bzCm[disabled]{cursor:progress;opacity:.8}',
-    '.bzCmRow::after{display:none}.bzCmRow .bzCm{margin-top:8px}'
+    '.bzCmRow::after{display:none}.bzCmRow .bzCm{margin-top:8px}',
+    '.bzCm.op{border-style:solid;border-color:var(--linha);color:var(--tx1)}.bzCmR{padding:10px 0;border-top:1px solid var(--linha);font-size:15px;line-height:1.45}.bzCmR small{display:block;color:var(--tx2);font-size:13px}'
   ].join('');
   document.head.appendChild(css);
   var inp = document.createElement('input');
@@ -77,6 +79,67 @@
     e.preventDefault(); e.stopPropagation();
     ALVO = { k: b.dataset.cm, v: b.dataset.cmv }; inp.click();
   }, true);
-  window.bzCm = { voo: voo, show: show, inicio: inicio };
+  /* ---------- Compartilhar > BZD ---------- */
+  function arquivo(b, i) { var t = b.type || 'image/jpeg'; return new File([b], 'cartao-' + (i + 1) + (t === 'application/pdf' ? '.pdf' : '.' + (t.split('/')[1] || 'jpg')), { type: t }); }
+  /* o código de barras do cartão (PDF417, Aztec, QR), pelo leitor do próprio Android; null = o aparelho não sabe ler */
+  async function temCodigo(f) {
+    if (!('BarcodeDetector' in window)) return null;
+    try { var l = await new window.BarcodeDetector({ formats: ['pdf417', 'aztec', 'qr_code', 'data_matrix'] }).detect(await createImageBitmap(f)); return l.length > 0; } catch (e) { return null; }
+  }
+  function folhinha() {
+    var el = document.createElement('div'); el.className = 'bzVF'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Cartão de embarque');
+    document.body.appendChild(el); document.body.style.overflow = 'hidden';
+    el.fecha = function () { el.remove(); document.body.style.overflow = ''; };
+    return el;
+  }
+  function qual(el, j) {
+    return new Promise(function (ok) {
+      el.innerHTML = '<h2>Qual show é este voo?</h2><p class="sub">O voo ' + E(j.numero) + ' de ' + E(V.dTx(j.data)) + ' fica perto de mais de um show.</p>' +
+        j.escolher.map(function (s) { return '<button type="button" class="bzCm op" data-cmsh="' + E(s.id) + '">' + E(s.titulo) + '<small>' + E([V.dTx(s.data), s.local].filter(Boolean).join(' · ')) + '</small></button>'; }).join('') +
+        '<div class="rodape"><button type="button" class="bzVo-b" data-cmsh="">Não salvar</button></div>';
+      el.onclick = function (e) { var b = e.target.closest('[data-cmsh]'); if (b) { el.onclick = null; ok(b.dataset.cmsh); } };
+    });
+  }
+  /* devolve true quando cuidou do que foi compartilhado; false = segue o caminho de sempre (Lançar) */
+  async function receber(o) {
+    if (!pode()) return false;
+    var ed = V.pode('agenda', 2), fs = o.pdfs.map(arquivo).concat(o.imgs.map(function (b, i) { return arquivo(b, i + o.pdfs.length); })).slice(0, 4);
+    /* só fotos: quem lança só tenta como cartão se a foto tem o código de barras do cartão */
+    if (!o.pdfs.length && ed && (await temCodigo(fs[0])) !== true) return false;
+    var el = folhinha(), feitos = [], arqs = [], show = '';
+    for (var i = 0; i < fs.length; i++) {
+      el.innerHTML = '<h2>Cartão de embarque</h2><p class="sub" role="status">⏳ Conferindo ' + (fs.length > 1 ? 'o arquivo ' + (i + 1) + ' de ' + fs.length : 'o cartão') + '… A IA está lendo o nome e o voo.</p>';
+      var a = await V.lerArq(fs[i]), d = { arquivo: { mime: a.mime, b64: a.b64 } }; arqs.push(a);
+      try {
+        var j = await V.call('cartao_meu', d);
+        if (j.escolher) {
+          var sid = await qual(el, j);
+          if (!sid) { feitos.push({ erro: 'Você escolheu não salvar o cartão do ' + j.numero + '.' }); continue; }
+          el.innerHTML = '<h2>Cartão de embarque</h2><p class="sub" role="status">⏳ Salvando…</p>';
+          d.show_id = sid; j = await V.call('cartao_meu', d);
+        }
+        feitos.push(j); show = show || j.show_id;
+      } catch (e) {
+        var m = e.dados && e.dados.motivo;
+        /* não é cartão, ou é o cartão de outra pessoa: quem lança segue para o Lançar viagem com o arquivo */
+        if (!feitos.length && ed && /^(nao_cartao|outra_pessoa|nome)$/.test(m || '')) {
+          el.fecha();
+          if (!o.pdfs.length) return false;
+          for (var k = i + 1; k < fs.length; k++) arqs.push(await V.lerArq(fs[k]));
+          V.folha('', arqs); return true;
+        }
+        feitos.push({ erro: V.erroTx(e) });
+      }
+    }
+    var bons = feitos.filter(function (f) { return f.ok; });
+    el.innerHTML = '<h2>' + (bons.length ? 'Pronto' : 'Não salvei o cartão') + '</h2>' +
+      feitos.map(function (f) { return '<div class="bzCmR">' + (f.ok ? '✓ Cartão do ' + E(f.numero) + ' · ' + E(V.dTx(f.data)) + (f.voo_novo ? '<small>O voo entrou na Viagem do show.</small>' : '') : '✗ ' + E(f.erro)) + '</div>'; }).join('') +
+      (bons.length ? '<p class="sub">Só você e o admin veem o cartão.</p>' : '') +
+      '<div class="rodape">' + (show ? '<button type="button" class="bzVo-b pr" data-cmf="' + E(show) + '">Abrir o show</button>' : '') + '<button type="button" class="bzVo-b" data-cmf="">Fechar</button></div>';
+    el.onclick = function (e) { var b = e.target.closest('[data-cmf]'); if (!b) return; el.fecha(); if (b.dataset.cmf && typeof window.abrirShow === 'function') window.abrirShow(b.dataset.cmf); };
+    if (bons.length) { if (bons.some(function (f) { return f.voo_novo; })) await V.recarregar(); await V.buscaCartoes(); }
+    return true;
+  }
+  window.bzCm = { voo: voo, show: show, inicio: inicio, receber: receber };
   V.varre();
 })();

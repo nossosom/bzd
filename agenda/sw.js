@@ -9,8 +9,9 @@ async function unzip(buf){const dv=new DataView(buf),u=new Uint8Array(buf);let e
     const name=new TextDecoder().decode(u.subarray(o+46,o+46+nl));o+=46+nl+xl+cl;
     if(/\.txt$/i.test(name)){const st=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);out.push(await inflate(u.subarray(st,st+cs),m))}}
   return out.join('\n')}
-async function compartilhar(req){let t=[],ni=0;const c=await caches.open(SH);for(let i=0;i<4;i++)await c.delete('img'+i);try{const f=await req.formData();['title','text','url'].forEach(k=>{const v=f.get(k);if(v)t.push(v)});
-  for(const a of f.getAll('arq')){if(!a||!a.size)continue;if(/^image\//.test(a.type||'')){if(ni<4){await c.put('img'+ni,new Response(a,{headers:{'Content-Type':a.type}}));ni++}continue}const b=await a.arrayBuffer(),h=new Uint8Array(b,0,4);
+async function compartilhar(req){let t=[],ni=0,np=0;const c=await caches.open(SH);for(let i=0;i<4;i++){await c.delete('img'+i);await c.delete('pdf'+i)}try{const f=await req.formData();['title','text','url'].forEach(k=>{const v=f.get(k);if(v)t.push(v)});
+  for(const a of f.getAll('arq')){if(!a||!a.size)continue;if(/^image\//.test(a.type||'')){if(ni<4){await c.put('img'+ni,new Response(a,{headers:{'Content-Type':a.type}}));ni++}continue}const b=await a.arrayBuffer(),h=new Uint8Array(b.slice(0,4));
+    /* PDF (cartão de embarque, passagem): guarda o arquivo, não o texto */if(a.type==='application/pdf'||(h[0]===0x25&&h[1]===0x50&&h[2]===0x44&&h[3]===0x46)){if(np<4){await c.put('pdf'+np,new Response(b,{headers:{'Content-Type':'application/pdf'}}));np++}continue}
     if(h[0]===0x50&&h[1]===0x4b)t.push(await unzip(b));else t.push(new TextDecoder().decode(b))}}catch(e){t.push('')}
   await c.put('share.txt',new Response(t.join('\n')));return Response.redirect('agenda.html?shared=1',303)}
 const guarda=(req,r)=>{if(r&&r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(req,cp))}return r};

@@ -37,7 +37,7 @@
       .catch(function (e) { if (tm) clearTimeout(tm); if (e && e.name === 'AbortError') throw new TypeError('Sinal fraco'); throw e; })
       .then(function (r) { if (tm) clearTimeout(tm); return r.json().catch(function () { return { erro: 'Sem resposta do servidor' }; }); })
       .then(function (j) {
-        if (j && j.erro) { var er = new Error(j.erro); er.codigoInvalido = /Código inválido/.test(j.erro); throw er; }
+        if (j && j.erro) { var er = new Error(j.erro); er.codigoInvalido = /Código inválido/.test(j.erro); er.dados = j; throw er; }
         return j;
       });
   }

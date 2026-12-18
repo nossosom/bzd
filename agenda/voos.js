@@ -16,7 +16,7 @@
     if (typeof window.api === 'function') return window.api(acao, d || {});
     var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ acao: acao, codigo: ls('bzd_cod') }, d || {})) });
     var j = await r.json().catch(function () { return { erro: 'Sem resposta do servidor' }; });
-    if (j.erro) throw new Error(j.erro); return j;
+    if (j.erro) { var er = new Error(j.erro); er.dados = j; throw er; } return j;
   }
   function erroTx(e) { return e instanceof TypeError ? 'Sem internet agora. Tente de novo quando o sinal voltar.' : (e && e.message) || 'Algo deu errado.'; }
   function hojeBR(n) { return new Date(Date.now() - 3 * 36e5 + (n || 0) * 864e5).toISOString().slice(0, 10); }
@@ -296,9 +296,9 @@
     });
   }
   function fecha() { if (F && F.el) F.el.remove(); F = null; document.body.style.overflow = ''; }
-  function folha(showId) {
+  function folha(showId, arqs) {
     fecha();
-    F = { show: showId || '', meio: 'aviao', arqs: [], res: null, el: document.createElement('div') };
+    F = { show: showId || '', meio: 'aviao', arqs: arqs || [], res: null, el: document.createElement('div') };
     F.el.className = 'bzVF'; F.el.setAttribute('role', 'dialog'); F.el.setAttribute('aria-modal', 'true'); F.el.setAttribute('aria-label', 'Lançar viagem');
     document.body.appendChild(F.el); document.body.style.overflow = 'hidden';
     passo1();
@@ -426,7 +426,7 @@
   var agendado = 0;
   new MutationObserver(function () { if (agendado) return; agendado = 1; requestAnimationFrame(function () { agendado = 0; varre(); }); }).observe(document.body, { childList: true, subtree: true });
   /* "Mandar meu cartão" (cartao-meu.js) usa estas, sem cópia */
-  window.bzVo = { call: call, lerArq: lerArq, erroTx: erroTx, vale: vale, dTx: dTx, rota: rota, pode: pode, eu: eu, J: J, voos: voos, hojeBR: hojeBR, buscaCartoes: buscaCartoes, recarregar: recarregar, varre: varre };
+  window.bzVo = { call: call, lerArq: lerArq, erroTx: erroTx, vale: vale, dTx: dTx, rota: rota, pode: pode, eu: eu, J: J, voos: voos, hojeBR: hojeBR, buscaCartoes: buscaCartoes, recarregar: recarregar, varre: varre, folha: folha };
   addEventListener('bzvoos', varre);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) meus(); });
   varre(); meus();

@@ -1,7 +1,7 @@
 // "Mandar meu cartão": cada pessoa manda o próprio cartão de embarque e ele nunca vai para outra pessoa.
 // Regras em supabase/functions/_shared/cartao.ts e nomes.ts. Dados inventados.
 // Rodar: deno test --config testes/deno-funcoes.json testes/cartao.test.ts
-import { conferirMeuCartao, vooNum } from "../supabase/functions/_shared/cartao.ts";
+import { conferirMeuCartao, showsPerto, vooNum } from "../supabase/functions/_shared/cartao.ts";
 import { acharPessoa, nomeKey } from "../supabase/functions/_shared/nomes.ts";
 import { igual } from "./igual.ts";
 
@@ -46,6 +46,28 @@ Deno.test("só cartão de embarque, legível e do voo certo", () => {
   igual(erro(conf(1, CART("ANA SILVA"), { voo: { numero: "G3 01234", data: "2030-03-12" } })), false, "mesmo voo escrito diferente");
   igual(erro(conf(1, CART("ANA SILVA"), { show: { data: "2030-03-20" } })), true, "longe da data do show");
   igual(erro(conf(1, CART("ANA SILVA"), { show: { data: "2030-03-13" } })), false, "voo na véspera do show");
+});
+
+Deno.test("Compartilhar > BZD: o motivo da recusa diz se é cartão, se é de outra pessoa ou se passou", () => {
+  const m = (r: any) => r.motivo;
+  igual(m(conf(1, { ...CART("ANA SILVA"), cartao: false })), "nao_cartao");
+  igual(m(conf(3, CART("JOSE DA SILVA SANTOS"), { aprendidos: { [nomeKey("JOSE DA SILVA SANTOS")]: 2 } })), "outra_pessoa");
+  igual(m(conf(1, CART("PEDRO SILVA"))), "nome", "nome de outra pessoa da equipe: o cartão não fica com quem mandou");
+  igual(m(conf(4, CART("FULANO DE FORA"))), "nome");
+  igual(m(conf(1, CART("ANA SILVA", { data: "2030-03-01" }))), "passou");
+  igual(m(conf(1, CART("ANA SILVA"), { voo: { numero: "LA 3300", data: "2030-03-12" } })), "outro_voo");
+  igual(m(conf(1, CART("ANA SILVA", { numero: "" }))), "ilegivel");
+});
+
+Deno.test("Compartilhar > BZD: acha o show até 3 dias do voo, o mais perto primeiro", () => {
+  const S = [
+    { id: "a", data: "2030-03-14", status: "CONFIRMADO" }, { id: "b", data: "2030-03-12", status: "A CONFIRMAR" },
+    { id: "c", data: "2030-03-20", status: "CONFIRMADO" }, { id: "d", data: "2030-03-12", status: "CANCELADO" },
+    { id: "e", data: "2030-03-11", status: "EXCLUIDO" }, { id: "f", data: "2030-03-09", status: "OUTROS" },
+  ];
+  igual(showsPerto(S, "2030-03-12").map((s) => s.id), ["b", "a"], "cancelado, excluído e outros ficam de fora; longe também");
+  igual(showsPerto(S, "2030-03-19").map((s) => s.id), ["c"]);
+  igual(showsPerto(S, "2030-04-30"), []);
 });
 
 Deno.test("nome impresso acha a pessoa da equipe (Lançar)", () => {

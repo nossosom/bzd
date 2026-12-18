@@ -1,7 +1,7 @@
 // Servidor do app BZD, área: Voos e cartões de embarque.
 // Parte da função bzd (etapa 7: servidor por área). O index.ts confere quem chamou e passa para cá.
 import { PDFDocument } from "npm:pdf-lib@1.17.1";
-import { conferirMeuCartao, dataOk, vooNum } from "../_shared/cartao.ts";
+import { conferirMeuCartao, dataOk, showsPerto, vooNum } from "../_shared/cartao.ts";
 import { acharPessoa } from "../_shared/nomes.ts";
 import { Ctx, REQ, db, hhmm, hojeBR, limparLixeira, lixo, nomeKey, out } from "./base.ts";
 import { gemini } from "./ia.ts";
@@ -202,7 +202,7 @@ Responda só JSON: {"voos":[{"meio":"aviao","cia":"","numero":"ex.: G3 1234 ou v
           db.from("equipe").select("id,nome").eq("ativo", true),
           db.from("voo_nomes").select("chave,pessoa_id"),
         ]);
-        const show_id = String((voo0 && voo0.show_id) || b.show_id || "") || null;
+        let show_id = String((voo0 && voo0.show_id) || b.show_id || "") || null;
         const { data: show } = show_id ? await db.from("shows").select("id,data,titulo,status").eq("id", show_id).maybeSingle() : { data: null };
         if (show_id && (!show || show.status === "EXCLUIDO")) return out({ erro: "Show não encontrado." }, 404);
         const pags = mime === "application/pdf" ? await pagsPdf(bytes) : 1;
@@ -218,8 +218,18 @@ Responda só JSON: {"cartao":true,"passageiro":"NOME COMO IMPRESSO","cia":"","nu
         let voo: any = voo0;
         if (!voo && c.numero && c.data) { const { data: ex } = await db.from("voos").select("*").eq("numero", c.numero).eq("data", c.data).limit(1); voo = (ex || [])[0] || null; }
         const ok = conferirMeuCartao({ eu: { id: eu.id, nome: eu.nome }, lido: { cartao: r?.cartao === true, passageiro: c.passageiro, numero: c.numero, data: c.data }, equipe, aprendidos, voo: voo0, show: voo ? null : show, hoje: hojeBR(-1) });
-        if ("erro" in ok) return out({ erro: ok.erro }, 422);
-        if (voo && voo.show_id && show_id && voo.show_id !== show_id) return out({ erro: "Esse voo já está ligado a outro show. Confira se mandou o cartão certo." }, 422);
+        if ("erro" in ok) return out(ok, 422);
+        if (voo && voo.show_id && show_id && voo.show_id !== show_id) return out({ erro: "Esse voo já está ligado a outro show. Confira se mandou o cartão certo.", motivo: "outro_voo" }, 422);
+        // pelo Compartilhar (sem show tocado): o show do voo que já existe, senão o show até 3 dias da data do voo; mais de um, a pessoa escolhe
+        if (!show_id && voo?.show_id) show_id = voo.show_id;
+        if (!show_id) {
+          const de = new Date(Date.parse(c.data + "T12:00:00Z") - 3 * 864e5).toISOString().slice(0, 10), ate = new Date(Date.parse(c.data + "T12:00:00Z") + 3 * 864e5).toISOString().slice(0, 10);
+          const { data: perto } = await db.from("shows").select("id,data,titulo,local,status").gte("data", de).lte("data", ate);
+          const l = showsPerto(perto || [], c.data);
+          if (!l.length) return out({ erro: `Não achei show até 3 dias do voo ${c.numero} (${c.data.split("-").reverse().slice(0, 2).join("/")}). Abra o show na agenda e mande o cartão pela Viagem.`, motivo: "sem_show" }, 422);
+          if (l.length > 1) return out({ escolher: l.slice(0, 6).map((x: any) => ({ id: x.id, data: x.data, titulo: x.titulo, local: x.local })), numero: c.numero, data: c.data });
+          show_id = l[0].id;
+        }
         // sem trecho cadastrado: cria só com esta pessoa (a produção vê no show e no histórico); com trecho: só junta a pessoa
         const EQ: Record<number, string> = { [eu.id]: eu.nome };
         voo = await guardarVoo({ ...c, meio: "aviao", pessoas: [ok.dono] }, show_id, EQ, [], eu.nome);

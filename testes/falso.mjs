@@ -37,7 +37,8 @@ const ACOES = [
 
 // "Mandar meu cartão": o teste liga uma viagem de avião (VIAGEM.voos = [VOO_TESTE]) e confere o que a tela mandou
 export const VOO_TESTE = { id: 7, show_id: 'show-teste-2', meio: 'aviao', numero: 'G31234', cia: 'Cia Teste', origem: 'BSB', destino: 'GYN', data: dia(8), partida: '10:00', chegada: '11:00', localizador: 'TST123', pessoas: [{ id: 2, nome: 'Pessoa Banda' }] };
-export const VIAGEM = { voos: [], mandados: [], meus: [] };
+// Compartilhar > BZD: VIAGEM.escolher = mais de um show perto do voo; VIAGEM.recusa = motivo da recusa do servidor
+export const VIAGEM = { voos: [], mandados: [], meus: [], escolher: false, recusa: '' };
 
 function quem(corpo) {
   const p = Object.values(PERFIS).find((x) => x.codigo === String(corpo.codigo || ''));
@@ -97,6 +98,8 @@ export function responder(funcao, corpo, desconhecidas) {
     case 'cartoes_meus': return [200, { itens: VIAGEM.meus.filter((c) => c.pessoa_id === p.eu.id) }];
     case 'cartoes_todos': return [200, { itens: [] }];
     case 'cartao_meu': {
+      if (VIAGEM.recusa) return [422, { erro: 'Este cartão está em nome de outra pessoa.', motivo: VIAGEM.recusa }];
+      if (VIAGEM.escolher && !corpo.voo_id && !corpo.show_id) return [200, { escolher: SHOWS.filter((s) => s.data >= dia(0)).map((s) => ({ id: s.id, data: s.data, titulo: s.titulo, local: s.local })), numero: 'G31234', data: dia(8) }];
       // como o servidor: grava em quem está logado, nunca no pessoa_id que vier no corpo
       VIAGEM.mandados.push({ quem: p.eu.id, voo_id: corpo.voo_id ?? null, show_id: corpo.show_id ?? null, mime: corpo.arquivo && corpo.arquivo.mime, b64: !!(corpo.arquivo && corpo.arquivo.b64) });
       const v = VIAGEM.voos.find((x) => x.id === corpo.voo_id) || VOO_TESTE;

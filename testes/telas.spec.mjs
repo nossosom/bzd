@@ -179,6 +179,42 @@ test('Mandar meu cartão: quem viaja manda o próprio cartão na Viagem do show 
   } finally { VIAGEM.voos = []; VIAGEM.mandados.length = 0; VIAGEM.meus.length = 0; }
 });
 
+test('Compartilhar > BZD: o cartão que vem do app da companhia ou do PDF vai só para quem mandou', async ({ page }) => {
+  VIAGEM.mandados.length = 0; VIAGEM.meus.length = 0;
+  const compartilhar = async (k, tipo, txt) => {
+    await page.evaluate(async ([k, tipo, txt]) => { const c = await caches.open('bzd-share'); await c.put(k, new Response(new Blob([txt], { type: tipo }))); }, [k, tipo, txt]);
+    await page.goto('agenda/agenda.html?shared=1');
+  };
+  try {
+    const erros = await preparar(page, 'banda');
+    await page.goto('agenda/agenda.html');
+    await page.waitForFunction(() => typeof SHOWS !== 'undefined' && SHOWS.length > 0);
+    // PDF do e-mail da companhia: um show só perto do voo, grava direto
+    await compartilhar('pdf0', 'application/pdf', '%PDF-1.4 cartao inventado');
+    await expect(page.locator('.bzVF h2')).toHaveText('Pronto');
+    await expect(page.locator('.bzVF')).toContainText('G31234');
+    expect(VIAGEM.mandados).toEqual([{ quem: 2, voo_id: null, show_id: null, mime: 'application/pdf', b64: true }]);
+    await page.locator('.bzVF [data-cmf=""]').click();
+    await expect(page.locator('.bzVF')).toHaveCount(0);
+    // print do app da companhia com dois shows perto: a pessoa escolhe o show
+    VIAGEM.escolher = true; VIAGEM.mandados.length = 0;
+    await compartilhar('img0', 'image/png', 'png inventado');
+    await expect(page.locator('.bzVF h2')).toHaveText('Qual show é este voo?');
+    await page.locator('.bzVF [data-cmsh="show-teste-2"]').click();
+    await expect(page.locator('.bzVF h2')).toHaveText('Pronto');
+    expect(VIAGEM.mandados).toEqual([{ quem: 2, voo_id: null, show_id: 'show-teste-2', mime: 'image/png', b64: true }]);
+    await page.locator('.bzVF [data-cmf="show-teste-2"]').click();
+    await expect(page.locator('#t-show')).toBeVisible();
+    // cartão de outra pessoa: não grava e explica
+    VIAGEM.escolher = false; VIAGEM.recusa = 'outra_pessoa'; VIAGEM.mandados.length = 0;
+    await compartilhar('pdf0', 'application/pdf', '%PDF-1.4 outro');
+    await expect(page.locator('.bzVF h2')).toHaveText('Não salvei o cartão');
+    await expect(page.locator('.bzVF')).toContainText('outra pessoa');
+    expect(VIAGEM.mandados).toEqual([]);
+    expect(erros, erros.join('\n')).toEqual([]);
+  } finally { VIAGEM.escolher = false; VIAGEM.recusa = ''; VIAGEM.mandados.length = 0; VIAGEM.meus.length = 0; }
+});
+
 test('Um caminho só: a tela manda só o que mudou e avisa quando outra pessoa mudou o mesmo campo', async ({ page }) => {
   const erros = await preparar(page, 'admin');
   await page.goto('agenda/agenda.html');
