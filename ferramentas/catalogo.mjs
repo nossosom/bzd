@@ -18,6 +18,8 @@ export const EQ_NOMES: string[] = EQUIP.map((e) => e.nome);
 export const EQ_NOMES_SIM_NAO: string[] = EQUIP.filter((e) => !e.mesa).map((e) => e.nome);
 /** [nome, chave do formulário] dos itens que o contratante responde (a Mesa de som é texto livre no formulário) */
 export const EQ_FORM: [string, string][] = EQUIP.filter((e) => e.mesa || e.form).map((e) => [e.nome, e.chave]);
+/** mesas de LUZ: nunca são a Mesa de som (lido em texto sem acento, minúsculo e sem pontos) */
+export const MESA_LUZ: string = ${JSON.stringify(C.mesaLuz)};
 /** palavras que o servidor procura no texto que a IA escreveu */
 export const EQ_LE_IA: Record<string, RegExp> = Object.fromEntries(EQUIP.filter((e) => e.leIA).map((e) => [e.nome, new RegExp(e.leIA as string)]));
 `;

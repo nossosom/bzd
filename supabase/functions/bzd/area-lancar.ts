@@ -1,7 +1,7 @@
 // Servidor do app BZD, área: Lançar com IA: voz, revisão antes de salvar e leitura de conversa.
 // Parte da função bzd (etapa 7: servidor por área). O index.ts confere quem chamou e passa para cá.
 import { EQ_LE_IA, EQ_NOMES, EQ_NOMES_SIM_NAO } from "../_shared/catalogo.ts";
-import { infoCompleto } from "../_shared/equip.ts";
+import { MESA_REGRA, infoCompleto, mesaSeparar } from "../_shared/equip.ts";
 import { Ctx, REQ, db, hhmm, hojeBR, out } from "./base.ts";
 import { GLOG, MODELO_FORTE, ULT_MOD, gemini } from "./ia.ts";
 
@@ -93,6 +93,7 @@ REGRAS:
 - Se estiver tudo certo, devolva igual.
 - notas: até 3 frases bem curtas dizendo o que você mudou ou moveu (ex.: "Separei o telefone do nome."). Vazio se não mudou nada.
 - avisos: até 2 frases curtas se algo parecer errado ou faltar (ex.: data no passado, telefone sem DDD). Vazio se nada.
+- ${MESA_REGRA}
 CAMPOS (chave (rótulo): valor):
 ${lista}
 
@@ -134,14 +135,16 @@ ${tipo === "mural" ? "Itens de equipamento possíveis: " + EQ_ITENS.join(", ") +
           if (hr(s.inicio)) o.inicio = hr(s.inicio);
           if (hr(s.fim)) o.fim = hr(s.fim);
           for (const k of ["local", "hotel"]) if (s[k] && String(s[k]).trim().length >= 4) o[k] = String(s[k]).trim().slice(0, 200);
-          const eq: any = {};
+          const eq: any = {}, luzMural: string[] = [];
           for (const [k, v] of Object.entries(s.equipamentos || {})) {
             if (!EQ_ITENS.includes(k)) continue; const t = String(v || "").trim();
-            if (/^sim$/i.test(t)) eq[k] = "SIM"; else if (/^n[ãa]o$/i.test(t)) eq[k] = "NÃO"; else if (k === "Mesa de som" && t.length >= 2 && !/^(null|-)$/i.test(t)) eq[k] = t.slice(0, 60);
+            const sep = k === "Mesa de som" ? mesaSeparar(t) : { som: t, luz: "" };
+            if (sep.luz) luzMural.push("Mesa de luz: " + sep.luz);
+            if (/^sim$/i.test(t)) eq[k] = "SIM"; else if (/^n[ãa]o$/i.test(t)) eq[k] = "NÃO"; else if (k === "Mesa de som" && sep.som.length >= 2 && !/^(null|-)$/i.test(sep.som)) eq[k] = sep.som.slice(0, 60);
           }
           if (Object.keys(eq).length) o.equipamentos = eq;
           const jaInfo = String((sh && sh.info) || "").toLowerCase();
-          const inf = arr(s.info, 12).filter((l: string) => !jaInfo.includes(l.toLowerCase()));
+          const inf = [...arr(s.info, 12), ...luzMural].filter((l: string) => !jaInfo.includes(l.toLowerCase()));
           if (inf.length) o.info = inf;
           for (const k of ["inicio", "fim", "local", "hotel", "titulo"]) if (sh && o[k] && (String(sh[k] || "").trim().toLowerCase() === String(o[k]).toLowerCase() || ((k === "inicio" || k === "fim") && hr(sh[k]) === o[k]))) delete o[k];
           const infoL = String((sh && sh.info) || "").split("\n").map((x: string) => x.trim());
@@ -208,7 +211,7 @@ TAREFA: descubra TODOS os shows da agenda de que a conversa trata e, para CADA s
 - Para achar o show use: data citada, cidade, casa/local, nome do contato ou do grupo (ex.: "Jaja Som 21-11" = show de 21/11), e a data das mensagens (a conversa costuma acontecer dias antes do show). Só escolha um show da AGENDA cuja data bata; se o show não estiver na AGENDA, show_id = null com data_show e titulo_sugerido (casa ou cidade/UF).
 - Quando a mesma coisa for dita várias vezes, vale a ÚLTIMA versão (o combinado final).
 - registro: linhas curtas, uma informação por linha, linguagem técnica correta (ex.: "Dm7" -> "Yamaha DM7", "Pá" -> "PA"). Nada de narrar a conversa, nada de "fulano disse", datas/horas de mensagem ou nomes de grupo. Priorize equipamentos (PA, mesas FOH/monitor, monitoração, microfones, backline, bateria/percussão, luz, LED, estrutura, energia, medidas do palco), depois horários (montagem, passagem, show), pendências técnicas. O endereço do local do show NÃO vai no registro: vai no campo "endereco" (é ele que abre o Waze). NÃO repita o que já está nas informações do show. NÃO coloque no registro os itens que forem para "equipamentos".
-- equipamentos: preencha só o que a conversa deixar claro PARA ESSE show (nunca use o que foi dito sobre outro show). Leia todas as mensagens sobre esse show: cada item citado (ex.: "tem corpo de bateria e ferragens" = Corpo de bateria SIM e Ferragens de bateria SIM; "não tem side fill" = Side fill NÃO). "Mesa de som" = modelo(s) da mesa que o contratante fornece (ex.: "Yamaha CL5", "Midas M32"; vários separados por vírgula); se fornece mas não diz o modelo use "SIM"; se a conversa diz que não tem mesa, "NÃO". Para os itens ${EQ_ITENS.join(", ")} use "SIM" (o contratante fornece/tem) ou "NÃO" (a conversa diz que não tem / a banda leva). Item que a conversa NÃO cita para esse show: deixe "" (vazio) — nunca chute NÃO.
+- equipamentos: preencha só o que a conversa deixar claro PARA ESSE show (nunca use o que foi dito sobre outro show). Leia todas as mensagens sobre esse show: cada item citado (ex.: "tem corpo de bateria e ferragens" = Corpo de bateria SIM e Ferragens de bateria SIM; "não tem side fill" = Side fill NÃO). "Mesa de som" = modelo(s) da mesa que o contratante fornece (ex.: "Yamaha CL5", "Midas M32"; vários separados por vírgula); se fornece mas não diz o modelo use "SIM"; se a conversa diz que não tem mesa, "NÃO". ${MESA_REGRA} Para os itens ${EQ_ITENS.join(", ")} use "SIM" (o contratante fornece/tem) ou "NÃO" (a conversa diz que não tem / a banda leva). Item que a conversa NÃO cita para esse show: deixe "" (vazio) — nunca chute NÃO.
 - contato: "Nome (função/empresa) – telefone" de quem resolve a parte técnica (telefone da conversa ou da lista de contatos), ou vazio.
 - MENSAGEM CURTA OU ANOTAÇÃO (ex.: "CCIB local / Sabin", "Evolve 21h30 Porto Real"): é a própria equipe anotando. Descubra de qual show se fala (nome do evento, contratante ou casa) e ponha cada pedaço no campo certo: lugar vai em "endereco", horário em "inicio"/"fim", nome do evento em "nome_evento". Nada disso vai para o registro.
 - PROGRAMAÇÃO COM VÁRIOS SHOWS (ex.: a semana inteira): devolva UM item para CADA show citado, com o horário de cada um, mesmo que não tenha informação técnica.

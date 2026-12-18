@@ -25,7 +25,7 @@ setor de cada ação: "Técnica" (som, luz, palco, energia, backline) ou "Produ�
 NOSSO RIDER:
 ${JSON.stringify(rd.dados).slice(0, 20000)}
 
-Também monte a FICHA da casa só com o que está escrito nos arquivos (marca, modelo e quantidade como aparecem; campo vazio quando o arquivo não fala): pa (sistema de PA, subs, processador), mesa (mesas de FOH e monitor), monitores (in-ear, side, spots, vias), energia (voltagem, quadro, gerador), outros (palco, microfones, backline, luz, camarim, o que mais for útil).
+Também monte a FICHA da casa só com o que está escrito nos arquivos (marca, modelo e quantidade como aparecem; campo vazio quando o arquivo não fala): pa (sistema de PA, subs, processador), mesa (mesas de SOM de FOH e monitor; mesa de luz, como grandMA, Avolites, ChamSys ou Hog, vai em outros), monitores (in-ear, side, spots, vias), energia (voltagem, quadro, gerador), outros (palco, microfones, backline, luz, camarim, o que mais for útil).
 
 Responda só JSON: {"casa":"nome da casa ou do fornecedor, se aparecer","resumo":"1 frase: o que a casa oferece de principal","ficha":{"pa":"","mesa":"","monitores":"","energia":"","outros":""},"atende":["até 6 pontos curtos que a casa atende"],"faltas":[{"acao":"ação curta, com o número quando houver","porque":"o que a casa tem x o que precisamos, curto","setor":"Técnica|Produção","tipo":"falta|confirmar"}]}`;
         const r: any = await gemini(prompt);

@@ -109,7 +109,7 @@
   /* rascunho só com linhas reais de shows desta mesma casa */
   function rascunho(g){var o={pa:'',mesa:'',monitores:'',outros:''};if(!g)return o;
     ficha(g).linhas.forEach(function(l){var t=l.replace(/^\s*(PA)\s*:\s*/i,function(m,a){return '';});var k=
-      /^\s*pa\b/i.test(l)?'pa':/^\s*mesa de som|^\s*mesa\b(?! de luz)/i.test(l)?'mesa':/^\s*(monitor|side fill|in.?ear)/i.test(l)?'monitores':/^\s*(gerador|energia|quadro|voltagem)/i.test(l)?'':'outros';
+      /^\s*pa\b/i.test(l)?'pa':/^\s*mesa de som|^\s*mesa\b(?! de luz)/i.test(l)&&!BZD_CAT.ehMesaLuz(l.replace(/^[^:]*:/,''))?'mesa':/^\s*(monitor|side fill|in.?ear)/i.test(l)?'monitores':/^\s*(gerador|energia|quadro|voltagem)/i.test(l)?'':'outros';
       if(!k)return; /* energia não entra na ficha (pedido do Artur) */
       var v=k==='pa'?t:l.trim();o[k]=o[k]?o[k]+'\n'+v:v;});
     return o;}
@@ -191,7 +191,7 @@
   /* linhas do show -> campos da ficha (PA, Mesa, Monitores, Outros); energia nunca entra */
   function doShowFicha(L){var o={pa:'',mesa:'',monitores:'',outros:''};
     L.forEach(function(l){if(/\(ficha da casa\)$/.test(l)||/(gerador|energia|voltagem|kva)/i.test(l))return;
-      var k=/^\s*p\.?a\.?\b/i.test(l)?'pa':/^\s*mesa de som\b|^\s*mesa\b(?! de luz)/i.test(l)?'mesa':/^\s*(monitor|side fill|in.?ear|spots?\b)/i.test(l)?'monitores':'outros';
+      var k=/^\s*p\.?a\.?\b/i.test(l)?'pa':/^\s*mesa de som\b|^\s*mesa\b(?! de luz)/i.test(l)&&!BZD_CAT.ehMesaLuz(l.replace(/^[^:]*:/,''))?'mesa':/^\s*(monitor|side fill|in.?ear|spots?\b)/i.test(l)?'monitores':'outros';
       var v=k==='pa'?l.replace(/^\s*p\.?a\.?\s*:\s*/i,''):k==='mesa'?l.replace(/^\s*mesa( de som)?\s*:\s*/i,''):k==='monitores'?l.replace(/^\s*monitor(es)?\s*:\s*/i,'').trim():l.trim();
       o[k]=o[k]?o[k]+'\n'+v:v;});
     return o;}

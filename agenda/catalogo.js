@@ -41,8 +41,24 @@
     { chave: 'camarim', nome: 'Camarim', grupo: 'Palco e luz', form: ['Camarim'],
       le: '\\bcamari(m|ns)\\b', leOrdem: 11, leIA: 'camarim' }
   ];
+  /* Mesas de LUZ (consoles de iluminação). Nunca são a "Mesa de som": quando aparecem ali, a parte de luz sai do
+     campo e vira a linha "Mesa de luz: ..." nas informações do show (o servidor faz isso em eqNormalizar).
+     Lida em texto sem acento, em minúsculas e sem pontos ("M.A." vira "ma"). */
+  var MESA_LUZ = '\\b(grand ?ma( ?[123])?|ma( ?[123]| ?onpc)?|dot ?2|avolites|tiger ?touch|titan( mobile| go| one| net)?|chamsys|magic ?q|mq ?\\d{2,3}|(road |full )?hog( ?[234])?|jands|lightshark|daslight|sunlite|onyx|obsidian|etc (eos|ion|gio|element)|eos|gio|(mesa|console) de (luz|iluminac\\w*))\\b';
+  var RX_LUZ = new RegExp(MESA_LUZ);
+  function semPonto(t) { return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\./g, ''); }
   var C = {
     equip: EQUIP,
+    mesaLuz: MESA_LUZ,
+    /* o texto cita uma mesa de luz? */
+    ehMesaLuz: function (t) { return RX_LUZ.test(semPonto(t)); },
+    /* "Yamaha CL5, grandMA2" -> { som: "Yamaha CL5", luz: "grandMA2" }. Sem mesa de luz, devolve o texto como veio. */
+    mesaSeparar: function (t) {
+      var s = String(t == null ? '' : t).trim();
+      if (!C.ehMesaLuz(s)) return { som: s, luz: '' };
+      var p = s.split(/\s*(?:[,;+\/]|\s(?:e|com)\s)\s*/).filter(Boolean);
+      return { som: p.filter(function (x) { return !C.ehMesaLuz(x); }).join(', '), luz: p.filter(C.ehMesaLuz).join(', ') };
+    },
     /* todos os nomes, com a Mesa de som */
     nomes: function () { return EQUIP.map(function (e) { return e.nome; }); },
     /* nomes sem a Mesa de som (que guarda o modelo e tem campo próprio) */
@@ -67,7 +83,9 @@
       if (!t) return '';
       if (/^s(im)?$/i.test(t)) return 'SIM';
       if (/^n(ão|ao|ã|a)?$/i.test(t)) return 'NÃO';
-      return e.mesa ? t.slice(0, 80) : '';
+      if (!e.mesa) return '';
+      var som = C.mesaSeparar(t).som; /* mesa de luz não é mesa de som */
+      return som ? som.slice(0, 80) : '';
     },
     /* shows.equip (por chave) -> { nome: valor } na ordem do catálogo */
     porNome: function (eq) {

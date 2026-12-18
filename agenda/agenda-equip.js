@@ -11,7 +11,8 @@ function mesaSet(){if(MSN!=='SIM'){EQS['Mesa de som']=MSN;return}const sel=[...d
 function mesaUI(){document.querySelectorAll('.eqr button[data-n="Mesa de som"]').forEach(b=>b.classList.toggle('on',MSN===b.dataset.v));const bx=$('mesaBox');if(bx)bx.classList.toggle('hide',MSN!=='SIM')}
 function mesaSN(b){MSN=MSN===b.dataset.v?'':b.dataset.v;mesaUI();mesaSet()}
 function mesaTg(b){b.classList.toggle('on');MSN='SIM';mesaUI();mesaSet()}
-function mesaOutra(i){mesaSet()}
+/* mesa de luz (grandMA, Avolites…) não é mesa de som: avisa na hora em vez de sumir com o texto ao salvar */
+function mesaOutra(i){const l=BZD_CAT.mesaSeparar(i.value).luz,w=$('mesaLuzAv');if(w){w.textContent=l?l+' é mesa de luz e não fica aqui. Escreva nas informações do show.':'';w.classList.toggle('hide',!l)}mesaSet()}
 function eqGrp(g,v){if(g==='Áudio'){if(v==='SIM'){if(MSN!=='SIM'){MSN='SIM'}}else MSN='';mesaUI();mesaSet()}(EQ.find(x=>x[0]===g)||[,[]])[1].forEach(n=>{EQS[n]=v});document.querySelectorAll('.eqr button[data-n]').forEach(b=>b.classList.toggle('on',EQS[b.dataset.n]===b.dataset.v));if(CHG[g]){GSN[g]=v?'SIM':'';gUI(g)}}
 const CHG={'Bateria':'O que tem? Pode marcar mais de um.','Percussão':'O que tem? Pode marcar mais de um.'};let GSN={};
 const gItens=g=>(EQ.find(x=>x[0]===g)||[,[]])[1];const gId=g=>'gb'+EQ.findIndex(x=>x[0]===g);
