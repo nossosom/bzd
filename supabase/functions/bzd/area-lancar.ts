@@ -1,7 +1,7 @@
 // Servidor do app BZD, área: Lançar com IA: voz, revisão antes de salvar e leitura de conversa.
 // Parte da função bzd (etapa 7: servidor por área). O index.ts confere quem chamou e passa para cá.
-import { EQ_LE_IA, EQ_NOMES, EQ_NOMES_SIM_NAO } from "../_shared/catalogo.ts";
-import { MESA_REGRA, infoCompleto, mesaSeparar } from "../_shared/equip.ts";
+import { EQ_LE_IA, EQ_MESAS, EQ_NOMES, EQ_NOMES_SIM_NAO } from "../_shared/catalogo.ts";
+import { MESA_REGRA, eqPorChave, eqPorNome, infoCompleto, mesaLuzDoTexto } from "../_shared/equip.ts";
 import { Ctx, REQ, db, hhmm, hojeBR, out } from "./base.ts";
 import { GLOG, MODELO_FORTE, ULT_MOD, gemini } from "./ia.ts";
 
@@ -135,16 +135,17 @@ ${tipo === "mural" ? "Itens de equipamento possíveis: " + EQ_ITENS.join(", ") +
           if (hr(s.inicio)) o.inicio = hr(s.inicio);
           if (hr(s.fim)) o.fim = hr(s.fim);
           for (const k of ["local", "hotel"]) if (s[k] && String(s[k]).trim().length >= 4) o[k] = String(s[k]).trim().slice(0, 200);
-          const eq: any = {}, luzMural: string[] = [];
+          const eq: any = {};
           for (const [k, v] of Object.entries(s.equipamentos || {})) {
             if (!EQ_ITENS.includes(k)) continue; const t = String(v || "").trim();
-            const sep = k === "Mesa de som" ? mesaSeparar(t) : { som: t, luz: "" };
-            if (sep.luz) luzMural.push("Mesa de luz: " + sep.luz);
-            if (/^sim$/i.test(t)) eq[k] = "SIM"; else if (/^n[ãa]o$/i.test(t)) eq[k] = "NÃO"; else if (k === "Mesa de som" && sep.som.length >= 2 && !/^(null|-)$/i.test(sep.som)) eq[k] = sep.som.slice(0, 60);
+            if (/^sim$/i.test(t)) eq[k] = "SIM"; else if (/^n[ãa]o$/i.test(t)) eq[k] = "NÃO"; else if (EQ_MESAS.includes(k) && t.length >= 2 && !/^(null|-)$/i.test(t)) eq[k] = t.slice(0, 60);
           }
-          if (Object.keys(eq).length) o.equipamentos = eq;
+          // a mesa de luz nunca fica na Mesa de som; se a IA não marcou, vale a que a mensagem cita
+          const eqL = eqPorNome(eqPorChave(eq));
+          if (!eqL["Mesa de luz"]) { const ml = mesaLuzDoTexto(Object.values(C).join("\n")); if (ml) eqL["Mesa de luz"] = ml; }
+          if (Object.keys(eqL).length) o.equipamentos = eqL;
           const jaInfo = String((sh && sh.info) || "").toLowerCase();
-          const inf = [...arr(s.info, 12), ...luzMural].filter((l: string) => !jaInfo.includes(l.toLowerCase()));
+          const inf = arr(s.info, 12).filter((l: string) => !jaInfo.includes(l.toLowerCase()));
           if (inf.length) o.info = inf;
           for (const k of ["inicio", "fim", "local", "hotel", "titulo"]) if (sh && o[k] && (String(sh[k] || "").trim().toLowerCase() === String(o[k]).toLowerCase() || ((k === "inicio" || k === "fim") && hr(sh[k]) === o[k]))) delete o[k];
           const infoL = String((sh && sh.info) || "").split("\n").map((x: string) => x.trim());
@@ -232,7 +233,7 @@ ${contatos.map((c) => `- ${c.nome} | ${c.funcao} | ${c.empresa} | ${c.cidade} | 
 ${exportada ? "CONVERSA" : "MENSAGEM"}:
 ${texto}
 
-Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA-MM-DD","titulo_sugerido":"casa ou cidade/UF, ou vazio","nome_evento":"nome do evento/festa SE a conversa disser explicitamente (ex.: 'Nome do evento: Confraternização', 'Evento: Casamento Ana e Leo'); nunca o nome da casa nem a cidade; senão vazio","endereco":"local do show para o Waze (ver regra), ou vazio","inicio":"HH:MM ou vazio","fim":"HH:MM ou vazio","remover":["linha exata da info que ficou velha"],"confianca":"alta|media|baixa","motivo":"por que é esse show, 1 frase","registro":"linhas de texto","equipamentos":{"Mesa de som":"","Multicabo":"SIM|NÃO"},"contato":""}],"pergunta":"se faltar algo para decidir, a pergunta; senão vazio"}`;
+Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA-MM-DD","titulo_sugerido":"casa ou cidade/UF, ou vazio","nome_evento":"nome do evento/festa SE a conversa disser explicitamente (ex.: 'Nome do evento: Confraternização', 'Evento: Casamento Ana e Leo'); nunca o nome da casa nem a cidade; senão vazio","endereco":"local do show para o Waze (ver regra), ou vazio","inicio":"HH:MM ou vazio","fim":"HH:MM ou vazio","remover":["linha exata da info que ficou velha"],"confianca":"alta|media|baixa","motivo":"por que é esse show, 1 frase","registro":"linhas de texto","equipamentos":{"Mesa de som":"","Mesa de luz":"","Multicabo":"SIM|NÃO"},"contato":""}],"pergunta":"se faltar algo para decidir, a pergunta; senão vazio"}`;
         const _tg = Date.now();
         const r: any = await gemini(prompt, { forte: true });
         GLOG.push("gemini total " + Math.round((Date.now() - _tg) / 1000) + "s");
@@ -260,7 +261,12 @@ Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA
             const lm = String(it.registro || "").split("\n").find((x) => /mesa|console|foh/i.test(x) && /(cl ?5|ql ?[15]|pm5d|m7cl|ls ?9|x ?32|m ?32|sq-? ?[567]|dlive|digico|sd ?\d|sc ?48|venue|vi ?\d|dm ?7|tf ?\d|rivage)/i.test(x));
             if (lm) eq["Mesa de som"] = lm.replace(/^[^:]*:\s*/, "").replace(/^[-•*]\s*/, "").slice(0, 60);
           }
+          { // mesa de luz: nunca na Mesa de som; se a IA não marcou, vale a que o registro cita
+            const ml = eqPorNome(eqPorChave({ "Mesa de som": eq["Mesa de som"], "Mesa de luz": eq["Mesa de luz"] }));
+            eq["Mesa de som"] = ml["Mesa de som"] || ""; eq["Mesa de luz"] = ml["Mesa de luz"] || mesaLuzDoTexto(it.registro);
+          }
           const linhas: string[] = [];
+          if (eq["Mesa de luz"]) linhas.push("Mesa de luz: " + eq["Mesa de luz"]);
           const ms = String(eq["Mesa de som"] || "").trim();
           if (/^sim$/i.test(ms)) linhas.push("Mesa de som: SIM"); else if (/^n[ãa]o$/i.test(ms)) { if (/mesa|console|foh/.test(texto.toLowerCase())) linhas.push("Mesa de som: NÃO"); } else if (ms && !/^(null|-)$/i.test(ms)) linhas.push("Mesa de som: " + ms);
           const _low = texto.toLowerCase();

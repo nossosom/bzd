@@ -45,12 +45,11 @@ export function textoForm(r: any) {
   const C: string[] = [];
   if (S("palco")) C.push("Palco: " + S("palco"));
   if (S("pa")) C.push("PA: " + S("pa"));
-  if (S("mesa")) C.push("Mesa de som: " + S("mesa"));
+  for (const e of EQUIP) if (e.mesa && e.campo && S(e.campo)) C.push(e.nome + ": " + S(e.campo)); // vira equipamento ao gravar (eqNormalizar)
   const item = (k: string, nome: string, extra?: string) => { const v = SN(k); if (v === "sim") C.push(nome + (extra && S(extra) ? ": " + S(extra) : "") + " (sim)"); else if (v === "nao") C.push("sem " + nome.toLowerCase()); };
   for (const e of EQUIP) {
     if (!e.form) continue;
     item(e.chave, e.texto || e.nome, e.form[1]);
-    if (e.chave === "luz" && S("mesa_luz")) C.push("Mesa de luz: " + S("mesa_luz"));
   }
   if (C.length) { L.push("— O que a casa tem —"); L.push(...C); }
   if (S("obs", 1500)) L.push("Observações: " + S("obs", 1500));

@@ -25,7 +25,7 @@ window.eqInterp=function(texto){const sug={},mesas=[];let mesaSN='';
     const achou=[];let t=f;
     for(const [re,l] of GRUPOS){const m=t.match(re);if(m){l.forEach(n=>achou.push([n,m.index,m[0].length]));t=t.replace(re,x=>' '.repeat(x.length))}}
     let mesaMods=[];for(const [n,re] of MOD){const m=t.match(re);if(m){mesaMods.push([n,m.index,m[0].length]);t=t.replace(re,x=>' '.repeat(x.length))}}
-    const mm=t.match(/\bmesas?( de som)?\b|\bconsoles?\b/);
+    const mm=BZD_CAT.ehMesaLuz(t)?null:t.match(/\bmesas?( de som)?\b|\bconsoles?\b/); // "mesa de luz", "mesa MA": não é a de som
     for(const [n,re] of ITENS){const g=new RegExp(re.source,'g');let m;while((m=g.exec(t))){achou.push([n,m.index,m[0].length])}t=t.replace(g,x=>' '.repeat(x.length))}
     const v=(i,n)=>{const d=f.slice(i+(n||0),i+(n||0)+10);if(/^\s*[:=-]?\s*(❌|🚫|nao\b)/.test(d))return 'NÃO';if(/^\s*[:=-]?\s*(✅|✔|sim\b|ok\b)/.test(d))return 'SIM';return PERTO_NAO.test(f.slice(Math.max(0,i-30),i))?'NÃO':pol};
     for(const [n,i,c] of achou){const r=v(i,c)||(DEF_SIM[n]?'SIM':'');if(r)sug[n]=r}
@@ -34,6 +34,7 @@ window.eqInterp=function(texto){const sug={},mesas=[];let mesaSN='';
     if(mesaMods.length){const r=v(mesaMods[0][1],mesaMods[0][2]);if(r==='NÃO')mesaSN='NÃO';else mesaMods.forEach(x=>{if(!mesas.includes(x[0]))mesas.push(x[0])})}
     else if(mm){const r=v(mm.index,mm[0].length);if(r)mesaSN=r}}
   if(mesas.length)sug['Mesa de som']=mesas.join(', ');else if(mesaSN)sug['Mesa de som']=mesaSN;
+  const luz=BZD_CAT.mesaLuzDoTexto(texto);if(luz)sug['Mesa de luz']=luz;
   return sug};
 // ===== Interpreta horário, endereço e hotel do texto do mural =====
 const fH=h=>{const m=String(h).match(/(\d{1,2})(?:\s*[:hH]\s*(\d{2})?)?/);if(!m)return '';const H=+m[1],M=m[2]&&m[2]!=='00'?m[2]:'';if(H>29)return '';return H+'h'+M};
@@ -67,7 +68,7 @@ function mesaJunta(a,b){if(b==='NÃO'||!a||a==='NÃO')return b;if(b==='SIM')retu
 const rot=v=>v==='SIM'?'Sim':v==='NÃO'?'Não':v;
 window.muEq=async function(id,tx,inf0){try{if(typeof pode==='function'&&!pode('agenda',2))return false;const s=SHOWS.find(x=>x.id===id);if(!s||!tx)return false;const sug=eqInterp(tx),inf=inf0||muInfo(tx);
   const base={...eqEf(s).o},o={...base},mud=[];
-  for(const k in sug){const v=k==='Mesa de som'?mesaJunta(o[k],sug[k]):sug[k];if(o[k]!==v){o[k]=v;mud.push([k,v])}}
+  for(const k in sug){const v=MESAS_N.includes(k)?mesaJunta(o[k],sug[k]):sug[k];if(o[k]!==v){o[k]=v;mud.push([k,v])}}
   const novo={...s};const NOM={inicio:'Início',fim:'Fim',local:'Endereço',hotel:'Hotel'};
   if(inf.titulo){const t=tituloNovo(s.titulo,inf.titulo);if(t&&t!==s.titulo){novo.titulo=t;mud.push(['Título',t])}}
   for(const k of ['inicio','fim','local','hotel'])if(inf[k]&&String(s[k]||'').trim()!==inf[k]){novo[k]=inf[k];mud.push([NOM[k],inf[k]])}
@@ -97,7 +98,7 @@ window.muAplicarIA=async function(id,ia,acao){const s=SHOWS.find(x=>x.id===id);i
   if(ia){if(ia.titulo){const t=tituloNovo(s.titulo,ia.titulo);if(t&&t!==s.titulo){novo.titulo=t;mud.push(['Título',t])}}
     for(const k of ['inicio','fim','local','hotel'])if(ia[k]&&String(s[k]||'').trim()!==ia[k]){novo[k]=ia[k];mud.push([NOM[k],ia[k]])}
     const base={...eqEf(s).o},o={...base};let eqMud=false;
-    for(const [k,v0] of Object.entries(ia.equipamentos||{})){const v=k==='Mesa de som'?mesaJunta(o[k],v0):v0;if(o[k]!==v){o[k]=v;eqMud=true;mud.push([k,v])}}
+    for(const [k,v0] of Object.entries(ia.equipamentos||{})){const v=MESAS_N.includes(k)?mesaJunta(o[k],v0):v0;if(o[k]!==v){o[k]=v;eqMud=true;mud.push([k,v])}}
     const rem=new Set((ia.remover||[]).map(x=>String(x).trim()));let resto=String(s.info||'').split('\n').filter(l=>!rem.has(l.trim())).join('\n').replace(/\n{3,}/g,'\n\n').trim();
     if(rem.size)mud.push(['Tirado',rem.size+' linha(s) velha(s)']);
     if((ia.info||[]).length){const d=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});resto=(resto+'\n\nDo mural ('+d+'):\n'+ia.info.join('\n')).trim();mud.push(['Informações',ia.info.length+' linha(s)'])}

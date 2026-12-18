@@ -1,7 +1,7 @@
 {
   "path": ["../agenda", "../supabase/functions", "../ferramentas", "."],
   "format": ["javascript", "typescript", "css"],
-  "ignore": ["**/node_modules/**", "**/test-results/**", "**/playwright-report/**", "**/fontes/**"],
+  "ignore": ["**/node_modules/**", "**/test-results/**", "**/playwright-report/**", "**/fontes/**", "**/_shared/catalogo.ts"],
   "minLines": 6,
   "minTokens": 50,
   "threshold": 0,

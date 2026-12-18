@@ -64,9 +64,9 @@ function rsEndereco(s){
   <div class="rsK" style="margin-top:12px">Trajetos</div><div id="shTraj"><div class="chips" style="flex-wrap:wrap;margin-top:0">${trajChips(s)}</div>
   <label>De</label><input id="tjDe" placeholder="Ex.: Aeroporto de Salvador, Minha localização…"><label>Para</label><input id="tjPara" placeholder="Ex.: hotel, local do show, endereço…">
   <button class="btn sec" onclick="calcTraj()">Calcular trajeto</button><div id="tjRes"></div></div></div></div>`}
-function rsTecnica(s,ed,ci){const o=eqEf(s).o,de=eqEf(s).de,mi=mesaInf(o['Mesa de som']),id=esc(s.id);
-  const tem=(mi.sn==='SIM'?[`Mesa de som${mi.mod?': '+esc(mi.mod):''}`]:[]).concat(EQN.filter(n=>o[n]==='SIM').map(esc));
-  const nao=(mi.sn==='NÃO'?['Mesa de som']:[]).concat(EQN.filter(n=>o[n]==='NÃO').map(eqCurto));
+function rsTecnica(s,ed,ci){const o=eqEf(s).o,de=eqEf(s).de,M=mesasDe(o),id=esc(s.id);
+  const tem=M.tem.map(esc).concat(EQN.filter(n=>o[n]==='SIM').map(esc));
+  const nao=M.nao.concat(EQN.filter(n=>o[n]==='NÃO').map(eqCurto));
   const N=rsNotas(s),fi=ci&&ci.daFicha?ci.daFicha:[],eqT=rsTap(ed,`editar('${id}',1)`,'Editar equipamentos do contratante'),txT=rsTap(ed,`rsEd('${id}','inf')`,'Editar informações técnicas');
   const vazio=!tem.length&&!nao.length&&!N.aqui.length&&!N.ant.length&&!fi.length;
   return `<div class="rsR"><div class="rsK">Informações técnicas</div>

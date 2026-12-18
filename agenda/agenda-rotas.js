@@ -9,10 +9,10 @@ async function zapShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;const d
   let t='*BENZADEUS · '+String(s.titulo).toUpperCase()+'*'+(BZD.casaDifere(s)?'\n🏠 '+BZD.casaNome(s):'')+'\n📅 '+dia+(s.inicio?' · '+s.inicio+(s.fim?' – '+s.fim:''):'');t+=alZap(s)+(alLista(s).length?'\n':'');
   t+='\n📍 '+(loc||c||'Local a confirmar')+'\nhttps://waze.com/ul?q='+q+'&navigate=yes';
   if(dist)t+='\n🚗 '+dist;if(s.hotel)t+='\n🏨 '+s.hotel;if(s.transporte)t+='\n🚐 '+s.transporte;if(s.status)t+='\n✅ '+s.status;
-  const eqo=eqDe(s);const eqS=EQN.filter(n=>eqo[n]==='SIM'),eqN=EQN.filter(n=>eqo[n]==='NÃO');const emi=mesaInf(eqo['Mesa de som']);let eqt='';if(emi.sn==='SIM')eqt+='\n✅ Mesa de som'+(emi.mod?': '+emi.mod:'');eqGrupos(eqo).forEach(([g,l])=>{eqt+='\n✅ '+g+': '+l.join(', ')});if(eqt)t+='\n\n*Equipamentos do contratante*'+eqt;
+  const eqo=eqDe(s);const eqS=EQN.filter(n=>eqo[n]==='SIM'),eqN=EQN.filter(n=>eqo[n]==='NÃO');const emt=mesasDe(eqo).tem;let eqt='';emt.forEach(x=>{eqt+='\n✅ '+x});eqGrupos(eqo).forEach(([g,l])=>{eqt+='\n✅ '+g+': '+l.join(', ')});if(eqt)t+='\n\n*Equipamentos do contratante*'+eqt;
   const tec=String(s.info||'').split('\n').map(l=>l.replace(/^\s*\[[^\]]*\]\s*/,'').trimEnd()).filter(l=>!/^\s*(status|cidade|local|contato|contatos|obs|observa|telefone|fone|whats|produ[cç][aã]o|produtor|produtora|contratante|respons|hotel|transporte|data|hor[aá]rio|cach[eê]|pagamento|valor|grupo|fornecedor)\b[^:]*:/i.test(l)&&!/^\s*\(?\s*lan[cç]ad[oa]\b/i.test(l)&&!/^\s*[-•]?\s*[A-ZÀ-Ý][a-zà-ÿ]+(\s+(d[aeo]s?|e|[A-ZÀ-Ý][a-zà-ÿ]+)){1,4}\s*$/.test(l)&&!/https?:\/\/|wa\.me|\+?\d{2}\s?\(?\d{2}\)?\s?9?\d{4}[-\s.]?\d{4}|@/i.test(l)).filter(function(l){const k=l.trim().toLowerCase();if(!k)return true;this[k]=(this[k]||0)+1;return this[k]===1},{}).join('\n').replace(/\n{3,}/g,'\n\n').trim();
   if(tec)t+='\n\n*Informações técnicas*\n'+tec;
-  const eqI=[];if(emi.sn==='SIM')eqI.push('Mesa de som'+(emi.mod?': '+emi.mod:''));eqGrupos(eqo).forEach(([g,l])=>eqI.push(g+': '+l.join(', ')));
+  const eqI=[...emt];eqGrupos(eqo).forEach(([g,l])=>eqI.push(g+': '+l.join(', ')));
   const wz='https://waze.com/ul?q='+q+'&navigate=yes';
   if(typeof bzEnviarShow==='function')return bzEnviarShow({s,dia,loc:loc||c||'Local a confirmar',dist,eq:eqI,tec,al:alLista(s).map(a=>(a.nivel==='critico'?'CRÍTICO: ':'')+a.texto+((a.quem||[]).length?' (afeta: '+a.quem.join(', ')+')':''))},'*BENZADEUS · '+String(s.titulo).toUpperCase()+'*'+alZap(s)+'\n📍 Waze: '+wz,t);
   location.href='https://wa.me/?text='+encodeURIComponent(t)}
