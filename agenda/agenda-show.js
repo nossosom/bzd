@@ -50,11 +50,11 @@ const RS_PL=/^(montagem|passagem de som|soundcheck|chegada(?: da equipe| da band
 /* horários: show, chegada/montagem/passagem/abertura (campos do show) e o que sobrou de horário no texto.
    Linha do texto que dá outro horário de show aparece como aviso: a tela não escolhe qual vale. */
 function rsHorarios(s,ed){const T=BZD.textoShow,cf=T.conflito(s),md=T.madrugada(s),mo=T.montagem(s),sh=s.inicio?esc(hF(s.inicio))+(s.fim?'–'+esc(hF(s.fim)):''):'';
-  const pl=[];if(sh)pl.push(`<span class="rsHp"><small>Show</small><b>${sh}</b></span>`);
-  T.campos(s).forEach(c=>pl.push(`<span class="rsHp"><small>${esc(c.rot)}</small><b>${esc(c.v)}</b></span>`));
-  if(mo&&mo.est)pl.push(`<span class="rsHp est"><small>Montagem</small><b>${esc(mo.v)}</b><i>estimada</i></span>`);
+  const pl=[];if(sh)pl.push(`<span class="rsHp" data-f="rsI"><small>Show</small><b>${sh}</b></span>`);
+  T.campos(s).forEach(c=>pl.push(`<span class="rsHp" data-f="rsH_${esc(c.k)}"><small>${esc(c.rot)}</small><b>${esc(c.v)}</b></span>`));
+  if(mo&&mo.est)pl.push(`<span class="rsHp est" data-f="rsH_montagem"><small>Montagem</small><b>${esc(mo.v)}</b><i>estimada</i></span>`);
   const L=T.linhasHorario(s.info).filter(x=>{if(cf&&x===cf.replace(/^\[[^\]]*\]\s*/,'').replace(/^[-•]\s*/,'').trim())return false;const m=x.match(RS_PL);if(!m)return true;const r=m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase();pl.push(`<span class="rsHp"><small>${esc(r)}</small><b>${esc(hF(m[2].replace(/\s/g,'')))}</b></span>`);return false});
-  return `<div class="rsR"><div class="rsK">Horários</div><div class="rsBx${ed?' tap':''}"${rsTap(ed,`rsEd('${esc(s.id)}','hor')`,'Editar horários')}>${pl.length?`<div class="rsHs">${pl.join('')}</div>`:''}${md?`<div class="rsHl">${esc(md.charAt(0).toUpperCase()+md.slice(1))}</div>`:''}${L.map(x=>`<div class="rsHl">${esc(x)}</div>`).join('')}${cf?`<div class="rsHl rsCf">⚠ O texto do show diz outro horário: ${esc(cf)}</div>`:''}${!pl.length&&!L.length?`<div class="rsMu">Horário a definir${ed?'. Toque para pôr.':'.'}</div>`:''}</div></div>`}
+  return `<div class="rsR"><div class="rsK">Horários</div><div class="rsBx${ed?' tap':''}"${rsTap(ed,`rsEd('${esc(s.id)}','hor',rsCampo(event))`,'Editar horários')}>${pl.length?`<div class="rsHs">${pl.join('')}</div>`:''}${md?`<div class="rsHl">${esc(md.charAt(0).toUpperCase()+md.slice(1))}</div>`:''}${L.map(x=>`<div class="rsHl">${esc(x)}</div>`).join('')}${cf?`<div class="rsHl rsCf">⚠ O texto do show diz outro horário: ${esc(cf)}</div>`:''}${!pl.length&&!L.length?`<div class="rsMu">Horário a definir${ed?'. Toque para pôr.':'.'}</div>`:''}</div></div>`}
 /* começo do Resumo: endereço e Waze à vista, sem rolar (o endereço se edita na Casa de show) */
 /* Waze só com endereço de verdade: "São Paulo/SP" sozinho leva ao centro da cidade */
 function shLoc(s,ed){const lg=BZD.textoShow.lugar(s),loc=lg.local,qy=encodeURIComponent(loc);
@@ -90,11 +90,13 @@ const RS_ED={casa:['Casa de show',s=>`<label for="rsC">Nome da casa de show</lab
   hot:['Hotel',s=>`<label for="rsH">Hotel</label><input id="rsH" value="${esc(s.hotel||'')}" placeholder="Nome e endereço do hotel" enterkeyhint="done">`,(s,o)=>{o.hotel=$('rsH').value.trim()}],
   tra:['Transporte',s=>`<label for="rsT">Transporte</label><input id="rsT" value="${esc(s.transporte||'')}" placeholder="Van, voo, motorista, horário de saída…" enterkeyhint="done">`,(s,o)=>{o.transporte=$('rsT').value.trim()}],
   inf:['Informações técnicas',s=>`<label for="rsX">Informações do show</label><textarea id="rsX" style="min-height:220px">${esc(s.info||'')}</textarea><div class="sub" style="font-size:12px;margin-top:6px">Os equipamentos do contratante (Sim e Não) se editam tocando neles.</div>`,(s,o)=>{o.info=$('rsX').value.trim()}]};
-function rsEd(id,k){const s=SHOWS.find(x=>x.id===id),E=RS_ED[k];if(!s||!E||!pode('agenda',2))return;shBase(id);
+/* tocou numa plaquinha de horário: a folha abre já no campo dela (tocar na Montagem nunca cai no início do show) */
+function rsCampo(e){const p=e&&e.target&&e.target.closest&&e.target.closest('[data-f]');return p?p.dataset.f:''}
+function rsEd(id,k,foco){const s=SHOWS.find(x=>x.id===id),E=RS_ED[k];if(!s||!E||!pode('agenda',2))return;shBase(id);
   let d=$('cevSh');if(!d){d=document.createElement('div');d.id='cevSh';d.onclick=e=>{if(e.target===d)ctEvFechar()};document.body.appendChild(d)}
   d.innerHTML=`<div class="bx" role="dialog" aria-label="${esc(E[0])}"><div class="tt">${esc(E[0])}</div><div class="sub" style="margin-bottom:4px">${esc(s.titulo)}</div>${E[1](s)}
   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn sec" style="flex:1" onclick="ctEvFechar()">Cancelar</button><button class="btn" id="rsSv" style="flex:2" onclick="rsEdSalvar('${esc(id)}','${k}')">Salvar</button></div></div>`;
-  d.style.display='flex';setTimeout(()=>{const f=d.querySelector('input,textarea');if(f){f.focus();if(f.select&&f.tagName==='INPUT')f.select()}},60);
+  d.style.display='flex';setTimeout(()=>{const fo=foco&&d.querySelector('#'+CSS.escape(foco)),f=fo||d.querySelector('input,textarea');if(f){f.focus();if(fo&&f.select&&f.tagName==='INPUT')f.select()}},60);
   d.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const t=[...d.querySelectorAll('input')],n=t[t.indexOf(i)+1];n?n.focus():rsEdSalvar(id,k)}}))}
 async function rsEdSalvar(id,k){const s0=SHOWS.find(x=>x.id===id);if(!s0)return;let o={...s0};RS_ED[k][2](s0,o);normTit(o);
   const b=$('rsSv');if(b){b.disabled=true;b.innerHTML='<span class="spin"></span> Conferindo…'}

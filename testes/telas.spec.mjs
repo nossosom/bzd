@@ -380,5 +380,15 @@ test('Card sem erro: um horário por show, Waze só com endereço e aviso quando
   await expect.poll(() => GRAVADOS.length).toBeGreaterThan(0);
   expect(GRAVADOS[0]).toMatchObject({ acao: 'salvar_show', id: 'show-teste-2', mudou: { horarios: { chegada: '15h', montagem: '18h', passagem: '16h–17h' } } });
   expect(Object.keys(GRAVADOS[0].mudou)).toEqual(['horarios']);
+  // tocar na plaquinha da Montagem e digitar: muda só a montagem, nunca o horário do show
+  await expect(page.locator('#cevSh')).toBeHidden();
+  GRAVADOS.length = 0;
+  await page.locator('#t-show .rsHp', { hasText: 'Montagem' }).click();
+  await expect(page.locator('#rsH_montagem')).toBeFocused();
+  await page.keyboard.type('8h');
+  await page.click('#rsSv');
+  await expect.poll(() => GRAVADOS.length).toBeGreaterThan(0);
+  expect(Object.keys(GRAVADOS[0].mudou)).toEqual(['horarios']);
+  expect(GRAVADOS[0].mudou.horarios).toMatchObject({ montagem: '8h' });
   expect(erros, erros.join('\n')).toEqual([]);
 });
