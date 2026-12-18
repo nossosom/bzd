@@ -19,7 +19,7 @@ function render(){SHOWS.forEach(normTit);SHOWS.sort((a,b)=>ordKey(a).localeCompa
   for(const s of SHOWS.filter(s=>s.data>=hoje)){const d=new Date(s.data+'T12:00:00');const mm=MES[d.getMonth()]+' '+d.getFullYear();if(mm!==m){m=mm;h+=`<div class="mes">${mm}${mm===mesAtual?`<span class="mq">${QTD(SHOWS.filter(x=>mesDe(x)===mm))} no mês</span>`:''}</div>`}
     h+=`<div class="card sh ${s.data===hoje?'hoje':''}" id="c-${esc(s.id)}" onclick="abrirShow('${esc(s.id)}')">
     <div class="row"><span class="dt">${DS[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}</span><span class="tt">${esc(s.titulo)}${BZD.casaDifere(s)?`<small class="ttCasa">${esc(BZD.casaNome(s))}</small>`:''}</span><span class="chip ${esc(s.status)}" data-id="${esc(s.id)}">${esc(s.status||'A CONFIRMAR')}</span><span class="ar">›</span></div>
-    <div class="sub">${[s.inicio&&s.fim?esc(hF(s.inicio))+'–'+esc(hF(s.fim)):s.inicio?esc(hF(s.inicio)):s.fim?'até '+esc(hF(s.fim)):'horário a definir',esc(s.local||'')].filter(Boolean).join(' · ')}</div>${alCard(s)}${eqAviso(s)}
+    <div class="sub">${[s.inicio&&s.fim?esc(hF(s.inicio))+'–'+esc(hF(s.fim)):s.inicio?esc(hF(s.inicio)):s.fim?'até '+esc(hF(s.fim)):'horário a definir',esc(s.local||'')].filter(Boolean).join(' · ')}</div>${alCard(s)}${eqResumo(s)}
     </div>`}
   $('t-agenda').innerHTML=(PAS.length?`<div id="agPas" style="padding-top:4px">${hp}</div>`:'')+`<div id="agHoje"></div><button class="btn sec" style="margin:6px 0 4px" onclick="aba('rota')">🗺️ Mapa e distâncias da agenda</button>`+(h||'<div class="sub bz-vazio">Nenhum show futuro. Toque em Lançar para colar a mensagem do contratante.</div>')+'<div style="height:70vh"></div>';
   if(!$('t-agenda').classList.contains('hide')&&!window._agPos){window._agPos=1;irHoje()}}
@@ -33,12 +33,9 @@ async function usarUltimo(id){const s={...SHOWS.find(x=>x.id===id)},u=ultimoNaCa
   try{await gravarEAbrir(id,s,undefined,true)}catch(e){alert(e.message)}}
 function ultimoCard(s){const u=ultimoNaCasa(s);if(!u)return '';const nt=String(u.info||'').trim();const mt=String(s.info||'');if(nt&&mt.includes(nt.slice(0,80)))return '';
   return `<div class="sec">↺ Último show neste local · ${rDt(u.data)}/${u.data.slice(2,4)}</div><div class="card"><div class="sub" style="margin-bottom:6px">${esc(u.titulo)} (${esc(u.status||'')})</div>${nt?`<div class="txi">${esc(nt)}</div>`:''}<button class="mini" onclick="usarUltimo('${esc(s.id)}')">📥 Copiar para este show</button> <button class="mini" onclick="abrirShow('${esc(u.id)}')">Abrir</button></div>`}
-/* na lista da agenda só o aviso curto; a conferência completa fica dentro do show (e na ficha da casa, por eqResumo) */
-function eqAviso(s){const E=eqEf(s),o=E.o,mi=mesaInf(o['Mesa de som']);const marcou=EQN.some(n=>o[n]==='SIM'||o[n]==='NÃO')||mi.sn==='SIM'||mi.sn==='NÃO';
-  if(!marcou)return /^(CONFIRMADO|ON)$/.test(s.status||'')?'<div class="eqs"><span class="no">falta conferir equipamento</span></div>':'';
-  return E.de?`<div class="eqs"><span class="w">↺ equipamento do último show (${rDt(E.de.data)}): confira</span></div>`:''}
+/* equipamentos confirmados do contratante: sempre no card da agenda (e na ficha da casa) */
 function eqResumo(s){const E=eqEf(s),o=E.o;const mi=mesaInf(o['Mesa de som']);const sim=EQN.filter(n=>o[n]==='SIM').length+(mi.sn==='SIM'&&!mi.mod?1:0),ms=mi.mod,nao=EQN.filter(n=>o[n]==='NÃO').length+(mi.sn==='NÃO'?1:0);
-  if(!sim&&!ms&&!nao)return /^(CONFIRMADO|ON)$/.test(s.status||'')?'<div class="eqs"><span class="w">⚠ Equipamentos do contratante a marcar</span></div>':'';
+  if(!sim&&!ms&&!nao)return /^(CONFIRMADO|ON)$/.test(s.status||'')?'<div class="eqs"><span class="no">falta conferir equipamento</span></div>':'';
   const gr=eqGrupos(o).map(([g,l])=>(g==='Bateria'||g==='Percussão')?g+': '+l.join(', '):l.join(' · '));if(mi.sn==='SIM'&&!ms)gr.unshift('Mesa de som');
   return `<div class="eqs">${E.de?`<span class="w">↺ do último show (${rDt(E.de.data)})</span>`:''}${ms?`<span class="ok">✓ Mesa: ${esc(ms)}</span>`:''}${gr.map(x=>`<span class="ok">✓ ${esc(x)}</span>`).join('')}</div>`}
 function irHoje(){const a=$('agHoje'),hd=document.querySelector('header');if(!a)return;setTimeout(()=>scrollTo(0,Math.max(0,a.getBoundingClientRect().top+scrollY-(hd?hd.getBoundingClientRect().height:0)-2)),30)}

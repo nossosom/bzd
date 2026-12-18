@@ -87,6 +87,33 @@ for (const perfil of ['admin', 'banda']) {
   });
 }
 
+test('Agenda: card mostra os equipamentos confirmados do contratante', async ({ page }) => {
+  const erros = await preparar(page, 'banda');
+  await page.goto('agenda/agenda.html');
+  await calma(page);
+  const eq = page.locator('#c-show-teste-1 .eqs .ok');
+  expect(await eq.count()).toBeGreaterThan(0);
+  await expect(eq.first()).toContainText('✓');
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
+test('Show no celular: topo compacto e, ao rolar, só as abas ficam presas', async ({ page }) => {
+  const erros = await preparar(page, 'admin');
+  await page.goto('agenda/agenda.html');
+  await calma(page);
+  await page.evaluate(() => window.abrirShow('show-teste-1'));
+  await calma(page);
+  const topo = await page.evaluate(() => { const t = document.querySelector('#t-show .shTop').getBoundingClientRect(), b = document.querySelector('#t-show .shBar').getBoundingClientRect(); return b.bottom - t.top; });
+  expect(topo, 'topo do show (nome, data, endereço e abas) cabe em pouco espaço').toBeLessThanOrEqual(250);
+  await page.evaluate(() => scrollTo(0, 600));
+  await page.waitForTimeout(200);
+  const preso = await page.evaluate(() => { const h = document.querySelector('header').getBoundingClientRect(), b = document.querySelector('#t-show .shBar').getBoundingClientRect(), t = document.querySelector('#t-show .shTop').getBoundingClientRect(); return { barTopo: b.top, cab: h.bottom, alt: b.height, topoSumiu: t.bottom <= b.top + 1 }; });
+  expect(Math.abs(preso.barTopo - preso.cab)).toBeLessThanOrEqual(2);
+  expect(preso.alt, 'parte presa (abas) pequena').toBeLessThanOrEqual(60);
+  expect(preso.topoSumiu, 'nome, data e endereço rolam junto com a página').toBe(true);
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
 test('Mídia (videomaker): abre sem erro', async ({ page }) => {
   const erros = await preparar(page, 'videomaker');
   await page.goto('agenda/midia.html');

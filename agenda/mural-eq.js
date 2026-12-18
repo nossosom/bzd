@@ -85,7 +85,7 @@ window.muEq=async function(id,tx,inf0){try{if(typeof pode==='function'&&!pode('a
   const el=$('shMural');if(!el)return false;const v0=$('muPrevia');if(v0)v0.remove();const a0=$('muAuto');if(a0)a0.remove();
   el.insertAdjacentHTML('afterbegin','<div class="msg q" id="muPrevia" style="margin:0 0 10px"><b>A IA leu o mural e sugere mudar no show:</b><ul style="margin:6px 0 10px 18px;padding:0">'+mud.map(([k,v])=>'<li><b>'+esc(k)+'</b>: '+esc(rot(v))+'</li>').join('')+'</ul><button class="btn" onclick="muConfirmar(this)">Salvar no show</button><button class="btn sec" onclick="muDescartar()">Deixar como está</button></div>');
   if(typeof muCarregar==='function')muCarregar(id);
-  {const hd=document.querySelector('.shTop')||document.querySelector('header');setTimeout(()=>scrollTo(0,el.getBoundingClientRect().top+scrollY-(hd?hd.getBoundingClientRect().bottom:80)-8),30)}
+  setTimeout(()=>scrollTo(0,el.getBoundingClientRect().top+scrollY-shFixo()-8),30);
   return true}catch(e){console.warn('muEq',e);return false}};
 window.muDescartar=function(){window.__muPend=null;const v=$('muPrevia');if(v)v.remove()};
 window.muConfirmar=async function(b){const P=window.__muPend;if(!P)return;if(b){b.disabled=true;b.innerHTML='<span class="spin"></span> Salvando…'}

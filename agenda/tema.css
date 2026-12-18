@@ -16,7 +16,7 @@
   color-scheme:dark;
 }
 /* efeitos do tema antigo que ainda aparecem nas regras (neutros no painel); declarados de novo nas partes pretas do modo dia */
-:root,:is(header,#appNav,nav:not(#nav),#proxShow,#bzCd,.shTop.bz,.fl.flz,.fita,.bz-pl-dt,#bzNota,#bzAbre){
+:root,:is(header,#appNav,nav:not(#nav),#proxShow,#bzCd,.shTop.bz,.shBar,.fl.flz,.fita,.bz-pl-dt,#bzNota,#bzAbre){
   --botaoSombra:inset 0 0 0 1px var(--linha); --rasgo:inset(0); --rasgoL:inset(0); --risco:#b3201a;
 }
 /* ---------- Modo dia (15/12/2026): segue o celular; Mais > Aparência troca à mão (html[data-modo=dia|noite]).
@@ -24,8 +24,8 @@
    Contraste no branco: texto 2 7,3:1; amarelo escuro de texto 6,3:1; verde 6:1; laranja 6:1; vermelho 5,9:1. ---------- */
 @media (prefers-color-scheme:light){html:not([data-modo=noite]){--fundo:#efeee9;--sup:#ffffff;--sup2:#e6e5df;--linha:#cfcec7;--tx1:#141414;--tx2:#57574f;--destL:#7a5c00;--okc:#0f6e39;--atc:#8f5000;--erc:#c0281f;--azul:#2456c9;--campo:#ffffff;--botaoSombra:inset 0 0 0 1px var(--linha);color-scheme:light}}
 html[data-modo=dia]{--fundo:#efeee9;--sup:#ffffff;--sup2:#e6e5df;--linha:#cfcec7;--tx1:#141414;--tx2:#57574f;--destL:#7a5c00;--okc:#0f6e39;--atc:#8f5000;--erc:#c0281f;--azul:#2456c9;--campo:#ffffff;--botaoSombra:inset 0 0 0 1px var(--linha);color-scheme:light}
-@media (prefers-color-scheme:light){html:not([data-modo=noite]) :is(header,#appNav,nav:not(#nav),#proxShow,#bzCd,.shTop.bz,.fl.flz,.fita,.bz-pl-dt,#bzNota,#bzAbre){--fundo:#0b0b0c;--sup:#161618;--sup2:#232327;--linha:#2d2d32;--tx1:#f3f3ef;--tx2:#a8a8a3;--destL:#ffd60a;--okc:#3fdc86;--atc:#ffb020;--erc:#ff6b62;--azul:#8fb6ff;--campo:#0f0f11;color-scheme:dark}}
-html[data-modo=dia] :is(header,#appNav,nav:not(#nav),#proxShow,#bzCd,.shTop.bz,.fl.flz,.fita,.bz-pl-dt,#bzNota,#bzAbre){--fundo:#0b0b0c;--sup:#161618;--sup2:#232327;--linha:#2d2d32;--tx1:#f3f3ef;--tx2:#a8a8a3;--destL:#ffd60a;--okc:#3fdc86;--atc:#ffb020;--erc:#ff6b62;--azul:#8fb6ff;--campo:#0f0f11;color-scheme:dark}
+@media (prefers-color-scheme:light){html:not([data-modo=noite]) :is(header,#appNav,nav:not(#nav),#proxShow,#bzCd,.shTop.bz,.shBar,.fl.flz,.fita,.bz-pl-dt,#bzNota,#bzAbre){--fundo:#0b0b0c;--sup:#161618;--sup2:#232327;--linha:#2d2d32;--tx1:#f3f3ef;--tx2:#a8a8a3;--destL:#ffd60a;--okc:#3fdc86;--atc:#ffb020;--erc:#ff6b62;--azul:#8fb6ff;--campo:#0f0f11;color-scheme:dark}}
+html[data-modo=dia] :is(header,#appNav,nav:not(#nav),#proxShow,#bzCd,.shTop.bz,.shBar,.fl.flz,.fita,.bz-pl-dt,#bzNota,#bzAbre){--fundo:#0b0b0c;--sup:#161618;--sup2:#232327;--linha:#2d2d32;--tx1:#f3f3ef;--tx2:#a8a8a3;--destL:#ffd60a;--okc:#3fdc86;--atc:#ffb020;--erc:#ff6b62;--azul:#8fb6ff;--campo:#0f0f11;color-scheme:dark}
 
 html,html body{background:var(--fundo)!important;color:var(--tx1)}
 html body{font-family:var(--fCorpo)}
@@ -142,7 +142,7 @@ html body .banner.warn{background:rgba(255,176,32,.1)!important;color:var(--atc)
 
 /* ---------- Tela do show ---------- */
 html body .shd .shTop.bz{display:grid!important;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;border-bottom:1px solid var(--linha)!important;box-shadow:none!important}
-html body .shd .shTop.bz .bk{grid-column:1/-1;justify-self:start;background:none;border:0;padding:0 0 6px;color:var(--tx2);font:600 14px Arquivo,system-ui,sans-serif}
+html body .shd .shTop.bz .bk{grid-column:1/-1;justify-self:start;background:none;border:0;padding:0 0 2px;color:var(--tx2);font:600 14px Arquivo,system-ui,sans-serif}
 html body .shd .shTop.bz>.fita{grid-row:2/span 3}
 html body .shd .shTop.bz h2{font:800 30px/1 Arquivo,sans-serif!important;margin:0!important}
 html body .shd .shTop.bz .ct{font:500 14px Arquivo,system-ui,sans-serif;color:var(--tx2)}
@@ -486,7 +486,7 @@ html body .mxd>.card{background:none!important;border:0!important;box-shadow:non
 .hmSec{font:700 12px Arquivo,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);margin:8px 2px 0}
 html body #hmMais .hmAg{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:48px;margin-top:4px}
 /* Show em 4 abas */
-.shTabs{display:flex;gap:4px;margin:10px 0 0;background:var(--sup);border:1px solid var(--linha);border-radius:12px;padding:3px}
+.shTabs{display:flex;gap:4px;margin:0;background:var(--sup);border:1px solid var(--linha);border-radius:12px;padding:3px}
 .shTabs button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;color:var(--tx2);font:600 13.5px Arquivo,system-ui,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .shTabs button.on{background:var(--dest);color:var(--destTx)}
 .shTabs button:focus-visible{outline:2px solid var(--destL);outline-offset:2px}
@@ -497,8 +497,7 @@ a.shCk span{font-size:13px;color:var(--tx2)}
 a.shCk::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--tx2)}
 @media (max-width:360px){.shTabs button{font-size:12px}}
 html body #v-home .tiles>.bz-aviso,html body #v-home .tiles>#bzPainel{grid-column:1/-1}
-html body .shd .shTop.bz .shTabs{grid-column:1/-1;grid-row:auto}
-.shTabs button{flex:1 1 0;min-width:0;min-height:44px}
+.shTabs button{flex:1 1 0;min-width:0;min-height:40px}
 
 /* Menu de baixo: Ações no lugar de Contatos; Contatos volta só para quem não tem Ações */
 html:not(.nav-sem-ac) .navCt{display:none!important}
@@ -628,6 +627,7 @@ html body .mes .mq{font:600 13px var(--fCond)!important;letter-spacing:.08em!imp
 .fita i{font:700 11px/1 var(--fMono)!important;font-style:normal!important;letter-spacing:0!important;text-transform:uppercase!important}
 .fita i .fc{color:var(--destL);min-width:1.1em}
 .fita.grande{width:auto;align-items:flex-start}.fita.grande b{font-size:30px!important}.fita.grande i{font-size:13px!important}
+.shTop.bz>.fita.grande b{font-size:22px!important}.shTop.bz>.fita.grande i{font-size:11px!important}
 .fita.passou{opacity:.55}.fita.passou i .fc{color:var(--tx2)}
 html body .card.sh.bz{grid-template-columns:58px minmax(0,1fr) auto!important}
 
@@ -723,11 +723,11 @@ nav button.on i,nav button.on svg,nav a.on svg{animation:none!important}
 .navN{background:var(--erc)!important;color:#111!important;box-shadow:0 0 0 2px #000!important;font-family:var(--fMono)!important}
 
 /* Topo do show: quadro escuro com a data em plaquinha */
-html body .shd .shTop.bz{background:#111113!important;border:1px solid var(--linha)!important;border-radius:var(--r)!important;margin:8px 10px 0!important;padding:12px 14px 14px!important;row-gap:4px}
-html body .shd .shTop.bz h2{font:700 28px/1.02 var(--fCond)!important;letter-spacing:.01em!important;text-transform:uppercase!important;color:var(--tx1)!important;text-wrap:balance}
+html body .shd .shTop.bz{background:#111113!important;border:1px solid var(--linha)!important;border-radius:var(--r)!important;margin:8px 10px 0!important;padding:10px 12px!important;row-gap:2px}
+html body .shd .shTop.bz h2{font:700 22px/1.05 var(--fCond)!important;letter-spacing:.01em!important;text-transform:uppercase!important;color:var(--tx1)!important;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 html body .shd .shTop.bz .ct{font:700 16px/1.1 var(--fCond)!important;letter-spacing:.04em;text-transform:uppercase;color:var(--tx2)!important}
-html body .shd .shTop.bz .shDt,.shDt{font:600 14px var(--fCond)!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:var(--tx2)!important}
-html body .shd .shTop.bz .bk,html body .shd .shTop .bk{color:var(--destL)!important;font:700 14px var(--fCond)!important;letter-spacing:.06em;text-transform:uppercase}
+html body .shd .shTop.bz .shDt,.shDt{font:600 13px var(--fCond)!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:var(--tx2)!important}
+html body .shd .shTop.bz .bk,html body .shd .shTop .bk{color:var(--destL)!important;font:700 13px var(--fCond)!important;letter-spacing:.06em;text-transform:uppercase}
 html body .shd .sec{font:700 21px/1.1 var(--fCond)!important;letter-spacing:.05em!important;text-transform:uppercase!important;color:var(--tx1)!important;border-top:0!important;border-bottom:2px solid var(--tx1)!important;padding-bottom:7px!important}
 html body .shd .kv .muted,html body .kv .muted{font:600 12.5px var(--fCond)!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:var(--tx2)!important}
 html body .shd .kv{border-radius:var(--r)!important;background:var(--sup)!important;border-color:var(--linha)!important}
