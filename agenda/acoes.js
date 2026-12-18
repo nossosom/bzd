@@ -489,7 +489,7 @@ async function exportar() {
 const ehPz = (e) => e.status_de === e.status_para && /^(Mudou o prazo|Desfez a troca de prazo|Mudou o responsável)/.test(e.texto || '');
 const PES = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
 const CAL = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
-// Aviso das atrasadas às 9h: notificação do próprio app, ligada por cada pessoa no celular dela
+// Aviso das 9h (show do dia + ações atrasadas): notificação do próprio app, ligada por cada pessoa no celular dela
 const PUSH_OK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 let PUSH = null;
 async function pushEstado() {
@@ -505,7 +505,7 @@ async function pushLigar() {
     const r = await navigator.serviceWorker.ready; const { chave } = await api('push_chave');
     let sb = await r.pushManager.getSubscription(); if (!sb) sb = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(chave) });
     await api('push_inscrever', { endpoint: sb.endpoint }); PUSH = 'on'; render();
-    aviso('Aviso ligado. Todo dia às 9h, se alguma ação sua atrasar ou vencer no dia, ele chega aqui.');
+    aviso('Aviso ligado. Todo dia às 9h chega aqui o show do dia e, se tiver, as ações suas que atrasaram ou vencem no dia.');
   } catch (e) { aviso('Não consegui ligar o aviso: ' + e.message); }
 }
 async function pushDesligar() {

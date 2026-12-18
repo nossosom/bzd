@@ -1,7 +1,7 @@
 // BZD – função "bzd-acoes" (publicada pelo GitHub Actions)
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { hojeBR, permDe, sb, somaDias } from './comum.ts';
+import { avisaConcluida, avisoAtrasadas, endpointOk, guardaEEnvia, resumoSemanal, vapid } from './avisos.ts';
 
-const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -10,13 +10,6 @@ const CORS = {
 };
 const resp = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
-// Quais setores cada perfil enxerga (null = tudo). Só o admin cria/edita; o responsável registra a evolução.
-const VE: Record<string, string[] | null> = {
-  producao: null,
-  artistas: null,
-  tecnica: ['Técnica'],
-  banda: ['Direção musical', 'Banda'],
-};
 // Responsável fixo por setor (Capas e Banda: escolhido na ação)
 const RESP_SETOR: Record<string, string> = {
   'Produção': 'Vaz (Produção geral)',
@@ -24,14 +17,6 @@ const RESP_SETOR: Record<string, string> = {
   'Direção musical': 'Júnior Alvarenga',
 };
 const isAdmin = (u: any) => u.papel === 'admin' || ((u._p && u._p.acoes) || 0) >= 3;
-const PDEF: Record<string, number> = { agenda: 2, lancar: 1, mural: 2, contatos: 1, checklist: 2, rider: 1, acoes: 1, mais: 0, equipe: 0 };
-async function permDe(u: any) {
-  if (u.papel === 'admin') return { acoes: 3, setores: null };
-  const { data: pf } = await sb.from('perfis').select('perm,setores').eq('chave', u.perfil || '').maybeSingle();
-  const p: any = { ...PDEF, ...((pf && pf.perm) || {}), ...(u.perm || {}) };
-  p.setores = pf ? (pf.setores || []) : (VE[u.perfil || ''] || []);
-  return p;
-}
 const podeVer = (u: any, setor: string) => {
   if (isAdmin(u)) return true;
   const n = (u._p && u._p.acoes) || 0;
@@ -90,121 +75,6 @@ async function assinar(paths: string[]) {
 }
 
 
-// ===== Aviso das atrasadas: notificação do próprio app (Web Push com VAPID, sem conteúdo no envio) =====
-// O celular recebe só um "toque" e busca o texto em push_aviso. As chaves ficam em bzd_config, criadas aqui no primeiro uso.
-const b64u = (u: Uint8Array) => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-let _VAPID: { pub: string; key: CryptoKey } | null = null;
-async function vapid() {
-  if (_VAPID) return _VAPID;
-  const ler = async () => { const { data } = await sb.from('bzd_config').select('chave,valor').in('chave', ['vapid_pub', 'vapid_priv']); const m: any = {}; (data || []).forEach((r: any) => m[r.chave] = r.valor); return m; };
-  let m = await ler();
-  if (!m.vapid_pub || !m.vapid_priv) {
-    const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']) as CryptoKeyPair;
-    const pub = b64u(new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey)));
-    const priv = JSON.stringify(await crypto.subtle.exportKey('jwk', kp.privateKey));
-    await sb.from('bzd_config').upsert([{ chave: 'vapid_pub', valor: pub }, { chave: 'vapid_priv', valor: priv }], { onConflict: 'chave', ignoreDuplicates: true });
-    m = await ler();
-  }
-  const key = await crypto.subtle.importKey('jwk', JSON.parse(m.vapid_priv), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
-  _VAPID = { pub: m.vapid_pub, key };
-  return _VAPID;
-}
-const PUSH_HOST = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com|push\.services\.mozilla\.com)$/;
-function endpointOk(e: string) { try { const u = new URL(e); return u.protocol === 'https:' && PUSH_HOST.test(u.hostname) && e.length < 1000; } catch { return false; } }
-async function enviarPush(endpoint: string) {
-  const v = await vapid();
-  const enc = (o: unknown) => b64u(new TextEncoder().encode(JSON.stringify(o)));
-  const ini = enc({ typ: 'JWT', alg: 'ES256' }) + '.' + enc({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://nossosom.github.io/bzd/' });
-  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, v.key, new TextEncoder().encode(ini)));
-  const r = await fetch(endpoint, { method: 'POST', headers: { TTL: '43200', Urgency: 'normal', Authorization: `vapid t=${ini}.${b64u(sig)}, k=${v.pub}`, 'Content-Length': '0' } });
-  await r.body?.cancel();
-  return r.status;
-}
-const hojeBR = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
-function textoAviso(lista: any[]) {
-  const hj = hojeBR();
-  const atr = lista.filter((a) => a.prazo_data < hj), vh = lista.filter((a) => a.prazo_data === hj);
-  const pl = (n: number, um: string, v: string) => n === 1 ? um : v.replace('N', String(n));
-  let titulo: string;
-  if (atr.length && vh.length) titulo = `${pl(atr.length, '1 ação sua atrasada', 'N ações suas atrasadas')} e ${pl(vh.length, '1 vence hoje', 'N vencem hoje')}`;
-  else if (atr.length) titulo = pl(atr.length, '1 ação sua passou do prazo', 'N ações suas passaram do prazo');
-  else titulo = pl(vh.length, '1 ação sua vence hoje', 'N ações suas vencem hoje');
-  const ord = [...atr, ...vh], n = ord.length;
-  const nomes = ord.slice(0, 3).map((a) => a.acao.length > 40 ? a.acao.slice(0, 38) + '…' : a.acao).join(' · ');
-  return { titulo, texto: nomes + (n > 3 ? ` e mais ${n - 3}` : ''), url: atr.length ? 'acoes.html#atrasadas' : 'acoes.html#comvoce', ids: ord.map((a) => a.id), ...(n === 1 ? { st: ord[0].status } : {}) };
-}
-async function guardaEEnvia(i: any, aviso: any, campo = 'aviso') {
-  await sb.from('push_inscricoes').update({ [campo]: { ...aviso, em: new Date().toISOString() } }).eq('id', i.id);
-  const st = await enviarPush(i.endpoint).catch(() => 0);
-  if (st === 404 || st === 410) { await sb.from('push_inscricoes').delete().eq('id', i.id); return 'removida'; }
-  if (st >= 200 && st < 300) { await sb.from('push_inscricoes').update({ ultimo_envio: new Date().toISOString() }).eq('id', i.id); return 'ok'; }
-  console.error('push', st, new URL(i.endpoint).hostname); return 'falhou';
-}
-async function avisoAtrasadas() {
-  const { data: ins } = await sb.from('push_inscricoes').select('id,equipe_id,endpoint');
-  if (!ins || !ins.length) return { inscricoes: 0, enviados: 0 };
-  const ids = [...new Set(ins.map((i: any) => i.equipe_id))];
-  const { data: ativos } = await sb.from('equipe').select('id').in('id', ids).eq('ativo', true);
-  const ok = new Set((ativos || []).map((x: any) => x.id));
-  const { data: ac } = await sb.from('acoes').select('id,acao,responsavel_id,prazo_data,status').in('responsavel_id', ids).neq('status', 'Concluído').lte('prazo_data', hojeBR()).order('prazo_data');
-  const por: Record<number, any[]> = {};
-  (ac || []).forEach((a: any) => (por[a.responsavel_id] ||= []).push(a));
-  let enviados = 0;
-  for (const i of ins) {
-    const l = por[i.equipe_id];
-    if (!ok.has(i.equipe_id) || !l || !l.length) continue;
-    if ((await guardaEEnvia(i, textoAviso(l))) === 'ok') enviados++;
-  }
-  return { inscricoes: ins.length, enviados };
-}
-
-// Resumo da semana (segunda, 8h de Brasília): só para admin, com o que atrasou na equipe e de quem é
-const somaDias = (iso: string, n: number) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
-async function resumoSemanal() {
-  const { data: ins } = await sb.from('push_inscricoes').select('id,equipe_id,endpoint');
-  if (!ins || !ins.length) return { inscricoes: 0, enviados: 0 };
-  const { data: adm } = await sb.from('equipe').select('id').in('id', [...new Set(ins.map((i: any) => i.equipe_id))]).eq('ativo', true).eq('papel', 'admin');
-  const ok = new Set((adm || []).map((x: any) => x.id));
-  const alvo = ins.filter((i: any) => ok.has(i.equipe_id));
-  if (!alvo.length) return { inscricoes: ins.length, enviados: 0 };
-  const hj = hojeBR(), fim = somaDias(hj, 6);
-  const { data: ac } = await sb.from('acoes').select('id,responsavel,responsavel_id,prazo_data,status').neq('status', 'Concluído').not('prazo_data', 'is', null).lte('prazo_data', fim);
-  const atr = (ac || []).filter((a: any) => a.prazo_data < hj), sem = (ac || []).filter((a: any) => a.prazo_data >= hj).length;
-  const por: Record<string, number> = {};
-  atr.forEach((a: any) => { const k = String(a.responsavel || 'Sem responsável').split(' (')[0]; por[k] = (por[k] || 0) + 1; });
-  const pes = Object.entries(por).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
-  const vs = sem ? `${sem} ${sem === 1 ? 'vence' : 'vencem'} até domingo` : '';
-  // o que a equipe concluiu nos últimos 7 dias (pelo histórico; só conta se ainda está concluída)
-  const { data: evc } = await sb.from('acao_evolucao').select('acao_id').eq('status_para', 'Concluído').neq('status_de', 'Concluído').gte('criado_em', somaDias(hj, -7) + 'T03:00:00Z');
-  const cids = [...new Set((evc || []).map((e: any) => e.acao_id))];
-  const { data: cac } = cids.length ? await sb.from('acoes').select('responsavel').in('id', cids).eq('status', 'Concluído') : { data: [] as any[] };
-  const pc: Record<string, number> = {};
-  (cac || []).forEach((a: any) => { const k = String(a.responsavel || 'Sem responsável').split(' (')[0]; pc[k] = (pc[k] || 0) + 1; });
-  const nc = (cac || []).length, top = Object.entries(pc).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).slice(0, 3);
-  const cs = nc ? `${nc} ${nc === 1 ? 'concluída' : 'concluídas'} na semana passada (${top.map(([n, c]) => `${n} ${c}`).join(' · ')}${Object.keys(pc).length > 3 ? ' e mais' : ''})` : 'Nenhuma concluída na semana passada';
-  const aviso = atr.length
-    ? { titulo: `Semana: ${atr.length} ${atr.length === 1 ? 'ação atrasada' : 'ações atrasadas'} na equipe`, texto: pes.slice(0, 4).map(([n, c]) => `${n} ${c}`).join(' · ') + (pes.length > 4 ? ` e mais ${pes.length - 4}` : '') + (vs ? ` · ${vs}` : '') + '\n' + cs + '.', url: 'acoes.html#atrasadas' }
-    : { titulo: 'Semana: nenhuma ação atrasada na equipe', texto: (vs ? vs[0].toUpperCase() + vs.slice(1) + '.' : 'Nada vence até domingo.') + '\n' + cs + '.', url: 'acoes.html' };
-  let enviados = 0;
-  for (const i of alvo) if ((await guardaEEnvia(i, { ...aviso, tipo: 'semanal' }, 'aviso_semanal')) === 'ok') enviados++;
-  return { inscricoes: ins.length, enviados };
-}
-
-// Aviso ao admin quando alguém conclui uma ação que estava atrasada (não avisa quem concluiu)
-async function avisaConcluida(a: any, quemId: number, quem: string) {
-  try {
-    if (!a || !a.prazo_data || a.prazo_data >= hojeBR()) return;
-    const { data: adm } = await sb.from('equipe').select('id').eq('ativo', true).eq('papel', 'admin').neq('id', quemId);
-    const ids = (adm || []).map((x: any) => x.id);
-    if (!ids.length) return;
-    const { data: ins } = await sb.from('push_inscricoes').select('id,equipe_id,endpoint').in('equipe_id', ids);
-    if (!ins || !ins.length) return;
-    const nm = String(a.acao || 'Ação'), pz = a.prazo_data.slice(8, 10) + '/' + a.prazo_data.slice(5, 7);
-    const aviso = { titulo: `${String(quem || 'Alguém').split(' (')[0]} concluiu uma ação atrasada`, texto: `${nm.length > 50 ? nm.slice(0, 48) + '…' : nm} · o prazo era ${pz}`, url: 'acoes.html#acao-' + a.id, tipo: 'concluida' };
-    for (const i of ins) await guardaEEnvia(i, aviso, 'aviso_extra');
-  } catch (e) { console.error('aviso concluida', (e as Error).message); }
-}
-
 let _ACAO = '';
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
@@ -256,14 +126,15 @@ Deno.serve(async (req) => {
     if (b.acao === 'push_aviso') {
       const ep = String(b.endpoint || '');
       if (!endpointOk(ep)) return resp({ erro: 'Inscrição inválida' });
-      const { data: i } = await sb.from('push_inscricoes').select('aviso,aviso_semanal,aviso_extra,aviso_conversa').eq('endpoint', ep).maybeSingle();
+      const { data: i } = await sb.from('push_inscricoes').select('aviso,aviso_show,aviso_semanal,aviso_extra,aviso_conversa').eq('endpoint', ep).maybeSingle();
       const rec = (a: any) => a && (!a.em || Date.now() - Date.parse(a.em) < 14 * 3600e3);
-      const todos = [i && i.aviso, i && i.aviso_semanal, i && i.aviso_extra, i && i.aviso_conversa].filter(rec).sort((x: any, y: any) => String(y.em || '').localeCompare(String(x.em || '')));
+      const todos = [i && i.aviso_show, i && i.aviso, i && i.aviso_semanal, i && i.aviso_extra, i && i.aviso_conversa].filter(rec).sort((x: any, y: any) => String(y.em || '').localeCompare(String(x.em || '')));
       if (!todos.length) return resp({ titulo: 'BZD', texto: 'Abra as Ações para ver o que está com você.', url: 'acoes.html', lista: [] });
       // mostra só o que este celular ainda não mostrou (o resumo de segunda não repete no aviso das 9h)
       let lista = todos.filter((a: any) => !a.visto);
       if (!lista.length) lista = [todos[0]];
       const up: any = {};
+      if (i.aviso_show && !i.aviso_show.visto) up.aviso_show = { ...i.aviso_show, visto: true };
       if (i.aviso && !i.aviso.visto) up.aviso = { ...i.aviso, visto: true };
       if (i.aviso_semanal && !i.aviso_semanal.visto) up.aviso_semanal = { ...i.aviso_semanal, visto: true };
       if (i.aviso_extra && !i.aviso_extra.visto) up.aviso_extra = { ...i.aviso_extra, visto: true };
@@ -331,7 +202,7 @@ Deno.serve(async (req) => {
       const { data: i, error } = await sb.from('push_inscricoes').upsert({ equipe_id: eu.id, endpoint: ep }, { onConflict: 'endpoint' }).select('id,endpoint').single();
       if (error) throw error;
       // Confirmação na hora, para a pessoa ver que chegou
-      const st = await guardaEEnvia(i, { titulo: 'Aviso das atrasadas ligado', texto: 'Todo dia às 9h, se alguma ação sua atrasar ou vencer no dia, o aviso chega aqui.', url: 'acoes.html' });
+      const st = await guardaEEnvia(i, { titulo: 'Aviso das 9h ligado', texto: 'Todo dia às 9h chega aqui o show do dia e, se tiver, as ações suas que atrasaram ou vencem no dia.', url: './' });
       return resp({ ok: true, teste: st });
     }
     if (b.acao === 'push_cancelar') {

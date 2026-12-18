@@ -288,3 +288,61 @@ test('Checklist: o Compartilhar manda só o que foi marcado', async ({ page }) =
   expect(t.txt).not.toMatch(/FALTAM|•/);
   expect(erros, erros.join('\n')).toEqual([]);
 });
+
+test('Convite: a entrada diz de onde vem o código e o link com #c= já entra', async ({ page }) => {
+  const erros = await preparar(page, null);
+  await page.goto('agenda/agenda.html');
+  await expect(page.locator('#codDica')).toContainText('convite');
+  await page.goto('agenda/agenda.html#c=' + PERFIS.banda.codigo);
+  await page.waitForURL(/\/agenda\/(index\.html)?(\?.*)?$/);
+  await calma(page);
+  expect(await page.evaluate(() => localStorage.getItem('bzd_cod'))).toBe(PERFIS.banda.codigo);
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
+test('Boas-vindas: aparecem uma vez para a banda e nunca para o admin', async ({ page }) => {
+  const erros = await preparar(page, 'banda');
+  await page.goto('agenda/');
+  const bv = page.locator('#bzBv');
+  await expect(bv).toBeVisible({ timeout: 8000 });
+  await expect(bv).toContainText('hotel');
+  await bv.getByRole('button', { name: 'Entendi' }).click();
+  await expect(bv).toHaveCount(0);
+  await page.reload();
+  await semBoasVindas(page);
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
+// o cartão espera até 3 s para saber se o aviso das 9h já está ligado; depois disso, se não apareceu, não aparece mais
+async function semBoasVindas(page) {
+  await calma(page);
+  await page.waitForTimeout(3500);
+  await expect(page.locator('#bzBv')).toHaveCount(0);
+}
+
+test('Boas-vindas: o admin não vê', async ({ page }) => {
+  const erros = await preparar(page, 'admin');
+  await page.goto('agenda/');
+  await semBoasVindas(page);
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
+test('Início do videomaker: Mídia social vem primeiro em "Com você"', async ({ page }) => {
+  const erros = await preparar(page, 'videomaker');
+  await page.goto('agenda/');
+  await calma(page);
+  await expect(page.locator('#hmPendL > :first-child')).toHaveAttribute('id', 'hmMdRow');
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
+test('Equipe e acessos: mostra quem já entrou, quem ligou o aviso e o convite com o link que entra', async ({ page }) => {
+  const erros = await preparar(page, 'admin');
+  await page.goto('agenda/agenda.html#mais');
+  await calma(page);
+  await page.locator('#mxEq > summary').click();
+  await expect(page.locator('#eqRes')).toContainText('1 de 2 já entraram no app · 1 com o aviso das 9h ligado');
+  await expect(page.locator('#leq')).toContainText('ainda não entrou');
+  const href = await page.locator('.eqp[data-id="2"] .eqWa').getAttribute('href');
+  expect(decodeURIComponent(href)).toContain('agenda.html#c=9002');
+  expect(erros, erros.join('\n')).toEqual([]);
+});

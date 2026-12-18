@@ -22,8 +22,9 @@
 <body>
 <div id="login" class="login hide">
   <h1>BZD</h1><div class="sub">Benzadeus · produção técnica</div>
-  <label>Seu código</label><input id="cod" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+  <label for="cod">Seu código</label><input id="cod" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-describedby="codDica">
   <button class="btn" onclick="entrar()">Entrar</button><div id="lmsg"></div>
+  <p id="codDica" class="codDica">O código de 4 a 6 números vem na mensagem de convite do Artur, junto com o link. Não tem? Peça a ele no WhatsApp.</p>
 </div>
 <div id="app" class="hide">
   <header><img class="lg" src="icon-192.png" alt="BZD" onclick="location.href='./'"><b id="hTit">Agenda</b><span class="off">OFFLINE</span><span id="quem"></span></header>
@@ -105,7 +106,7 @@ html body .btn.eqWaG{background:#25D366!important;color:#08260f!important;border
 @media (prefers-reduced-motion:reduce){.eqWa{transition:none}}
 </style>
       <details class="card mxd" id="mxEq"><summary>Equipe e acessos</summary>
-      <div id="eq" class="card hide"><div class="tt">Equipe</div><div class="sub">Toque numa pessoa para editar nome, cargo, perfil, código e telefone. O botão verde manda o acesso ao app pelo WhatsApp dela.</div><div id="leq"></div>
+      <div id="eq" class="card hide"><div class="tt">Equipe</div><div class="sub">Toque numa pessoa para editar nome, cargo, perfil, código e telefone. O botão verde abre o WhatsApp dela com o convite pronto: o link já entra com o código. Você só confere e envia.</div><div id="eqRes" class="eqRes" aria-live="polite"></div><div id="leq"></div>
         <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--destL);font-weight:700">+ Adicionar pessoa</summary>
         <label>Nome</label><input id="eNome"><label>Cargo</label><input id="eCargo" placeholder="Ex.: Roadie, Baixo, Produção geral"><label>Perfil</label><select id="ePerf"></select><label>Código (4 dígitos)</label><input id="eCod" inputmode="numeric" maxlength="6"><label>Telefone (WhatsApp)</label><input id="eTel" type="tel" inputmode="tel" autocomplete="off" placeholder="(61) 99999-9999">
         <button class="btn" onclick="addEq()">Adicionar</button><div id="eMsg" class="sub"></div></details></div>

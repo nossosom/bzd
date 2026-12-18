@@ -100,14 +100,17 @@
     var md=document.getElementById('hmMdRow'),vM=pode('midia'),mi=null;
     try{mi=JSON.parse(localStorage.getItem('bzd_ini_midia')||'null');}catch(e){}
     var mHj=mi&&mi.em===hojeI()?mi.hoje:0,mAp=mi?mi.aprovar:0,mN=(ST.papel==='admin'||pode('midia',2))?2:1;
-    if(vM&&(!mi||(mN>=2&&mHj)||(mN<2&&mAp))){
-      var ms=!mi?'Novo: posts dos shows e números das redes':mN>=2?'<b>'+mHj+'</b> '+(mHj===1?'post para hoje':'posts para hoje')+(mAp?' · '+mAp+' esperando aprovação':''):'<b>'+mAp+'</b> '+(mAp===1?'post para você aprovar':'posts para você aprovar');
+    /* videomaker: a Mídia é o trabalho dele, então a linha fica sempre e vem primeiro */
+    var VID=perfilEu()==='videomaker';
+    if(vM&&(VID||!mi||(mN>=2&&mHj)||(mN<2&&mAp))){
+      var ms=VID&&mi&&!mHj&&!mAp?'Nenhum post para hoje · ver o calendário':!mi?'Novo: posts dos shows e números das redes':mN>=2?'<b>'+mHj+'</b> '+(mHj===1?'post para hoje':'posts para hoje')+(mAp?' · '+mAp+' esperando aprovação':''):'<b>'+mAp+'</b> '+(mAp===1?'post para você aprovar':'posts para você aprovar');
       md=linha('hmMdRow','midia.html#cal','Mídia social',ms);
     }else{if(md)md.remove();md=null;}
-    /* ordem: Checklist, Ações, Mídia e depois o que falta alimentar */
-    [vC?cr:null,vA?ac:null,md].filter(Boolean).forEach(function(el,i){if(L.children[i]!==el)L.insertBefore(el,L.children[i]||null);});
+    /* ordem: Checklist, Ações, Mídia (videomaker: Mídia primeiro) e depois o que falta alimentar */
+    (VID?[md,vC?cr:null,vA?ac:null]:[vC?cr:null,vA?ac:null,md]).filter(Boolean).forEach(function(el,i){if(L.children[i]!==el)L.insertBefore(el,L.children[i]||null);});
     document.getElementById('hmPend').hidden=!L.children.length;
   }
+  function perfilEu(){try{return (JSON.parse(localStorage.getItem('bzd_eu')||'null')||{}).perfil||'';}catch(e){return '';}}
   window.bzTopo=function(){topo();};
   document.addEventListener('click',function(e){
     var c=e.target.closest&&e.target.closest('#hmCk[data-ck],#hmCkRow[data-ck]');

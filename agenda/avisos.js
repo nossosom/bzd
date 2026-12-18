@@ -27,7 +27,7 @@
   /* 2. Avisos de ações: prazo em até 2 dias (ou vencido) e ação parada há 7+ dias */
   function avisos(){
     var P=window.BZ_ACOES_P=api('bzd-acoes','acoes_listar');
-    P.then(function(j){try{var eu0=j.eu||{},ab0=(j.acoes||[]).filter(function(x){return x.status!=='Concluído';});var mi0=ab0.filter(function(x){return String(x.responsavel_id)===String(eu0.id);});localStorage.setItem('bzd_ini_acoes',JSON.stringify({abertas:ab0.length,minhas:mi0.length,atr:mi0.filter(function(x){return x.prazo_data&&String(x.prazo_data)<hoje;}).length}));}catch(e){}try{if(HOME)pushFaixa(mi0.length);}catch(e){}try{window.dispatchEvent(new CustomEvent('bz-acoes',{detail:j}));}catch(e){}},function(){});
+    P.then(function(j){try{var eu0=j.eu||{},ab0=(j.acoes||[]).filter(function(x){return x.status!=='Concluído';});var mi0=ab0.filter(function(x){return String(x.responsavel_id)===String(eu0.id);});localStorage.setItem('bzd_ini_acoes',JSON.stringify({abertas:ab0.length,minhas:mi0.length,atr:mi0.filter(function(x){return x.prazo_data&&String(x.prazo_data)<hoje;}).length}));}catch(e){}try{window.dispatchEvent(new CustomEvent('bz-acoes',{detail:j}));}catch(e){}},function(){});
     P.then(function(j){
       var eu=j.eu||{};var evo=j.evolucoes||[];
       var ult={};evo.forEach(function(e){var d=String(e.criado_em||'').slice(0,10);if(d&&(!ult[e.acao_id]||d>ult[e.acao_id]))ult[e.acao_id]=d;});
@@ -54,69 +54,38 @@
   /* 2b. Faixa no Início para ligar o aviso das 9h: só para quem tem ações suas, aparece até ligar ou fechar (não volta) */
   var PUSH_K='bzd_push_faixa';
   function u8(b){var s=atob((b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(s,function(c){return c.charCodeAt(0);});}
-  function pushFaixa(n){
-    if(!n||document.getElementById('bzPush'))return;
+  /* liga o aviso das 9h neste celular (show do dia + ações suas); usado pela faixa e pelas boas-vindas.
+     Responde com o texto para mostrar; rejeita com 0 quando a pessoa só fechou o pedido do navegador. */
+  function avisoPossivel(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&Notification.permission!=='denied';}
+  function avisoLigado(){if(!avisoPossivel())return Promise.resolve(false);/* sem service worker pronto em 3 s: conta como desligado (não segura a tela) */return Promise.race([new Promise(function(r){setTimeout(r,3000,null);}),navigator.serviceWorker.ready]).then(function(r){if(!r)return null;return r.pushManager.getSubscription();}).then(function(sb){return !!sb;}).catch(function(){return false;});}
+  function ligar(){
+    return Notification.requestPermission().then(function(pm){
+      if(pm!=='granted'){if(pm==='denied')return 'As notificações ficaram bloqueadas. Dá para liberar nas configurações do site.';throw 0;}
+      return Promise.all([navigator.serviceWorker.ready,api('bzd-acoes','push_chave')]).then(function(x){var r=x[0];return r.pushManager.getSubscription().then(function(sb){return sb||r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(x[1].chave)});});
+      }).then(function(sb){return api('bzd-acoes','push_inscrever',{endpoint:sb.endpoint});
+      }).then(function(){try{localStorage.setItem(PUSH_K,'1');}catch(e){}return 'Aviso ligado ✓ Chegou uma notificação de teste.';});
+    });
+  }
+  window.bzAviso={possivel:avisoPossivel,ligado:avisoLigado,ligar:ligar};
+  function pushFaixa(){
+    if(document.getElementById('bzPush')||document.getElementById('bzBv'))return;
+    if(window.bzComo&&bzComo())return;
     try{if(localStorage.getItem(PUSH_K))return;}catch(e){}
-    if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window)||Notification.permission==='denied')return;
-    navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription();}).then(function(sb){
-      if(sb||document.getElementById('bzPush'))return;
+    if(!avisoPossivel())return;
+    avisoLigado().then(function(ja){
+      if(ja||document.getElementById('bzPush')||document.getElementById('bzBv'))return;
       var box=document.createElement('div');box.id='bzPush';box.className='bz-aviso bz-push';box.setAttribute('role','region');box.setAttribute('aria-label','Aviso das 9h');
-      box.innerHTML='<span class="bz-av-ic" aria-hidden="true">🔔</span><span class="bz-av-tx"><b>Suas ações no celular, às 9h</b><span>Um aviso por dia, só se alguma ação sua atrasar ou vencer no dia.</span></span><button type="button" class="bz-ps-on">Ligar</button><button type="button" class="bz-ps-x" aria-label="Fechar e não mostrar de novo">×</button>';
+      box.innerHTML='<span class="bz-av-ic" aria-hidden="true">🔔</span><span class="bz-av-tx"><b>Aviso no celular às 9h</b><span>O show do dia e, se tiver, as ações suas que atrasaram.</span></span><button type="button" class="bz-ps-on">Ligar</button><button type="button" class="bz-ps-x" aria-label="Fechar e não mostrar de novo">×</button>';
       var fim=function(txt){try{localStorage.setItem(PUSH_K,'1');}catch(e){}if(!txt){box.remove();return;}box.querySelector('.bz-av-tx').innerHTML='<b>'+txt+'</b>';box.querySelectorAll('button').forEach(function(b){b.remove();});setTimeout(function(){box.remove();},4000);};
       box.querySelector('.bz-ps-x').onclick=function(){fim('');};
       box.querySelector('.bz-ps-on').onclick=function(){
         var bt=this;bt.disabled=true;bt.textContent='Ligando…';
-        Notification.requestPermission().then(function(pm){
-          if(pm!=='granted'){fim(pm==='denied'?'As notificações ficaram bloqueadas. Dá para liberar nas configurações do site.':'');throw 0;}
-          return Promise.all([navigator.serviceWorker.ready,api('bzd-acoes','push_chave')]);
-        }).then(function(x){var r=x[0];return r.pushManager.getSubscription().then(function(sb){return sb||r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(x[1].chave)});});
-        }).then(function(sb){return api('bzd-acoes','push_inscrever',{endpoint:sb.endpoint});
-        }).then(function(){fim('Aviso ligado ✓ Chegou uma notificação de teste.');
-        }).catch(function(e){if(e===0)return;bt.disabled=false;bt.textContent='Ligar';var t=box.querySelector('.bz-av-tx span');if(t)t.textContent='Não consegui ligar agora. Tente de novo ou use o botão 🔔 Aviso 9h em Ações.';});
+        ligar().then(fim).catch(function(e){if(e===0){bt.disabled=false;bt.textContent='Ligar';return;}bt.disabled=false;bt.textContent='Ligar';var t=box.querySelector('.bz-av-tx span');if(t)t.textContent='Não consegui ligar agora. Tente de novo daqui a pouco.';});
       };
       inserir(box);
-    }).catch(function(){});
+    });
   }
 
-  /* 3. Painel do produtor (só admin, no topo do Início): o que falta alimentar nos próximos shows */
-  function temEq(s){return !!(s&&s.equip&&Object.keys(s.equip).length);}
-  function painel(){
-    /* desenha já com a cópia guardada do Início e troca quando a resposta nova chega (uma chamada só, a mesma do Próximo show) */
-    try{var c=JSON.parse(localStorage.getItem('bzd_ini_shows')||'null');if(c&&c.shows)painelDe(c);}catch(e){}
-    var P=window.BZ_SHOWS_P?window.BZ_SHOWS_P.then(function(j){if(!j||!j.shows)throw new Error((j&&j.erro)||'sem shows');return j;}):api('bzd','shows');
-    P.then(painelDe).catch(function(){});
-  }
-  function painelDe(j){
-    (function(){
-      var lim=iso(new Date(Date.now()+60*864e5));
-      var itens=[];
-      (j.shows||[]).forEach(function(s){
-        if(!s.data||s.data<hojeShow||s.data>lim||s.status==='EXCLUIDO')return;
-        var st=String(s.status||'').toUpperCase();if(!/^(CONFIRMADO|ON|NEGOCIANDO|RESERVADO|A CONFIRMAR|)$/.test(st))return;
-        var f=[];
-        var hi=String(s.inicio||'').trim(),hf=String(s.fim||'').trim();if(!hi&&!hf)f.push('horário');else if(!hi)f.push('início');else if(!hf)f.push('fim');
-        if(!String(s.local||'').trim())f.push('endereço');
-        if(/^(CONFIRMADO|ON)$/.test(st)&&!temEq(s))f.push('equipamentos');
-        if(!st)f.push('status');
-        if(f.length||s.form_novo)itens.push({s:s,f:f});
-      });
-      if(!itens.length){var v0=document.getElementById('bzPainel');if(v0)v0.remove();if(window.bzTopo)window.bzTopo();return;}
-      itens.sort(function(a,b){return a.s.data.localeCompare(b.s.data);});
-      var tot=itens.reduce(function(n,x){return n+x.f.length;},0);
-      var box=document.createElement(HOME?'details':'section');box.id='bzPainel';box.className='bz-painel'+(HOME?' hmDet':'');
-      var lin=function(x){var d=new Date(x.s.data+'T12:00:00');return '<div class="bz-plw"><a class="bz-pl" href="agenda.html?show='+encodeURIComponent(x.s.id)+'"><span class="bz-pl-dt"><b>'+String(d.getDate()).padStart(2,'0')+'</b><i>'+['dom','seg','ter','qua','qui','sex','sáb'][d.getDay()]+'</i></span><span class="bz-pl-tx"><b>'+esc(x.s.titulo||'Show')+'</b><span>'+x.f.map(function(k){return '<em>sem '+k+'</em>';}).join('')+(x.s.form_novo?'<em class="ok">respondeu ✓</em>':'')+'</span></span></a><button type="button" class="bz-pedir" data-id="'+esc(x.s.id)+'" aria-label="Pedir confirmação ao contratante">Pedir</button></div>';};
-      var cab=tot+(tot===1?' pendência':' pendências')+' em '+itens.length+(itens.length===1?' show':' shows');
-      if(HOME)box.innerHTML='<summary class="hmRow"><span class="hmRx"><span class="hmRt">O que falta alimentar</span><span class="hmRs">'+cab+' · próximos 60 dias</span></span></summary><div class="bz-pn-l">'+itens.map(lin).join('')+'</div>';
-      else box.innerHTML='<div class="bz-pn-h"><b>O que falta alimentar</b><span>'+cab+' · próximos 60 dias</span></div>'+
-        itens.slice(0,1).map(lin).join('')+
-        (itens.length>1?'<details class="bz-pn-mais"><summary>'+(itens.length===2?'Ver o outro show':'Ver os outros '+(itens.length-1)+' shows')+' ›</summary>'+itens.slice(1).map(lin).join('')+'</details>':'');
-      var velho=document.getElementById('bzPainel');if(velho&&velho.dataset.k===box.innerHTML)return;box.dataset.k=box.innerHTML;if(velho){if(HOME)box.open=velho.open;else{var ab=velho.querySelector('details[open]');if(ab){var dt=box.querySelector('.bz-pn-mais');if(dt)dt.open=true;}}box.classList.add('bz-sem-anim');velho.replaceWith(box);}else if(HOME){var L=window.bzPendL&&window.bzPendL();if(L){L.appendChild(box);var pd=document.getElementById('hmPend');if(pd)pd.hidden=false;}else inserir(box);}else inserir(box);var MAP={};(j.shows||[]).forEach(function(x){MAP[x.id]=x;});box.querySelectorAll('.bz-pedir').forEach(function(b){b.addEventListener('click',function(){var sh=MAP[b.dataset.id];if(sh)pedir(sh,b);});});
-    })();
-  }
-
-  /* 4. Botão Pedir do painel: manda ao contratante o link do formulário (horários, endereço, contato técnico e o que a casa tem).
-     O cartão do formulário no show fica em Contatos do evento (agenda-formulario.js). */
-  var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
   function pedir(sh,btn){
     var t0=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Gerando link…';}
     return api('bzd','form_link',{id:sh.id}).then(function(j){
@@ -129,6 +98,7 @@
   }
   function iniciar(){
     if(pode('acoes',1))avisos();
+    if(HOME)setTimeout(pushFaixa,1500);/* depois das boas-vindas: quem ainda não viu, liga por lá */
     if(HOME&&ADM)painel();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();

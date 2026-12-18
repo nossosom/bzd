@@ -25,6 +25,8 @@ label{display:block;color:var(--tx2);font-size:13px;margin:12px 0 4px}
 .msg{padding:10px 12px;border-radius:10px;margin-top:10px;font-size:14px}.msg.ok{background:var(--fundo);color:#9fe3bb}.msg.er{background:var(--sup2);color:var(--erc)}.msg.q{background:#2b230b;color:var(--destL)}
 .login{max-width:340px;margin:18vh auto;text-align:center}.login h1{color:var(--destL);font-family:Marcador,'Arquivo';font-weight:400;font-size:56px;margin:0 0 6px;letter-spacing:2px}
 .login input{text-align:center;font-size:28px;letter-spacing:10px}
+.codDica{margin:18px auto 0;max-width:300px;font-size:14px;line-height:1.45;color:var(--tx2)}
+.eqRes{margin:10px 0 4px;font-weight:700;color:var(--destL)}.eqVis.nunca{color:var(--destL)}
 a{color:var(--destL)}.wa{float:right;text-decoration:none;font-size:13px}
 .spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px}@keyframes s{to{transform:rotate(360deg)}}
 .hide{display:none!important}

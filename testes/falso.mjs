@@ -14,8 +14,8 @@ export const PERFIS = {
 
 const EQUIPE = [
   { id: 1, nome: 'Pessoa Admin', papel: 'admin', perfil: null, cargo: 'Produção', telefone: '61900000001', ativo: true, perm: null, codigo: null },
-  { id: 2, nome: 'Pessoa Banda', papel: 'membro', perfil: 'banda', cargo: 'Músico', telefone: '61900000002', ativo: true, perm: null, codigo: null },
-  { id: 3, nome: 'Pessoa Vídeo', papel: 'membro', perfil: 'videomaker', cargo: 'Vídeo', telefone: '61900000003', ativo: true, perm: null, codigo: null },
+  { id: 2, nome: 'Pessoa Banda', papel: 'membro', perfil: 'banda', cargo: 'Músico', telefone: '61900000002', ativo: true, perm: null, codigo: '9002', visto_em: hoje.toISOString(), aviso: true },
+  { id: 3, nome: 'Pessoa Vídeo', papel: 'membro', perfil: 'videomaker', cargo: 'Vídeo', telefone: '61900000003', ativo: true, perm: null, codigo: '9003', visto_em: null, aviso: false },
 ];
 const PERFIS_LISTA = [
   { chave: 'banda', nome: 'Banda', perm: PERFIS.banda.perm, setores: ['Banda'] },

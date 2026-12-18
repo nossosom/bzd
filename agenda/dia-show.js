@@ -63,6 +63,10 @@
     else if(b.parentNode!==t)t.appendChild(b);
     return b;
   }
+  /* cada perfil vê primeiro o que usa no dia: a técnica e a produção os equipamentos da casa logo após o endereço;
+     artistas e banda o hotel, o transporte e os contatos (os equipamentos continuam no fim, nada some) */
+  function ordem(){var pf='',adm=false;try{var e=BZD.J('bzd_eu',null)||{};pf=e.perfil||'';adm=e.papel==='admin';}catch(x){}
+    return adm||!pf||/^(tecnica|producao)$/.test(pf)?['hor','end','eq','cont','hotel','transp','rot']:['hor','end','hotel','transp','cont','eq','rot'];}
   var J=null;
   function desenha(j){
     if(j&&j.shows)J=j;j=J;
@@ -71,23 +75,24 @@
     if(!s){if(b)b.remove();return;}
     css();b=caixa();if(!b)return;
     var L=linhas(s.info),H=horarios(s,L),C=contatos(s,L),loc=String(s.local||'').trim();
-    var r='';
-    r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Horários</span>'
+    var R={};
+    R.hor='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Horários</span>'
       +(H.length?'<ul class="hjL">'+H.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'<span class="hmRs"><em>Horário ainda não registrado</em></span>')+'</span></div>';
     if(loc){var q=encodeURIComponent(loc);
-      r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Endereço</span><span class="hmRs">'+esc(loc)+'</span></span><span class="hjB"><a href="https://waze.com/ul?q='+q+'&navigate=yes" target="_blank" rel="noopener">Waze</a><a href="https://www.google.com/maps/search/?api=1&query='+q+'" target="_blank" rel="noopener">Maps</a></span></div>';}
-    else r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Endereço</span><span class="hmRs"><em>Ainda não registrado</em></span></span></div>';
+      R.end='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Endereço</span><span class="hmRs">'+esc(loc)+'</span></span><span class="hjB"><a href="https://waze.com/ul?q='+q+'&navigate=yes" target="_blank" rel="noopener">Waze</a><a href="https://www.google.com/maps/search/?api=1&query='+q+'" target="_blank" rel="noopener">Maps</a></span></div>';}
+    else R.end='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Endereço</span><span class="hmRs"><em>Ainda não registrado</em></span></span></div>';
     var CA=window.bzCasaRoteiro?bzCasaRoteiro(s):[];
-    if(CA.length)r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Equipamentos da casa</span><ul class="hjL">'+CA.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></span></div>';
+    if(CA.length)R.eq='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Equipamentos da casa</span><ul class="hjL">'+CA.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></span></div>';
     var ht=String(s.hotel||'').trim();
-    if(ht){var qh=encodeURIComponent(ht.split('\n')[0]);r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Hotel</span><span class="hmRs">'+esc(ht)+'</span></span><span class="hjB"><a href="https://www.google.com/maps/search/?api=1&query='+qh+'" target="_blank" rel="noopener">Maps</a></span></div>';}
+    if(ht){var qh=encodeURIComponent(ht.split('\n')[0]);R.hotel='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Hotel</span><span class="hmRs">'+esc(ht)+'</span></span><span class="hjB"><a href="https://www.google.com/maps/search/?api=1&query='+qh+'" target="_blank" rel="noopener">Maps</a></span></div>';}
     var tr=String(s.transporte||'').trim();
-    if(tr)r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Transporte</span><span class="hmRs">'+esc(tr)+'</span></span></div>';
-    C.forEach(function(c){var d=dig(c.tel),w=wa(c.tel);
-      r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">'+esc(c.nome||c.papel||'Contato')+'</span><span class="hmRs">'+esc([c.nome?c.papel:'',c.tel].filter(Boolean).join(' · '))+'</span></span>'
+    if(tr)R.transp='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Transporte</span><span class="hmRs">'+esc(tr)+'</span></span></div>';
+    R.cont='';C.forEach(function(c){var d=dig(c.tel),w=wa(c.tel);
+      R.cont+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">'+esc(c.nome||c.papel||'Contato')+'</span><span class="hmRs">'+esc([c.nome?c.papel:'',c.tel].filter(Boolean).join(' · '))+'</span></span>'
         +(d?'<span class="hjB"><a href="tel:'+(c.tel.trim().charAt(0)==='+'?'+':'')+d+'" aria-label="Ligar para '+esc(c.nome||c.papel)+'">Ligar</a>'+(w?'<a href="'+w+'" target="_blank" rel="noopener" aria-label="WhatsApp de '+esc(c.nome||c.papel)+'">WhatsApp</a>':'')+'</span>':'')+'</div>';});
-    if(!C.length)r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Contatos da casa</span><span class="hmRs"><em>Nenhum registrado neste show</em></span></span></div>';
-    if(window.bzRoteiro)r+='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Mandar o roteiro</span><span class="hmRs">Horários, endereço, equipamentos da casa e contatos prontos para o grupo</span></span><span class="hjB"><a href="#" data-rot="'+esc(s.id)+'">WhatsApp</a></span></div>';
+    if(!C.length)R.cont='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Contatos da casa</span><span class="hmRs"><em>Nenhum registrado neste show</em></span></span></div>';
+    if(window.bzRoteiro)R.rot='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Mandar o roteiro</span><span class="hmRs">Horários, endereço, equipamentos da casa e contatos prontos para o grupo</span></span><span class="hjB"><a href="#" data-rot="'+esc(s.id)+'">WhatsApp</a></span></div>';
+    var r=ordem().map(function(k){return R[k]||'';}).join('');
     var tit=(s.data===iso(new Date())?'Hoje':'Esta noite')+' · '+(s.titulo||'Show');
     var h='<div class="hmSec">'+esc(tit)+'</div><div class="hmList">'+r+'</div>';
     if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h;}

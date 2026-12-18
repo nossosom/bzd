@@ -6,8 +6,14 @@ import { Ctx, db, lixo, out } from "./base.ts";
 export async function areaEquipe(c: Ctx): Promise<Response | null> {
   const { req, b, eu, admin, P, COMO, ip, _REQ } = c;
   switch (b.acao) {
-      case "login":
+      case "login": {
+        // quem já entrou no app: grava a última entrada (no máximo 1 vez por hora; o modo ver como não conta)
+        if (!COMO && (!eu.visto_em || Date.now() - Date.parse(eu.visto_em) > 3600e3)) {
+          const { error } = await db.from("equipe").update({ visto_em: new Date().toISOString() }).eq("id", eu.id);
+          if (error) console.error("visto_em", error.message);
+        }
         return out({ id: eu.id, nome: eu.nome, papel: eu.papel, perfil: eu.perfil || "", perm: P, ...(COMO ? { como: COMO } : {}) });
+      }
 
       case "perfis": {
         const { data } = await db.from("perfis").select("*").order("ordem");
@@ -51,7 +57,11 @@ export async function areaEquipe(c: Ctx): Promise<Response | null> {
           if (error) throw error;
         }
         const { data } = await db.from("equipe").select("*").order("nome");
-        return out({ equipe: admin ? data : (data || []).map((x: any) => x.papel === "admin" ? { ...x, codigo: null } : x) });
+        if (!admin) return out({ equipe: (data || []).map((x: any) => x.papel === "admin" ? { ...x, codigo: null } : x) });
+        // só o admin vê quem ligou o aviso das 9h no celular (para saber quem ainda falta chamar)
+        const { data: ins } = await db.from("push_inscricoes").select("equipe_id");
+        const av = new Set((ins || []).map((i: any) => i.equipe_id));
+        return out({ equipe: (data || []).map((x: any) => ({ ...x, aviso: av.has(x.id) })) });
       }
   }
   return null;
