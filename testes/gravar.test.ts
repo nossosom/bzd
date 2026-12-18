@@ -47,3 +47,11 @@ Deno.test("outra pessoa já pôs o mesmo valor: nada a gravar, sem conflito", ()
 Deno.test("sem antes (app antigo, agenda Google): grava como veio", () => {
   eq(mesclar({ ...banco, inicio: "20:30" }, { inicio: "22:00" }), { mud: { inicio: "22:00" }, conflito: [] });
 });
+
+Deno.test("horários: ordem e formato não contam como mudança; junta por item", () => {
+  const b = { ...banco, horarios: { montagem: "18:30", passagem: "16:00" } };
+  eq(igual("horarios", { passagem: "16h", montagem: "18h30" }, b.horarios), true);
+  const agora = { ...b, horarios: { montagem: "18:30", passagem: "16:00", chegada: "15:00" } }; // outra pessoa pôs a chegada
+  const r = mesclar(agora, { horarios: { montagem: "19:00", passagem: "16:00" } }, { horarios: b.horarios });
+  eq(r, { mud: { horarios: { chegada: "15:00", montagem: "19:00", passagem: "16:00" } }, conflito: [] });
+});

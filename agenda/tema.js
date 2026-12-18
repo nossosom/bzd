@@ -94,23 +94,24 @@
       c.classList.add('bz');
     });
   }
+  /* próximo show: desenhado só dos campos que index-proximo-show.js põe no card (data-*), sem ler o texto de volta */
   function prox(){
     var el=document.getElementById('proxShow');if(!el||el.querySelector(':scope>.prox'))return;
-    var sp=el.querySelectorAll('span');if(sp.length<3)return;
-    var cab=sp[0].textContent; var m=cab.match(/([A-ZÀ-Ú]{3})[A-Za-zÀ-ú]*,?\s*(\d{2})\/(\d{2})(?:\s*·\s*(\d{1,2}(?::\d{2}|h\d{0,2})?(?:\s*[–-]\s*\d{1,2}(?::\d{2}|h\d{0,2})?)?))?/i);
-    var p=partir(sp[1].textContent);var linha=sp[2].innerHTML;var st=(sp[2].textContent.split('·')[0]||'').trim();
-    var eq=linha.indexOf('·')>=0?linha.slice(linha.indexOf('·')+1):'';if(eq.indexOf('⚠')<0)eq='';/* só o que falta (equipamentos a marcar); confirmações ficam no show */
-    var meses=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-    var d=el.dataset,cr=d.aln==='critico',al=d.alt?'<span class="al '+(cr?'crit':'avi')+'" role="note" aria-label="'+esc((cr?'Alerta crítico: ':'Alerta: ')+d.alt)+'"><span aria-hidden="true">'+(cr?'🚨':'⚠️')+'</span><span class="alx">'+esc(d.alt)+'</span>'+(+d.alm>0?'<span class="alm">+'+(+d.alm)+'</span>':'')+(d.alv?'<span class="alv">você</span>':'')+'</span>':'';
-    var rot='Próximo show'+(m?' · '+m[1].toLowerCase()+', '+m[2]+' de '+meses[+m[3]-1]:'')+(m&&m[4]?' · '+m[4]:'');
-    var hb=m&&m[4]?String(m[4]).replace(/\s+/g,''):'',hm=hb.match(/^(\d{1,2})(?::(\d{2})|h(\d{2})?)$/);if(hm)hb=('0'+hm[1]).slice(-2)+':'+(hm[2]||hm[3]||'00');
-    var cabP=m?'<div class="pe-cab"><span><small>'+esc(m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase())+'</small><span class="fl flz">'+flz(m[2]+' '+meses[+m[3]-1].toUpperCase())+'</span></span>'+
-      (hb?'<span><small>Hora</small><span class="fl flz am">'+flz(hb.toUpperCase())+'</span></span>':'')+'</div>':'';
+    var d=el.dataset;if(!d.nome||!/^\d{4}-\d{2}-\d{2}$/.test(d.data||''))return;
+    var meses=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],dias=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+    var pd=d.data.split('-'),dt=new Date(+pd[0],+pd[1]-1,+pd[2]),ds=dias[dt.getDay()],mes=meses[dt.getMonth()];
+    var hb=BZD.textoShow.hm(d.ini),hh=hb?('0'+hb.h).slice(-2)+':'+('0'+hb.m).slice(-2):'';
+    var cr=d.aln==='critico',al=d.alt?'<span class="al '+(cr?'crit':'avi')+'" role="note" aria-label="'+esc((cr?'Alerta crítico: ':'Alerta: ')+d.alt)+'"><span aria-hidden="true">'+(cr?'🚨':'⚠️')+'</span><span class="alx">'+esc(d.alt)+'</span>'+(+d.alm>0?'<span class="alm">+'+(+d.alm)+'</span>':'')+(d.alv?'<span class="alv">você</span>':'')+'</span>':'';
+    var falta=[d.eqf,d.cf].filter(Boolean).map(function(x){return '<span class="ef">⚠ '+esc(x)+'</span>';}).join(' · ');
+    var rot='Próximo show · '+ds.toLowerCase()+', '+pd[2]+' de '+mes+(hh?' · '+BZD.textoShow.hora(d.ini):'');
+    var cabP='<div class="pe-cab"><span><small>'+ds+'</small><span class="fl flz">'+flz(pd[2]+' '+mes.toUpperCase())+'</span></span>'+
+      (hh?'<span><small>Hora</small><span class="fl flz am">'+flz(hh)+'</span></span>':'')+'</div>';
+    var cid=[d.cid,d.mad].filter(Boolean).join(' · ');
     el.innerHTML='<div class="prox">'+cabP+
-      '<div class="tx"><span class="rot">Próximo show</span><span class="nm">'+esc(p.nome)+'</span>'+(p.cid?'<span class="ct">'+esc(p.cid)+'</span>':'')+
-      '<span class="eq"><span class="st '+esc(st.toUpperCase())+'">'+esc(st)+'</span>'+(eq?' · '+eq:'')+'</span>'+al+
-      (d.loc?'<span class="lc">'+esc(d.loc)+'</span><span class="pxWz" role="link" tabindex="0" data-q="'+esc(d.loc)+'" aria-label="Abrir '+esc(d.loc)+' no Waze">Abrir no Waze</span>':'')+'</div></div>';
-    el.dataset.tm=el.innerHTML.length+'';el.setAttribute('aria-label',rot+' · '+p.nome+(p.cid?' · '+p.cid:''));
+      '<div class="tx"><span class="rot">Próximo show</span><span class="nm">'+esc(d.nome)+'</span>'+(cid?'<span class="ct">'+esc(cid)+'</span>':'')+
+      '<span class="eq"><span class="st '+esc(String(d.st||'').toUpperCase())+'">'+esc(d.st||'')+'</span>'+(falta?' · '+falta:'')+'</span>'+al+
+      (d.loc?'<span class="lc">'+esc(d.loc)+'</span><span class="pxWz" role="link" tabindex="0" data-q="'+esc(d.loc)+'" aria-label="Abrir '+esc(d.loc)+' no Waze">Abrir no Waze</span>':'<span class="lc">Endereço a confirmar</span>')+'</div></div>';
+    el.dataset.tm=el.innerHTML.length+'';el.setAttribute('aria-label',rot+' · '+d.nome+(cid?' · '+cid:''));
     roda(el.querySelector('.prox'));
   }
   /* Waze do card do próximo show: o card inteiro é link para o show, então o botão abre o Waze sem seguir o card */
@@ -218,7 +219,7 @@ window.bzCkHtml=function(t){
     var m=String(el.dataset.ini||'').match(/(\d{1,2})(?:\s*[:h]\s*(\d{2}))?/);
     var h=m?+m[1]:0,mi=m&&m[2]?+m[2]:0;
     var p=d.split('-');var t=new Date(+p[0],+p[1]-1,+p[2],h,mi,0);
-    if(m&&h<5)t.setDate(t.getDate()+1);
+    if(m&&h<6)t.setDate(t.getDate()+1);/* até 6h conta como a noite anterior, igual à Agenda */
     return {t:t,temHora:!!m};
   }
   function monta(box){
@@ -240,7 +241,7 @@ window.bzCkHtml=function(t){
       var hj=new Date();hj.setHours(0,0,0,0);var dd=Math.round((a.t-hj)/864e5);
       box.classList.remove('agora');box.classList.add('msg');
       var lb0=box.querySelector('.cdl'),bb0=lb0.querySelector('b');
-      var t1=dd<=0?'':'Faltam',t2=dd<=0?'Show hoje · horário a definir':'horário a definir';
+      var mo=el.dataset.mont,t1=dd<=0?'':'Faltam',t2=dd<=0?'Show hoje · '+(mo?'montagem '+mo:'horário a definir'):'horário a definir';
       if(lb0.firstChild.nodeValue!==t1)lb0.firstChild.nodeValue=t1;if(bb0.firstChild.nodeValue!==t2)bb0.firstChild.nodeValue=t2;
       segs.forEach(function(b,i){b.parentNode.hidden=!(i===0&&dd>0);});
       if(dd>0){var tx0=String(dd);if(segs[0].firstChild.nodeValue!==tx0){segs[0].firstChild.nodeValue=tx0;segs[0].classList.remove('tk');void segs[0].offsetWidth;segs[0].classList.add('tk');}var u0=segs[0].nextSibling;var ut0=dd===1?'dia':'dias';if(u0.firstChild.nodeValue!==ut0)u0.firstChild.nodeValue=ut0;}

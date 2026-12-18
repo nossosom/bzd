@@ -58,7 +58,7 @@ export async function areaLancar(c: Ctx): Promise<Response | null> {
         REQ.imgs = (Array.isArray(b.imagens) ? b.imagens : []).filter((i: any) => i && typeof i.b64 === "string" && i.b64.length < 6000000).slice(0, 4).map((i: any) => ({ mime: String(i.mime || "image/jpeg"), b64: i.b64 }));
         const hoje = hojeBR(0), dsem = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"][new Date(hoje + "T12:00:00Z").getUTCDay()];
         let sh: any = null;
-        if (b.show_id) { const { data } = await db.from("shows").select("id,data,titulo,casa,inicio,fim,local,hotel,transporte,info,equip").eq("id", String(b.show_id)).maybeSingle(); sh = data; }
+        if (b.show_id) { const { data } = await db.from("shows").select("id,data,titulo,casa,inicio,fim,local,hotel,transporte,info,equip,horarios").eq("id", String(b.show_id)).maybeSingle(); sh = data; }
         const SETORES = ["Produção", "Capas", "Técnica", "Direção musical", "Banda"], TEMAS = ["Comunicação", "Horários", "Técnica", "Show"];
         const EQ_ITENS = EQ_NOMES;
         const querAcao = tipo === "mural" || tipo === "acao";
@@ -80,7 +80,7 @@ export async function areaLancar(c: Ctx): Promise<Response | null> {
         let LOCAIS: string[] = [];
         if (tipo === "mural" || tipo === "show") { const { data: _l } = await db.from("shows").select("local").neq("status", "EXCLUIDO").not("local", "is", null).gte("data", hojeBR(-730)).limit(2000); LOCAIS = [...new Set((_l || []).map((x: any) => String(x.local || "").trim()).filter((x: string) => x.length >= 4))].slice(0, 160) as string[]; }
         const lista = chaves.map((k) => `- ${k} (${ROT[k]}): ${JSON.stringify(C0[k])}`).join("\n");
-        const shTxt = (sh ? `SHOW: ${sh.data} · evento ${sh.titulo} · casa de show ${sh.casa || "?"} · início ${sh.inicio || "?"} fim ${sh.fim || "?"} · local ${sh.local || "?"} · hotel ${sh.hotel || "-"}\nINFORMAÇÕES JÁ SALVAS NO SHOW (uma por linha; não repita):\n${infoCompleto(sh).slice(0, 2500)}` : "") + (LOCAIS.length ? "\nLOCAIS JÁ USADOS PELA BANDA: " + LOCAIS.join(" | ") : "");
+        const shTxt = (sh ? `SHOW: ${sh.data} · evento ${sh.titulo} · casa de show ${sh.casa || "?"} · início ${sh.inicio || "?"} fim ${sh.fim || "?"}${Object.entries(sh.horarios || {}).map(([k, v]) => ` · ${k} ${v}`).join("")} · local ${sh.local || "?"} · hotel ${sh.hotel || "-"}\nINFORMAÇÕES JÁ SALVAS NO SHOW (uma por linha; não repita):\n${infoCompleto(sh).slice(0, 2500)}` : "") + (LOCAIS.length ? "\nLOCAIS JÁ USADOS PELA BANDA: " + LOCAIS.join(" | ") : "");
         const prompt = `Você é o assistente de produção da banda de samba BENZADEUS (Brasil). Hoje é ${dsem}, ${hoje} (horário de Brasília). Escreva com linguagem de gênero neutra e inclusiva.
 Uma pessoa da equipe (${eu.nome}) vai salvar ${ONDE[tipo] || ONDE.texto}
 ${b.contexto ? "CONTEXTO: " + String(b.contexto).slice(0, 600) + "\n" : ""}${shTxt}

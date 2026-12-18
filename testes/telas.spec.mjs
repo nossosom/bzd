@@ -348,3 +348,37 @@ test('Equipe e acessos: mostra quem já entrou, quem ligou o aviso e o convite c
   expect(decodeURIComponent(href)).toContain('agenda.html#c=9002');
   expect(erros, erros.join('\n')).toEqual([]);
 });
+
+test('Card sem erro: um horário por show, Waze só com endereço e aviso quando o texto diz outro horário', async ({ page }) => {
+  const erros = await preparar(page, 'admin');
+  await page.goto('agenda/index.html');
+  await calma(page);
+  // próximo show (endereço completo): nome sem repetir a cidade e Waze
+  const px = page.locator('#proxShow');
+  await expect(px.locator('.nm')).toHaveText('Show de Teste Um');
+  await expect(px.locator('.pxWz')).toHaveCount(1);
+  // show só com a cidade: sem Waze, "Endereço a confirmar", horários dos campos e o aviso
+  await page.goto('agenda/agenda.html');
+  await calma(page);
+  await page.evaluate(() => window.abrirShow('show-teste-2'));
+  await calma(page);
+  const loc = page.locator('#t-show .shLoc');
+  await expect(loc).toContainText('Endereço a confirmar · Goiânia/GO');
+  await expect(loc.locator('.rsWz')).toHaveCount(0);
+  const hor = page.locator('#t-show .rsHs');
+  await expect(hor).toContainText('Montagem');
+  await expect(hor).toContainText('18h');
+  await expect(hor).toContainText('16h–17h');
+  await expect(page.locator('#t-show .rsCf')).toContainText('Horário: 21h');
+  // tocar nos horários: chegada, montagem, passagem e abertura se editam ali e vão no campo próprio
+  GRAVADOS.length = 0;
+  await page.evaluate(() => rsEd('show-teste-2', 'hor'));
+  await expect(page.locator('#rsH_montagem')).toHaveValue('18h');
+  await page.fill('#rsH_chegada', '15h');
+  await page.evaluate(() => { window.iaShow = async (a, b) => b; }); // a conferência da IA não é o que se testa aqui
+  await page.click('#rsSv');
+  await expect.poll(() => GRAVADOS.length).toBeGreaterThan(0);
+  expect(GRAVADOS[0]).toMatchObject({ acao: 'salvar_show', id: 'show-teste-2', mudou: { horarios: { chegada: '15h', montagem: '18h', passagem: '16h–17h' } } });
+  expect(Object.keys(GRAVADOS[0].mudou)).toEqual(['horarios']);
+  expect(erros, erros.join('\n')).toEqual([]);
+});

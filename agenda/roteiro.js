@@ -85,11 +85,12 @@
   window.bzCasaRoteiro = casa;
   function texto(s, op) {
     op = op || {};
-    var L = linhas(s.info), H = horarios(s, L), C = contatos(s, L), loc = String(s.local || '').trim();
+    var L = linhas(s.info), H = horarios(s, L), C = contatos(s, L), lg = T.lugar(s), loc = lg.local;
     var p = String(s.data).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
     var t = ['*' + String(s.titulo || 'Show').trim() + '*'].concat(BZD.casaDifere(s) ? ['🏠 ' + BZD.casaNome(s)] : [], ['📅 ' + DS[d.getDay()] + ', ' + (+p[2]) + ' de ' + MES[+p[1] - 1]]);
     if (H.length) { t.push('', '🕘 *Horários*'); H.forEach(function (x) { t.push('• ' + x); }); }
-    if (loc && !/indefinid/i.test(loc)) t.push('', '📍 *Endereço:* ' + loc, 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(loc));
+    if (loc) t.push('', '📍 *Endereço:* ' + loc, 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(loc));
+    else t.push('', '📍 *Endereço a confirmar*' + (lg.cidade ? ' · ' + lg.cidade : ''));
     var CA = op.casa !== false ? casa(s) : [];
     if (CA.length) { t.push('', '🎛️ *Equipamentos e informações da casa*'); CA.forEach(function (x) { t.push('• ' + x); }); }
     if (op.hotel !== false) {

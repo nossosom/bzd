@@ -36,9 +36,11 @@ const LEIT={shows:10000,contatos:12000};
 async function api(acao,dados={}){return BZD.chamar('bzd',acao,dados,{codigo:COD,limite:LEIT[acao]})}
 /* Um caminho só para gravar no show: manda só o que mudou e como estava quando a tela abriu (base).
    O servidor junta com o que outra pessoa gravou no meio tempo (texto por linha, equipamento por item) e avisa se os dois mudaram o mesmo campo. */
-const CAMPOS_SHOW=['data','inicio','fim','titulo','casa','local','status','hotel','transporte','info','equip'],SH_ABERTO={};
+const CAMPOS_SHOW=['data','inicio','fim','titulo','casa','local','status','hotel','transporte','info','equip','horarios'],SH_ABERTO={};
 function shBase(id){const s=SHOWS.find(x=>x.id===id);if(s)SH_ABERTO[id]=JSON.parse(JSON.stringify(s))}
-function shIgual(c,a,b){if(c==='equip'){const j=o=>JSON.stringify(Object.entries(o||{}).filter(([,v])=>v).sort(([x],[y])=>x<y?-1:1));return j(a)===j(b)}return String(a??'').trim()===String(b??'').trim()}
+/* equipamentos e horários: mesmo conteúdo em outra ordem ou outro formato ("18h30" e "18:30") não é mudança */
+function shIgual(c,a,b){const j=(o,f)=>JSON.stringify(Object.entries(o||{}).map(([k,v])=>[k,f(v)]).filter(([,v])=>v).sort(([x],[y])=>x<y?-1:1));
+  if(c==='equip')return j(a,v=>v)===j(b,v=>v);if(c==='horarios')return j(a,BZD.textoShow.faixa)===j(b,BZD.textoShow.faixa);return String(a??'').trim()===String(b??'').trim()}
 async function gravarShow(id,novo,base){const a=base||SHOWS.find(x=>x.id===id)||{},mudou={},antes={};
   for(const c of CAMPOS_SHOW){if(!(c in novo)||shIgual(c,novo[c],a[c]))continue;mudou[c]=novo[c];antes[c]=a[c]??null}
   if(!Object.keys(mudou).length)return {ok:true,nada:true};

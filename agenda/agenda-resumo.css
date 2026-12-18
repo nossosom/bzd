@@ -13,6 +13,8 @@ button.rsK{background:none;border:0;padding:0;min-height:36px;margin:-6px 0 2px;
 .rsHp b{font:800 22px/1.15 Arquivo,system-ui,sans-serif;color:var(--destL);font-variant-numeric:tabular-nums;margin-top:3px}
 .rsHp i{font-style:normal;font-size:11px;color:var(--tx2);margin-top:1px}
 .rsHp.est b{color:var(--tx1)}
+.rsCf{color:var(--destL)}
+#cevSh .rsHg{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;margin-top:4px}
 .rsHs+.rsHl{margin-top:8px}.rsBx .rsHl{border-top:0;padding:3px 0}
 .rsAd{display:flex;align-items:center;gap:10px}
 .rsAd .tx{flex:1;min-width:0;font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;padding:8px;margin:-8px}

@@ -10,6 +10,9 @@ export const casaKey = (s: any) => nzCasa(casaNome(s));
 /** cidade do show: "Cidade/UF" do título ou do local */
 export const cidadeDe = (s: any) => { const m = (String((s && s.titulo) || "") + " | " + String((s && s.local) || "")).match(/([A-Za-zÀ-ú' .]{2,40})\/\s?([A-Z]{2})\b/); return m ? m[1].split(/[-|,]/).pop()!.trim() + "/" + m[2] : ""; };
 
+/** o local diz mais que a cidade? ("São Paulo/SP" sozinho não leva o Waze a lugar nenhum) */
+export const enderecoCompleto = (s: any) => { const l = String((s && s.local) || "").trim(); return !!l && !/indefinid|a definir|a confirmar/i.test(l) && nzCasa(l) !== nzCasa(cidadeDe({ local: l })); };
+
 export const CASA_GENERICA = /^(show|shows|evento|festa|ensaio|lembretes?|casamento|aniversario|particular|corporativo|formatura|confraternizacao|a definir|sem nome)$/;
 const NAO_CASA = /^(recesso|reuniao)\b/;
 const CIDADE_UF = /[A-Za-zÀ-ú' .]+\/\s?[A-Z]{2}\b|\b\d{5}-?\d{3}\b|^[A-Za-zÀ-ú' .]+ - [A-Z]{2}$/;

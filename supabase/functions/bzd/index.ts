@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
       const { data: fl } = id ? await db.from("form_links").select("versao,cancelado").eq("show_id", id).maybeSingle() : { data: null };
       if (!id || !t || t !== await tokForm(id, (fl && fl.versao) || 0)) { await db.from("login_falhas").insert({ ip, funcao: "form" }); return out({ erro: "Este link não vale mais. Peça um novo para a produção do Benzadeus." }, 403); }
       if (fl && fl.cancelado) return out({ erro: "Este link foi cancelado pela produção. Peça um novo para a produção do Benzadeus." }, 410);
-      const { data: s } = await db.from("shows").select("id,data,titulo,inicio,fim,local,status,info,equip,contatos_evento").eq("id", id).maybeSingle();
+      const { data: s } = await db.from("shows").select("id,data,titulo,inicio,fim,local,status,info,equip,contatos_evento,horarios").eq("id", id).maybeSingle();
       if (!s || s.status === "EXCLUIDO") return out({ erro: "Show não encontrado." }, 404);
       if (b.acao === "form_ver") {
         const { data: ult } = await db.from("mural").select("criado_em").eq("show_id", id).in("autor", FORM_AUTORES).order("criado_em", { ascending: false }).limit(1);

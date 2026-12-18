@@ -1,6 +1,6 @@
 // Testes da casa de show (supabase/functions/_shared/casa.ts). Dados inventados.
 // Rodar: deno test --config testes/deno-funcoes.json testes/casa.test.ts
-import { casaKey, casaNome, casaPalpite, cidadeDe } from "../supabase/functions/_shared/casa.ts";
+import { casaKey, casaNome, casaPalpite, cidadeDe, enderecoCompleto } from "../supabase/functions/_shared/casa.ts";
 import { igual } from "./igual.ts";
 
 Deno.test("palpite: nome do lugar no começo do local vale mais que o nome do evento", () => {
@@ -32,4 +32,8 @@ Deno.test("chave e nome: campo casa manda; show sem o campo usa o começo do tí
   igual(casaNome({ titulo: "Bar do Lago – Brasília/DF", casa: "" }), "");
   igual(cidadeDe({ titulo: "Noite – Brasília/DF", local: "" }), "Brasília/DF");
   igual(cidadeDe({ titulo: "Noite", local: "Bar, Goiânia/GO" }), "Goiânia/GO");
+});
+
+Deno.test("endereço completo: só a cidade não leva o Waze a lugar nenhum", () => {
+  igual([{ local: "Cidade Teste/ZZ" }, { local: "Salão Inventado, Cidade Teste/ZZ" }, { local: "Rua Inventada, 10 – Cidade Teste/ZZ" }, { local: "" }, { local: "Local a definir" }].map(enderecoCompleto), [false, true, true, false, false]);
 });

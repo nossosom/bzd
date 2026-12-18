@@ -88,10 +88,10 @@
   }
   function detalhe(box,g){
     var f=ficha(g),cs=contatosDe(g),h=hojeS();
-    var waze=g.local?'https://waze.com/ul?q='+encodeURIComponent(g.local)+'&navigate=yes':'';
+    var waze=BZD.textoShow.lugar({local:g.local}).completo?'https://waze.com/ul?q='+encodeURIComponent(g.local)+'&navigate=yes':'';/* só a cidade não leva o Waze à casa */
     box.innerHTML='<button type="button" class="bz-cs-volta">‹ Todas as casas</button>'+
       '<div class="bz-cs-top"><h2>'+E(g.nome)+'</h2><p>'+(g.conf===1?'1 show confirmado':g.conf+' shows confirmados')+' · '+g.shows.length+(g.shows.length===1?' registro':' registros')+'</p></div>'+
-      (g.local?'<div class="card bz-cs-end"><span>'+E(g.local)+'</span><a class="btn sec" href="'+waze+'" target="_blank" rel="noopener">🚗 Waze</a></div>':'<div class="card bz-cs-end"><span class="sub">Sem endereço registrado.</span></div>')+
+      (g.local?'<div class="card bz-cs-end"><span>'+E(g.local)+'</span>'+(waze?'<a class="btn sec" href="'+waze+'" target="_blank" rel="noopener">🚗 Waze</a>':'<span class="sub">endereço a confirmar</span>')+'</div>':'<div class="card bz-cs-end"><span class="sub">Sem endereço registrado.</span></div>')+
       cardHtml(g.k,g.nome,g)+
       '<div class="sec">'+(f.base?'O que o contratante informou':'O que a casa tem')+'</div><div class="card">'+(f.base?(f.html+(f.linhas.length?'<ul class="bz-cs-fl">'+f.linhas.map(function(l){return '<li>'+E(l)+'</li>';}).join('')+'</ul>':'')+'<p class="sub">Do show de '+dtc(f.base.data)+'.</p>'):'<p class="sub">Ainda sem ficha. Envie o link do formulário para o contratante no próximo show desta casa.</p>')+'</div>'+
       '<div class="sec">Contatos da casa</div><div class="card">'+(cs.length?cs.map(function(c){var w=waLink(c.tel);return '<div class="bz-cs-ct"><span><b>'+E(c.nome)+'</b><small>'+E(c.papel)+(c.tel?' · '+E(c.tel):'')+'</small></span>'+(w?'<a class="bz-pedir" href="'+w+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'</div>';}).join(''):'<p class="sub bz-vazio">Nenhum contato registrado nos shows desta casa.</p>')+'</div>'+

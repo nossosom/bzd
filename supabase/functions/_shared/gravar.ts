@@ -2,19 +2,23 @@
 // Toda tela manda só o que mudou ({ mudou }) e como o campo estava quando ela abriu ({ antes }).
 // O servidor junta com o que está no banco agora, sem apagar o que outra pessoa gravou nesse meio tempo:
 //  - texto (info): junta por linha (tira as linhas que a pessoa tirou, põe as que ela pôs, mantém as dos outros);
-//  - equipamentos (equip): junta por item;
+//  - equipamentos (equip) e horários (horarios): junta por item;
 //  - demais campos: se outra pessoa mudou o mesmo campo para outro valor, devolve conflito em vez de gravar por cima.
 import { eqLimpo } from "./equip.ts";
+import { horLimpo } from "./horarios.ts";
 
 /** campos do show que as telas podem gravar (contatos, alertas e vínculo com a agenda têm caminho próprio) */
-export const CAMPOS_SHOW = ["data", "inicio", "fim", "titulo", "casa", "local", "status", "hotel", "transporte", "info", "equip"] as const;
+export const CAMPOS_SHOW = ["data", "inicio", "fim", "titulo", "casa", "local", "status", "hotel", "transporte", "info", "equip", "horarios"] as const;
 
 const txt = (v: unknown) => v && typeof v === "object" ? JSON.stringify(v) : String(v ?? "").trim();
-const eqJson = (v: unknown) => JSON.stringify(Object.entries(eqLimpo(v)).sort(([a], [b]) => a < b ? -1 : 1));
+const ordem = (o: Record<string, string>) => JSON.stringify(Object.entries(o).sort(([a], [b]) => a < b ? -1 : 1));
+const eqJson = (v: unknown) => ordem(eqLimpo(v));
 
 /** o campo tem o mesmo valor nos dois lados? */
 export function igual(campo: string, a: unknown, b: unknown): boolean {
-  return campo === "equip" ? eqJson(a) === eqJson(b) : txt(a) === txt(b);
+  if (campo === "equip") return eqJson(a) === eqJson(b);
+  if (campo === "horarios") return ordem(horLimpo(a) as Record<string, string>) === ordem(horLimpo(b) as Record<string, string>);
+  return txt(a) === txt(b);
 }
 
 /** só os campos permitidos (e só os que vieram) */
@@ -34,8 +38,9 @@ function juntarInfo(atual: unknown, antes: unknown, novo: unknown): string {
   return [...fica, ...(pos.length ? (fica.join("").trim() ? ["", ...pos] : pos) : [])].join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
-function juntarEquip(atual: unknown, antes: unknown, novo: unknown): Record<string, string> {
-  const r = { ...eqLimpo(atual) }, a = eqLimpo(antes), n = eqLimpo(novo);
+/** equipamentos e horários: junta por item (só os itens que a pessoa mexeu) */
+function juntarMapa(limpa: (v: unknown) => Record<string, string>, atual: unknown, antes: unknown, novo: unknown): Record<string, string> {
+  const r = { ...limpa(atual) }, a = limpa(antes), n = limpa(novo);
   for (const k of new Set([...Object.keys(a), ...Object.keys(n)])) {
     if (a[k] === n[k]) continue; // a pessoa não mexeu nesse item
     if (n[k]) r[k] = n[k]; else delete r[k];
@@ -57,10 +62,12 @@ export function mesclar(atual: any, mudou: Record<string, unknown>, antes?: Reco
       // alguém mudou esse campo depois que a tela abriu
       if (igual(c, atual?.[c], v)) continue; // já está como a pessoa quer
       if (c === "info") fim = juntarInfo(atual?.[c], ant, v);
-      else if (c === "equip") fim = juntarEquip(atual?.[c], ant, v);
+      else if (c === "equip") fim = juntarMapa(eqLimpo, atual?.[c], ant, v);
+      else if (c === "horarios") fim = juntarMapa(horLimpo as (v: unknown) => Record<string, string>, atual?.[c], ant, v);
       else { conflito.push(c); continue; }
     }
     if (c === "equip") fim = eqLimpo(fim);
+    else if (c === "horarios") fim = horLimpo(fim);
     else if (typeof fim === "string") fim = fim.trim();
     if (!igual(c, atual?.[c], fim)) mud[c] = fim;
   }

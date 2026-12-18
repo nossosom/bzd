@@ -2,9 +2,10 @@
 // Parte da função bzd (etapa 7: servidor por área). O index.ts confere quem chamou e passa para cá.
 import { EQUIP, EQ_FORM } from "../_shared/catalogo.ts";
 import { eqLinhas, eqNormalizar, eqPorNome } from "../_shared/equip.ts";
-import { CAMPOS_SHOW, mesclar, soCampos } from "../_shared/gravar.ts";
+import { CAMPOS_SHOW, igual as igualCampo, mesclar, soCampos } from "../_shared/gravar.ts";
 import { assinar, db } from "./base.ts";
-import { CASA_GENERICA, casaKey, casaPalpite } from "../_shared/casa.ts";
+import { CASA_GENERICA, casaKey, casaPalpite, enderecoCompleto } from "../_shared/casa.ts";
+import { HOR_CHAVES, horLimpo, horNormalizar } from "../_shared/horarios.ts";
 
 // link do contratante: versão 0 é o link antigo; cada "cancelar" faz o próximo envio usar outra versão
 export async function tokForm(id: string, v: number) { return await assinar(v ? id + ":" + v : id); }
@@ -13,8 +14,9 @@ export async function tokForm(id: string, v: number) { return await assinar(v ? 
 export function faltaForm(s: any) {
   const falta: { k: string; n: string }[] = [], ok: string[] = [];
   if (s.inicio) ok.push("Horário do show: " + s.inicio + (s.fim ? " às " + s.fim : "")); else falta.push({ k: "inicio", n: "Horário do show" });
-  if (/passagem/i.test(String(s.info || ""))) ok.push("Passagem de som"); else falta.push({ k: "passagem_ini", n: "Horário da passagem de som" });
-  if (String(s.local || "").trim()) ok.push("Endereço"); else falta.push({ k: "endereco", n: "Endereço completo" });
+  const pas = horLimpo(s.horarios).passagem;
+  if (pas || /passagem/i.test(String(s.info || ""))) ok.push("Passagem de som" + (pas ? ": " + pas : "")); else falta.push({ k: "passagem_ini", n: "Horário da passagem de som" });
+  if (enderecoCompleto(s)) ok.push("Endereço"); else falta.push({ k: "endereco", n: "Endereço completo" });
   const tec = ((s.contatos_evento || {}).tecnico); if ((Array.isArray(tec) ? tec.length : tec)) ok.push("Contato do técnico da casa"); else falta.push({ k: "ct_nome", n: "Contato do técnico da casa" });
   const eq = eqPorNome(s.equip);
   for (const [n, k] of EQ_FORM) {
@@ -119,7 +121,9 @@ export async function daCasa(db: any, s: any) {
 }
 
 // ---------- Histórico do show ("quem mudou o quê") ----------
-export const HCAMPOS = ["data", "inicio", "fim", "titulo", "local", "status", "hotel", "transporte", "info", "equip"];
+export const HCAMPOS = ["data", "inicio", "fim", "titulo", "local", "status", "hotel", "transporte", "info", "equip", "horarios"];
+
+const horLinhas = (h: unknown) => { const l = horLimpo(h); return HOR_CHAVES.filter((k) => l[k]).map((k) => k + " " + l[k]).join("\n"); };
 
 export function hLinhas(t: any) { return String(t || "").split("\n").map((l) => l.trim()).filter(Boolean); }
 
@@ -127,10 +131,10 @@ export function hDiff(velho: any, novo: any) {
   const r: { campo: string; de: string; para: string }[] = [];
   for (const c of HCAMPOS) {
     if (!(c in novo)) continue;
-    const a = c === "equip" ? eqLinhas(velho?.equip).join("\n") : String(velho?.[c] ?? "").trim();
-    const n = c === "equip" ? eqLinhas(novo.equip).join("\n") : String(novo[c] ?? "").trim();
+    const a = c === "equip" ? eqLinhas(velho?.equip).join("\n") : c === "horarios" ? horLinhas(velho?.horarios) : String(velho?.[c] ?? "").trim();
+    const n = c === "equip" ? eqLinhas(novo.equip).join("\n") : c === "horarios" ? horLinhas(novo.horarios) : String(novo[c] ?? "").trim();
     if (a === n) continue;
-    if (c === "info" || c === "equip") {
+    if (c === "info" || c === "equip" || c === "horarios") {
       const A = hLinhas(a), N = hLinhas(n), sa = new Set(A), sn = new Set(N);
       const tir = A.filter((l) => !sn.has(l)), pos = N.filter((l) => !sa.has(l));
       if (!tir.length && !pos.length) continue;
@@ -164,6 +168,11 @@ export async function gravarShow(id: string, mudou: any, quem: string, o: Gravar
     if (n.info !== atual.info) mud.info = n.info; else delete mud.info;
     if (n.equip !== undefined && eqLinhas(n.equip).join() !== eqLinhas(atual.equip).join()) mud.equip = n.equip; else delete mud.equip;
   }
+  // horários: formato único e linhas de horário do texto viram campo (_shared/horarios.ts)
+  if (["inicio", "fim", "info", "horarios"].some((k) => k in mud)) {
+    const h = horNormalizar({ ...atual, ...mud });
+    for (const [k, v] of Object.entries(h)) if (!igualCampo(k, atual[k], v)) mud[k] = v; else delete mud[k];
+  }
   const hist = [...hDiff(atual, mud), ...(o.hist || [])];
   if (!Object.keys(mud).length && !Object.keys(o.extra || {}).length) { if (o.hist?.length) await hGravar(id, quem, o.hist); return { ok: true, nada: true, show: atual }; }
   const up: any = { ...mud, ...(o.extra || {}), atualizado_em: new Date().toISOString(), atualizado_por: quem };
@@ -186,6 +195,7 @@ export async function criarShow(s: any, quem: string, o: { podeStatus?: boolean;
   if (row.casa === undefined || row.casa === null) row.casa = casaPalpite(row.titulo, row.local);
   row.casa = String(row.casa || "").trim().slice(0, 80);
   eqNormalizar(row);
+  Object.assign(row, horNormalizar(row));
   const { error } = await db.from("shows").insert(row);
   if (error) throw error;
   await hGravar(id, quem, [{ campo: "criado", para: String(row.titulo || "").slice(0, 200) }]);

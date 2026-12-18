@@ -4,7 +4,7 @@
 import { infoCompleto } from "../_shared/equip.ts";
 import { Ctx, db, out } from "./base.ts";
 
-const agora = () => { const d = new Date(Date.now() - 3 * 3600e3); const p = (n: number) => String(n).padStart(2, "0"); return `${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`; };
+const agora = () => { const d = new Date(Date.now() - 3 * 3600e3); const p = (n: number) => String(n).padStart(2, "0"); return `${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`; };
 const et = (e: string) => { e = String(e || "").trim(); return !e || e === "ida" ? "ida-origem" : e === "volta" ? "volta-origem" : e; };
 const marks = async () => {
   const o: any = {};

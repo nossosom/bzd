@@ -51,7 +51,7 @@
       +'#hmHoje .hjL li{overflow-wrap:anywhere}#hmHoje .hmRx{flex:1 1 180px;min-width:0}#hmHoje .hmRs{white-space:normal}'
       +'#hmHoje .hjB{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}'
       +'#hmHoje .hjB a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:44px;padding:0 12px;border:1px solid var(--linha);border-radius:10px;color:var(--tx1);text-decoration:none;font:600 14px Arquivo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}'
-      +'#hmHoje .hjB a:active{background:rgba(255,214,10,.1)}#hmHoje .hjB a:focus-visible{outline:2px solid var(--destL);outline-offset:2px}';
+      +'#hmHoje .hjCf{display:block;margin-top:4px;color:var(--destL)}#hmHoje .hjB a:active{background:rgba(255,214,10,.1)}#hmHoje .hjB a:focus-visible{outline:2px solid var(--destL);outline-offset:2px}';
     document.head.appendChild(st);
   }
   function caixa(){
@@ -74,13 +74,14 @@
     var s=j&&pode()?doDia(j.shows):null;
     if(!s){if(b)b.remove();return;}
     css();b=caixa();if(!b)return;
-    var L=linhas(s.info),H=horarios(s,L),C=contatos(s,L),loc=String(s.local||'').trim();
+    var L=linhas(s.info),H=horarios(s,L),C=contatos(s,L),lg=T.lugar(s),loc=lg.local,cf=T.conflito(s);
     var R={};
     R.hor='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Horários</span>'
-      +(H.length?'<ul class="hjL">'+H.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'<span class="hmRs"><em>Horário ainda não registrado</em></span>')+'</span></div>';
+      +(H.length?'<ul class="hjL">'+H.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'<span class="hmRs"><em>Horário ainda não registrado</em></span>')
+      +(cf?'<span class="hmRs hjCf">⚠ O texto do show diz outro horário: '+esc(cf)+'</span>':'')+'</span></div>';
     if(loc){var q=encodeURIComponent(loc);
       R.end='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Endereço</span><span class="hmRs">'+esc(loc)+'</span></span><span class="hjB"><a href="https://waze.com/ul?q='+q+'&navigate=yes" target="_blank" rel="noopener">Waze</a><a href="https://www.google.com/maps/search/?api=1&query='+q+'" target="_blank" rel="noopener">Maps</a></span></div>';}
-    else R.end='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Endereço</span><span class="hmRs"><em>Ainda não registrado</em></span></span></div>';
+    else R.end='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Endereço</span><span class="hmRs"><em>A confirmar</em>'+(lg.cidade?' · '+esc(lg.cidade):'')+'</span></span></div>';
     var CA=window.bzCasaRoteiro?bzCasaRoteiro(s):[];
     if(CA.length)R.eq='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Equipamentos da casa</span><ul class="hjL">'+CA.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></span></div>';
     var ht=String(s.hotel||'').trim();
@@ -93,7 +94,7 @@
     if(!C.length)R.cont='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Contatos da casa</span><span class="hmRs"><em>Nenhum registrado neste show</em></span></span></div>';
     if(window.bzRoteiro)R.rot='<div class="hmRow hj"><span class="hmRx"><span class="hmRt">Mandar o roteiro</span><span class="hmRs">Horários, endereço, equipamentos da casa e contatos prontos para o grupo</span></span><span class="hjB"><a href="#" data-rot="'+esc(s.id)+'">WhatsApp</a></span></div>';
     var r=ordem().map(function(k){return R[k]||'';}).join('');
-    var tit=(s.data===iso(new Date())?'Hoje':'Esta noite')+' · '+(s.titulo||'Show');
+    var tit=s.data===iso(new Date())?'Roteiro de hoje':'Roteiro desta noite';/* nome e cidade já estão no próximo show logo acima */
     var h='<div class="hmSec">'+esc(tit)+'</div><div class="hmList">'+r+'</div>';
     if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h;}
     b.onclick=function(e){var a=e.target.closest('[data-rot]');if(!a)return;e.preventDefault();if(window.bzRoteiro)bzRoteiro(s);};
