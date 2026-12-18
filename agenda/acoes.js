@@ -355,7 +355,7 @@ $('bSalvar').onclick = async () => {
   try { await api('acao_salvar', EDIT ? { id: EDIT, dados } : { dados }); fechar(); carregar(); } catch (e) { $('shMsg').className = 'msg'; $('shMsg').textContent = 'Não foi salvo: ' + e.message; }
   $('bSalvar').disabled = false;
 };
-addEventListener('popstate', () => { if (!$('lbx').hidden) { fecharLbx(true); return; } if (!$('sheet').hidden) fechar(); $('evo').hidden = true; });
+/* voltar do celular: voltar.js fecha a foto, a folha e a conversa */
 
 // ---------- Fotos: anexar (câmera ou galeria), reduzir no celular, enviar e ver em tela cheia ----------
 const urlF = (p) => LOCAL[p] || FURL[p] || '';
@@ -398,17 +398,17 @@ async function anexar(files, lista, box, refaz, idFn) {
     finally { box._sub--; SUB--; refaz(); }
   }));
 }
-let LB = { l: [], k: 0, leg: '' }, lbHist = false;
+let LB = { l: [], k: 0, leg: '' };
 function verFotos(lista, k, leg) {
   LB = { l: lista.slice(), k, leg }; mostraLb(); const bx = $('lbx');
-  if (bx.hidden) { bx.hidden = false; document.body.style.overflow = 'hidden'; try { history.pushState({ lbx: 1 }, ''); lbHist = true; } catch (e) {} $('lbX').focus(); }
+  if (bx.hidden) { bx.hidden = false; document.body.style.overflow = 'hidden'; $('lbX').focus(); }
 }
 function mostraLb() {
   const n = LB.l.length; $('lbI').src = urlF(LB.l[LB.k]); $('lbT').textContent = n > 1 ? `Foto ${LB.k + 1} de ${n}` : 'Foto';
   $('lbC').textContent = LB.leg || ''; $('lbP').hidden = $('lbN').hidden = n < 2;
   const im = $('lbI'); im.style.animation = 'none'; void im.offsetWidth; im.style.animation = '';
 }
-function fecharLbx(doPop) { $('lbx').hidden = true; document.body.style.overflow = ''; $('lbI').removeAttribute('src'); if (!doPop && lbHist) { lbHist = false; history.back(); } else lbHist = false; }
+function fecharLbx(doPop) { $('lbx').hidden = true; document.body.style.overflow = ''; $('lbI').removeAttribute('src'); }
 const passa = (d) => { const n = LB.l.length; if (n < 2) return; LB.k = (LB.k + d + n) % n; mostraLb(); };
 $('lbX').onclick = () => fecharLbx(false); $('lbP').onclick = (e) => { e.stopPropagation(); passa(-1); }; $('lbN').onclick = (e) => { e.stopPropagation(); passa(1); };
 $('lbM').onclick = (e) => { if (e.target.id === 'lbM') fecharLbx(false); };
@@ -515,7 +515,7 @@ async function pushDesligar() {
 // Aberto por uma notificação: #acao-ID mostra o histórico; #nota-ID já abre em "O que foi feito?" (depois do Feito)
 function abreHash() {
   const m = location.hash.match(/^#(nota|acao|conversa)-(\d+)$/); if (!m || !EU) return;
-  history.replaceState(null, '', location.pathname + location.search);
+  history.replaceState(history.state, '', location.pathname + location.search);
   const a = ACOES.find((x) => x.id === +m[2]); if (!a) { aviso('Essa ação não está mais na lista.'); return; }
   abrirEvo(a);
   if (m[1] === 'conversa') setTimeout(() => { $('eConv').scrollIntoView({ block: 'start' }); $('cTexto').focus({ preventScroll: true }); }, 250);

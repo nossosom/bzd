@@ -76,7 +76,7 @@ function render() {
   const abas = [['painel', 'Painel'], ['cal', 'Calendário'], ['ideias', 'Ideias'], ['acervo', 'Acervo'], ['rel', 'Relatório']];
   if (!abas.some((a) => a[0] === ABA)) ABA = 'painel';
   m.innerHTML = '<div class="seg" role="tablist">' + abas.map(([k, n]) => `<button type="button" role="tab" aria-selected="${k === ABA}" class="${k === ABA ? 'on' : ''}" data-aba="${k}">${n}</button>`).join('') + '</div><div id="pg"></div><p class="fontes">Os números vêm de prints e leituras feitas pela equipe. O app não publica nada nas redes.</p>';
-  m.querySelectorAll('[data-aba]').forEach((b) => b.onclick = () => { ABA = b.dataset.aba; history.replaceState(null, '', '#' + ABA); render(); scrollTo(0, 0); });
+  m.querySelectorAll('[data-aba]').forEach((b) => b.onclick = () => { ABA = b.dataset.aba; history.replaceState(history.state, '', '#' + ABA); render(); scrollTo(0, 0); });
   ({ painel, cal, ideias, acervo, rel })[ABA]();
   resumo();
 }
@@ -114,7 +114,7 @@ function painel() {
   if (sp && sp.dados && Array.isArray(sp.dados.cidades) && sp.dados.cidades.length) h += `<section><h2 class="tt">Onde mais ouvem <small>Spotify · ${dm(sp.lido_em)}</small></h2><div class="card bloco">${barras(sp.dados.cidades, '')}</div></section>`;
   if (yt && yt.dados && Array.isArray(yt.dados.videos) && yt.dados.videos.length) h += `<section><h2 class="tt">Vídeos mais vistos <small>YouTube · ${dm(yt.lido_em)}</small></h2><div class="card bloco">${barras(yt.dados.videos, ' views')}</div></section>`;
   pg.innerHTML = h;
-  pg.querySelectorAll('[data-ir]').forEach((a) => a.onclick = (e) => { e.preventDefault(); ABA = a.dataset.ir; history.replaceState(null, '', '#' + ABA); render(); scrollTo(0, 0); });
+  pg.querySelectorAll('[data-ir]').forEach((a) => a.onclick = (e) => { e.preventDefault(); ABA = a.dataset.ir; history.replaceState(history.state, '', '#' + ABA); render(); scrollTo(0, 0); });
   if ($('bPrint')) { $('bPrint').onclick = () => $('fPrint').click(); $('fPrint').onchange = lerPrint; $('bMao').onclick = () => folhaLeituras([], ''); }
 }
 

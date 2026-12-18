@@ -392,3 +392,84 @@ test('Card sem erro: um horário por show, Waze só com endereço e aviso quando
   expect(GRAVADOS[0].mudou.horarios).toMatchObject({ montagem: '8h' });
   expect(erros, erros.join('\n')).toEqual([]);
 });
+
+/* Voltar do celular (agenda/voltar.js): sempre a tela anterior do app; janela aberta fecha antes; só sai no Início */
+const voltar = async (page) => { await page.evaluate(() => history.back()); await page.waitForTimeout(450); };
+const passo = (page) => page.evaluate(() => history.state && history.state.n);
+/* do Início até o show, com toques de verdade (o voltar só empilha depois do primeiro toque) */
+async function ateOShow(page) {
+  await page.goto('agenda/index.html');
+  await calma(page);
+  expect(await passo(page), 'o Início é a raiz').toBe(0);
+  await page.locator('#appNav a[data-k="agenda"]').click();
+  await page.waitForURL(/agenda\.html/);
+  await calma(page);
+  await page.locator('#c-show-teste-1').click();
+  await expect(page.locator('#t-show')).toBeVisible();
+}
+async function naRaiz(page) {
+  await page.waitForURL(/\/agenda\/(index\.html)?$/);
+  await calma(page);
+  expect(await passo(page), 'chegou no Início, a raiz (o próximo voltar sai do app)').toBe(0);
+}
+
+test('Voltar do celular: janela, aba do show, show, agenda e Início, nessa ordem', async ({ page }) => {
+  const erros = await preparar(page, 'admin');
+  await ateOShow(page);
+  await page.locator('#t-show .shTabs button[data-p="tec"]').click();
+  await page.locator('header .bzB-bt').click();
+  await expect(page.locator('.bzB')).toBeVisible();
+  await voltar(page);
+  await expect(page.locator('.bzB'), 'a busca fecha primeiro').toBeHidden();
+  expect(await page.evaluate(() => SHTAB.p)).toBe('tec');
+  await voltar(page);
+  await expect(page.locator('#t-show')).toBeVisible();
+  expect(await page.evaluate(() => SHTAB.p), 'volta para a aba anterior do show').toBe('res');
+  await voltar(page);
+  await expect(page.locator('#t-agenda'), 'depois do show, a agenda').toBeVisible();
+  await voltar(page);
+  await naRaiz(page);
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
+test('Voltar do celular: o botão Início leva à raiz, sem empilhar telas', async ({ page }) => {
+  const erros = await preparar(page, 'admin');
+  await ateOShow(page);
+  await page.evaluate(() => BZD.irInicio());
+  await naRaiz(page);
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
+test('Voltar do celular: show aberto por link volta para o Início, não sai do app', async ({ page }) => {
+  const erros = await preparar(page, 'admin');
+  await page.goto('agenda/agenda.html?show=show-teste-1');
+  await calma(page);
+  await expect(page.locator('#t-show')).toBeVisible();
+  await voltar(page);
+  await naRaiz(page);
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
+test('Voltar do celular: Ações fecha a folha e fica nas Ações; Mídia volta para a aba anterior', async ({ page }) => {
+  const erros = await preparar(page, 'admin');
+  await page.goto('agenda/acoes.html');
+  await calma(page);
+  await page.locator('.acNova').click();
+  await expect(page.locator('#sheet')).toBeVisible();
+  await voltar(page);
+  await expect(page.locator('#sheet')).toBeHidden();
+  expect(page.url()).toMatch(/acoes\.html/);
+  await page.goto('agenda/midia.html');
+  await calma(page);
+  const ab = page.locator('#main [data-aba]');
+  const k0 = await page.evaluate(() => ABA);
+  const outra = page.locator(`#main [data-aba]:not([data-aba="${k0}"])`).first();
+  const k1 = await outra.getAttribute('data-aba');
+  await outra.click();
+  await calma(page);
+  expect(await page.evaluate(() => ABA)).toBe(k1);
+  await voltar(page);
+  expect(await page.evaluate(() => ABA), 'volta para a aba anterior da Mídia').toBe(k0);
+  expect(await ab.count()).toBeGreaterThan(1);
+  expect(erros, erros.join('\n')).toEqual([]);
+});

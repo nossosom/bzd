@@ -53,23 +53,18 @@
   var inp = tela.querySelector('input'), res = tela.querySelector('.bzB-res');
   var DICA = '<div class="bzB-av">Digite pelo menos 2 letras. Acha shows, casas, contatos e ações que você já pode ver.</div>';
 
-  var empurrou = false, depois = null;
   function abrir() {
     if (!tela.isConnected) document.body.appendChild(tela);
     tela.hidden = false; document.documentElement.style.overflow = 'hidden';
     if (!inp.value) res.innerHTML = DICA;
-    try { history.pushState({ bzB: 1 }, ''); empurrou = true; } catch (e) {}
     setTimeout(function () { inp.focus(); inp.select(); }, 30);
   }
   function some() { tela.hidden = true; document.documentElement.style.overflow = ''; }
+  /* o voltar do celular fecha a busca por voltar.js; aqui, ao fechar, o próximo passo espera o histórico */
   function fechar(fn) {
-    if (empurrou) { depois = fn || null; empurrou = false; history.back(); }
-    else { some(); if (fn) fn(); }
+    some();
+    if (fn) { if (window.BZD && BZD.depoisVoltar) BZD.depoisVoltar(fn); else fn(); }
   }
-  addEventListener('popstate', function () {
-    if (tela.hidden) return;
-    empurrou = false; some(); var f = depois; depois = null; if (f) setTimeout(f, 0);
-  });
   tela.querySelector('.bzB-x').onclick = function () { fechar(); };
   tela.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechar(); });
 
@@ -179,7 +174,7 @@
     if (naAgenda && d.show && typeof abrirShow === 'function' && typeof SHOWS !== 'undefined' && SHOWS.some(function (s) { return s.id === d.show; })) { e.preventDefault(); fechar(function () { abrirShow(d.show); }); return; }
     if (naAgenda && d.casa && window.bzAbrirCasa && typeof aba === 'function') { e.preventDefault(); fechar(function () { aba('contatos'); bzAbrirCasa(d.casa); scrollTo(0, 0); }); return; }
     if (naAgenda && d.q != null && typeof aba === 'function' && document.getElementById('busca')) { e.preventDefault(); fechar(function () { document.getElementById('busca').value = d.q; aba('contatos'); if (window.bzAbrirCasa) bzAbrirCasa(null); if (typeof rMapa === 'function') rMapa(); }); return; }
-    if (nasAcoes && d.acao) { e.preventDefault(); fechar(function () { location.hash = 'acao-' + d.acao; }); return; }
+    if (nasAcoes && d.acao) { e.preventDefault(); fechar(function () { history.replaceState(history.state, '', '#acao-' + d.acao); dispatchEvent(new HashChangeEvent('hashchange')); }); return; }
     e.preventDefault(); var url = a.getAttribute('href'); fechar(function () { location.href = url; });
   });
 

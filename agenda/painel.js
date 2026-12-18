@@ -90,7 +90,7 @@
     h += '<h3>Próximas datas livres</h3><p class="bzP-sub">Sextas e sábados dos próximos 90 dias sem show na agenda.</p>' + (livres.length ? '<div class="bzP-lv">' + livres.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' : '<p class="bzP-vz">Todas as sextas e sábados dos próximos 90 dias já têm show.</p>');
     box.querySelector('.bzP-b').innerHTML = h;
   }
-  function fecha() { box.hidden = true; document.documentElement.style.overflow = ''; if (location.hash === '#painel') history.replaceState(null, '', location.pathname); }
+  function fecha() { box.hidden = true; document.documentElement.style.overflow = ''; if (location.hash === '#painel') history.replaceState(history.state, '', location.pathname); }
   window.bzPainel = function () {
     if (!box) monta();
     ANO = new Date().getFullYear(); desenha(); box.hidden = false; document.documentElement.style.overflow = 'hidden';
