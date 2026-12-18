@@ -454,7 +454,7 @@ test('Voltar do celular: Ações fecha a janela e fica nas Ações; Mídia volta
   const erros = await preparar(page, 'admin');
   await page.goto('agenda/acoes.html');
   await calma(page);
-  await page.locator('.acC').first().click();
+  await page.locator('.acC').first().press('Enter');
   await expect(page.locator('#evo')).toBeVisible();
   await voltar(page);
   await expect(page.locator('#evo')).toBeHidden();
