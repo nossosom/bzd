@@ -171,7 +171,8 @@ create table if not exists public.equipe (
   perfil text,
   cargo text,
   perm jsonb default '{}'::jsonb not null,
-  telefone text
+  telefone text,
+  visto_em timestamp with time zone
 );
 
 create table if not exists public.erros (
@@ -335,7 +336,8 @@ create table if not exists public.push_inscricoes (
   ultimo_envio timestamp with time zone,
   aviso_semanal jsonb,
   aviso_extra jsonb,
-  aviso_conversa jsonb
+  aviso_conversa jsonb,
+  aviso_show jsonb
 );
 
 create table if not exists public.rider (
