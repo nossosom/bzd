@@ -1,0 +1,29 @@
+name: Fotos da revisão (temporário)
+on:
+  push:
+    branches: [revisao-telas]
+    paths: ['testes/revisao.spec.mjs', '.github/workflows/revisao.yml']
+permissions:
+  contents: write
+jobs:
+  fotos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: testes/package-lock.json }
+      - working-directory: testes
+        run: npm ci && npx playwright install --with-deps chromium
+      - run: git worktree add /tmp/antes ecbe3d408be6c46df641e72037ff00316985d439
+      - working-directory: testes
+        env: { REVISAO: '1', REVISAO_PERFIS: 'admin', LADO: 'antes', SITE_RAIZ: /tmp/antes }
+        run: npx playwright test revisao.spec.mjs --retries=0 --workers=3 || true
+      - working-directory: testes
+        env: { REVISAO: '1', REVISAO_PERFIS: 'admin', LADO: 'depois' }
+        run: npx playwright test revisao.spec.mjs --retries=0 --workers=3 || true
+      - run: |
+          git config user.name "revisao-bot"; git config user.email "actions@users.noreply.github.com"
+          git add -f testes/revisao-fotos
+          git commit -m "Fotos da revisão [skip ci]" && git push origin HEAD:revisao-telas
