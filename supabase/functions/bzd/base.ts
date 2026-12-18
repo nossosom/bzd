@@ -46,7 +46,7 @@ export function telKey(t: any) {
   return d.length >= 10 ? d.slice(0, 2) + d.slice(-8) : "";
 }
 
-export function nomeKey(t: any) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim(); }
+export { nomeKey } from "../_shared/nomes.ts";
 
 export const _ENC = new TextEncoder();
 

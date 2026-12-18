@@ -58,7 +58,7 @@ jobs:
         with:
           deno-version: v2.x
       - run: deno check --config testes/deno-funcoes.json supabase/functions/bzd/index.ts supabase/functions/bzd-acoes/index.ts supabase/functions/bzd-banco/index.ts
-      - run: deno test --config testes/deno-funcoes.json testes/equip.test.ts testes/gravar.test.ts testes/checklist.test.ts testes/casa.test.ts testes/mesa-luz.test.ts testes/banco.test.ts
+      - run: deno test --config testes/deno-funcoes.json testes/equip.test.ts testes/gravar.test.ts testes/checklist.test.ts testes/casa.test.ts testes/mesa-luz.test.ts testes/banco.test.ts testes/cartao.test.ts
 
   modo:
     name: Como o site é publicado

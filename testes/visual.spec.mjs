@@ -16,6 +16,7 @@ const TELAS = [
   ['acoes', 'admin', 'agenda/acoes.html'],
   ['midia', 'videomaker', 'agenda/midia.html'],
   ['banda', 'banda', 'agenda/index.html'],
+  ['viagem', 'banda', 'agenda/agenda.html', async (page) => { await page.evaluate(() => abrirShow('show-teste-2')); }],
   ['confirmar', null, 'agenda/confirmar.html?s=show-teste-1&t=teste'],
 ];
 

@@ -89,6 +89,8 @@ Deno.serve(async (req) => {
     Object.assign(NEC, { voz: ["lancar", 1], casa_ficha_salvar: ["agenda", 2] });
     // lixeira: cada item confere quem pode recuperar (mesma regra de quem pode apagar)
     Object.assign(NEC, { pasta_listar: ["agenda", 1], pasta_upload_url: ["agenda", 2], pasta_salvar: ["agenda", 2], pasta_link: ["agenda", 2], pasta_excluir: ["agenda", 2], show_hist: ["agenda", 1], voos_ler: ["agenda", 2], voos_salvar: ["agenda", 2], voo_excluir: ["agenda", 2], cartoes_todos: ["agenda", 1] });
+    // cada pessoa manda o próprio cartão de embarque: basta ver a agenda (grava sempre em quem está logado)
+    NEC.cartao_meu = ["agenda", 1];
     const nec = NEC[b.acao];
     if (nec && !admin && (P[nec[0]] || 0) < nec[1]) return out({ erro: "Seu perfil não tem acesso a isso" }, 403);
     if ((CK_LER.has(b.acao) || CK_ESCREVE.has(b.acao)) && !admin) {

@@ -182,7 +182,7 @@
       (v.localizador ? '<button type="button" class="bzVo-loc" data-vcp="' + E(v.localizador) + '" aria-label="Localizador ' + E(v.localizador) + '. Toque para copiar"><small>Localizador</small><b>' + E(v.localizador) + '</b><i>toque para copiar</i></button>' : '') +
       '<div class="bzVo-t"><b>' + ico(v) + ' ' + E(nomeV(v)) + '</b><span>' + E(rota(v.origem, v.destino)) + '</span>' + (editar ? '<button type="button" class="bzVo-x" data-vx="' + v.id + '" aria-label="Apagar a viagem ' + E(nomeV(v)) + '">Apagar</button>' : '') + '</div>' +
       '<div class="bzVo-s">' + E([dTx(v.data), [hTx(v.partida), hTx(v.chegada)].filter(Boolean).join('–'), v.numero ? v.cia : ''].filter(Boolean).join(' · ')) + '</div>' +
-      '<div class="bzVo-p">' + (ps.length ? E(ps.join(', ')) : '<span class="bzVo-s">Ninguém da equipe ligado a esta viagem ainda.</span>') + '</div>' + meusCartoes(v) + '</div>';
+      '<div class="bzVo-p">' + (ps.length ? E(ps.join(', ')) : '<span class="bzVo-s">Ninguém da equipe ligado a esta viagem ainda.</span>') + '</div>' + meusCartoes(v) + (window.bzCm ? bzCm.voo(v) : '') + '</div>';
   }
   async function buscaCartoes() {
     if (!ls('bzd_cod')) return;
@@ -199,6 +199,7 @@
     var slot = res.querySelector('.rsViaV[data-id]');
     if (slot) {
       var hs = L.length ? L.map(function (v) { return vooBloco(v, ed); }).join('') : '<p class="bzVo-s">' + (ed ? 'Nenhuma viagem lançada para este show.' : 'Nenhuma viagem lançada ainda.') + '</p>';
+      if (window.bzCm) hs += bzCm.show(s, L);
       hs += (ed || (admin() && L.some(function (v) { return meio(v) === 'aviao'; }))) ? '<div class="bzVo-a">' + (ed ? '<button type="button" class="bzVo-b" data-vlan="' + E(id) + '">＋ Lançar viagem</button>' : '') + (admin() && L.some(function (v) { return meio(v) === 'aviao'; }) ? '<button type="button" class="bzVo-b" data-vtodos="' + E(id) + '">Ver todos os cartões</button>' : '') + '</div><div class="bzVo-ct bzVo"></div>' : '';
       if (slot.dataset.h !== hs) { slot.dataset.h = hs; slot.innerHTML = hs; }
       if (!CART_LIDO) { CART_LIDO = 1; buscaCartoes(); }
@@ -420,9 +421,12 @@
     var pa = document.querySelectorAll('#t-show .bzFim[data-id]');
     for (var i = 0; i < pa.length; i++) montaShow(pa[i]);
     if (document.getElementById('v-home')) inicio(J('bzd_cartoes', []));
+    if (window.bzCm) bzCm.inicio();
   }
   var agendado = 0;
   new MutationObserver(function () { if (agendado) return; agendado = 1; requestAnimationFrame(function () { agendado = 0; varre(); }); }).observe(document.body, { childList: true, subtree: true });
+  /* "Mandar meu cartão" (cartao-meu.js) usa estas, sem cópia */
+  window.bzVo = { call: call, lerArq: lerArq, erroTx: erroTx, vale: vale, dTx: dTx, rota: rota, pode: pode, eu: eu, J: J, voos: voos, hojeBR: hojeBR, buscaCartoes: buscaCartoes, recarregar: recarregar, varre: varre };
   addEventListener('bzvoos', varre);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) meus(); });
   varre(); meus();

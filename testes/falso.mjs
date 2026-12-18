@@ -35,6 +35,10 @@ const ACOES = [
   { id: 2, ordem: 2, codigo: 'B-1', acao: 'Ensaiar repertório novo', responsavel: 'Pessoa Banda', responsavel_id: 2, prazo: '', prazo_data: dia(-2), status: 'Em andamento', tema: 'Show', setor: 'Banda', atualizado_em: hoje.toISOString(), atualizado_por: 'Pessoa Banda', fotos: [] },
 ];
 
+// "Mandar meu cartão": o teste liga uma viagem de avião (VIAGEM.voos = [VOO_TESTE]) e confere o que a tela mandou
+export const VOO_TESTE = { id: 7, show_id: 'show-teste-2', meio: 'aviao', numero: 'G31234', cia: 'Cia Teste', origem: 'BSB', destino: 'GYN', data: dia(8), partida: '10:00', chegada: '11:00', localizador: 'TST123', pessoas: [{ id: 2, nome: 'Pessoa Banda' }] };
+export const VIAGEM = { voos: [], mandados: [], meus: [] };
+
 function quem(corpo) {
   const p = Object.values(PERFIS).find((x) => x.codigo === String(corpo.codigo || ''));
   return p || null;
@@ -68,7 +72,7 @@ export function responder(funcao, corpo, desconhecidas) {
   }
 
   switch (a) {
-    case 'login': return [200, { nome: p.eu.nome, papel: p.eu.papel, perfil: p.eu.perfil, perm: p.perm }];
+    case 'login': return [200, { id: p.eu.id, nome: p.eu.nome, papel: p.eu.papel, perfil: p.eu.perfil, perm: p.perm }];
     case 'salvar_show': {
       // mesmo contrato do servidor (gravarShow): { id, mudou, antes } ou { novo }; o formato antigo { show } não deve mais sair das telas
       GRAVADOS.push(JSON.parse(JSON.stringify(corpo)));
@@ -80,7 +84,7 @@ export function responder(funcao, corpo, desconhecidas) {
       if (conflito.length) return [200, { conflito, show: s, aviso: 'Pessoa Banda mudou o fim enquanto você editava. A tela foi atualizada: confira e salve de novo.' }];
       return [200, { ok: true, mudou: Object.keys(corpo.mudou || {}), show: { ...s, ...corpo.mudou } }];
     }
-    case 'shows': return [200, { shows: SHOWS.filter((s) => corpo.todos || s.data >= dia(-3)), eqNomes: EQN, ck: {}, voos: [], fichas: {} }];
+    case 'shows': return [200, { shows: SHOWS.filter((s) => corpo.todos || s.data >= dia(-3)), eqNomes: EQN, ck: {}, voos: VIAGEM.voos, fichas: {} }];
     case 'mural_listar': return [200, { itens: [{ id: 1, show_id: corpo.show_id || SHOWS[0].id, autor: 'Pessoa Admin', texto: 'Mensagem de teste no mural', tipo: 'texto', criado_em: hoje.toISOString() }] }];
     case 'pasta_listar': return [200, { itens: [] }];
     case 'show_hist': return [200, { itens: [] }];
@@ -90,7 +94,15 @@ export function responder(funcao, corpo, desconhecidas) {
     case 'rider_get': return [200, { rider: RIDER }];
     case 'rider_salvar': RIDER = { id: 1, versao: 1, dados: corpo.dados, resumo: corpo.resumo || '', criado_em: new Date().toISOString(), autor: p.eu.nome }; return [200, { ok: true, rider: RIDER }];
     case 'rider_hist': return [200, { hist: [] }];
-    case 'cartoes_meus': case 'cartoes_todos': return [200, { itens: [] }];
+    case 'cartoes_meus': return [200, { itens: VIAGEM.meus.filter((c) => c.pessoa_id === p.eu.id) }];
+    case 'cartoes_todos': return [200, { itens: [] }];
+    case 'cartao_meu': {
+      // como o servidor: grava em quem está logado, nunca no pessoa_id que vier no corpo
+      VIAGEM.mandados.push({ quem: p.eu.id, voo_id: corpo.voo_id ?? null, show_id: corpo.show_id ?? null, mime: corpo.arquivo && corpo.arquivo.mime, b64: !!(corpo.arquivo && corpo.arquivo.b64) });
+      const v = VIAGEM.voos.find((x) => x.id === corpo.voo_id) || VOO_TESTE;
+      VIAGEM.meus.push({ id: 90 + VIAGEM.meus.length, pessoa_id: p.eu.id, voo_id: v.id, show_id: v.show_id, numero: v.numero, data: v.data, partida: v.partida, origem: v.origem, destino: v.destino, assento: '12C', tipo: 'image/png', url: '' });
+      return [200, { ok: true, numero: v.numero, data: v.data, origem: v.origem, destino: v.destino, voo_novo: false, show_id: v.show_id }];
+    }
     case 'lixeira_listar': return [200, { dias: 30, itens: [] }];
     case 'erros': return [200, { erros: [], backups: [] }];
     case 'buscar': return [200, { shows: [], casas: [], contatos: [] }];

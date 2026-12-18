@@ -7,7 +7,7 @@ export async function areaEquipe(c: Ctx): Promise<Response | null> {
   const { req, b, eu, admin, P, COMO, ip, _REQ } = c;
   switch (b.acao) {
       case "login":
-        return out({ nome: eu.nome, papel: eu.papel, perfil: eu.perfil || "", perm: P, ...(COMO ? { como: COMO } : {}) });
+        return out({ id: eu.id, nome: eu.nome, papel: eu.papel, perfil: eu.perfil || "", perm: P, ...(COMO ? { como: COMO } : {}) });
 
       case "perfis": {
         const { data } = await db.from("perfis").select("*").order("ordem");

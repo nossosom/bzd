@@ -1,7 +1,7 @@
 // Abre cada tela do app como pessoas diferentes (admin, banda, videomaker), com um servidor falso,
 // e falha se aparecer qualquer erro de JavaScript não tratado. Roda no GitHub antes de publicar.
 import { test, expect } from '@playwright/test';
-import { servidorFalso, PERFIS, GRAVADOS } from './falso.mjs';
+import { servidorFalso, PERFIS, GRAVADOS, VIAGEM, VOO_TESTE } from './falso.mjs';
 
 const desconhecidas = new Set();
 
@@ -152,6 +152,31 @@ test('Catálogo: mural reconhece equipamentos e a tela tem os 4 grupos', async (
   expect(r.eq).toMatchObject({ 'Mesa de som': 'Yamaha QL1', 'Multicabo': 'SIM', 'Side fill': 'NÃO', 'Camarim': 'SIM' });
   expect(r.ida).toEqual({ mesa: 'Midas M32', luz: 'SIM' });
   expect(erros, erros.join('\n')).toEqual([]);
+});
+
+test('Mandar meu cartão: quem viaja manda o próprio cartão na Viagem do show e em "Com você"', async ({ page }) => {
+  VIAGEM.voos = [{ ...VOO_TESTE }]; VIAGEM.mandados.length = 0; VIAGEM.meus.length = 0;
+  try {
+    const erros = await preparar(page, 'banda');
+    await page.goto('agenda/agenda.html');
+    await page.waitForFunction(() => typeof SHOWS !== 'undefined' && SHOWS.length > 0);
+    await page.evaluate(() => window.abrirShow('show-teste-2'));
+    await calma(page);
+    const linha = page.locator('.rsViaV .bzCm[data-cm="v7"]');
+    await expect(linha).toContainText('Mandar meu cartão');
+    expect(await page.locator('[data-vlan]').count(), 'perfil só de leitura não ganha o Lançar').toBe(0);
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), linha.click()]);
+    await fc.setFiles({ name: 'cartao.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgo=', 'base64') });
+    await expect(page.locator('.rsViaV .bzCm.ok')).toContainText('G31234');
+    await expect(page.locator('.rsViaV .bzVo-cart')).toContainText('Seu cartão de embarque');
+    expect(VIAGEM.mandados).toEqual([{ quem: 2, voo_id: 7, show_id: null, mime: 'image/png', b64: true }]);
+    // "Com você": voo de avião daqui a 1 dia, ainda sem cartão
+    VIAGEM.meus.length = 0; VIAGEM.voos[0].data = new Date(Date.now() - 3 * 36e5 + 864e5).toISOString().slice(0, 10);
+    await page.goto('agenda/index.html');
+    await calma(page);
+    await expect(page.locator('#hmPendL .bzCmRow .bzCm')).toContainText('Mandar meu cartão');
+    expect(erros, erros.join('\n')).toEqual([]);
+  } finally { VIAGEM.voos = []; VIAGEM.mandados.length = 0; VIAGEM.meus.length = 0; }
 });
 
 test('Um caminho só: a tela manda só o que mudou e avisa quando outra pessoa mudou o mesmo campo', async ({ page }) => {
