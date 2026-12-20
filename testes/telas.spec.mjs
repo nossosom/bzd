@@ -252,7 +252,7 @@ test('Núcleo comum: todas as telas usam o mesmo BZD (endereço, escape, permiss
       let inval = null;
       try { await B.chamar('bzd', 'login', {}, { codigo: '0000' }); } catch (e) { inval = !!e.codigoInvalido; }
       return {
-        tem: !!B, api: B.API.endsWith('/functions/v1/bzd'), acoes: B.ACOES.endsWith('/functions/v1/bzd-acoes'),
+        tem: !!B, api: B.API.endsWith('/functions/v1/bzd?forceFunctionRegion=us-west-2'), acoes: B.ACOES.endsWith('/functions/v1/bzd-acoes?forceFunctionRegion=us-west-2'),
         esc: B.esc(`<a href="x">'&`), vazio: B.esc(null),
         pAgenda1: B.pode('agenda', 1), pAgenda2: B.pode('agenda', 2), pMidia: B.pode('midia'),
         pAdmin: B.pode('equipe', 1, { papel: 'admin', perm: {} }), pSemPerfil: B.pode('agenda', 2, { papel: '', perm: null }),
