@@ -393,6 +393,43 @@ test('Card sem erro: um horário por show, Waze só com endereço e aviso quando
   expect(erros, erros.join('\n')).toEqual([]);
 });
 
+test('Versão nova: a folha aberta sem nada digitado não segura a atualização, e cópia antiga não grava', async ({ page }) => {
+  const erros = await preparar(page, 'admin');
+  await page.goto('agenda/agenda.html');
+  await calma(page);
+  await page.evaluate(() => window.abrirShow('show-teste-2'));
+  await calma(page);
+  // toda chamada leva a versão desta cópia do app
+  GRAVADOS.length = 0;
+  await page.locator('#t-show .rsHp', { hasText: 'Montagem' }).click();
+  await page.keyboard.type('9h');
+  await page.click('#rsSv');
+  await expect.poll(() => GRAVADOS.length).toBeGreaterThan(0);
+  expect(GRAVADOS[0].ver).toBe('dev');
+  // folha aberta, campos com o valor de sempre: a versão nova entra na hora (página abre de novo com ?atualizar)
+  await page.locator('#t-show .rsHp', { hasText: 'Montagem' }).click();
+  await expect(page.locator('#rsH_montagem')).toBeFocused();
+  await page.evaluate(() => { window.__antiga = 1; sessionStorage.removeItem('bzdRec'); });
+  await Promise.all([page.waitForURL(/agenda\.html/), page.evaluate(() => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { bzd: 'nova' } })))]);
+  await expect.poll(() => page.evaluate(() => window.__antiga)).toBeUndefined();
+  await calma(page);
+  expect(page.url()).not.toContain('atualizar'); // o endereço volta limpo
+  // com algo digitado e não salvo: não recarrega, mostra o aviso
+  await page.evaluate(() => window.abrirShow('show-teste-2'));
+  await calma(page);
+  await page.locator('#t-show .rsHp', { hasText: 'Montagem' }).click();
+  await page.keyboard.type('7h');
+  await page.evaluate(() => { window.__antiga = 1; sessionStorage.removeItem('bzdRec'); navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { bzd: 'nova' } })); });
+  await expect(page.locator('#bzNova')).toBeVisible();
+  expect(await page.evaluate(() => window.__antiga)).toBe(1);
+  // cópia antiga (sem versão) não grava: o servidor recusa e a tela se atualiza sozinha
+  await page.evaluate(() => { window.__antiga = 1; });
+  const r = await page.evaluate(() => BZD.chamar('bzd', 'salvar_show', { id: 'show-teste-2', mudou: { inicio: '15:00' }, antes: { inicio: '21:00' }, ver: '' }, { codigo: BZD.cod() }).then(() => 'gravou', (e) => e.message));
+  expect(r).toContain('versão antiga');
+  await expect.poll(() => page.evaluate(() => window.__antiga), { timeout: 8000 }).toBeUndefined();
+  expect(erros.filter((e) => !/versão antiga|409/.test(e)), erros.join('\n')).toEqual([]);
+});
+
 /* Voltar do celular (agenda/voltar.js): sempre a tela anterior do app; janela aberta fecha antes; só sai no Início */
 const voltar = async (page) => { await page.evaluate(() => history.back()); await page.waitForTimeout(450); };
 const passo = (page) => page.evaluate(() => history.state && history.state.n);

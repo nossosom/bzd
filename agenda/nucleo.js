@@ -3,6 +3,9 @@
    e a chamada ao servidor. Carregado antes de qualquer outro script em todas as páginas.
    Mudou algo aqui? Vale para Início, Agenda, Ações, Mídia e Confirmar de uma vez. */
 (function () {
+  /* versão desta cópia do app: a publicação (ferramentas/versoes.mjs) troca 'dev' pela data e hora da publicação.
+     Vai em toda chamada; o servidor recusa gravar no show vindo de cópia antiga demais (bzd_config app_min) e pede para recarregar. */
+  var VER = 'dev';
   var FN = 'https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/';
   /* níveis padrão de cada área quando o perfil não diz nada */
   var PDEF = { agenda: 2, lancar: 1, mural: 2, contatos: 1, checklist: 2, rider: 1, acoes: 1, mais: 0, equipe: 0, midia: 0 };
@@ -27,7 +30,7 @@
      Erro do servidor vira Error com .codigoInvalido quando o código não vale mais; sinal fraco vira TypeError. */
   function chamar(fn, acao, dados, op) {
     op = op || {};
-    var corpo = { acao: acao };
+    var corpo = { acao: acao, ver: VER };
     if (!op.semCodigo) corpo.codigo = 'codigo' in op ? op.codigo : cod();
     Object.assign(corpo, dados || {});
     var ac = op.limite ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, op.limite) : 0;
@@ -37,6 +40,8 @@
       .catch(function (e) { if (tm) clearTimeout(tm); if (e && e.name === 'AbortError') throw new TypeError('Sinal fraco'); throw e; })
       .then(function (r) { if (tm) clearTimeout(tm); return r.json().catch(function () { return { erro: 'Sem resposta do servidor' }; }); })
       .then(function (j) {
+        /* servidor recusou porque esta cópia do app é antiga: recarrega para a versão nova (o que foi digitado não chegou a gravar) */
+        if (j && j.recarregar && !op.semRecarregar) { try { sessionStorage.setItem('bzdRec', 0); } catch (e) {} setTimeout(atualizar, 2500); }
         if (j && j.erro) { var er = new Error(j.erro); er.codigoInvalido = /Código inválido/.test(j.erro); er.dados = j; throw er; }
         return j;
       });
@@ -54,8 +59,12 @@
   /* a casa vale ser mostrada junto do evento quando o nome do evento não a contém */
   function casaDifere(s) { var k = casaKey(s); return k.length > 1 && nz(s && s.titulo).indexOf(k) < 0; }
 
+  /* abre a página de novo direto da internet (o aplicativo guardado não serve a cópia antiga) */
+  try { var uA = new URL(location.href); if (uA.searchParams.has('atualizar')) { uA.searchParams.delete('atualizar'); history.replaceState(history.state, '', uA.pathname + uA.search + uA.hash); } } catch (e) {}
+  function atualizar() { var u = new URL(location.href); u.searchParams.set('atualizar', Date.now()); location.replace(u.href); }
+
   window.BZD = {
-    FN: FN, API: FN + 'bzd', ACOES: FN + 'bzd-acoes', PDEF: PDEF, COR: COR,
+    VER: VER, atualizar: atualizar, FN: FN, API: FN + 'bzd', ACOES: FN + 'bzd-acoes', PDEF: PDEF, COR: COR,
     esc: esc, J: J, cod: cod, eu: eu, pode: pode, chamar: chamar,
     nz: nz, casaNome: casaNome, casaKey: casaKey, casaDifere: casaDifere
   };

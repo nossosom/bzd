@@ -388,12 +388,19 @@ window.bzCkHtml=function(t){
 (function () {
   if (!('serviceWorker' in navigator) || window.bzNovaV) return; window.bzNovaV = 1;
   var pend = false, ult = 0;
-  function digitando() {
-    if (document.body.classList.contains('editando')) return true;
-    var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
-    return [].some.call(document.querySelectorAll('textarea,input[type=text],input[type=url],input[type=search]:not([role=combobox])'), function (x) { return x.value && x.offsetParent; });
+  /* só conta o que a pessoa escreveu e ainda não gravou: campo aberto com o valor de sempre (folha de horários, edição do show)
+     não segura a versão nova, senão a cópia antiga continua gravando (Confra Sabin, 18/12/2026) */
+  function mexido(x) {
+    if (!x.offsetParent && x !== document.activeElement) return false;
+    if (x.tagName === 'SELECT') return [].some.call(x.options, function (o) { return o.selected !== o.defaultSelected; });
+    if (x.type === 'checkbox' || x.type === 'radio') return x.checked !== x.defaultChecked;
+    if (/^(hidden|button|submit|file)$/.test(x.type)) return false;
+    return x.value !== x.defaultValue;
   }
-  function recarrega() { try { var t = +sessionStorage.getItem('bzdRec') || 0; if (Date.now() - t < 30000) return false; sessionStorage.setItem('bzdRec', Date.now()); } catch (e) {} location.reload(); return true; }
+  function digitando() {
+    return [].some.call(document.querySelectorAll('input,textarea,select'), mexido);
+  }
+  function recarrega() { try { var t = +sessionStorage.getItem('bzdRec') || 0; if (Date.now() - t < 30000) return false; sessionStorage.setItem('bzdRec', Date.now()); } catch (e) {} BZD.atualizar(); return true; }
   function aviso() {
     if (document.getElementById('bzNova')) return;
     var st = document.createElement('style');
@@ -401,7 +408,7 @@ window.bzCkHtml=function(t){
     document.head.appendChild(st);
     var n = document.createElement('div'); n.id = 'bzNova'; n.setAttribute('role', 'status');
     n.innerHTML = '<span>Tem versão nova do app.</span><button type="button">Atualizar</button>';
-    n.querySelector('button').onclick = function () { location.reload(); };
+    n.querySelector('button').onclick = function () { BZD.atualizar(); };
     document.body.appendChild(n);
     if (window.bzFita) try { window.bzFita(n, 'cola'); } catch (e) {}
   }

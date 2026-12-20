@@ -12,7 +12,7 @@ import { areaRider } from "./area-rider.ts";
 import { areaShows } from "./area-shows.ts";
 import { areaSistema } from "./area-sistema.ts";
 import { areaVoos, limparCartoes } from "./area-voos.ts";
-import { CORS, REQ, SO_LER, db, ipDe, out, permDe } from "./base.ts";
+import { CORS, GRAVA_SHOW, REQ, SO_LER, db, ipDe, out, permDe } from "./base.ts";
 import { icsFeed } from "./ics.ts";
 import { FORM_AUTOR, FORM_AUTORES, faltaForm, textoForm, tokForm } from "./show.ts";
 
@@ -91,6 +91,14 @@ Deno.serve(async (req) => {
     Object.assign(NEC, { pasta_listar: ["agenda", 1], pasta_upload_url: ["agenda", 2], pasta_salvar: ["agenda", 2], pasta_link: ["agenda", 2], pasta_excluir: ["agenda", 2], show_hist: ["agenda", 1], voos_ler: ["agenda", 2], voos_salvar: ["agenda", 2], voo_excluir: ["agenda", 2], cartoes_todos: ["agenda", 1] });
     // cada pessoa manda o próprio cartão de embarque: basta ver a agenda (grava sempre em quem está logado)
     NEC.cartao_meu = ["agenda", 1];
+    // Gravação no show vinda de cópia antiga do app (o celular abre a página guardada e só pega a nova por trás):
+    // a cópia antiga pode ter um erro já corrigido (18/12/2026: Montagem caía no início do show). Sem "ver", ou mais
+    // antiga que bzd_config app_min, não grava e pede para a tela recarregar; a cópia nova manda BZD.VER (nucleo.js).
+    if (GRAVA_SHOW.has(b.acao)) {
+      const ver = String(b.ver || "");
+      const { data: mn } = ver && ver !== "dev" ? await db.from("bzd_config").select("valor").eq("chave", "app_min").maybeSingle() : { data: null };
+      if (!ver || (mn && mn.valor && ver < String(mn.valor))) return out({ erro: "O app no seu celular estava numa versão antiga e está se atualizando agora. Nada foi salvo: abra o show de novo e salve.", recarregar: true }, 409);
+    }
     const nec = NEC[b.acao];
     if (nec && !admin && (P[nec[0]] || 0) < nec[1]) return out({ erro: "Seu perfil não tem acesso a isso" }, 403);
     if ((CK_LER.has(b.acao) || CK_ESCREVE.has(b.acao)) && !admin) {

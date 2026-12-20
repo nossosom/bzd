@@ -23,6 +23,8 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(/^fonts\.(go
   /* arquivo com ?v=N nunca muda: do cache na hora */
   if(!doc&&/[?&]v=/.test(u.search)){e.respondWith(caches.match(req).then(r=>r||rede(req).catch(()=>caches.match(req,{ignoreSearch:true}))));return}
   /* páginas: abre a guardada na hora (sem esperar a internet) e busca a nova por trás; se mudou, avisa a página */
+  /* página aberta com ?atualizar=: o app sabe que esta cópia é antiga, então vem da internet (a guardada só sem sinal) */
+  if(doc&&u.searchParams.has('atualizar')){const k=u.origin+u.pathname;e.respondWith(fetch(k,{cache:'no-cache',credentials:'same-origin'}).then(r=>{if(r&&r.ok){const cp=r.clone();e.waitUntil(caches.open(C).then(async c=>{await c.delete(k,{ignoreSearch:true});await c.put(k,cp)}))}return r}).catch(()=>caches.match(k,{ignoreSearch:true}).then(v=>v||Response.error())));return}
   if(doc){e.respondWith(caches.match(req,{ignoreSearch:true}).then(vel=>{
     const net=fetch(req.url,{cache:'no-cache',credentials:'same-origin'});
     if(!vel)return net.then(r=>guarda(req,r)).catch(()=>Response.error());

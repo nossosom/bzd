@@ -78,6 +78,8 @@ export function responder(funcao, corpo, desconhecidas) {
     case 'salvar_show': {
       // mesmo contrato do servidor (gravarShow): { id, mudou, antes } ou { novo }; o formato antigo { show } não deve mais sair das telas
       GRAVADOS.push(JSON.parse(JSON.stringify(corpo)));
+      // como o servidor: cópia do app sem versão (antiga) não grava e a tela recarrega
+      if (!corpo.ver) return [409, { erro: 'O app no seu celular estava numa versão antiga e está se atualizando agora. Nada foi salvo: abra o show de novo e salve.', recarregar: true }];
       if (corpo.show) return [400, { erro: 'formato antigo { show } não é mais usado pelas telas' }];
       if (corpo.novo) return [200, { ok: true, criado: true, da_casa: null }];
       const s = SHOWS.find((x) => x.id === corpo.id);
