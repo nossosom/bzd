@@ -441,10 +441,10 @@ test('Leitura no palco: data lida por extenso, card como botão, sem setas solta
   await calma(page);
   const DIAS = /(domingo|segunda|terça|quarta|quinta|sexta|sábado), \d{1,2} de (janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)/;
   // o nome do show é um botão de verdade, e o leitor lê o dia por extenso, não as letras das plaquinhas
-  const bt = page.locator('#t-agenda .card.sh.bz .shLk').first();
+  const bt = page.locator('#c-show-teste-1 .shLk');
   await expect(bt).toBeVisible();
   expect(await bt.evaluate((b) => b.textContent)).toMatch(DIAS);
-  expect(await page.locator('#t-agenda .card.sh.bz .fita').first().getAttribute('aria-hidden')).toBe('true');
+  expect(await page.locator('#c-show-teste-1 .fita').getAttribute('aria-hidden')).toBe('true');
   // Enter no botão abre o show
   await bt.focus();
   await page.keyboard.press('Enter');
