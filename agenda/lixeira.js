@@ -103,5 +103,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', monta); else monta();
   // o login termina depois: mostra o "ver como" só quando já sabemos que é o admin
-  var t = 0, iv = setInterval(function () { mostra(); if (++t > 40) clearInterval(iv); }, 500);
+  document.addEventListener('bz-eu', mostra);
 })();

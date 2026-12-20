@@ -2,7 +2,8 @@
 // Parte da tela agenda.html (etapa 6: telas em módulos), carregada no mesmo lugar onde o código ficava.
 (function(){const ST=['CONFIRMADO','ON','NEGOCIANDO','RESERVADO','PARTICIPAÇÃO','A CONFIRMAR'];
 function fecha(){const m=document.getElementById('stMenu');if(m)m.remove()}
-setInterval(function(){document.body.classList.toggle('adm',!!(typeof EU!=='undefined'&&EU&&pode('agenda',3)))},500);
+function marcaAdm(){document.body.classList.toggle('adm',!!(typeof EU!=='undefined'&&EU&&pode('agenda',3)))}
+document.addEventListener('bz-eu',marcaAdm);marcaAdm();
 document.addEventListener('click',async function(e){const b=e.target.closest('#stMenu button');if(b){e.stopPropagation();const id=b.dataset.id,st=b.dataset.st;fecha();const s=SHOWS.find(x=>x.id===id);if(!s)return;const ant=s.status;
   s.status=st==='A CONFIRMAR'?'':st;document.querySelectorAll('.chip[data-id="'+CSS.escape(id)+'"]').forEach(c=>{c.className='chip '+s.status;c.textContent=st});
   try{await gravarShow(id,{...s},{...s,status:ant});await carregar();if(!$('t-show').classList.contains('hide'))abrirShow(id)}catch(x){s.status=ant;alert(x instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':x.message);carregar()}return}

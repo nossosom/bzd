@@ -27,7 +27,8 @@ function ckCard(id){if(!bzTemVoo(id))return '';const u=e=>`./?show=${encodeURICo
   const rows=CKET.map(e=>{const d=Math.min(m[e]||0,T),ok=d>=T,at=e===cur,p=Math.round(d/T*100);return `<a class="ckEt${ok?' ok':''}${at?' at':''}" href="${u(e)}"${at?' aria-current="step"':''} aria-label="${CKETL[e]}: ${ok?'tudo conferido':d+' de '+T+' conferidos'}"><span class="ckEtN">${CKETL[e]}</span><span class="ckBar${ok?' ok':''}" aria-hidden="true"><i style="width:${p}%"></i></span><span class="ckEtC">${ok?'✓':d+'/'+T}</span></a>`}).join('');
   return `<div class="card shCkE shCkL"><div class="ckEtH"><b>Checklist deste show</b><span>${res}</span></div>${rows}</div>`}
 function temMais(){return ['mais','equipe','checklist','rider','acoes','contatos','midia'].some(k=>pode(k))}
-function aplicaPerm(){const b=document.body;PAREAS.forEach(([k,,nv])=>{for(let n=1;n<nv.length;n++)b.classList.toggle('sem-'+k+n,!pode(k,n))})}
+/* quem entrou e o que pode: toda troca de EU passa por aqui e avisa as partes da tela com o evento bz-eu (sem relógio conferindo) */
+function aplicaPerm(){const b=document.body;PAREAS.forEach(([k,,nv])=>{for(let n=1;n<nv.length;n++)b.classList.toggle('sem-'+k+n,!pode(k,n))});document.dispatchEvent(new Event('bz-eu'))}
 const $=id=>document.getElementById(id);
 const esc=BZD.esc;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}

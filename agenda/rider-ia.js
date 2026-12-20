@@ -41,7 +41,9 @@
   function botao(){
     var b=document.createElement('button');b.id='iaFab';b.type='button';b.textContent='🤖 Editar com IA';b.onclick=abrir;document.body.appendChild(b);
     var sh=document.createElement('div');sh.id='iaSh';sh.onclick=function(e){if(e.target===sh)fechar()};sh.innerHTML='<div class="bx" id="iaBx"></div>';document.body.appendChild(sh);
-    setInterval(function(){b.style.display=(viewAtual()&&document.getElementById('iaSh').style.display!=='flex')?'block':'none'},400);
+    /* mostra o botão quando uma tela do rider está aberta e a janela da IA está fechada: confere quando algo muda na tela (sem relógio) */
+    var pend=0;function ve(){pend=0;var d=(viewAtual()&&sh.style.display!=='flex')?'block':'none';if(b.style.display!==d)b.style.display=d}
+    new MutationObserver(function(){if(!pend)pend=requestAnimationFrame(ve)}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','hidden','style']});ve();
   }
   function fechar(){document.getElementById('iaSh').style.display='none'}
   var EXS={'v-input':['Troca o mic do surdo por Beta 52','Adiciona canal 39: violão reserva, DI, linha','Passa o tantan para SM57 com clamp'],'v-output':['Adiciona via 14: in ear do roadie','Muda a via 9 para in ear'],'v-bandejas':['Coloca o OFF ROADIE 1 na bandeja 1','Reorganiza as bandejas por posição no palco'],'v-rider':['Atualiza o gerador para 180 kVA','Adiciona 2 pedestais pequenos no backline','Compare com o rider da casa (anexe foto/PDF)']};

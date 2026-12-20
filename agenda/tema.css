@@ -381,10 +381,10 @@ details.mesP>summary{margin:4px 0 6px!important}
 }
 
 /* Confirmação do contratante (link com formulário) */
-.bz-conf{display:flex;flex-direction:column;gap:10px}
-.bz-conf-h{display:flex;flex-direction:column;gap:2px}
-.bz-conf-h b{font:800 18px Arquivo,sans-serif;color:var(--destL);letter-spacing:.02em}
-.bz-conf-h span{font:500 13px/1.4 Arquivo,system-ui,sans-serif;color:var(--tx2)}
+
+
+
+
 .bz-conf-novo{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(63,220,134,.10);border:1px solid rgba(63,220,134,.45);font:500 13px/1.4 Arquivo,system-ui,sans-serif}
 .bz-plw{display:flex;align-items:center;gap:8px;border-top:1px solid var(--linha)}
 .bz-plw .bz-pl{flex:1;min-width:0;border-top:0}
@@ -441,7 +441,7 @@ html body .bz-ctmodo button[aria-pressed="true"]{background:var(--dest)!importan
 html body #t-show .kv .chip{border:0!important;background:none!important;padding:0 2px!important;min-height:44px;display:inline-flex;align-items:center;gap:6px;font:600 14px Arquivo,system-ui,sans-serif!important;text-transform:lowercase;letter-spacing:0}
 html body #t-show .kv .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0}
 /* Formulário do contratante no mesmo tipo dos outros botões do show */
-html body .bz-conf .btn{font:700 15px Arquivo,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+
 /* Mural: "apagar" com área de toque maior */
 #t-show a[onclick^="muApagar"]{position:relative;display:inline-block;padding:4px 2px}
 #t-show a[onclick^="muApagar"]::after{content:'';position:absolute;inset:-12px -8px}
@@ -472,7 +472,7 @@ html body #appNav a.navMeio, html body nav:not(#nav) button.navMeio{color:var(--
 .mxr{display:flex;flex-direction:column;gap:2px;padding:12px 40px 12px 14px;min-height:52px;color:var(--tx1);text-decoration:none;position:relative;border-top:1px solid color-mix(in srgb,var(--tx1) 7%,transparent)}
 .mxl .mxr:first-child{border-top:0}
 .mxr b{font:700 17px/1.2 Arquivo,sans-serif;letter-spacing:.02em}
-.mxr span,.hmLin .hmS{font-size:13px;color:var(--tx2)}
+.mxr span{font-size:13px;color:var(--tx2)}
 .mxr::after,.hmLin::after{content:"›" / "";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--tx2)}
 .mxd>summary{cursor:pointer;list-style:none;font:700 17px/1.2 Arquivo,sans-serif;letter-spacing:.02em;color:var(--tx1);padding:4px 26px 4px 0;position:relative;min-height:32px;display:flex;align-items:center}
 .mxd>summary::-webkit-details-marker{display:none}
@@ -481,8 +481,8 @@ html body #appNav a.navMeio, html body nav:not(#nav) button.navMeio{color:var(--
 html body .mxd>.card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:12px 0 0!important}
 #hmMais{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .hmLin{display:flex;flex-direction:column;gap:2px;position:relative;padding:12px 40px 12px 14px;border:1px solid var(--linha);border-radius:14px;background:var(--sup);color:var(--tx1);text-decoration:none}
-.hmLin .hmT{font:700 19px/1.15 Arquivo,sans-serif;overflow-wrap:anywhere}
-.hmLin .hmD{font:700 13px Arquivo,system-ui,sans-serif;letter-spacing:.06em;color:var(--destL);text-transform:uppercase}
+
+
 .hmSec{font:700 13px Arquivo,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);margin:8px 2px 0}
 html body #hmMais .hmAg{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:48px;margin-top:4px}
 /* Show em 4 abas */
@@ -525,10 +525,10 @@ html body #v-home #bzCd .sg i{display:inline;font:500 13px Arquivo,system-ui,san
 /* checklist do próximo show */
 .hmCk{display:flex;flex-direction:column;gap:2px;position:relative;min-height:48px;padding:11px 40px 12px 16px;color:var(--tx1);text-decoration:none;-webkit-tap-highlight-color:transparent}
 .hmCk::after{content:"›" / "";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--destL)}
-.hmCkT{font:700 18px/1.15 Arquivo,sans-serif;color:var(--destL)}
-.hmCkS{font:500 14px/1.35 Arquivo,system-ui,sans-serif;color:var(--tx2);font-variant-numeric:tabular-nums}
-.hmCkS b{color:var(--tx1);font-weight:700}
-.hmCk.ok .hmCkS{color:var(--okc)}
+
+
+
+
 .hmCk:active{background:rgba(255,214,10,.08)}
 /* listas do Início */
 html body #v-home .tiles>.hmBox{grid-column:1/-1;margin-top:12px}
@@ -632,7 +632,7 @@ html body .mes .mq{font:600 13px var(--fCond)!important;letter-spacing:.08em!imp
 html body .card.sh.bz{grid-template-columns:58px minmax(0,1fr) auto!important}
 
 /* Rótulos de seção e de grupo */
-.hmSec,#v-home .hmSec,html body .eqbox>.tt,html body .cat summary .ttl{font:700 19px/1.1 var(--fCond)!important;letter-spacing:.05em!important;text-transform:uppercase!important;color:var(--tx1)!important}
+.hmSec,#v-home .hmSec,html body .eqbox>.tt{font:700 19px/1.1 var(--fCond)!important;letter-spacing:.05em!important;text-transform:uppercase!important;color:var(--tx1)!important}
 
 /* Cartões e caixas: superfície lisa, borda fina, canto pequeno */
 html body .card,.hmList,.hmLin,html body .eqbox,html body .cat,.sheet .box,#cevSh .bx,#printSheet,.hist,[role=dialog]:not(.bzR),dialog{
@@ -647,7 +647,7 @@ html body .card.sh:active{background:var(--sup)!important}
 .card.sh.bz .eqs{font-size:13px!important}
 .hmRow{border-top:1px solid var(--linha)!important}
 .hmRow::after,.mxr::after,.hmLin::after{color:var(--tx2)!important}
-.hmRt,.hmLin .hmT{font-weight:700}
+.hmRt{font-weight:700}
 .hmRow:active,.hmLin:active,.hmCk:active{background:color-mix(in srgb,var(--tx1) 5%,transparent)!important}
 
 /* Próximo show (Início): o quadro de embarque */
@@ -687,7 +687,7 @@ html body #v-home .tiles #proxShow:not(#x){border-bottom-left-radius:0!important
 /* Botões: principal amarelo; os outros escuros com borda */
 html body .btn,html.pg-agenda body .btn,html.pg-inicio body .btn{background:var(--dest)!important;color:var(--destTx)!important;border:0!important;border-radius:var(--r)!important;
   box-shadow:none!important;font:700 17px/1.1 var(--fCond)!important;letter-spacing:.05em!important;text-transform:uppercase!important;min-height:46px}
-html body .btn.sec,html.pg-agenda body .btn.sec,html body .btn.kbtn,html body button.mini,html body .shd .acts a,html body .chips button,html body .shd .shTop .edTop{
+html body .btn.sec,html.pg-agenda body .btn.sec,html body .btn.kbtn,html body button.mini,html body .shd .acts a,html body .chips button{
   background:var(--sup2)!important;color:var(--tx1)!important;border:1px solid var(--linha)!important;box-shadow:none!important;border-radius:var(--r)!important}
 html body .btn.sec,html.pg-agenda body .btn.sec,html body .btn.kbtn{font:700 16px/1.1 var(--fCond)!important;letter-spacing:.05em!important;text-transform:uppercase!important}
 html body .btn.del{background:var(--sup2)!important;color:#ff8a82!important;border:1px solid rgba(255,107,98,.45)!important}
@@ -818,10 +818,10 @@ html body .banner.warn{background:#231d0d!important;border:1px solid rgba(255,17
 .acL .ln{font:700 20px/1.1 var(--fCond)!important;letter-spacing:.05em!important;text-transform:uppercase!important;color:var(--tx1)!important}
 html body .acNova{background:var(--dest)!important;color:var(--destTx)!important;border-color:transparent!important;box-shadow:none!important;border-radius:var(--r)!important;font-family:var(--fCond)!important;letter-spacing:.05em;text-transform:uppercase}
 html body .acCh button.on,html body .chips button.on,html body .pill.on{background:var(--dest)!important;color:var(--destTx)!important;border-color:transparent!important}
-.acNum.fl,.acCod.fl{font-size:15px}
+
 
 /* Contratante (link por show) */
-html body .bz-conf-h b{font:700 19px/1.2 var(--fCond)!important;letter-spacing:.05em!important;text-transform:uppercase;color:var(--tx1)!important}
+
 html body .bz-conf-novo{background:var(--dest)!important;color:var(--destTx)!important;border:0!important;border-radius:var(--r)!important;clip-path:none!important;padding:12px 14px!important}
 html body .bz-conf-est{font:500 13px/1.4 var(--fCorpo);color:var(--atc);padding:8px 10px;border:1px dashed rgba(255,176,32,.5);border-radius:var(--r)}
 html body .bz-conf-mini{display:flex;gap:8px;flex-wrap:wrap}
@@ -834,9 +834,9 @@ html body.bzd-off::after,#semSinal,header .off{background:var(--dest)!important;
 /* Telas vazias: quadro sem voos ("NADA POR AQUI") */
 .bz-vazio,div.vazio{border:1px dashed var(--linha)!important;border-radius:var(--r)!important;background:var(--sup)!important;padding:16px 14px!important;text-align:center;font:700 16px/1.35 var(--fCond)!important;letter-spacing:.05em;text-transform:uppercase;color:var(--tx2)!important}
 /* Títulos das folhas que abrem por cima (voos, pasta, painel, roteiro) */
-html body .bzPa h3,html body .bzVo h3,html body .bzHi summary,html body .bzVF h2,html body .bzP-top h2{font-family:var(--fCond)!important;font-weight:700!important;letter-spacing:.04em!important;text-transform:uppercase!important;color:var(--tx1)!important}
+html body .bzVo h3,html body .bzHi summary,html body .bzVF h2,html body .bzP-top h2{font-family:var(--fCond)!important;font-weight:700!important;letter-spacing:.04em!important;text-transform:uppercase!important;color:var(--tx1)!important}
 /* Roteiro do dia: horário em plaquinha amarela */
-.rtH.fl,.bzR-h.fl{font-size:17px}
+.bzR-h.fl{font-size:17px}
 
 /* Mais > Aparência */
 html body .bzModoC{padding:14px!important;display:flex;flex-direction:column;gap:10px}

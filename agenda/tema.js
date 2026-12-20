@@ -235,7 +235,12 @@ window.bzCkHtml=function(t){
     var un=segs[0].nextSibling;var ut=v[0]===1?'dia':'dias';if(un.firstChild.nodeValue!==ut)un.firstChild.nodeValue=ut;
   }
   if(!document.getElementById('v-home'))return;
-  setInterval(tick,1000);setTimeout(tick,300);
+  /* a contagem mostra dias, horas e minutos: confere na virada de cada minuto, quando o próximo show muda
+     (index-proximo-show.js põe os data-*) e quando a pessoa volta para o app; sem relógio de 1 s gastando bateria */
+  var tm=0;function minuto(){clearTimeout(tm);tm=setTimeout(function(){tick();minuto();},60050-Date.now()%60000);}
+  var px=document.getElementById('proxShow');if(px)new MutationObserver(tick).observe(px,{attributes:true});
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){tick();minuto();}});
+  setTimeout(tick,300);minuto();
 })();
 
 /* Movimento v3: cascata ao abrir mês passado e contagem dos totais por mês */

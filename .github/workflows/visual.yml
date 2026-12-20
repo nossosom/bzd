@@ -12,7 +12,7 @@ on:
         description: 'Versão de antes (commit). Vazio = o commit anterior.'
         required: false
 permissions:
-  contents: read
+  contents: write
 jobs:
   comparar:
     name: Mesmas telas antes e depois
@@ -59,3 +59,18 @@ jobs:
           name: diferencas-visuais
           path: testes/test-results
           retention-days: 7
+      # As fotos usam só dados inventados (testes/falso.mjs). Vão também para o ramo visual-diferencas,
+      # para quem revisa pelo GitHub ver a diferença sem baixar o pacote.
+      - name: Fotos da diferença no ramo visual-diferencas
+        if: failure()
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          set -e
+          mkdir -p /tmp/dif && cd testes/test-results
+          find . -name '*.png' | while read -r f; do n="$(echo "$f" | sed 's#^\./##; s#/#__#g')"; cp "$f" "/tmp/dif/$n"; done
+          cd /tmp/dif && ls | head -60 > LISTA.txt
+          git init -q . && git checkout -q -b visual-diferencas
+          git -c user.name="Comparar visual" -c user.email="actions@github.com" add -A
+          git -c user.name="Comparar visual" -c user.email="actions@github.com" commit -q -m "Diferenças visuais de $SHA"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" visual-diferencas
