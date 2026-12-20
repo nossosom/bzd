@@ -403,6 +403,7 @@ test('Versão nova: a folha aberta sem nada digitado não segura a atualização
   await page.evaluate(() => { window.iaShow = async (a, b) => b; }); // a conferência da IA não é o que se testa aqui
   GRAVADOS.length = 0;
   await page.locator('#t-show .rsHp', { hasText: 'Montagem' }).click();
+  await expect(page.locator('#rsH_montagem')).toBeFocused();
   await page.keyboard.type('9h');
   await page.click('#rsSv');
   await expect.poll(() => GRAVADOS.length).toBeGreaterThan(0);
@@ -419,6 +420,7 @@ test('Versão nova: a folha aberta sem nada digitado não segura a atualização
   await page.evaluate(() => window.abrirShow('show-teste-2'));
   await calma(page);
   await page.locator('#t-show .rsHp', { hasText: 'Montagem' }).click();
+  await expect(page.locator('#rsH_montagem')).toBeFocused();
   await page.keyboard.type('7h');
   await page.evaluate(() => { window.__antiga = 1; sessionStorage.removeItem('bzdRec'); navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { bzd: 'nova' } })); });
   await expect(page.locator('#bzNova')).toBeVisible();
