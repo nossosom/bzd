@@ -92,12 +92,13 @@ Deno.serve(async (req) => {
     // cada pessoa manda o próprio cartão de embarque: basta ver a agenda (grava sempre em quem está logado)
     NEC.cartao_meu = ["agenda", 1];
     // Gravação no show vinda de cópia antiga do app (o celular abre a página guardada e só pega a nova por trás):
-    // a cópia antiga pode ter um erro já corrigido (18/12/2026: Montagem caía no início do show). Sem "ver", ou mais
-    // antiga que bzd_config app_min, não grava e pede para a tela recarregar; a cópia nova manda BZD.VER (nucleo.js).
+    // a cópia antiga pode ter um erro já corrigido (18/12/2026: Montagem caía no início do show). Com bzd_config app_min
+    // posto, cópia sem "ver" ou mais antiga que ele não grava e a tela recarrega; a cópia nova manda BZD.VER (nucleo.js).
+    // Ao corrigir um erro de gravação: publique o site e ponha app_min = versão publicada (AAAAMMDDHHMM).
     if (GRAVA_SHOW.has(b.acao)) {
       const ver = String(b.ver || "");
-      const { data: mn } = ver && ver !== "dev" ? await db.from("bzd_config").select("valor").eq("chave", "app_min").maybeSingle() : { data: null };
-      if (!ver || (mn && mn.valor && ver < String(mn.valor))) return out({ erro: "O app no seu celular estava numa versão antiga e está se atualizando agora. Nada foi salvo: abra o show de novo e salve.", recarregar: true }, 409);
+      const { data: mn } = ver === "dev" ? { data: null } : await db.from("bzd_config").select("valor").eq("chave", "app_min").maybeSingle();
+      if (mn && mn.valor && ver < String(mn.valor)) return out({ erro: "O app no seu celular estava numa versão antiga e está se atualizando agora. Nada foi salvo: abra o show de novo e salve.", recarregar: true }, 409);
     }
     const nec = NEC[b.acao];
     if (nec && !admin && (P[nec[0]] || 0) < nec[1]) return out({ erro: "Seu perfil não tem acesso a isso" }, 403);
