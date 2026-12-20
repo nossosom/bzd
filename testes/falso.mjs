@@ -127,12 +127,15 @@ export function responder(funcao, corpo, desconhecidas) {
 
 // Servidor falso nas telas de teste: a página só fala com localhost e com as funções do Supabase,
 // que respondem pelo responder() acima; fontes, mapas e qualquer site de fora ficam fora do teste.
+export const SEM_REGIAO = new Set();
 export async function servidorFalso(page, desconhecidas = new Set()) {
   await page.route('**/*', async (route) => {
     const u = new URL(route.request().url());
     if (u.hostname === 'localhost') return route.continue();
     const fn = u.hostname.endsWith('.supabase.co') && u.pathname.match(/\/functions\/v1\/([\w-]+)/);
     if (fn) {
+      // toda chamada das telas vai para a função no Oregon, ao lado do banco (BZD.url em nucleo.js)
+      if (u.searchParams.get('forceFunctionRegion') !== 'us-west-2') SEM_REGIAO.add(fn[1] + ' ← ' + (page.url().split('/').pop() || ''));
       if (route.request().method() !== 'POST') return route.fulfill({ status: 200, body: 'ok' });
       let corpo = {};
       try { corpo = JSON.parse(route.request().postData() || '{}'); } catch (_) {}

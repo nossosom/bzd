@@ -1,7 +1,7 @@
 // Abre cada tela do app como pessoas diferentes (admin, banda, videomaker), com um servidor falso,
 // e falha se aparecer qualquer erro de JavaScript não tratado. Roda no GitHub antes de publicar.
 import { test, expect } from '@playwright/test';
-import { servidorFalso, PERFIS, GRAVADOS, VIAGEM, VOO_TESTE } from './falso.mjs';
+import { servidorFalso, PERFIS, GRAVADOS, VIAGEM, VOO_TESTE, SEM_REGIAO } from './falso.mjs';
 
 const desconhecidas = new Set();
 
@@ -28,6 +28,8 @@ async function preparar(page, perfil) {
 const calma = (page) => page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {}).then(() => page.waitForTimeout(400));
 
 test.afterAll(() => {
+  // chamada que não foi para a função no Oregon (ao lado do banco): fica lenta no celular
+  if (SEM_REGIAO.size) throw new Error('Chamadas sem forceFunctionRegion=us-west-2: ' + [...SEM_REGIAO].join(', '));
   if (desconhecidas.size) console.log('Ações que o servidor falso ainda não conhece (responde {ok:true}): ' + [...desconhecidas].sort().join(', '));
 });
 

@@ -7,6 +7,11 @@
      Vai em toda chamada; o servidor recusa gravar no show vindo de cópia antiga demais (bzd_config app_min) e pede para recarregar. */
   var VER = 'dev';
   var FN = 'https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/';
+  /* Telas na hora (20/12/2026): a função roda no Oregon, ao lado do banco. Sem isso ela rodava em São Paulo e cada
+     consulta ao banco atravessava o continente (4 a 8 idas e voltas por chamada): metade das chamadas passava de 2 s.
+     Assim a volta longa é uma só, e o aquecimento do servidor (ping do banco, que sai do Oregon) vale para as telas. */
+  var REG = '?forceFunctionRegion=us-west-2';
+  function url(fn) { return FN + fn + REG; }
   /* níveis padrão de cada área quando o perfil não diz nada */
   var PDEF = { agenda: 2, lancar: 1, mural: 2, contatos: 1, checklist: 2, rider: 1, acoes: 1, mais: 0, equipe: 0, midia: 0 };
   var TROCA = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -36,7 +41,7 @@
     var ac = op.limite ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, op.limite) : 0;
     var ini = { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(corpo) };
     if (ac) ini.signal = ac.signal;
-    return fetch(FN + fn, ini)
+    return fetch(url(fn), ini)
       .catch(function (e) { if (tm) clearTimeout(tm); if (e && e.name === 'AbortError') throw new TypeError('Sinal fraco'); throw e; })
       .then(function (r) { if (tm) clearTimeout(tm); return r.json().catch(function () { return { erro: 'Sem resposta do servidor' }; }); })
       .then(function (j) {
@@ -79,7 +84,7 @@
   });
 
   window.BZD = {
-    VER: VER, atualizar: atualizar, FN: FN, API: FN + 'bzd', ACOES: FN + 'bzd-acoes', PDEF: PDEF, COR: COR,
+    VER: VER, atualizar: atualizar, FN: FN, url: url, API: url('bzd'), ACOES: url('bzd-acoes'), PDEF: PDEF, COR: COR,
     esc: esc, J: J, cod: cod, eu: eu, pode: pode, chamar: chamar,
     nz: nz, casaNome: casaNome, casaKey: casaKey, casaDifere: casaDifere, dataLer: dataLer
   };

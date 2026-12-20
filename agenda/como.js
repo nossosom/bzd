@@ -35,7 +35,7 @@
   window.bzComoEntrar = async function (p) {
     var cod = g('bzd_cod');
     if (!cod || !p || !p.id) throw new Error('Entre no app de novo e tente outra vez.');
-    var r = await f0(API + 'bzd', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ acao: 'login', codigo: cod, como: p.id }) });
+    var r = await f0(BZD.url('bzd'), { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ acao: 'login', codigo: cod, como: p.id }) });
     var j = {}; try { j = await r.json(); } catch (e) {}
     if (!r.ok || j.erro) throw new Error(j.erro || 'Não consegui abrir o app como essa pessoa.');
     var bak = {}; CH.forEach(function (k) { var v = g(k); if (v != null) bak[k] = v; s(k, null); });

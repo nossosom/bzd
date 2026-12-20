@@ -4,7 +4,6 @@
 (function () {
   var COD = null; try { COD = localStorage.getItem('bzd_cod'); } catch (e) {}
   if (!COD) return;
-  var F = BZD.FN;
   var MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   var aqui = location.pathname.split('/').pop() || 'index.html';
   var naAgenda = /agenda\.html$/.test(aqui), nasAcoes = /acoes\.html$/.test(aqui);
@@ -75,7 +74,7 @@
 
   function post(fn, body, ms) {
     var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, ms || 9000);
-    return fetch(F + fn, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ codigo: COD }, body)), signal: ac.signal })
+    return fetch(BZD.url(fn), { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ codigo: COD }, body)), signal: ac.signal })
       .then(function (r) { return r.json(); }).finally(function () { clearTimeout(t); });
   }
 
