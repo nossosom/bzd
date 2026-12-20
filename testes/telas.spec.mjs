@@ -400,6 +400,7 @@ test('Versão nova: a folha aberta sem nada digitado não segura a atualização
   await page.evaluate(() => window.abrirShow('show-teste-2'));
   await calma(page);
   // toda chamada leva a versão desta cópia do app
+  await page.evaluate(() => { window.iaShow = async (a, b) => b; }); // a conferência da IA não é o que se testa aqui
   GRAVADOS.length = 0;
   await page.locator('#t-show .rsHp', { hasText: 'Montagem' }).click();
   await page.keyboard.type('9h');
