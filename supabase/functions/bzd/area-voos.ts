@@ -1,6 +1,8 @@
 // Servidor do app BZD, área: Voos e cartões de embarque.
 // Parte da função bzd (etapa 7: servidor por área). O index.ts confere quem chamou e passa para cá.
-import { PDFDocument } from "npm:pdf-lib@1.17.1";
+// pdf-lib é pesado: só carrega quando chega um cartão em PDF (antes pesava na partida de toda chamada do app)
+let PDFm: any = null;
+const pdfLib = async () => (PDFm ||= (await import("npm:pdf-lib@1.17.1")).PDFDocument);
 import { conferirMeuCartao, dataOk, showsPerto, vooNum } from "../_shared/cartao.ts";
 import { acharPessoa } from "../_shared/nomes.ts";
 import { Ctx, REQ, db, hhmm, hojeBR, limparLixeira, lixo, nomeKey, out } from "./base.ts";
@@ -16,7 +18,7 @@ const vooHist = (v: any) => ({ campo: "voo", para: `${vooTx(v)} ${String(v.data)
 
 export function b64bytes(s: string) { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
 
-async function pagsPdf(bytes: Uint8Array) { try { return (await PDFDocument.load(bytes, { ignoreEncryption: true })).getPageCount(); } catch (_) { return 1; } }
+async function pagsPdf(bytes: Uint8Array) { try { return (await (await pdfLib()).load(bytes, { ignoreEncryption: true })).getPageCount(); } catch (_) { return 1; } }
 
 // Grava um trecho (ou junta pessoas e dados a um que já existe com o mesmo número e data). Um caminho só para Lançar e "Mandar meu cartão".
 type Viagem = { meio?: string; numero?: string; data?: string; cia?: string; origem?: string; destino?: string; partida?: string; chegada?: string; localizador?: string; pessoas?: number[] };
@@ -50,7 +52,7 @@ async function guardarCartao(o: { bytes: Uint8Array; tipo: string; pagina: numbe
   const { tipo, pid, voo, c } = o;
   if (tipo === "application/pdf") {
     try {
-      const src = await PDFDocument.load(bytes, { ignoreEncryption: true }), n = src.getPageCount();
+      const PDFDocument = await pdfLib(), src = await PDFDocument.load(bytes, { ignoreEncryption: true }), n = src.getPageCount();
       if (n > 1) { const pg = Math.min(Math.max(1, Number(o.pagina) || 1), n) - 1; const nv = await PDFDocument.create(); const [cp] = await nv.copyPages(src, [pg]); nv.addPage(cp); bytes = await nv.save(); }
     } catch (_) { /* PDF que não abre: guarda inteiro */ }
   }
