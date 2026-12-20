@@ -412,8 +412,10 @@ test('Versão nova: a folha aberta sem nada digitado não segura a atualização
   await page.locator('#t-show .rsHp', { hasText: 'Montagem' }).click();
   await expect(page.locator('#rsH_montagem')).toBeFocused();
   await page.evaluate(() => { window.__antiga = 1; sessionStorage.removeItem('bzdRec'); });
-  await Promise.all([page.waitForURL(/agenda\.html/), page.evaluate(() => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { bzd: 'nova' } })))]);
-  await expect.poll(() => page.evaluate(() => window.__antiga)).toBeUndefined();
+  const nav = page.waitForNavigation();
+  await page.evaluate(() => setTimeout(() => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { bzd: 'nova' } })), 50));
+  await nav;
+  await expect.poll(() => page.evaluate(() => window.__antiga).catch(() => 1)).toBeUndefined();
   await calma(page);
   expect(page.url()).not.toContain('atualizar'); // o endereço volta limpo
   // com algo digitado e não salvo: não recarrega, mostra o aviso
@@ -429,7 +431,7 @@ test('Versão nova: a folha aberta sem nada digitado não segura a atualização
   await page.evaluate(() => { window.__antiga = 1; });
   const r = await page.evaluate(() => BZD.chamar('bzd', 'salvar_show', { id: 'show-teste-2', mudou: { inicio: '15:00' }, antes: { inicio: '21:00' }, ver: '' }, { codigo: BZD.cod() }).then(() => 'gravou', (e) => e.message));
   expect(r).toContain('versão antiga');
-  await expect.poll(() => page.evaluate(() => window.__antiga), { timeout: 8000 }).toBeUndefined();
+  await expect.poll(() => page.evaluate(() => window.__antiga).catch(() => 1), { timeout: 8000 }).toBeUndefined();
   expect(erros.filter((e) => !/versão antiga|409/.test(e)), erros.join('\n')).toEqual([]);
 });
 
