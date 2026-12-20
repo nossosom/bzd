@@ -40,6 +40,8 @@ const REL = { 'Semana que vem': 1, 'Próximo ensaio': 2 };
 const pzOrd = (a) => a.prazo_data ? diasAte(a.prazo_data) : temPz(a) ? 1000 + (REL[a.prazo] || 5) : 9999;
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 
+/* seta de abrir: só desenho, o leitor de tela não lê */
+const acV = () => { const v = el('span', 'acV', '›'); v.setAttribute('aria-hidden', 'true'); return v; };
 async function api(acao, dados = {}) {
   /* a lista tem limite de 10 s: com sinal fraco abre a cópia guardada (gravações nunca têm limite) */
   try { return await BZD.chamar('bzd-acoes', acao, dados, { codigo: COD, limite: acao === 'acoes_listar' ? 10000 : 0 }); }
@@ -50,7 +52,7 @@ function semSinal(on) {
   if (!on) { if (b) b.remove(); return; }
   const t = +localStorage.getItem('bzd_acoes_em') || 0, d = t ? new Date(t) : null;
   const q = d ? (d.toDateString() === new Date().toDateString() ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ') + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '';
-  if (!b) { b = document.createElement('div'); b.id = 'semSinal'; b.setAttribute('role', 'status'); b.style.cssText = 'position:fixed;top:calc(6px + env(safe-area-inset-top));right:8px;z-index:9999;background:var(--dest);color:var(--destTx);font:700 11px Arquivo,system-ui,sans-serif;padding:3px 9px;border-radius:99px'; document.body.appendChild(b); }
+  if (!b) { b = document.createElement('div'); b.id = 'semSinal'; b.setAttribute('role', 'status'); b.style.cssText = 'position:fixed;top:calc(6px + env(safe-area-inset-top));right:8px;z-index:9999;background:var(--dest);color:var(--destTx);font:700 13px Arquivo,system-ui,sans-serif;padding:3px 9px;border-radius:99px'; document.body.appendChild(b); }
   b.textContent = (navigator.onLine ? 'SINAL FRACO' : 'OFFLINE') + (q ? ' · cópia de ' + q : '');
 }
 addEventListener('online', () => { if (document.getElementById('semSinal')) carregar(); });
@@ -109,9 +111,9 @@ function render() {
 
   // Cartão de ação: título e uma linha de detalhes
   const cartao = (a) => {
-    const c = el('div', 'card ed acC'); c.tabIndex = 0; c.setAttribute('role', 'button'); const d = el('div', 'sdot'); d.style.background = ST[a.status] || BZD.COR.tx2;
-    c.onclick = () => abrirEvo(a); c.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrirEvo(a); } };
-    const body = el('div', 'acB'); { const ct = el('div', 'ct'); ct.appendChild(document.createTextNode(a.acao)); body.appendChild(ct); }
+    // o título é o botão que abre a ação e cobre o cartão todo; status, prazo e foto são botões à parte, por cima (nada de botão dentro de botão)
+    const c = el('div', 'card ed acC'); const d = el('div', 'sdot'); d.style.background = ST[a.status] || BZD.COR.tx2;
+    const body = el('div', 'acB'); { const ct = el('button', 'ct acAbre'); ct.type = 'button'; ct.appendChild(document.createTextNode(a.acao)); ct.onclick = () => abrirEvo(a); body.appendChild(ct); }
     const quem = el('div', 'acQ'); const cm = el('div', 'acM'); const pode = podeEvoluir(a);
     const stt = el(pode ? 'button' : 'span', 'acSt' + (pode ? ' acStB' : ''), a.status || 'A fazer'); stt.style.color = ({ 'A fazer': 'var(--erc)', 'Em andamento': 'var(--atc)', 'Concluído': 'var(--okc)' })[a.status] || 'var(--tx2)'; cm.appendChild(stt);
     if (pode) { stt.type = 'button'; stt.setAttribute('aria-expanded', 'false'); stt.setAttribute('aria-label', `Status: ${a.status}. Tocar para mudar`);
@@ -157,7 +159,7 @@ function render() {
     ab.forEach((a) => lane.appendChild(cartao(a)));
     if (!ab.length && !dn.length) lane.appendChild(el('div', 'vazio', 'Nenhuma ação aqui.'));
     if (dn.length) { const dt0 = el('details', 'acDn'); const k = 'dn:' + s; dt0.open = !!ABERTO[k]; dt0.ontoggle = () => { ABERTO[k] = dt0.open; };
-      const su = el('summary'); su.append(el('span', null, `✓ ${dn.length} ${dn.length === 1 ? 'concluída' : 'concluídas'}`), el('span', 'acV', '›')); dt0.appendChild(su); dn.forEach((a) => dt0.appendChild(cartao(a))); lane.appendChild(dt0); }
+      const su = el('summary'); su.append(el('span', null, `✓ ${dn.length} ${dn.length === 1 ? 'concluída' : 'concluídas'}`), acV()); dt0.appendChild(su); dn.forEach((a) => dt0.appendChild(cartao(a))); lane.appendChild(dt0); }
     lanes.appendChild(lane);
   });
   if (F && !lanes.children.length) lanes.appendChild(el('div', 'vazio', 'Nenhuma ação com este filtro.'));
@@ -167,11 +169,11 @@ function render() {
   const com = ACOES.filter((a) => (a.prazo_data || temPz(a)) && a.status !== 'Concluído').sort((a, b) => pzOrd(a) - pzOrd(b));
   const steps = com.map((a) => ({ d: pzTxt(a), t: a.acao, late: atrasada(a) })); steps.push({ d: '11 a 18/01', t: 'Recesso da equipe', rec: true });
   const ms = el('details', 'acX'); ms.open = !!ABERTO.marcos; ms.ontoggle = () => { ABERTO.marcos = ms.open; };
-  const msu = el('summary'); msu.append(el('span', 'acXt', 'Próximos marcos'), el('span', 'acXn', String(steps.length)), el('span', 'acV', '›')); ms.appendChild(msu);
+  const msu = el('summary'); msu.append(el('span', 'acXt', 'Próximos marcos'), el('span', 'acXn', String(steps.length)), acV()); ms.appendChild(msu);
   const tl = el('div', 'time'); steps.forEach((s) => { const w = el('div', 'step' + (s.rec ? ' rec' : '') + (s.late ? ' late' : '')); w.append(el('i'), el('div', 'sd', s.d), el('div', 'st', s.t)); tl.appendChild(w); }); ms.appendChild(tl); m.appendChild(ms);
   if ((EU.editaTudo || EU.veTudo) && total) {
     const sec = el('details', 'acX'); sec.open = !!ABERTO.mapa; sec.ontoggle = () => { ABERTO.mapa = sec.open; };
-    const su = el('summary'); su.append(el('span', 'acXt', 'Mapa: setor × assunto'), el('span', 'acV', '›')); sec.appendChild(su);
+    const su = el('summary'); su.append(el('span', 'acXt', 'Mapa: setor × assunto'), acV()); sec.appendChild(su);
     const w = el('div', 'mapw'), g = el('div', 'map'); const S = setores(), T = temas();
     g.style.gridTemplateColumns = `minmax(0,1.5fr) repeat(${T.length},minmax(0,1fr))`; g.appendChild(el('div'));
     T.forEach((t) => { const h = el('div', 'mh' + (F === t ? ' on' : ''), t); h.style.borderBottom = '3px solid ' + (TEMA[t] || BZD.COR.tx2); h.onclick = () => filtra(t); g.appendChild(h); });

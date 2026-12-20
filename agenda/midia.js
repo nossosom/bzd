@@ -128,7 +128,7 @@ function stBotao(p) {
 function linhaPost(p, comShow) {
   const n = diasAte(p.data), atr = n < 0 && p.status < 4;
   const dd = n >= -1 && n <= 1 ? quando(p.data) : DSEM[new Date(p.data + 'T12:00').getDay()];
-  return `<div class="po ${n === 0 ? 'hoje' : ''}"><span class="dd"><b>${p.data.slice(8, 10)}</b>${esc(dd)}</span><span class="tx${!p.tipo && NV() >= 2 ? ' tap' : ''}"${!p.tipo && NV() >= 2 ? ` role="button" tabindex="0" data-edp="${p.id}" aria-label="Editar post: ${esc(p.titulo)}"` : ''}><b>${esc(p.titulo)}</b><span>${atr ? '<em>Atrasado · </em>' : ''}${esc(p.rede || '')}${comShow && p.show ? ' · ' + esc(p.show.titulo) : ''}${p.descricao ? ' · ' + esc(p.descricao) : ''}</span></span>${stBotao(p)}</div>`;
+  return `<div class="po ${n === 0 ? 'hoje' : ''}"><span class="dd"><b>${p.data.slice(8, 10)}</b>${esc(dd)}</span><span class="tx${!p.tipo && NV() >= 2 ? ' tap' : ''}"${!p.tipo && NV() >= 2 ? ` role="button" tabindex="0" data-edp="${p.id}" title="Editar post: ${esc(p.titulo)}"` : ''}><b>${esc(p.titulo)}</b><span>${atr ? '<em>Atrasado · </em>' : ''}${esc(p.rede || '')}${comShow && p.show ? ' · ' + esc(p.show.titulo) : ''}${p.descricao ? ' · ' + esc(p.descricao) : ''}</span></span>${stBotao(p)}</div>`;
 }
 function cal() {
   const pg = $('pg'), hj = hojeISO(), fim = fimFiltro();
@@ -138,7 +138,7 @@ function cal() {
   if (!shows.length) h += '<div class="bz-vazio">Nenhum show neste período.</div>';
   shows.forEach((s) => {
     const pub = ehPublico(s), dt = new Date(s.data + 'T12:00');
-    h += `<section class="card sh ${pub ? '' : 'fech'}"><div class="shH"><span class="fita ${s.data < hj ? 'passou' : ''}"><b>${s.data.slice(8, 10)}</b><i>${DSEM[dt.getDay()]}</i></span><span class="tx"><b>${esc(s.titulo)}</b><span>${esc(s.local || '')}${s.status ? ' · ' + esc(s.status) : ''}</span></span>` +
+    h += `<section class="card sh ${pub ? '' : 'fech'}"><div class="shH"><span class="sr">${BZD.dataLer(s.data)}, </span><span class="fita ${s.data < hj ? 'passou' : ''}" aria-hidden="true"><b>${s.data.slice(8, 10)}</b><i>${DSEM[dt.getDay()]}</i></span><span class="tx"><b>${esc(s.titulo)}</b><span>${esc(s.local || '')}${s.status ? ' · ' + esc(s.status) : ''}</span></span>` +
       (NV() >= 2 ? `<button type="button" class="pub" data-pub="${esc(s.id)}" data-v="${pub ? 0 : 1}" aria-label="${pub ? 'Show público. Marcar como fechado' : 'Show fechado. Marcar como público'}">${pub ? '🌐 Público' : '🔒 Fechado'}</button>` : `<span class="pubTx">${pub ? 'Público' : 'Fechado'}</span>`) + '</div>';
     if (pub) h += postsDoShow(s).filter((p) => FILT === 'tudo' || p.data <= fim).map((p) => linhaPost(p, false)).join('');
     else h += '<div class="po"><span class="tx"><span>Show fechado (evento privado): sem posts. ' + (NV() >= 2 ? 'Toque em Fechado se ele puder ir para as redes.' : '') + '</span></span></div>';
@@ -205,7 +205,7 @@ function folhaPost(p, ideia) {
 function ideias() {
   const pg = $('pg'); let h = '';
   if (NV() >= 2) h += '<div class="acoes" style="margin-bottom:12px"><button class="btn" type="button" id="bIA">✨ Sugerir com a IA</button><button class="btn sec" type="button" id="bNova">+ Nova ideia</button></div>';
-  const grupo = (tit, l) => l.length ? `<section><h2 class="tt">${tit} <small>${l.length}</small></h2><div class="card">` + l.map((i) => `<div class="id ${i.status === 'descartada' ? 'desc' : ''}"><div${NV() >= 2 ? ` class="tap" role="button" tabindex="0" data-edi="${i.id}" aria-label="Editar ideia: ${esc(i.titulo)}"` : ''}><b>${esc(i.titulo)}${i.status === 'calendario' ? '<span class="tag">no calendário</span>' : ''}</b>${i.texto ? '<p>' + esc(i.texto) + '</p>' : ''}</div><div class="bs">${i.base ? 'Base: ' + esc(i.base) + ' · ' : ''}${esc(i.criado_por || '')}</div>` +
+  const grupo = (tit, l) => l.length ? `<section><h2 class="tt">${tit} <small>${l.length}</small></h2><div class="card">` + l.map((i) => `<div class="id ${i.status === 'descartada' ? 'desc' : ''}"><div${NV() >= 2 ? ` class="tap" role="button" tabindex="0" data-edi="${i.id}" title="Editar ideia: ${esc(i.titulo)}"` : ''}><b>${esc(i.titulo)}${i.status === 'calendario' ? '<span class="tag">no calendário</span>' : ''}</b>${i.texto ? '<p>' + esc(i.texto) + '</p>' : ''}</div><div class="bs">${i.base ? 'Base: ' + esc(i.base) + ' · ' : ''}${esc(i.criado_por || '')}</div>` +
     (NV() >= 2 ? '<div class="acoes">' + (i.status === 'nova' ? `<button class="mini" type="button" data-cal="${i.id}">Mandar para o calendário</button><button class="mini" type="button" data-des="${i.id}">Descartar</button>` : i.status === 'descartada' ? `<button class="mini" type="button" data-vol="${i.id}">Voltar para novas</button>` : '') + `<button class="mini x" type="button" data-exi="${i.id}" aria-label="Apagar ideia">Apagar</button></div>` : '') + '</div>').join('') + '</div></section>' : '';
   const L = D.ideias || [];
   h += grupo('Novas', L.filter((i) => i.status === 'nova')) + grupo('No calendário', L.filter((i) => i.status === 'calendario')) + grupo('Descartadas', L.filter((i) => i.status === 'descartada'));

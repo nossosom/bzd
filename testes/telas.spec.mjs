@@ -435,6 +435,29 @@ test('Versão nova: a folha aberta sem nada digitado não segura a atualização
   expect(erros.filter((e) => !/versão antiga|409/.test(e)), erros.join('\n')).toEqual([]);
 });
 
+test('Leitura no palco: data lida por extenso, card como botão, sem setas soltas e texto de 13 px ou mais', async ({ page }) => {
+  const erros = await preparar(page, 'admin');
+  await page.goto('agenda/agenda.html');
+  await calma(page);
+  const DIAS = /(domingo|segunda|terça|quarta|quinta|sexta|sábado), \d{1,2} de (janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)/;
+  // o nome do show é um botão de verdade, e o leitor lê o dia por extenso, não as letras das plaquinhas
+  const bt = page.locator('#t-agenda .card.sh.bz .shLk').first();
+  await expect(bt).toBeVisible();
+  expect(await bt.evaluate((b) => b.textContent)).toMatch(DIAS);
+  expect(await page.locator('#t-agenda .card.sh.bz .fita').first().getAttribute('aria-hidden')).toBe('true');
+  // Enter no botão abre o show
+  await bt.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#t-show')).toBeVisible();
+  await calma(page);
+  // nenhum texto visível abaixo de 13 px e nenhuma seta solta para o leitor
+  const peq = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.offsetParent && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 13 && !e.closest('[aria-hidden="true"],.sr')).map((e) => e.className + ': ' + e.textContent.trim().slice(0, 30)).slice(0, 5));
+  expect(peq).toEqual([]);
+  const setas = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.offsetParent && [...e.childNodes].some((n) => n.nodeType === 3 && /^[›▾▸]$/.test(n.textContent.trim())) && !e.closest('[aria-hidden="true"]')).length);
+  expect(setas).toBe(0);
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
 /* Voltar do celular (agenda/voltar.js): sempre a tela anterior do app; janela aberta fecha antes; só sai no Início */
 const voltar = async (page) => { await page.evaluate(() => history.back()); await page.waitForTimeout(450); };
 const passo = (page) => page.evaluate(() => history.state && history.state.n);
@@ -496,7 +519,7 @@ test('Voltar do celular: Ações fecha a janela e fica nas Ações; Mídia volta
   const erros = await preparar(page, 'admin');
   await page.goto('agenda/acoes.html');
   await calma(page);
-  await page.locator('.acC').first().press('Enter');
+  await page.locator('.acC .acAbre').first().press('Enter');
   await expect(page.locator('#evo')).toBeVisible();
   await voltar(page);
   await expect(page.locator('#evo')).toBeHidden();

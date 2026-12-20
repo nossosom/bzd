@@ -13,7 +13,7 @@ async function icsAbrir(){const b=$('icsBox');if(!b.classList.contains('hide')&&
   +'<a class="btn" style="display:flex;justify-content:center;text-decoration:none" href="'+esc(g)+'" target="_blank" rel="noopener">Adicionar no Google Agenda (Android)</a>'
   +'<a class="btn sec" style="display:flex;justify-content:center;text-decoration:none" href="'+esc(w)+'">Adicionar no Calendário do iPhone</a>'
   +'<button class="btn sec" onclick="icsCopiar(this)" data-u="'+esc(u)+'">Copiar link</button>'
-  +'<div class="sub" style="margin-top:6px;font-size:12px">O link é só seu: não repasse. Se o seu código de acesso mudar, este link para de funcionar e é só gerar de novo aqui.</div>'}
+  +'<div class="sub" style="margin-top:6px;font-size:13px">O link é só seu: não repasse. Se o seu código de acesso mudar, este link para de funcionar e é só gerar de novo aqui.</div>'}
   catch(e){b.innerHTML='<span class="sub">'+esc(e instanceof TypeError?'Sem internet agora.':e.message)+'</span>'}}
 function icsCopiar(bt){const u=bt.dataset.u;const ok=()=>{bt.textContent='Link copiado';setTimeout(()=>bt.textContent='Copiar link',2500)};if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,()=>prompt('Copie o link:',u));else prompt('Copie o link:',u)}
 let CK=(()=>{try{return JSON.parse(ls('bzd_ck')||'null')}catch(e){return null}})();

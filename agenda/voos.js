@@ -50,9 +50,9 @@
     '.bzVo-x{flex-shrink:0;min-width:44px;min-height:36px;border:0;background:transparent;color:var(--tx2);font-size:13px;cursor:pointer}',
     '.rsViaV .bzVo-v{padding:4px 0 12px}.rsViaV .bzVo-v+.bzVo-v{border-top:1px dashed var(--linha);padding-top:12px}',
     '.bzVo-loc{display:inline-flex;flex-direction:column;align-items:flex-start;margin:0 0 10px;padding:8px 14px 9px;border:1px solid var(--linha);border-radius:10px;background:var(--destTx);color:var(--dest);border-color:var(--destTx);cursor:pointer;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent}',
-    '.bzVo-loc small{font:700 11px/1.2 Arquivo,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#a8a8a3}',
+    '.bzVo-loc small{font:700 13px/1.2 Arquivo,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#a8a8a3}',
     '.bzVo-loc b{font:800 28px/1.1 Arquivo,sans-serif;letter-spacing:.16em;margin-top:3px;font-variant-numeric:tabular-nums}',
-    '.bzVo-loc i{font-style:normal;font-size:11px;color:#a8a8a3;margin-top:2px}',
+    '.bzVo-loc i{font-style:normal;font-size:13px;color:#a8a8a3;margin-top:2px}',
     '.bzVo-cart{display:block;margin-top:10px;border:1px solid var(--linha);border-radius:12px;overflow:hidden;color:inherit;text-decoration:none;background:#fff}',
     '.bzVo-cart img{display:block;width:100%;max-height:260px;object-fit:contain;background:#fff}',
     '.bzVo-cart span{display:block;padding:8px 12px;font:600 13px Arquivo,sans-serif;background:var(--sup);color:var(--tx1)}',
@@ -68,10 +68,10 @@
     '.bzHi{margin-top:18px}',
     '.bzHi summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:44px}',
     '.bzHi summary::-webkit-details-marker{display:none}',
-    '.bzHi summary::after{content:"▾";font-size:14px;color:var(--tx2)}',
+    '.bzHi summary::after{content:"▾" / "";font-size:14px;color:var(--tx2)}',
     '.bzHi[open] summary::after{content:"▴"}',
     '.bzHi-l{padding:8px 0;border-bottom:1px solid var(--linha);font-size:14px;line-height:1.45;overflow-wrap:anywhere}',
-    '.bzHi-l small{display:block;color:var(--tx2);font-size:12px;font-variant-numeric:tabular-nums}',
+    '.bzHi-l small{display:block;color:var(--tx2);font-size:13px;font-variant-numeric:tabular-nums}',
     '.bzHi-l .q{white-space:pre-line;color:var(--tx2)}',
     /* folha do Lançar */
     '.bzVF{position:fixed;inset:0;z-index:2147480000;background:var(--fundo);overflow:auto;overscroll-behavior:contain;padding:max(14px,env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}',
@@ -380,7 +380,7 @@
   /* botão no Lançar */
   function botaoLancar() {
     var l = document.querySelector('#t-lancar .card'); if (!l || document.getElementById('bzVoLan') || !pode('agenda', 2)) return;
-    var b = document.createElement('button'); b.type = 'button'; b.id = 'bzVoLan'; b.className = 'rsLk lcVia'; b.textContent = 'Lançar viagem: avião, ônibus ou van ›';
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'bzVoLan'; b.className = 'rsLk lcVia'; b.innerHTML = 'Lançar viagem: avião, ônibus ou van <span aria-hidden="true">›</span>';
     var ref = l.querySelector('#bAn');
     if (ref) ref.after(b); else l.appendChild(b);
   }

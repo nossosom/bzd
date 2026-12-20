@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="agenda.css?v=1">
-<link rel="stylesheet" href="tema.css?v=38">
+<link rel="stylesheet" href="tema.css?v=38"><link rel="stylesheet" href="tema-leitura.css?v=1">
 <script src="catalogo.js?v=1"></script><script src="como.js?v=4"></script><script src="telas.js?v=7"></script>
 </head>
 <body>
@@ -27,7 +27,7 @@
   <p id="codDica" class="codDica">O código de 4 a 6 números vem na mensagem de convite do Artur, junto com o link. Não tem? Peça a ele no WhatsApp.</p>
 </div>
 <div id="app" class="hide">
-  <header><img class="lg" src="icon-192.png" alt="BZD" onclick="BZD.irInicio()"><b id="hTit">Agenda</b><span class="off">OFFLINE</span><span id="quem"></span></header>
+  <header><a href="./" onclick="event.preventDefault();BZD.irInicio()"><img class="lg" src="icon-192.png" alt="BZD: ir para o Início"></a><b id="hTit">Agenda</b><span class="off">OFFLINE</span><span id="quem"></span></header>
   <main>
     <section id="t-agenda"></section>
     <section id="t-lancar" class="hide">

@@ -31,14 +31,14 @@
     '.muIA{display:block;margin-top:10px;font-size:13px;color:var(--tx2)}.muIA a{color:var(--tx1);font-weight:600}',
     '.muF{display:flex;gap:6px;margin:0 0 4px}.muF button{flex:1;min-height:40px;border:1px solid var(--linha);border-radius:4px;background:none;color:var(--tx1);font:600 13px Arquivo,system-ui,sans-serif}.muF button.on{background:var(--dest);color:var(--destTx);border-color:transparent}',
     '.muI{border-top:1px solid var(--linha);padding:10px 0}.muI:first-child{border-top:0}',
-    '.muH{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tx2);font-variant-numeric:tabular-nums}.muH b{color:var(--tx1);font-weight:600}.muH .muX{margin-left:auto}',
+    '.muH{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--tx2);font-variant-numeric:tabular-nums}.muH b{color:var(--tx1);font-weight:600}.muH .muX{margin-left:auto}',
     '.muX{flex-shrink:0;min-width:40px;height:36px;border:0;background:none;color:var(--tx2);font-size:18px;cursor:pointer}',
     '.muI img,.muI video{display:block;width:100%;max-height:340px;object-fit:cover;border-radius:8px;margin-top:6px;background:var(--sup2)}',
     '.muD{display:flex;align-items:center;gap:10px;margin-top:6px;padding:8px 10px;border:1px solid var(--linha);border-radius:8px;color:inherit;text-decoration:none}',
-    '.muD .ic{font-size:22px;width:28px;text-align:center;flex-shrink:0}.muD .nm{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.muD .mt{display:block;font-size:12px;color:var(--tx2);margin-top:2px}',
+    '.muD .ic{font-size:22px;width:28px;text-align:center;flex-shrink:0}.muD .nm{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.muD .mt{display:block;font-size:13px;color:var(--tx2);margin-top:2px}',
     '.muRs{color:var(--atc)}',
     '#muLista+#shMural:not(:empty){margin-top:10px;border-top:1px solid var(--linha);padding-top:12px}',
-    '.muUso{margin-top:10px;font-size:12px;color:var(--tx2)}'
+    '.muUso{margin-top:10px;font-size:13px;color:var(--tx2)}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -74,7 +74,7 @@
     muPrevR();
   };
   function muPrevR() {
-    var d = $('muPrev'); if (d) d.innerHTML = ARQ.map(function (f, i) { return '<span class="chip" style="margin:6px 6px 0 0;cursor:pointer" onclick="muTira(' + i + ')">' + (eVideo(f) ? '🎬 ' : eFoto(f) ? '🖼️ ' : '📄 ') + E(f.name.slice(0, 24)) + ' ✕</span>'; }).join('');
+    var d = $('muPrev'); if (d) d.innerHTML = ARQ.map(function (f, i) { return '<span class="chip" role="button" tabindex="0" aria-label="Tirar ' + E(f.name.slice(0, 24)) + '" style="margin:6px 6px 0 0;cursor:pointer" onclick="muTira(' + i + ')">' + (eVideo(f) ? '🎬 ' : eFoto(f) ? '🖼️ ' : '📄 ') + E(f.name.slice(0, 24)) + ' ✕</span>'; }).join('');
     muSoVer();
   }
   window.muTira = function (i) { ARQ.splice(i, 1); muPrevR(); };

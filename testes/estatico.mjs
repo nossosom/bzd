@@ -226,8 +226,22 @@ for (const sw of ['sw.js', 'agenda/sw.js']) {
   }
 }
 
+// Leitura no palco (20/12/2026): nenhum texto do app abaixo de 13 px (no palco, com pouca luz e o celular na mão).
+// Vale para CSS e para estilo escrito no código; não vale para desenho em canvas (.font =) nem para o rider impresso.
+{
+  const pequeno = /font-size:\s*(?:[0-9]|1[0-2])(?:\.\d+)?px|font:\s*(?:italic\s+)?(?:\d{3}\s+|bold\s+|normal\s+)?(?:[0-9]|1[0-2])(?:\.\d+)?px/;
+  const ag = path.join(RAIZ, 'agenda');
+  for (const f of fs.readdirSync(ag).filter((x) => /\.(css|js|html)$/.test(x) && !/^index-rider/.test(x) && x !== 'sw.js')) {
+    fs.readFileSync(path.join(ag, f), 'utf8').split('\n').forEach((l, i) => {
+      if (/\.font\s*=/.test(l)) return;
+      const m = l.match(pequeno);
+      if (m) erros.push(`agenda/${f}:${i + 1}: texto de ${m[0]} (mínimo 13px)`);
+    });
+  }
+}
+
 if (erros.length) {
   console.error('\n✗ ' + erros.length + ' problema(s):\n' + erros.map((e) => '  - ' + e).join('\n') + '\n');
   process.exit(1);
 }
-console.log('✓ testes estáticos: scripts compilam, arquivos existem, sem id nem função repetidos, catálogo único, núcleo comum, tema num lugar só, tamanhos e banco em ordem');
+console.log('✓ testes estáticos: scripts compilam, arquivos existem, sem id nem função repetidos, catálogo único, núcleo comum, tema num lugar só, tamanhos, texto de 13 px ou mais e banco em ordem');

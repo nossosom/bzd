@@ -95,7 +95,7 @@
       cardHtml(g.k,g.nome,g)+
       '<div class="sec">'+(f.base?'O que o contratante informou':'O que a casa tem')+'</div><div class="card">'+(f.base?(f.html+(f.linhas.length?'<ul class="bz-cs-fl">'+f.linhas.map(function(l){return '<li>'+E(l)+'</li>';}).join('')+'</ul>':'')+'<p class="sub">Do show de '+dtc(f.base.data)+'.</p>'):'<p class="sub">Ainda sem ficha. Envie o link do formulário para o contratante no próximo show desta casa.</p>')+'</div>'+
       '<div class="sec">Contatos da casa</div><div class="card">'+(cs.length?cs.map(function(c){var w=waLink(c.tel);return '<div class="bz-cs-ct"><span><b>'+E(c.nome)+'</b><small>'+E(c.papel)+(c.tel?' · '+E(c.tel):'')+'</small></span>'+(w?'<a class="bz-pedir" href="'+w+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'</div>';}).join(''):'<p class="sub bz-vazio">Nenhum contato registrado nos shows desta casa.</p>')+'</div>'+
-      '<div class="sec">Histórico</div><div class="card bz-cs-hist">'+g.shows.map(function(s){var d=new Date(s.data+'T12:00:00');var st=String(s.status||'A CONFIRMAR');return '<button type="button" class="bz-pl'+(s.data>=h?' fut':'')+'" data-id="'+E(s.id)+'"><span class="bz-pl-dt"><b>'+String(d.getDate()).padStart(2,'0')+'</b><i>'+MES[d.getMonth()]+'/'+String(d.getFullYear()).slice(2)+'</i></span><span class="bz-pl-tx"><b>'+E(s.titulo)+'</b><span><span class="st '+E(st.toUpperCase())+'">'+E(st.toLowerCase())+'</span></span></span><span class="bz-av-ar">›</span></button>';}).join('')+'</div>';
+      '<div class="sec">Histórico</div><div class="card bz-cs-hist">'+g.shows.map(function(s){var d=new Date(s.data+'T12:00:00');var st=String(s.status||'A CONFIRMAR');return '<button type="button" class="bz-pl'+(s.data>=h?' fut':'')+'" data-id="'+E(s.id)+'"><span class="sr">'+BZD.dataLer(s.data,true)+', </span><span class="bz-pl-dt" aria-hidden="true"><b>'+String(d.getDate()).padStart(2,'0')+'</b><i>'+MES[d.getMonth()]+'/'+String(d.getFullYear()).slice(2)+'</i></span><span class="bz-pl-tx"><b>'+E(s.titulo)+'</b><span><span class="st '+E(st.toUpperCase())+'">'+E(st.toLowerCase())+'</span></span></span><span class="bz-av-ar">›</span></button>';}).join('')+'</div>';
     box.querySelector('.bz-cs-volta').addEventListener('click',function(){aberta=null;desenhar();if(window.bzMudou)bzMudou();});
     box.querySelectorAll('.bz-cs-hist [data-id]').forEach(function(b){b.addEventListener('click',function(){if(typeof abrirShow==='function')abrirShow(b.dataset.id);});});
   }
@@ -121,7 +121,7 @@
     if(!temDado(f)&&!ed)return '';
     var corpo=temDado(f)?verHtml(f):'<p class="sub">Sem ficha técnica desta casa ainda.'+(ficha(g).linhas.length?' Dá para começar com o que já veio de shows anteriores aqui.':'')+(ed?' <span class="rsLk">Toque para preencher.</span>':'')+'</p>';
     /* tocar na ficha edita (sem botão "Editar ficha") */
-    if(ed)corpo='<div class="bzFi-ed tap" role="button" tabindex="0" data-tap aria-label="'+(temDado(f)?'Editar ficha técnica da casa':'Preencher ficha técnica da casa')+'">'+corpo+'</div>';
+    if(ed)corpo='<div class="bzFi-ed tap" role="button" tabindex="0" data-tap title="'+(temDado(f)?'Editar ficha técnica da casa':'Preencher ficha técnica da casa')+'">'+corpo+'</div>';
     return '<div class="bzFicha" data-k="'+E(k)+'" data-n="'+E(nome)+'"><div class="sec">Ficha técnica da casa</div><div class="card bzFi-c">'+corpo+'</div></div>';
   }
   function grupo(k){return agrupar().find(function(x){return x.k===k;})||null;}
@@ -173,7 +173,7 @@
       (lista.length?'<div class="rsCt">'+rot+'</div><div class="rsCl">'+lista.map(function(l){return '<div>'+E(l)+'</div>';}).join('')+'</div>':'<div class="sub" style="margin-top:6px">Ainda sem equipamentos da casa neste show.</div>')+
       (cs.length?'<div class="sub" style="margin-top:6px">'+cs.map(function(c){return 'Técnico da casa: '+E(c.nome)+(c.tel?' · '+E(c.tel):'');}).join('<br>')+'</div>':'')+
       '<div class="rsCb">'+(ed?'<button type="button" class="mini" onclick="bzFichaDoShow(\''+E(s.id).replace(/'/g,"\\'")+'\')">📌 Guardar na ficha da casa</button>':'')+
-      '<button type="button" class="mini" onclick="aba(\'contatos\');bzAbrirCasa(\''+kk+'\');scrollTo(0,0)">Ver a ficha da casa ›</button></div></div>';
+      '<button type="button" class="mini" onclick="aba(\'contatos\');bzAbrirCasa(\''+kk+'\');scrollTo(0,0)">Ver a ficha da casa <span aria-hidden="true">›</span></button></div></div>';
   };
   /* Dados da casa para o bloco "Casa de show" do Resumo (16/12): nome, histórico, técnicos da casa e o que a ficha
      guarda que o show não trouxe. Não desenha nada: o Resumo monta tudo num bloco só. */

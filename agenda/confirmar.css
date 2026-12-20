@@ -7,7 +7,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(120%
 .sub{color:var(--poe);font-size:14px;margin:4px 0 0}
 .show{display:flex;gap:14px;align-items:center;margin:18px 0 6px;padding:14px;border:1px solid var(--reb);border-radius:16px;background:var(--case)}
 .fita{flex-shrink:0;width:58px;text-align:center;background:var(--dest);color:var(--asf);border-radius:5px;padding:6px 0 4px;transform:none;box-shadow:0 6px 18px -6px rgba(255,214,10,.45)}
-.fita b{display:block;font:800 28px/1 "Arquivo",sans-serif}.fita i{display:block;font:700 12px Arquivo,sans-serif;font-style:normal}
+.fita b{display:block;font:800 28px/1 "Arquivo",sans-serif}.fita i{display:block;font:700 13px Arquivo,sans-serif;font-style:normal}
 .show h1{margin:0;font:800 24px/1.1 "Arquivo",sans-serif;text-wrap:balance}
 .show p{margin:2px 0 0;color:var(--poe);font-size:14px}
 .intro{color:var(--poe);font-size:14px;margin:12px 2px 4px}
@@ -65,7 +65,7 @@ textarea{min-height:90px;resize:vertical}
 /* movimento v2 do formulário */
 .prog{position:fixed;top:0;left:0;right:0;height:4px;z-index:20;background:rgba(255,214,10,.12)}
 .prog i{display:block;height:100%;width:0;background:var(--dest);border-radius:0 4px 4px 0;box-shadow:0 0 12px rgba(255,214,10,.6);transition:width .5s cubic-bezier(.23,1,.32,1)}
-legend .cnt{font:600 12px Arquivo,sans-serif;color:var(--poe);margin-left:8px;letter-spacing:0;display:inline-block}
+legend .cnt{font:600 13px Arquivo,sans-serif;color:var(--poe);margin-left:8px;letter-spacing:0;display:inline-block}
 legend .cnt.cheio{color:var(--verde)}
 .sn{position:relative;isolation:isolate}
 .sn::before{content:'';position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;z-index:-1;opacity:0;transform:translateX(0) scale(.6);transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s,background-color .25s}
@@ -104,7 +104,7 @@ input:focus,textarea:focus{box-shadow:0 0 0 4px rgba(255,214,10,.15);background:
 .ja summary{min-height:28px;cursor:pointer;font-weight:600;color:var(--poe)}
 .ja ul{margin:6px 0 2px;padding-left:18px;font-size:14px}
 .ja li{margin:2px 0}
-.fld.falta>label::after,.it.falta>span:not(.sn)::after{content:"falta";display:inline-block;margin-left:8px;padding:1px 7px;font:700 11px Arquivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;background:var(--fita);color:var(--risco,#b3201a);clip-path:var(--rasgo);vertical-align:2px}
+.fld.falta>label::after,.it.falta>span:not(.sn)::after{content:"falta";display:inline-block;margin-left:8px;padding:1px 7px;font:700 13px Arquivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;background:var(--fita);color:var(--risco,#b3201a);clip-path:var(--rasgo);vertical-align:2px}
 .fld.falta.ok>label::after,.it.falta:has(.sn[data-v="sim"],.sn[data-v="nao"])>span:not(.sn)::after{content:none}
 
 /* Painel de embarque (mesmo visual do app BZD): fundo preto, amarelo no que importa, data em plaquinhas */
@@ -117,7 +117,7 @@ html,body{background:var(--fundo)!important}body{font-family:Arquivo,system-ui,s
 .marca{font:700 26px/1 Painel,Arquivo,sans-serif;color:var(--destL);letter-spacing:.1em;text-transform:uppercase}
 .show{background:var(--sup);border:1px solid var(--linha);border-radius:6px;box-shadow:none}
 .fita{background:none;color:#f5f5f0;border-radius:0;clip-path:none;box-shadow:none;transform:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0}
-.fita b,.fita i{display:inline-flex;gap:2px;font:700 22px/1 Plaqueta,ui-monospace,monospace;font-style:normal;text-transform:uppercase}.fita i{font-size:11px}
+.fita b,.fita i{display:inline-flex;gap:2px;font:700 22px/1 Plaqueta,ui-monospace,monospace;font-style:normal;text-transform:uppercase}.fita i{font-size:13px}
 .fc{display:inline-grid;place-items:center;min-width:1.05em;padding:.16em .08em;border-radius:3px;background:linear-gradient(#2a2a2f 0 50%,#1a1a1d 50%);position:relative;color:#f5f5f0}
 .fc::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.75)}.fita i .fc{color:var(--destL)}
 .show h1{font:700 24px/1.1 Painel,Arquivo,sans-serif;color:var(--tx1);text-transform:uppercase;letter-spacing:.02em}
@@ -139,7 +139,7 @@ input:focus,textarea:focus{outline:2px solid var(--destL);outline-offset:1px}
 .faltaBox h2{color:var(--atc)!important;font:700 20px/1.15 Painel,Arquivo,sans-serif!important;text-transform:uppercase;letter-spacing:.05em}
 .faltaBox .fl button{color:var(--tx1)!important;border-bottom-color:color-mix(in srgb,var(--tx1) 14%,transparent)!important}
 .faltaBox .fl button::after{color:var(--atc)!important}
-.fld.falta>label::after,.it.falta>span:not(.sn)::after{background:var(--atc)!important;color:#111!important;clip-path:none!important;border-radius:3px;font-family:Painel,Arquivo,sans-serif!important;font-size:12px!important}
+.fld.falta>label::after,.it.falta>span:not(.sn)::after{background:var(--atc)!important;color:#111!important;clip-path:none!important;border-radius:3px;font-family:Painel,Arquivo,sans-serif!important;font-size:13px!important}
 .fxCola{position:fixed;left:50%;top:38%;width:min(70vw,320px);height:6px;margin-left:min(-35vw,-160px);background:var(--dest);border-radius:1px;pointer-events:none;z-index:9;opacity:0;transform-origin:0 50%}
 @media (prefers-reduced-motion:no-preference){.fxCola.on{animation:fxCola .45s cubic-bezier(.23,1,.32,1)}}
 @keyframes fxCola{0%{opacity:0;transform:scaleX(0)}45%{opacity:1;transform:scaleX(1)}80%{opacity:1}100%{opacity:0}}

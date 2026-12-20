@@ -1,0 +1,14 @@
+/* Leitura no palco (avaliação do app, dez/2026): o que o leitor de tela lê, o card da agenda como botão de verdade,
+   alvos de toque de 44 px. Fica ao lado do tema.css (que bateu o teto de tamanho) e vem logo depois dele em toda página. */
+/* Leitura no palco (18/12): texto só para o leitor de tela; card da agenda com o nome como botão que cobre o card */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;margin:-1px;padding:0;border:0}
+html body .card.sh.bz{position:relative}
+html body .card.sh.bz .shLk{display:block;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.card.sh.bz .shLk::after{content:"";position:absolute;inset:0}
+.card.sh.bz .shLk:focus-visible{outline:0}
+.card.sh.bz:has(.shLk:focus-visible){outline:2px solid var(--destL);outline-offset:-2px}
+.card.sh.bz .chip[data-id]{position:relative;z-index:1}
+html body header a:has(>.lg){display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;flex:none}
+/* alvo de toque de 44 px nos botões de texto (os .mini já têm, no tema.css), sem mudar o desenho (leitura no palco, 20/12) */
+.rsLk{position:relative}
+.rsLk::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:max(100%,44px);transform:translateY(-50%)}

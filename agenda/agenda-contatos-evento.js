@@ -42,7 +42,7 @@ function ctEvBusca(){if(!CEV_ED)return;const q=nrm(($('cevQ')||{}).value||'');co
   const s=SHOWS.find(x=>x.id===CEV_ED.id);const ja=new Set(cevIds(s&&s.contatos_evento,k).map(String));
   let l=(CONT||[]).filter(c=>c.nome&&!ja.has(String(c.id)));if(q){const qd=q.replace(/\D/g,'');l=l.filter(c=>nrm([c.nome,c.empresa,c.funcao,c.cidade].join(' ')).includes(q)||(qd.length>=4&&String(c.telefone||'').replace(/\D/g,'').includes(qd)))}
   else l=l.filter(c=>nrm(c.funcao+' '+c.area+' '+c.empresa).includes(pref));
-  $('cevL').innerHTML=l.slice(0,8).map(c=>`<div class="cevo" onclick='ctEvSet(${JSON.stringify(c.id)})'><b>${esc(c.nome)}</b><div class="sub">${esc([c.funcao,c.empresa,c.cidade].filter(Boolean).join(' · '))}</div></div>`).join('')||(q?'<div class="sub" style="padding:8px 0">Ninguém encontrado. Use “Novo contato”.</div>':'')}
+  $('cevL').innerHTML=l.slice(0,8).map(c=>`<div class="cevo" role="button" tabindex="0" onclick='ctEvSet(${JSON.stringify(c.id)})'><b>${esc(c.nome)}</b><div class="sub">${esc([c.funcao,c.empresa,c.cidade].filter(Boolean).join(' · '))}</div></div>`).join('')||(q?'<div class="sub" style="padding:8px 0">Ninguém encontrado. Use “Novo contato”.</div>':'')}
 /* grava no servidor só a mudança desta função (soma, tira ou troca um contato), sem sobrescrever o resto */
 async function ctEvSet(cid){if(!CEV_ED)return;const {id,k}=CEV_ED,velho=CEV_ED.cid;const s=SHOWS.find(x=>x.id===id);
   const p={id,k};if(cid==='')p.rem=velho;else{if(velho!=null&&String(velho)===String(cid)){ctEvRedesenhar(s);ctEvFechar();return}p.add=cid;if(velho!=null)p.rem=velho}

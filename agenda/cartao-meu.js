@@ -11,7 +11,7 @@
   var css = document.createElement('style');
   css.textContent = [
     '.bzCm{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;width:100%;box-sizing:border-box;min-height:48px;margin-top:10px;padding:8px 12px;border:1px dashed var(--destL);border-radius:12px;background:transparent;color:var(--destL);font:600 14px/1.3 Arquivo,sans-serif;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
-    '.bzCm small{font:500 12px/1.4 Arquivo,sans-serif;color:var(--tx2)}',
+    '.bzCm small{font:500 13px/1.4 Arquivo,sans-serif;color:var(--tx2)}',
     '.bzCm.er small{color:#ffb36b}.bzCm.ok{border-style:solid;border-color:var(--linha);color:var(--tx1);cursor:default}',
     '.bzCm[disabled]{cursor:progress;opacity:.8}',
     '.bzCmRow::after{display:none}.bzCmRow .bzCm{margin-top:8px}',

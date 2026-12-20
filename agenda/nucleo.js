@@ -62,10 +62,25 @@
   /* abre a página de novo direto da internet (o aplicativo guardado não serve a cópia antiga) */
   try { var uA = new URL(location.href); if (uA.searchParams.has('atualizar')) { uA.searchParams.delete('atualizar'); history.replaceState(history.state, '', uA.pathname + uA.search + uA.hash); } } catch (e) {}
   function atualizar() { var u = new URL(location.href); u.searchParams.set('atualizar', Date.now()); location.replace(u.href); }
+  /* Data por extenso para o leitor de tela: "sexta, 18 de dezembro". As plaquinhas de data ficam escondidas
+     do leitor (aria-hidden) e esta frase vai junto, porque letra por letra ("1, 8, s, e, x") não diz nada. */
+  var DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  function dataLer(iso, ano) {
+    var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return '';
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return DIAS[d.getDay()] + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()] + (ano ? ' de ' + m[1] : '');
+  }
+  /* Tudo que é tocável e não é botão nem link de verdade leva role="button" e tabindex="0";
+     aqui o Enter e o Espaço fazem o mesmo que o toque (teclado, leitor de tela, controle). */
+  document.addEventListener('keydown', function (e) {
+    var b = e.target; if (e.defaultPrevented || !b || !b.matches || !b.matches('[role="button"]:not(button):not(a)')) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); }
+  });
 
   window.BZD = {
     VER: VER, atualizar: atualizar, FN: FN, API: FN + 'bzd', ACOES: FN + 'bzd-acoes', PDEF: PDEF, COR: COR,
     esc: esc, J: J, cod: cod, eu: eu, pode: pode, chamar: chamar,
-    nz: nz, casaNome: casaNome, casaKey: casaKey, casaDifere: casaDifere
+    nz: nz, casaNome: casaNome, casaKey: casaKey, casaDifere: casaDifere, dataLer: dataLer
   };
 })();

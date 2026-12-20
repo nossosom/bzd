@@ -31,7 +31,7 @@ function css(){if(document.getElementById('bzIAcss'))return;const s=document.cre
 #bzIA .bzsp{width:18px;height:18px;border:2px solid var(--linha);border-top-color:var(--destL);border-radius:50%;animation:bzIAg .8s linear infinite;flex:none}
 @keyframes bzIAg{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#bzIA .bzsp{animation-duration:2.4s}}
-#bzIA .md{font:11px/1 var(--fMono);color:var(--tx2);opacity:.7;margin-top:10px;text-align:right}
+#bzIA .md{font:13px/1 var(--fMono);color:var(--tx2);opacity:.7;margin-top:10px;text-align:right}
 `;document.head.appendChild(s)}
 function botao(t,cls,fn){const b=document.createElement('button');b.type='button';b.className='bzb'+(cls?' '+cls:'');b.textContent=t;b.onclick=fn;return b}
 function folha(){css();let el=document.getElementById('bzIA');if(el)el.remove();el=document.createElement('div');el.id='bzIA';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Conferir antes de salvar');el.innerHTML='<div class="bx"></div>';document.body.appendChild(el);return el}
