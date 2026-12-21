@@ -3,7 +3,7 @@
 // não deveria mexer no visual (limpezas, troca de cor fixa por variável do tema).
 // Só roda com VISUAL=1 (workflow "Comparar visual"); no teste normal fica de fora.
 import { test, expect } from '@playwright/test';
-import { servidorFalso, PERFIS } from './falso.mjs';
+import { servidorFalso, PERFIS, entrarNaTela } from './falso.mjs';
 
 test.skip(!process.env.VISUAL, 'só na comparação de visual');
 
@@ -28,17 +28,11 @@ for (const modo of ['noite', 'dia']) {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await servidorFalso(page, new Set());
       const p = perfil && PERFIS[perfil];
-      await page.addInitScript(([modo, p]) => {
+      await page.addInitScript(() => {
         let semente = 7;
         Math.random = () => ((semente = (semente * 16807) % 2147483647) - 1) / 2147483646;
-        localStorage.setItem('bzd_modo', modo);
-        if (p && !sessionStorage.getItem('bzdTesteIni')) {
-          sessionStorage.setItem('bzdTesteIni', '1');
-          localStorage.setItem('bzd_cod', p.codigo);
-          localStorage.setItem('bzd_eu', JSON.stringify({ nome: p.eu.nome, papel: p.eu.papel, perfil: p.eu.perfil, perm: p.perm }));
-          localStorage.setItem('bzd_perm', JSON.stringify(p.perm));
-        }
-      }, [modo, p || null]);
+      });
+      await entrarNaTela(page, modo, p);
       await page.goto(url);
       await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
       if (extra) { await extra(page); await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {}); }

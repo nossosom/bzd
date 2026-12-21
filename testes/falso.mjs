@@ -149,3 +149,16 @@ export async function servidorFalso(page, desconhecidas = new Set()) {
     return route.abort();
   });
 }
+
+// Antes de abrir a tela: modo (dia/noite) e, se houver, a pessoa que entra (código, nome e permissões já guardados).
+export async function entrarNaTela(page, modo, p) {
+  await page.addInitScript(([modo, p]) => {
+    if (modo) localStorage.setItem('bzd_modo', modo);
+    if (p && !sessionStorage.getItem('bzdTesteIni')) {
+      sessionStorage.setItem('bzdTesteIni', '1');
+      localStorage.setItem('bzd_cod', p.codigo);
+      localStorage.setItem('bzd_eu', JSON.stringify({ nome: p.eu.nome, papel: p.eu.papel, perfil: p.eu.perfil, perm: p.perm }));
+      localStorage.setItem('bzd_perm', JSON.stringify(p.perm));
+    }
+  }, [modo, p || null]);
+}

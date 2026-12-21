@@ -6,7 +6,7 @@
 // Só roda com IMPORTANTE=1 (workflow "Medir !important"). Depois de tirar, o "Comparar visual" confere as fotos.
 import { test } from '@playwright/test';
 import fs from 'node:fs';
-import { servidorFalso, PERFIS } from './falso.mjs';
+import { servidorFalso, PERFIS, entrarNaTela } from './falso.mjs';
 
 test.skip(!process.env.IMPORTANTE, 'só na medida dos !important');
 test.describe.configure({ mode: 'serial' });
@@ -67,15 +67,7 @@ for (const modo of ['noite', 'dia']) {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await servidorFalso(page, new Set());
       const p = PERFIS[perfil];
-      await page.addInitScript(([modo, p]) => {
-        localStorage.setItem('bzd_modo', modo);
-        if (!sessionStorage.getItem('bzdTesteIni')) {
-          sessionStorage.setItem('bzdTesteIni', '1');
-          localStorage.setItem('bzd_cod', p.codigo);
-          localStorage.setItem('bzd_eu', JSON.stringify({ nome: p.eu.nome, papel: p.eu.papel, perfil: p.eu.perfil, perm: p.perm }));
-          localStorage.setItem('bzd_perm', JSON.stringify(p.perm));
-        }
-      }, [modo, p]);
+      await entrarNaTela(page, modo, p);
       await page.goto(url);
       await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
       if (extra) { await extra(page); await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {}); }
