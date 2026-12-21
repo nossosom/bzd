@@ -3,7 +3,7 @@
   document.documentElement.classList.add(/agenda\.html/.test(location.pathname)?'pg-agenda':'pg-inicio');
   var I={
     agenda:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
-    lancar:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+    lancar:'<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>',
     inicio:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',
     contatos:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 6 4.8"/></svg>',
     mais:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
@@ -12,7 +12,7 @@
   function icones(){
     document.querySelectorAll('#appNav a i, nav:not(#nav) button i').forEach(function(i){
       if(i.dataset.tm)return;var t=(i.parentNode.textContent||'').trim().toLowerCase();
-      var k=/a[çc][õo]es/.test(t)?'acoes':/agenda/.test(t)?'agenda':/lan/.test(t)?'lancar':/in[ií]cio/.test(t)?'inicio':/contato/.test(t)?'contatos':/mais/.test(t)?'mais':'';
+      var k=/a[çc][õo]es/.test(t)?'acoes':/agenda/.test(t)?'agenda':(/lan/.test(t)||t==='ia')?'lancar':/in[ií]cio/.test(t)?'inicio':/contato/.test(t)?'contatos':/mais/.test(t)?'mais':'';
       if(k){i.innerHTML=I[k];i.dataset.tm=1;}
     });
   }
@@ -20,7 +20,7 @@
   function lsJ(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
   function navPerm(eu){
     eu=eu||lsJ('bzd_eu');var pm=(eu&&eu.perm)||lsJ('bzd_perm')||{},adm=eu&&eu.papel==='admin';
-    var D={agenda:2,lancar:1,acoes:1,contatos:1,checklist:2,rider:1,mais:0,equipe:0,midia:0};
+    var D=BZD.PDEF;
     var ok=function(k){return !eu||adm||((pm[k]!=null?pm[k]:D[k])||0)>=1};
     var semAc=!ok('acoes');document.documentElement.classList.toggle('nav-sem-ac',semAc);
     var temM=adm||['mais','equipe','checklist','rider','acoes','contatos','midia'].some(function(k){return eu&&ok(k)});

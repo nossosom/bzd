@@ -1,4 +1,4 @@
-/* Lançar por voz: segure o botão e fale. A IA transcreve e monta a ação (responsável, prazo, setor) ou leva o texto para a análise de show. */
+/* Falar (na tela IA): segure o botão e fale. A IA transcreve e monta a ação (responsável, prazo, setor) ou leva o texto para a IA interpretar. */
 (function () {
   var ACOES = BZD.ACOES;
   var MAX = 60, rec = null, cron = 0, t0 = 0, modoToque = false, soltou = false, iniciando = false, R = null;
@@ -141,7 +141,7 @@
     if (r.tipo !== 'acao' || !r.acao) {
       if (r.tipo === 'show') { estado('Ouvi: “' + r.transcricao + '”. Procurando o show…'); praMensagem(r.transcricao); return; }
       var t = g('txt'); if (t) t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + r.transcricao;
-      msg('Não entendi se é uma ação ou um recado de show. O texto está no campo abaixo: confira e toque em Analisar.', 'q');
+      msg('Não entendi se é uma ação ou um recado de show. O texto está no campo abaixo: confira e toque em Interpretar.', 'q');
       return;
     }
     var a = r.acao, box = g('vozBox');

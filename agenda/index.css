@@ -143,3 +143,11 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
   #printSheet{padding-left:8px;padding-right:8px}
 }
 @media(max-width:360px){.brand h1{font-size:17px}}
+/* Início: entrada da IA logo abaixo do próximo show (21/12/2026) */
+#v-home .hmIA{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:60px;margin:0;padding:10px 14px;border:1px solid var(--linha);border-radius:6px;background:var(--sup);color:var(--tx1);text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#v-home .hmIA:active{background:var(--sup2)}
+#v-home .hmIA:focus-visible{outline:2px solid var(--destL);outline-offset:2px}
+#v-home .hmIAi{display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border-radius:4px;background:var(--dest);color:var(--destTx);font-size:20px}
+#v-home .hmIA .hmRx{display:flex;flex-direction:column;gap:2px;min-width:0}
+#v-home .hmIA .hmRt{font:700 17px/1.1 var(--fCond);letter-spacing:.06em;text-transform:uppercase}
+#v-home .hmIA .hmRs{font-size:14px;line-height:1.3;color:var(--tx2);white-space:normal}

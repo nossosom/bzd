@@ -6,12 +6,12 @@ function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;$('t-show')
   const dia=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
   $('t-show').innerHTML=`<div class="shTop"><button class="bk" onclick="aba('agenda')">‹ Voltar à agenda</button>
   <h2${pode('agenda',2)?` class="tap"${rsTap(1,`editar('${esc(s.id)}',0,1)`,'Editar nome, data e status do show')}`:''}>${esc(s.titulo)}</h2>${BZD.casaDifere(s)?`<div class="shCasa">📍 ${esc(BZD.casaNome(s))}</div>`:''}<div class="shDt">${esc(dia)}${s.inicio?` · ${esc(hF(s.inicio))}${s.fim?'–'+esc(hF(s.fim)):''}`:''} <span class="chip ${esc(s.status)}" data-id="${esc(s.id)}" style="margin:0 0 0 4px;vertical-align:middle">${esc(s.status||'A CONFIRMAR')}</span></div>${shLoc(s,pode('agenda',2))}${shAlN(s)}</div>
-<div class="shBar"><div class="shTabs" role="tablist"><button type="button" role="tab" data-p="res" onclick="shAba('res')">Resumo</button><button type="button" role="tab" data-p="tec" onclick="shAba('tec')">Técnica</button><button type="button" role="tab" data-p="mur" onclick="shAba('mur')">Mural</button></div></div>
+<div class="shBar"><div class="shTabs" role="tablist"><button type="button" role="tab" data-p="res" onclick="shAba('res')">Resumo</button><button type="button" role="tab" data-p="tec" onclick="shAba('tec')">Técnica</button><button type="button" role="tab" data-p="arq" onclick="shAba('arq')">Arquivos</button></div></div>
 <div class="shPane" data-p="res">
   ${alResumo(s)}
   ${rsCasa(s)}
   ${rsViagem(s)}
-  <div class="rsAcs"><button type="button" class="btn sec rtBt" onclick="bzRoteiro('${esc(s.id)}')">💬 Mandar no WhatsApp</button></div>
+  <div class="rsAcs">${pode('lancar')?`<button type="button" class="btn rsIA" onclick="iaDoShow('${esc(s.id)}')">✨ Mandar para a IA</button>`:''}<button type="button" class="btn sec rtBt" onclick="bzRoteiro('${esc(s.id)}')">💬 Mandar no WhatsApp</button></div>
   <div class="rsFim">
   <div class="bzFim" data-id="${esc(s.id)}"></div>
   ${pode('agenda',3)?`<button class="btn sec" style="margin-top:18px;color:var(--atc);border-color:var(--atc)" onclick="excluirShow('${esc(s.id)}')">🗑️ Excluir show</button>`:''}
@@ -23,8 +23,8 @@ function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;$('t-show')
   ${ckCard(s.id)}
   ${ultimoCard(s)}
 </div>
-<div class="shPane" data-p="mur"><div class="card"><div id="muLista"><span class="sub">Carregando…</span></div><div id="shMural">${muCampo(s.id)}</div></div></div>`;
-  aba('show');shAba(SHTAB.id===id?SHTAB.p:'res');SHTAB.id=id;legShow(s);muLimpaArq();muCarregar(s.id)}
+<div class="shPane" data-p="arq">${arqCard(s.id)}</div>`;
+  aba('show');shAba(SHTAB.id===id?SHTAB.p:'res');SHTAB.id=id;legShow(s);arqCarregar(s.id)}
 /* Resumo do show: 1) horários, 2) informações técnicas, 3) endereço, 4) casa, 5) contatos do evento */
 /* montagem estimada: 2 h antes do show, só quando ninguém escreveu a montagem (nada é gravado) */
 /* Resumo do show (16/12, pedido do Artur): tudo da casa num bloco só (horários, endereço com Waze, técnica e contatos)
@@ -110,6 +110,6 @@ function tecAnot(s){const ed=pode('agenda',2),tx=String(s.info||'').trim();if(!t
   return `<div class="sec">Anotações do show</div><div class="card"><div class="txi rsBx${ed?' tap':''}"${rsTap(ed,`rsEd('${esc(s.id)}','inf')`,'Editar anotações do show')}>${tx?esc(tx):'<span class="sub">Nada escrito ainda. Toque para escrever.</span>'}</div>${s.atualizado_por?`<div class="sub" style="margin-top:8px;font-size:13px">Última mudança por ${esc(s.atualizado_por)}</div>`:''}</div>`}
 /* altura do que fica preso no topo ao rolar o show: cabeçalho do app e as abas (o resto do topo do show rola junto) */
 function shFixo(soCab){const h=document.querySelector('header'),b=document.querySelector('#t-show .shBar');return (h?h.getBoundingClientRect().height:0)+(!soCab&&b?b.offsetHeight:0)}
-function shAba(p){const t=$('t-show');if(!t)return;if(p==='con')p='res';if(p==='pas')p='mur';if(p==='mur'&&!pode('mural')&&!pode('agenda'))p='res';SHTAB.p=p;t.dataset.aba=p;t.querySelectorAll('.shPane').forEach(x=>x.classList.toggle('hide',x.dataset.p!==p));t.querySelectorAll('.shTabs button').forEach(b=>{const on=b.dataset.p===p;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});const tp=t.querySelector('.shTop');if(tp){const y=tp.getBoundingClientRect().bottom+scrollY-shFixo(1);if(scrollY>y)scrollTo(0,y)}if(p==='mur'&&window.muFim)muFim()}
+function shAba(p){const t=$('t-show');if(!t)return;if(p==='con')p='res';if(p==='pas'||p==='mur')p='arq';SHTAB.p=p;t.dataset.aba=p;t.querySelectorAll('.shPane').forEach(x=>x.classList.toggle('hide',x.dataset.p!==p));t.querySelectorAll('.shTabs button').forEach(b=>{const on=b.dataset.p===p;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});const tp=t.querySelector('.shTop');if(tp){const y=tp.getBoundingClientRect().bottom+scrollY-shFixo(1);if(scrollY>y)scrollTo(0,y)}}
 function locTog(){const b=$('locBox');if(!b)return;const ab=b.classList.toggle('hide');const t=$('locSeta');if(t)t.textContent=ab?'distância e trajetos':'esconder distância e trajetos'}
 async function excluirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;if(!confirm('Excluir o show "'+s.titulo+'" ('+s.data.split('-').reverse().join('/')+')? O show some da agenda de toda a equipe.'))return;try{await api('excluir_show',{id});SHOWS=SHOWS.filter(x=>x.id!==id);ls('bzd_cache',JSON.stringify(SHOWS));aba('agenda');render()}catch(e){alert(e instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':e.message)}}

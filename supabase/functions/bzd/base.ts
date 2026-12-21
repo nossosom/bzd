@@ -101,7 +101,7 @@ export async function limparLixeira() {
 }
 
 /* ===== Ver como outra pessoa (só o admin, só leitura) ===== */
-export const SO_LER = new Set(["login", "shows", "mural_listar", "contatos", "buscar", "pasta_listar", "show_hist", "cartoes_meus", "cartoes_todos", "rider_get", "rider_hist", "perfis", "equipe", "checklist_dados", "checklist_marcas", "agenda_google", "lixeira_listar", "form_estado", "midia_dados"]);
+export const SO_LER = new Set(["login", "shows", "ia_historico", "contatos", "buscar", "pasta_listar", "show_hist", "cartoes_meus", "cartoes_todos", "rider_get", "rider_hist", "perfis", "equipe", "checklist_dados", "checklist_marcas", "agenda_google", "lixeira_listar", "form_estado", "midia_dados"]);
 /** ações que gravam no show: só aceitas de cópia do app com versão (ver) igual ou mais nova que bzd_config app_min */
 export const GRAVA_SHOW = new Set(["salvar_show", "excluir_show", "aplicar", "limpar_info", "show_contatos", "show_alertas", "casa_ficha_salvar"]);
 

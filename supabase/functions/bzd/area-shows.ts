@@ -4,7 +4,7 @@ import { infoCompleto } from "../_shared/equip.ts";
 import { Ctx, db, hojeBR, lixo, out } from "./base.ts";
 import { gemini } from "./ia.ts";
 import { ICS_BASE, icsToken } from "./ics.ts";
-import { CASA_GENERICA, CEV_PAP, FORM_AUTORES, casaKey, casaNome, cidadeDe, cevNorm, criarShow, gravarShow, hGravar, hLinhas, tokForm } from "./show.ts";
+import { CASA_GENERICA, FORM_AUTORES, alertasMudar, casaKey, casaNome, cevMudar, cevNorm, cidadeDe, criarShow, fichaSalvar, gravarShow, hGravar, tokForm } from "./show.ts";
 
 // Responde só às ações desta área; devolve null quando a ação é de outra área.
 export async function areaShows(c: Ctx): Promise<Response | null> {
@@ -55,7 +55,7 @@ export async function areaShows(c: Ctx): Promise<Response | null> {
         const fut = (lista as any[]).filter((x: any) => x.data >= hojeBR(-7)).map((x: any) => x.id);
         const pMural = (async () => {
           if (!fut.length) return;
-          const { data: fm } = await db.from("mural").select("show_id,criado_em").in("autor", FORM_AUTORES).in("show_id", fut);
+          const { data: fm } = await db.from("entradas").select("show_id,criado_em").in("autor", FORM_AUTORES).in("show_id", fut);
           const ult: any = {};
           for (const f of (fm || []) as any[]) if (!ult[f.show_id] || f.criado_em > ult[f.show_id]) ult[f.show_id] = f.criado_em;
           for (const x of lista as any[]) if (ult[x.id] && (!x.atualizado_em || ult[x.id] > x.atualizado_em)) x.form_novo = ult[x.id];
@@ -148,52 +148,15 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         return out({ itens: data || [] });
       }
 
-    case "aplicar": {
-        const { show_id, registro, entrada_id } = b;
-      const _end = String(b.endereco || "").trim().slice(0, 200);
-        const { data: s } = await db.from("shows").select("info,equip,titulo,inicio,fim,local").eq("id", show_id).maybeSingle();
-        if (!s) return out({ erro: "Show não encontrado" }, 404);
-        // linhas velhas que a IA mostrou e a pessoa deixou marcadas para sair
-        const _rem = new Set((Array.isArray(b.remover) ? b.remover : []).map((x: any) => String(x || "").trim()).filter(Boolean));
-        const _infoV = String(s.info || "").split("\n").filter((l: string) => !_rem.has(l.trim())).join("\n").replace(/\n{3,}/g, "\n\n").trim();
-        // o registro do Lançar traz as linhas "Multicabo: SIM" que a pessoa conferiu: vão para shows.equip, o resto para o texto
-        // texto novo = registro conferido + texto antigo sem as linhas marcadas; gravarShow tira as linhas de equipamento para shows.equip
-        const info = `${String(registro || "").trim()}\n\n${_infoV}`.trim();
-        const _hh = (t: any) => /^\d{2}:\d{2}$/.test(String(t || "")) ? String(t) : "";
-        const _ini = _hh(b.inicio), _fim = _hh(b.fim);
-        // nome do evento vindo do Lançar troca o título (mantém " – Cidade/UF" do título antigo) e manda para a agenda Google
-        let _tit = String(b.titulo || "").trim().replace(/\s+/g, " ").slice(0, 90);
-        if (_tit) { const suf = (String(s.titulo || "").match(/\s[–-]\s[^–]*\/[A-Z]{2}\s*$/) || [""])[0]; if (suf && !/\/[A-Z]{2}\s*$/.test(_tit)) _tit = (_tit + suf).slice(0, 90); }
-        const mud: any = { info, ...(_end ? { local: _end } : {}), ...(_ini ? { inicio: _ini } : {}), ...(_fim ? { fim: _fim } : {}), ...(_tit ? { titulo: _tit } : {}) };
-        const antes: any = {}; for (const k of Object.keys(mud)) antes[k] = (s as any)[k];
-        const r = await gravarShow(show_id, mud, eu.nome, { antes, hist: hLinhas(registro).length ? [{ campo: "lancar", para: hLinhas(registro).slice(0, 4).map((l) => l.slice(0, 140)).join("\n") }] : [] });
-        if (r.erro) return out(r, 404);
-        if (r.conflito) return out({ erro: "Outra pessoa mudou " + r.conflito.join(", ") + " deste show agora há pouco. Abra o show, confira e lance de novo." }, 409);
-        if (entrada_id) await db.from("entradas").update({ aplicado: true, show_id, resumo: registro }).eq("id", entrada_id);
-        return out({ ok: true });
-      }
-
       case "show_contatos": {
         // Duas formas: {id, k, add, rem} soma/tira/troca UM contato na função, lendo o que está salvo (não apaga o que outra pessoa pôs);
         // {id, contatos} grava o mapa inteiro (aceita id solto ou lista por função).
         if (!b.id) return out({ erro: "Falta o show" }, 400);
         let c: any;
         if (b.k) {
-          if (!CEV_PAP.includes(b.k)) return out({ erro: "Função inválida" }, 400);
-          const { data: atual, error: e0 } = await db.from("shows").select("contatos_evento").eq("id", b.id).maybeSingle();
-          if (e0) throw e0;
-          if (!atual) return out({ erro: "Show não encontrado" }, 404);
-          c = cevNorm(atual.contatos_evento);
-          const tem = (v: any) => v !== undefined && v !== null && v !== "";
-          const add = tem(b.add) ? (Number(b.add) || String(b.add)) : null;
-          const rem = tem(b.rem) ? String(b.rem) : null;
-          let l: any[] = [...(c[b.k] || [])];
-          const i = rem === null ? -1 : l.findIndex((x) => String(x) === rem);
-          if (i >= 0 && add !== null) l[i] = add; // trocar um contato por outro, no mesmo lugar
-          else if (i >= 0) l.splice(i, 1); // tirar do evento
-          else if (add !== null) l.push(add); // somar à função
-          l = [...new Map(l.map((x) => [String(x), x])).values()];
-          if (l.length) c[b.k] = l; else delete c[b.k];
+          const r = await cevMudar(String(b.id), String(b.k), b.add, b.rem, eu.nome);
+          if (r.erro) return out(r, r.status || 400);
+          return out({ ok: true, contatos_evento: r.contatos_evento });
         } else c = cevNorm(b.contatos);
         const { error } = await db.from("shows").update({ contatos_evento: c, atualizado_por: eu.nome, atualizado_em: new Date().toISOString() }).eq("id", b.id);
         if (error) throw error;
@@ -204,31 +167,9 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         // Alertas de exceção do show: {id, add:{nivel,texto,quem}} | {id, upd:{id,nivel,texto,quem}} | {id, rem:idAlerta}
         // Lê o que está salvo antes de mudar, então não apaga o alerta que outra pessoa pôs.
         if (!b.id) return out({ erro: "Falta o show" }, 400);
-        const { data: atual, error: e0 } = await db.from("shows").select("alertas").eq("id", b.id).maybeSingle();
-        if (e0) throw e0;
-        if (!atual) return out({ erro: "Show não encontrado" }, 404);
-        let l: any[] = Array.isArray(atual.alertas) ? [...atual.alertas] : [];
-        const limpa = (a: any) => {
-          const texto = String(a?.texto || "").trim().slice(0, 500);
-          if (!texto) return null;
-          const quem = [...new Set((Array.isArray(a?.quem) ? a.quem : []).map((q: any) => String(q || "").trim().slice(0, 60)).filter(Boolean))].slice(0, 20);
-          return { nivel: a?.nivel === "critico" ? "critico" : "aviso", texto, quem };
-        };
-        if (b.add) {
-          const a = limpa(b.add);
-          if (!a) return out({ erro: "Escreva o que vai ser diferente" }, 400);
-          l.push({ id: "a" + Date.now().toString(36), ...a, por: eu.nome, em: new Date().toISOString() });
-        } else if (b.upd) {
-          const a = limpa(b.upd);
-          if (!a) return out({ erro: "Escreva o que vai ser diferente" }, 400);
-          const i = l.findIndex((x) => x && x.id === b.upd.id);
-          if (i < 0) return out({ erro: "Esse alerta não existe mais. Abra o show de novo." }, 404);
-          l[i] = { ...l[i], ...a, por: eu.nome, em: new Date().toISOString() };
-        } else if (b.rem) {
-          l = l.filter((x) => x && x.id !== String(b.rem));
-        } else return out({ erro: "Nada para mudar" }, 400);
-        const { error } = await db.from("shows").update({ alertas: l, atualizado_por: eu.nome, atualizado_em: new Date().toISOString() }).eq("id", b.id);
-        if (error) throw error;
+        const r = await alertasMudar(String(b.id), b, eu.nome);
+        if (r.erro) return out(r, r.status || 400);
+        const l = r.alertas;
         return out({ ok: true, alertas: l });
       }
 
@@ -268,13 +209,9 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
       }
 
       case "casa_ficha_salvar": {
-        const chave = String(b.chave || "").trim();
-        if (!/^[a-z0-9 ]{2,120}$/.test(chave)) return out({ erro: "Casa inválida." }, 400);
-        const f = b.ficha || {};
-        const campo = (k: string) => String(f[k] || "").replace(/\r/g, "").trim().slice(0, 800);
-        const row = { chave, nome: String(b.nome || "").trim().slice(0, 120), pa: campo("pa"), mesa: campo("mesa"), monitores: campo("monitores"), energia: campo("energia"), outros: campo("outros"), fonte: String(b.fonte || "").trim().slice(0, 120), atualizado_por: eu.nome, atualizado_em: new Date().toISOString() };
-        const { data, error } = await db.from("casa_fichas").upsert(row).select("*").single();
-        if (error) throw error;
+        const r = await fichaSalvar(String(b.chave || ""), b.nome, b.ficha, b.fonte, eu.nome);
+        if (r.erro) return out(r, 400);
+        const data = r.ficha;
         return out({ ok: true, ficha: data });
       }
 

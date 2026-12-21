@@ -48,6 +48,7 @@ function quem(corpo) {
 
 // devolve [status, json]; "desconhecida" marca ações que o falso ainda não conhece (o teste lista, não falha)
 export const GRAVADOS = []; // o que as telas mandaram gravar no show (o teste confere)
+export const IA_APLICADO = []; // o que a tela IA mandou gravar depois da conferência (o teste confere)
 let RIDER = null; // o primeiro acesso de quem edita grava a versão inicial, como no app de verdade
 export function responder(funcao, corpo, desconhecidas) {
   const a = String(corpo.acao || '');
@@ -89,8 +90,11 @@ export function responder(funcao, corpo, desconhecidas) {
       return [200, { ok: true, mudou: Object.keys(corpo.mudou || {}), show: { ...s, ...corpo.mudou } }];
     }
     case 'shows': return [200, { shows: SHOWS.filter((s) => corpo.todos || s.data >= dia(-3)), eqNomes: EQN, ck: {}, voos: VIAGEM.voos, fichas: {} }];
-    case 'mural_listar': return [200, { itens: [{ id: 1, show_id: corpo.show_id || SHOWS[0].id, autor: 'Pessoa Admin', texto: 'Mensagem de teste no mural', tipo: 'texto', criado_em: hoje.toISOString() }] }];
-    case 'pasta_listar': return [200, { itens: [] }];
+    case 'pasta_listar': return [200, { itens: [{ id: 1, show_id: corpo.show_id, nome: 'Rider da casa inventado.pdf', tipo: 'application/pdf', tamanho: 120000, link: null, restrito: false, autor: 'Pessoa Admin', criado_em: hoje.toISOString(), url: 'https://exemplo.invalid/rider.pdf', apaga: admin }] }];
+    case 'ia_historico': return [200, { itens: [{ id: 1, criado_em: hoje.toISOString(), autor: 'Pessoa Admin', texto: 'Recado inventado do antigo mural', aplicado: true }] }];
+    // a IA lê a mensagem e devolve só o que muda (dados inventados; o servidor real chama o Gemini)
+    case 'analisar': return [200, { itens: [{ show_id: corpo.show_id || SHOWS[0].id, data_show: SHOWS[0].data, motivo: 'Mesma data e casa.', confianca: 'alta', nome_evento: '', casa: 'Casa Inventada', endereco: 'Rua Inventada, 10 – Brasília/DF', inicio: '21:00', fim: '23:00', horarios: { passagem: '17:00' }, hotel: '', transporte: 'Van sai às 18h', equip: { 'Mesa de som': 'Yamaha CL5', 'Mesa de luz': 'grandMA3', 'Monitores': 'SIM' }, equip_antes: {}, contatos: [{ papel: 'tecnico', nome: 'Pessoa Técnica Inventada', telefone: '(61) 90000-0001', contato_id: null }], alertas: [{ nivel: 'aviso', texto: 'Acesso ao palco só por escada' }], ficha: { pa: 'Line array inventado', chave: 'casa inventada', nome: 'Casa Inventada' }, acao: { texto: 'Confirmar o gerador', setor: 'Produção', responsavel: '', responsavel_id: null, prazo_data: '' }, registro: 'Palco 6 x 4 m', remover: [], atual: { inicio: '', fim: '', local: '', titulo: SHOWS[0].titulo, horarios: {} } }], opcoes: SHOWS.map((s) => ({ id: s.id, data: s.data, titulo: s.titulo })), entrada_id: 77, edita: admin || (p.perm.agenda || 0) >= 2, cria_acao: admin, cria_contato: admin }];
+    case 'aplicar': IA_APLICADO.push(JSON.parse(JSON.stringify(corpo))); return [200, { ok: true, feito: ['show', 'contato', 'alerta', 'ficha'] }];
     case 'show_hist': return [200, { itens: [] }];
     case 'contatos': return [200, { contatos: [{ id: 1, nome: 'Contato Teste', telefone: '61900000009', funcao: 'Produção', casa: 'Casa de Teste', email: '' }] }];
     case 'equipe': return [200, { equipe: EQUIPE }];

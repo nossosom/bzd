@@ -1,7 +1,7 @@
 // Abre cada tela do app como pessoas diferentes (admin, banda, videomaker), com um servidor falso,
 // e falha se aparecer qualquer erro de JavaScript não tratado. Roda no GitHub antes de publicar.
 import { test, expect } from '@playwright/test';
-import { servidorFalso, PERFIS, GRAVADOS, VIAGEM, VOO_TESTE, SEM_REGIAO } from './falso.mjs';
+import { servidorFalso, PERFIS, GRAVADOS, VIAGEM, VOO_TESTE, SEM_REGIAO, IA_APLICADO } from './falso.mjs';
 
 const desconhecidas = new Set();
 
@@ -538,5 +538,38 @@ test('Voltar do celular: Ações fecha a janela e fica nas Ações; Mídia volta
   await voltar(page);
   expect(await page.evaluate(() => ABA), 'volta para a aba anterior da Mídia').toBe(k0);
   expect(await ab.count()).toBeGreaterThan(1);
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
+test('IA: um lugar só; a conferência mostra cada mudança e grava só o que ficou marcado', async ({ page }) => {
+  IA_APLICADO.length = 0;
+  const erros = await preparar(page, 'admin');
+  await page.goto('agenda/agenda.html');
+  await page.waitForFunction(() => typeof SHOWS !== 'undefined' && SHOWS.length > 0);
+  // no show: a aba Arquivos (sem mural) e o botão que prende a IA ao show
+  await page.evaluate(() => window.abrirShow('show-teste-1'));
+  await page.locator('#t-show .shTabs button[data-p="arq"]').click();
+  await expect(page.locator('#arqLista')).toContainText('Rider da casa inventado.pdf');
+  expect(await page.locator('#t-show .shTabs button').allTextContents()).not.toContain('Mural');
+  await page.locator('#t-show .arqIA').click();
+  await expect(page.locator('#iaPara')).toContainText('Show de Teste Um');
+  await expect(page.locator('header #hTit')).toHaveText('IA');
+  await page.locator('#txt').fill('Passagem 17h, show 21h às 23h. Técnico Pessoa (61) 90000-0001. A casa tem CL5 e monitores.');
+  await page.locator('#bAn').click();
+  const res = page.locator('#iaRes');
+  await expect(res).toContainText('Confira antes de salvar');
+  for (const t of ['Casa Inventada', 'Passagem de som', 'Mesa de luz', 'Pessoa Técnica Inventada', 'Acesso ao palco só por escada', 'Line array inventado', 'Confirmar o gerador', 'Palco 6 x 4 m']) await expect(res).toContainText(t);
+  // a pessoa desmarca o transporte e o alerta
+  await res.locator('.iaC[data-k="transporte"]').uncheck();
+  await res.locator('.iaC[data-k="a:0"]').uncheck();
+  await page.locator('#bIA').click();
+  await expect.poll(() => IA_APLICADO.length).toBe(1);
+  const a = IA_APLICADO[0];
+  expect(a).toMatchObject({ show_id: 'show-teste-1', entrada_id: 77, casa: 'Casa Inventada', inicio: '21:00', fim: '23:00', horarios: { passagem: '17:00' }, registro: 'Palco 6 x 4 m' });
+  expect(a.equip).toEqual({ 'Mesa de som': 'Yamaha CL5', 'Mesa de luz': 'grandMA3', 'Monitores': 'SIM' });
+  expect(a.contatos).toHaveLength(1);
+  expect(a.alertas, 'alerta desmarcado não vai').toEqual([]);
+  expect('transporte' in a, 'transporte desmarcado não vai').toBe(false);
+  expect(a.ficha).toMatchObject({ chave: 'casa inventada' });
   expect(erros, erros.join('\n')).toEqual([]);
 });

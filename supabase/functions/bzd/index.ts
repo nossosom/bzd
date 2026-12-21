@@ -4,9 +4,9 @@ import { areaChecklist } from "./area-checklist.ts";
 import { CK_ESCREVE, CK_LER, gsParaNovo } from "./checklist-nomes.ts";
 import { areaContatos } from "./area-contatos.ts";
 import { areaEquipe } from "./area-equipe.ts";
+import { areaIA } from "./area-ia.ts";
 import { areaLancar } from "./area-lancar.ts";
 import { areaMidia } from "./area-midia.ts";
-import { areaMural } from "./area-mural.ts";
 import { areaPasta } from "./area-pasta.ts";
 import { areaRider } from "./area-rider.ts";
 import { areaShows } from "./area-shows.ts";
@@ -17,7 +17,7 @@ import { icsFeed } from "./ics.ts";
 import { FORM_AUTOR, FORM_AUTORES, faltaForm, textoForm, tokForm } from "./show.ts";
 
 // Ordem não importa: cada ação está em uma área só.
-const AREAS = [areaShows, areaLancar, areaPasta, areaVoos, areaMural, areaContatos, areaRider, areaMidia, areaEquipe, areaChecklist, areaSistema];
+const AREAS = [areaShows, areaIA, areaLancar, areaPasta, areaVoos, areaContatos, areaRider, areaMidia, areaEquipe, areaChecklist, areaSistema];
 
 
 Deno.serve(async (req) => {
@@ -59,13 +59,13 @@ Deno.serve(async (req) => {
       const { data: s } = await db.from("shows").select("id,data,titulo,inicio,fim,local,status,info,equip,contatos_evento,horarios").eq("id", id).maybeSingle();
       if (!s || s.status === "EXCLUIDO") return out({ erro: "Show não encontrado." }, 404);
       if (b.acao === "form_ver") {
-        const { data: ult } = await db.from("mural").select("criado_em").eq("show_id", id).in("autor", FORM_AUTORES).order("criado_em", { ascending: false }).limit(1);
+        const { data: ult } = await db.from("entradas").select("criado_em").eq("show_id", id).in("autor", FORM_AUTORES).order("criado_em", { ascending: false }).limit(1);
         const F = faltaForm(s);
         return out({ show: { data: s.data, titulo: s.titulo, inicio: s.inicio || "", fim: s.fim || "", local: s.local || "" }, falta: F.falta, ok: F.ok, respondido: (ult && ult[0] && ult[0].criado_em) || "" });
       }
       const texto = textoForm(b.resp);
       if (texto.split("\n").length < 2) return out({ erro: "Preencha pelo menos um campo." }, 400);
-      const { error } = await db.from("mural").insert({ show_id: id, autor: FORM_AUTOR, texto, tipo: "texto" });
+      const { error } = await db.from("entradas").insert({ show_id: id, autor: FORM_AUTOR, texto, aplicado: false });
       if (error) throw error;
       return out({ ok: true });
     }
@@ -85,8 +85,8 @@ Deno.serve(async (req) => {
     }
     const admin = eu.papel === "admin";
     const P: any = await permDe(db, eu);
-    const NEC: Record<string, [string, number]> = { shows: ["agenda", 1], salvar_show: ["agenda", 2], excluir_show: ["agenda", 3], analisar: ["lancar", 1], aplicar: ["lancar", 1], rider_casa: ["lancar", 1], mural_upload_url: ["mural", 2], mural_postar: ["mural", 2], mural_listar: ["mural", 1], contatos: ["contatos", 1], salvar_contato: ["contatos", 2], equipe: ["equipe", 1], perfis: ["equipe", 1], perfil_salvar: ["equipe", 1], perfil_excluir: ["equipe", 1], rider_get: ["rider", 1], rider_hist: ["rider", 1], rider_ia: ["rider", 2], rider_salvar: ["rider", 2], rider_restaurar: ["rider", 2], show_contatos: ["agenda", 2], show_alertas: ["agenda", 2] };
-    Object.assign(NEC, { voz: ["lancar", 1], casa_ficha_salvar: ["agenda", 2] });
+    const NEC: Record<string, [string, number]> = { shows: ["agenda", 1], salvar_show: ["agenda", 2], excluir_show: ["agenda", 3], analisar: ["lancar", 1], aplicar: ["lancar", 1], rider_casa: ["lancar", 1], contatos: ["contatos", 1], salvar_contato: ["contatos", 2], equipe: ["equipe", 1], perfis: ["equipe", 1], perfil_salvar: ["equipe", 1], perfil_excluir: ["equipe", 1], rider_get: ["rider", 1], rider_hist: ["rider", 1], rider_ia: ["rider", 2], rider_salvar: ["rider", 2], rider_restaurar: ["rider", 2], show_contatos: ["agenda", 2], show_alertas: ["agenda", 2] };
+    Object.assign(NEC, { voz: ["lancar", 1], casa_ficha_salvar: ["agenda", 2], ia_historico: ["agenda", 1] });
     // lixeira: cada item confere quem pode recuperar (mesma regra de quem pode apagar)
     Object.assign(NEC, { pasta_listar: ["agenda", 1], pasta_upload_url: ["agenda", 2], pasta_salvar: ["agenda", 2], pasta_link: ["agenda", 2], pasta_excluir: ["agenda", 2], show_hist: ["agenda", 1], voos_ler: ["agenda", 2], voos_salvar: ["agenda", 2], voo_excluir: ["agenda", 2], cartoes_todos: ["agenda", 1] });
     // cada pessoa manda o próprio cartão de embarque: basta ver a agenda (grava sempre em quem está logado)

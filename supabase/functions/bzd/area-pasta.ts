@@ -25,19 +25,20 @@ export async function areaPasta(c: Ctx): Promise<Response | null> {
       case "pasta_listar": {
         if (!b.show_id) return out({ erro: "Falta o show" }, 400);
         const edita = admin || (P.agenda || 0) >= 2;
-        let qb = db.from("show_arquivos").select("id,show_id,nome,tipo,tamanho,caminho,link,restrito,autor,criado_em").eq("show_id", String(b.show_id)).order("criado_em", { ascending: false }).limit(200);
+        let qb = db.from("show_arquivos").select("id,show_id,nome,tipo,tamanho,caminho,balde,link,restrito,autor,criado_em").eq("show_id", String(b.show_id)).order("criado_em", { ascending: false }).limit(200);
         if (!edita) qb = qb.eq("restrito", false);
         const { data, error } = await qb;
         if (error) throw error;
         const itens: any[] = data || [];
-        const paths = itens.filter((x: any) => x.caminho).map((x: any) => x.caminho);
-        if (paths.length) {
-          const { data: su } = await db.storage.from("bzd-pastas").createSignedUrls(paths, 6 * 3600);
+        // cada arquivo no seu balde: bzd-pastas (pasta do show) ou mural (fotos e vídeos do antigo mural, 21/12/2026)
+        for (const bd of [...new Set(itens.filter((x: any) => x.caminho).map((x: any) => x.balde || "bzd-pastas"))] as string[]) {
+          const paths = itens.filter((x: any) => x.caminho && (x.balde || "bzd-pastas") === bd).map((x: any) => x.caminho);
+          const { data: su } = await db.storage.from(bd).createSignedUrls(paths, 6 * 3600);
           const mp: Record<string, string> = {};
           (su || []).forEach((x: any) => { if (x.signedUrl && x.path) mp[x.path] = x.signedUrl; });
-          itens.forEach((x: any) => { if (x.caminho) x.url = mp[x.caminho] || null; });
+          itens.forEach((x: any) => { if (x.caminho && (x.balde || "bzd-pastas") === bd) x.url = mp[x.caminho] || null; });
         }
-        const r: any = { itens: itens.map((x: any) => ({ ...x, caminho: undefined, apaga: admin || (P.agenda || 0) >= 3 || x.autor === eu.nome })), edita };
+        const r: any = { itens: itens.map((x: any) => ({ ...x, caminho: undefined, balde: undefined, apaga: admin || (P.agenda || 0) >= 3 || x.autor === eu.nome })), edita };
         if (admin) {
           const { data: tt } = await db.from("show_arquivos").select("tamanho");
           r.uso = { bytes: (tt || []).reduce((a: number, x: any) => a + (Number(x.tamanho) || 0), 0), limite: PASTA_LIMITE };
@@ -88,7 +89,7 @@ export async function areaPasta(c: Ctx): Promise<Response | null> {
         const { data: a } = await db.from("show_arquivos").select("*").eq("id", Number(b.id)).maybeSingle();
         if (!a) return out({ erro: "Arquivo não encontrado" }, 404);
         if (!admin && (P.agenda || 0) < 3 && a.autor !== eu.nome) return out({ erro: "Só quem adicionou ou o admin pode apagar" }, 403);
-        await lixo("pasta", a.nome || "Arquivo", a.show_id, a, a.caminho ? [{ b: "bzd-pastas", p: a.caminho }] : [], eu.nome);
+        await lixo("pasta", a.nome || "Arquivo", a.show_id, a, a.caminho ? [{ b: a.balde || "bzd-pastas", p: a.caminho }] : [], eu.nome);
         const { error } = await db.from("show_arquivos").delete().eq("id", a.id);
         if (error) throw error;
         return out({ ok: true });

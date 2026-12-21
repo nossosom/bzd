@@ -72,6 +72,72 @@ export function cevNorm(ce: any): Record<string, any[]> {
   return o;
 }
 
+// Soma, tira ou troca UM contato numa função do evento, lendo o que está salvo (não apaga o que outra pessoa pôs).
+export async function cevMudar(id: string, k: string, add: unknown, rem: unknown, quem: string): Promise<any> {
+  if (!CEV_PAP.includes(k)) return { erro: "Função inválida", status: 400 };
+  const { data: atual, error: e0 } = await db.from("shows").select("contatos_evento").eq("id", id).maybeSingle();
+  if (e0) throw e0;
+  if (!atual) return { erro: "Show não encontrado", status: 404 };
+  const c = cevNorm(atual.contatos_evento);
+  const tem = (v: any) => v !== undefined && v !== null && v !== "";
+  const a = tem(add) ? (Number(add) || String(add)) : null;
+  const r = tem(rem) ? String(rem) : null;
+  let l: any[] = [...(c[k] || [])];
+  const i = r === null ? -1 : l.findIndex((x) => String(x) === r);
+  if (i >= 0 && a !== null) l[i] = a; // trocar um contato por outro, no mesmo lugar
+  else if (i >= 0) l.splice(i, 1); // tirar do evento
+  else if (a !== null) l.push(a); // somar à função
+  l = [...new Map(l.map((x) => [String(x), x])).values()];
+  if (l.length) c[k] = l; else delete c[k];
+  const { error } = await db.from("shows").update({ contatos_evento: c, atualizado_por: quem, atualizado_em: new Date().toISOString() }).eq("id", id);
+  if (error) throw error;
+  return { ok: true, contatos_evento: c };
+}
+
+// Alertas de exceção do show: {add:{nivel,texto,quem}} | {upd:{id,nivel,texto,quem}} | {rem:idAlerta}. Lê o que está salvo antes de mudar.
+export async function alertasMudar(id: string, op: any, quem: string): Promise<any> {
+  const { data: atual, error: e0 } = await db.from("shows").select("alertas").eq("id", id).maybeSingle();
+  if (e0) throw e0;
+  if (!atual) return { erro: "Show não encontrado", status: 404 };
+  let l: any[] = Array.isArray(atual.alertas) ? [...atual.alertas] : [];
+  const limpa = (a: any) => {
+    const texto = String(a?.texto || "").trim().slice(0, 500);
+    if (!texto) return null;
+    const q = [...new Set((Array.isArray(a?.quem) ? a.quem : []).map((x: any) => String(x || "").trim().slice(0, 60)).filter(Boolean))].slice(0, 20);
+    return { nivel: a?.nivel === "critico" ? "critico" : "aviso", texto, quem: q };
+  };
+  if (op.add) {
+    const a = limpa(op.add);
+    if (!a) return { erro: "Escreva o que vai ser diferente", status: 400 };
+    l.push({ id: "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), ...a, por: quem, em: new Date().toISOString() });
+  } else if (op.upd) {
+    const a = limpa(op.upd);
+    if (!a) return { erro: "Escreva o que vai ser diferente", status: 400 };
+    const i = l.findIndex((x) => x && x.id === op.upd.id);
+    if (i < 0) return { erro: "Esse alerta não existe mais. Abra o show de novo.", status: 404 };
+    l[i] = { ...l[i], ...a, por: quem, em: new Date().toISOString() };
+  } else if (op.rem) {
+    l = l.filter((x) => x && x.id !== String(op.rem));
+  } else return { erro: "Nada para mudar", status: 400 };
+  const { error } = await db.from("shows").update({ alertas: l, atualizado_por: quem, atualizado_em: new Date().toISOString() }).eq("id", id);
+  if (error) throw error;
+  return { ok: true, alertas: l };
+}
+
+// Ficha técnica fixa da casa (casa_fichas): grava os campos que vierem.
+export const FICHA_CAMPOS = ["pa", "mesa", "monitores", "energia", "outros"] as const;
+export async function fichaSalvar(chave: string, nome: unknown, ficha: any, fonte: unknown, quem: string): Promise<any> {
+  chave = chave.trim();
+  if (!/^[a-z0-9 ]{2,120}$/.test(chave)) return { erro: "Casa inválida." };
+  const f = ficha || {};
+  const campo = (k: string) => String(f[k] || "").replace(/\r/g, "").trim().slice(0, 800);
+  const row: any = { chave, nome: String(nome || "").trim().slice(0, 120), fonte: String(fonte || "").trim().slice(0, 120), atualizado_por: quem, atualizado_em: new Date().toISOString() };
+  for (const k of FICHA_CAMPOS) row[k] = campo(k);
+  const { data, error } = await db.from("casa_fichas").upsert(row).select("*").single();
+  if (error) throw error;
+  return { ok: true, ficha: data };
+}
+
 // Casa de show (shows.casa, separada do nome do evento): regras em _shared/casa.ts
 export { CASA_GENERICA, casaKey, casaNome, casaPalpite, cidadeDe } from "../_shared/casa.ts";
 

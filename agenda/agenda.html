@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="agenda.css?v=1">
-<link rel="stylesheet" href="tema.css?v=38"><link rel="stylesheet" href="tema-leitura.css?v=1">
+<link rel="stylesheet" href="tema.css?v=38"><link rel="stylesheet" href="tema-leitura.css?v=1"><link rel="stylesheet" href="agenda-ia.css?v=1">
 <script src="catalogo.js?v=1"></script><script src="como.js?v=4"></script><script src="telas.js?v=7"></script>
 </head>
 <body>
@@ -32,14 +32,15 @@
     <section id="t-agenda"></section>
     <section id="t-lancar" class="hide">
       <div class="card lcCard">
-        <label class="tt" for="txt">O que aconteceu?</label>
-        <textarea id="txt" onpaste="colaImg(event)" placeholder="Cole a mensagem do WhatsApp ou escreva aqui. Ex.: Show dia 21/11, monitor DM7 e mix no rack"></textarea>
-        <div id="fotos"></div>
-        <input type="file" id="fArq" accept="image/*,application/pdf" multiple hidden onchange="lcArq(this.files);this.value=''">
+        <div class="iaPara" id="iaPara" hidden></div>
+        <label class="tt" for="txt">O que chegou?</label>
+        <textarea id="txt" onpaste="iaCola(event)" placeholder="Cole a mensagem do WhatsApp, escreva ou fale. Ex.: Passagem 17h, show 21h às 23h, técnico Jorge (61) 99999-0000, a casa tem CL5 e monitores"></textarea>
+        <div id="iaAnx"></div>
+        <input type="file" id="fArq" accept="image/*,application/pdf,text/plain,.txt,.vcf,.doc,.docx,.xls,.xlsx,.odt,.ods,.csv,audio/*" multiple hidden onchange="iaArq(this.files);this.value=''">
         <input type="file" id="fRider" accept="application/pdf,image/*" multiple hidden onchange="rcAdd(this.files);this.value=''">
-        <div class="lcFer" id="lcFer"><button type="button" class="btn sec" onclick="$('fArq').click()">📎 Foto ou PDF</button><button type="button" class="btn sec" onclick="colar()">📋 Colar</button></div>
-        <button class="btn" id="bAn" onclick="analisar()">Analisar</button>
-        <details class="lcComo"><summary>Como usar</summary><div class="sub">Escreva, fale ou cole a mensagem e toque em <b>Analisar</b>: a IA descobre o show e prepara o registro. <b>Colar</b> já cola e analisa.<br><b>Conversa inteira:</b> no WhatsApp abra a conversa → ⋮ → Mais → <b>Exportar conversa</b> → <b>Sem mídia</b> → escolha <b>BZD</b>. A IA separa por show.<br><b>Foto ou PDF:</b> print de conversa vai para a análise; PDF é o rider da casa. Foto de rider: depois de escolher, toque em <b>É o rider da casa</b>.</div></details>
+        <div class="lcFer" id="lcFer"><button type="button" class="btn sec" onclick="$('fArq').click()">📎 Arquivo ou foto</button><button type="button" class="btn sec" onclick="colar()">📋 Colar</button></div>
+        <button class="btn" id="bAn" onclick="analisar()">Interpretar</button>
+        <details class="lcComo"><summary>Como usar</summary><div class="sub">Cole, escreva, fale ou mande um arquivo e toque em <b>Interpretar</b>. A IA descobre o show e mostra tudo o que vai mudar: horários, local, casa, hotel, transporte, equipamentos do contratante (mesa de luz também), pessoas do evento, alertas, ficha da casa e ação para a equipe. Você confere, desmarca o que não quiser e salva.<br><b>Conversa inteira:</b> no WhatsApp abra a conversa → ⋮ → Mais → <b>Exportar conversa</b> → <b>Sem mídia</b> → escolha <b>BZD</b>. A IA separa por show.<br><b>Arquivo:</b> print, foto, PDF (rider, contrato) ou cartão de contato. A IA lê fotos e PDFs e guarda o arquivo na aba Arquivos do show.<br>No show, o botão <b>✨ Mandar para a IA</b> já prende a IA àquele show.</div></details>
       </div>
       <div id="rcBox" class="card hide">
         <div class="tt">Rider da casa</div>
@@ -51,21 +52,7 @@
         <button class="btn sec" id="rcX" onclick="rcLimpar()">Cancelar</button>
         <div id="rcRes"></div><div id="rcMsg"></div>
       </div>
-      <div id="sug" class="card hide">
-        <label>Show</label><select id="sShow" onchange="novoTog()"></select>
-        <button class="btn sec" style="margin-top:8px" onclick="$('sShow').value='__novo';novoTog()">➕ Não é nenhum desses: criar show novo</button>
-        <div id="novoBox" class="hide"><label>Data do show novo</label><input id="nData" type="date"><label>Título</label><input id="nTit" placeholder="Ex.: Flamengo"><label>Local</label><input id="nLoc" placeholder="Local / cidade"></div>
-        <label>📍 Endereço (vai para o Waze)</label><input id="sEnd" placeholder="Rua, número, bairro, cidade/UF">
-        <label for="sTit">🏷️ Nome do evento (troca o título do show)</label><input id="sTit" maxlength="90" placeholder="Deixe vazio para manter o título">
-        <label>🕘 Horário do show (início e fim)</label><div class="lcHr"><input id="sIni" type="time" aria-label="Início do show"><input id="sFim" type="time" aria-label="Fim do show"></div><div id="sHrAg" class="sub"></div>
-        <div id="sRem"></div>
-        <div id="motivo" class="sub" style="margin-top:6px"></div>
-        <label>O que vai ser registrado</label><textarea id="sReg" style="min-height:90px"></textarea>
-        <div id="perg"></div>
-        <button class="btn" onclick="aplicar()">✅ Lançar no show</button>
-        <button class="btn sec" onclick="limpar()">Descartar</button>
-      </div>
-      <div id="sugMulti" class="hide"></div>
+      <div id="iaRes"></div>
       <div id="amsg"></div>
       <details class="card mxd" id="lcNovo"><summary>Criar show em branco</summary><div class="sub">Para quando ainda não tem mensagem: só data, título, local e status.</div>
         <label>Data</label><input id="mData" type="date"><label>Título</label><input id="mTit" placeholder="Ordinário – Brasília/DF">
@@ -127,7 +114,7 @@ html body .btn.eqWaG{background:#25D366!important;color:#08260f!important;border
   <nav>
     <button onclick="BZD.irInicio()"><i>🏠</i>Início</button>
     <button data-t="agenda" class="on"><i>📅</i>Agenda</button>
-    <button data-t="lancar" class="navMeio"><i>➕</i>Lançar</button>
+    <button data-t="lancar" class="navMeio"><i>✨</i>IA</button>
     <button class="navAc" onclick="BZD.ir('acoes.html')"><i>✅</i>Ações</button>
     <button data-t="contatos" class="navCt"><i>👥</i>Contatos</button>
     <button data-t="mais" id="navMais" class="hide"><i>☰</i>Mais</button>
@@ -138,6 +125,7 @@ html body .btn.eqWaG{background:#25D366!important;color:#08260f!important;border
 <script src="agenda-equip.js?v=1"></script>
 <script src="agenda-contatos-evento.js?v=1"></script>
 <script src="agenda-lancar.js?v=1"></script>
+<script src="agenda-ia.js?v=1"></script>
 <script src="agenda-contatos.js?v=1"></script>
 <script src="agenda-formulario.js?v=1"></script>
 <script src="agenda-alertas.js?v=1"></script>
@@ -147,10 +135,10 @@ html body .btn.eqWaG{background:#25D366!important;color:#08260f!important;border
 <script src="agenda-inicio.js?v=2"></script>
 <script>(function(){function f(){var h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.getBoundingClientRect().height+'px')}addEventListener('resize',f);addEventListener('load',f);setInterval(f,1500);f()})();</script>
 <script src="agenda-status.js?v=1"></script>
-<script src="tema.js?v=27"></script><script src="avisos.js?v=15"></script><script src="casas.js?v=15"></script><script src="busca.js?v=11"></script><script src="roteiro.js?v=13"></script><script src="painel.js?v=7"></script><script src="mural.js?v=2"></script><script src="voos.js?v=15"></script><script src="cartao-meu.js?v=1"></script><script src="voz.js?v=6"></script>
+<script src="tema.js?v=27"></script><script src="avisos.js?v=15"></script><script src="casas.js?v=15"></script><script src="busca.js?v=11"></script><script src="roteiro.js?v=13"></script><script src="painel.js?v=7"></script><script src="arquivos.js?v=1"></script><script src="voos.js?v=15"></script><script src="cartao-meu.js?v=1"></script><script src="voz.js?v=6"></script>
 <script src="extras.js?v=10"></script>
 <script src="revisar.js?v=1"></script>
-<script src="mural-eq.js?v=13"></script>
+<script src="eq-leitura.js?v=1"></script>
 <script src="lixeira.js?v=6"></script>
 </body>
 </html>
