@@ -42,11 +42,6 @@ const casaKey=s=>BZD.casaKey(s);/* casa de show: campo próprio (s.casa), não o
 function ultimoNaCasa(s){const k=casaKey(s);if(!k||k.length<2)return null;return SHOWS.filter(x=>x.id!==s.id&&x.data<s.data&&casaKey(x)===k&&String(x.info||'').trim()).sort((a,b)=>a.data<b.data?1:-1)[0]||null}
 const temEq=o=>Object.keys(o).length>0;const eqDe=s=>BZD_CAT.porNome(s&&s.equip);
 function eqEf(s){const o=eqDe(s);if(temEq(o))return{o,de:null};const u=ultimoNaCasa(s);const ou=u?eqDe(u):{};return temEq(ou)?{o:ou,de:u}:{o,de:null}}
-async function usarUltimo(id){const s={...SHOWS.find(x=>x.id===id)},u=ultimoNaCasa(s);if(!u)return;const o={...eqDe(u),...eqDe(s)};const nt=String(u.info||'').trim(),mt=String(s.info||'').trim();
-  s.equip=BZD_CAT.porChave(o);s.info=(mt?mt+'\n\n':'')+(nt&&!mt.includes(nt)?'— Do último show aqui ('+rDt(u.data)+') —\n'+nt:'');
-  try{await gravarEAbrir(id,s,undefined,true)}catch(e){alert(e.message)}}
-function ultimoCard(s){const u=ultimoNaCasa(s);if(!u)return '';const nt=String(u.info||'').trim();const mt=String(s.info||'');if(nt&&mt.includes(nt.slice(0,80)))return '';
-  return `<div class="sec">↺ Último show neste local · ${rDt(u.data)}/${u.data.slice(2,4)}</div><div class="card"><div class="sub" style="margin-bottom:6px">${esc(u.titulo)} (${esc(u.status||'')})</div>${nt?`<div class="txi">${esc(nt)}</div>`:''}<button class="mini" onclick="usarUltimo('${esc(s.id)}')">📥 Copiar para este show</button> <button class="mini" onclick="abrirShow('${esc(u.id)}')">Abrir</button></div>`}
 /* equipamentos confirmados do contratante: sempre no card da agenda (e na ficha da casa) */
 function eqResumo(s){const E=eqEf(s),o=E.o,M=mesasDe(o);
   const gr=M.tem.concat(eqGrupos(o).map(([g,l])=>(g==='Bateria'||g==='Percussão')?g+': '+l.join(', '):l.join(' · ')));

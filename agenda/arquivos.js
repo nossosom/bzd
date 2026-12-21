@@ -40,12 +40,11 @@
   };
 
   /* o cartão da aba: a entrada para a IA, os arquivos e o que já passou pela IA */
+  /* no show (tela única): uma linha "Arquivos · N" que abre a lista; some quando o show não tem arquivo */
   window.arqCard = function (id) {
-    var ia = typeof pode === 'function' && pode('lancar');
-    return '<div class="card arqC">' +
-      (ia ? '<button type="button" class="btn arqIA" onclick="iaDoShow(\'' + E(id) + '\')">✨ Mandar para a IA</button><div class="sub arqDica">Mensagem, print, PDF, foto ou áudio: a IA lê, preenche o show e guarda o arquivo aqui.</div>' : '') +
-      '<div id="arqLista" role="list"><span class="sub">Carregando…</span></div></div>' +
-      '<details class="card arqH" id="arqHist" ontoggle="if(this.open)arqHist(\'' + E(id) + '\')"><summary>O que já chegou pela IA</summary><div id="arqHistL"><span class="sub">Carregando…</span></div></details>';
+    return '<details class="card arqH hide" id="arqBox"><summary>Arquivos <span id="arqN" class="arqN"></span></summary>' +
+      '<div id="arqLista" role="list"></div>' +
+      '<button type="button" class="rsLk arqHb" onclick="arqHist(\'' + E(id) + '\')">o que já chegou pela IA <span aria-hidden="true">›</span></button><div id="arqHistL"></div></details>';
   };
   window.arqCarregar = async function (id) {
     var el = $('arqLista'); if (!el) return;
@@ -66,7 +65,8 @@
         '<div class="arqL"><a class="arqD" href="' + E(href) + '" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">' + (foto ? '🖼️' : icone(x)) + '</span><span class="arqTx"><span class="nm">' + E(x.nome) + '</span><span class="mt">' + E(meta) + (x.restrito ? ' · <span class="arqRs">só produção</span>' : '') + '</span></span></a>' +
         (x.apaga ? '<button type="button" class="arqX" onclick="arqApagar(' + Number(x.id) + ',\'' + E(id) + '\')" aria-label="Apagar ' + E(x.nome) + '">×</button>' : '') + '</div></div>';
     }).join('');
-    if (!it.length) h = '<span class="sub">' + (D.er ? E(sinal(D.er)) : 'Nenhum arquivo guardado neste show.') + '</span>';
+    if (!it.length) h = D.er ? '<span class="sub">' + E(sinal(D.er)) + '</span>' : '';
+    var bx = $('arqBox'), n = $('arqN'); if (bx) bx.classList.toggle('hide', !it.length && !D.er); if (n) n.textContent = it.length ? '· ' + it.length : '';
     if (D.uso && D.uso.bytes / D.uso.limite > 0.5) h += '<div class="sub">Espaço dos arquivos: ' + tamTx(D.uso.bytes) + ' de ' + tamTx(D.uso.limite) + '</div>';
     el.innerHTML = h;
   }
