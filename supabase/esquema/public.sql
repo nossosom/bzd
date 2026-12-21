@@ -366,7 +366,8 @@ create table if not exists public.show_arquivos (
   link text,
   restrito boolean default false not null,
   autor text,
-  criado_em timestamp with time zone default now() not null
+  criado_em timestamp with time zone default now() not null,
+  balde text default 'bzd-pastas'::text not null
 );
 
 create table if not exists public.show_hist (
@@ -487,6 +488,8 @@ alter table public.push_inscricoes add constraint push_inscricoes_pkey PRIMARY K
 alter table public.rider add constraint rider_pkey PRIMARY KEY (id);
 
 alter table public.rider_hist add constraint rider_hist_pkey PRIMARY KEY (id);
+
+alter table public.show_arquivos add constraint show_arquivos_balde_ck CHECK ((balde = ANY (ARRAY['bzd-pastas'::text, 'mural'::text])));
 
 alter table public.show_arquivos add constraint show_arquivos_pkey PRIMARY KEY (id);
 
