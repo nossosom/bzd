@@ -29,7 +29,7 @@ label{display:block;color:var(--tx2);font-size:13px;margin:12px 0 4px}
 .eqRes{margin:10px 0 4px;font-weight:700;color:var(--destL)}.eqVis.nunca{color:var(--destL)}
 a{color:var(--destL)}.wa{float:right;text-decoration:none;font-size:13px}
 .spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px}@keyframes s{to{transform:rotate(360deg)}}
-.hide{display:none!important}
+.hide{display:none}
 .eqg{color:var(--tx2);font:700 13px Arquivo;text-transform:uppercase;letter-spacing:.05em;margin:14px 0 4px}.eqr{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--linha)}.eqr .n{flex:1;font-size:14px}.eqr button{background:var(--sup2);border:1px solid var(--linha);color:var(--tx2);border-radius:9px;padding:7px 14px;font:700 13px Arquivo,system-ui;min-width:58px}.eqr button.s.on{background:var(--fundo);border-color:var(--okc);color:var(--okc)}.eqr button.x.on{background:var(--sup2);border-color:var(--atc);color:var(--atc)}.eqbox{background:var(--sup2);border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-top:14px}.eqbox>.tt{font-family:'Arquivo';font-weight:800;font-size:20px;letter-spacing:.04em;text-transform:uppercase;color:var(--destL)}.eqg .ga{float:right;text-transform:none;letter-spacing:0;font-weight:600}.eqg .ga a{color:var(--tx2);margin-left:10px;cursor:pointer;text-decoration:underline}.svbar{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;gap:8px;background:var(--sup);padding:10px 0 2px;margin-top:8px}.svbar .btn{margin-top:0}.eql{font-size:13px;color:var(--tx2);margin:8px 0 4px}
 .eqv{display:flex;flex-wrap:wrap;gap:6px}.eqv span{font-size:13px;padding:5px 10px;border-radius:99px;border:1px solid var(--linha)}.eqv .s{color:var(--okc);border-color:var(--okc)}.eqv .x{color:var(--atc);border-color:var(--atc)}
 .card.sh{cursor:pointer}.card.sh .ar{color:var(--tx2);margin-left:6px}
@@ -64,12 +64,12 @@ details.ci{border-top:1px solid var(--linha)}details.ci summary{list-style:none;
 .shd .shTop{position:relative;background:var(--fundo);margin:-12px -14px 0;padding:8px 14px 6px}.shd .shBar{position:sticky;top:var(--hh,64px);z-index:4;background:var(--fundo);margin:0 -14px 12px;padding:4px 10px;border-bottom:1px solid var(--linha);box-shadow:0 8px 12px -8px rgba(0,0,0,.8)}.shd .shTop h2{margin:0 0 2px}.shd .shTop .bk{margin-bottom:2px}.shDt{color:var(--destL);font-family:'Arquivo';font-weight:700;font-size:18px;letter-spacing:.03em;text-transform:uppercase}
 body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm .chip[data-id]::after{content:" ▾";opacity:.7}
 #stMenu{position:fixed;z-index:500;background:var(--sup);border:1px solid var(--linha);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.7);min-width:170px}#stMenu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx1);font:600 14px Arquivo,system-ui;padding:10px 12px;border-radius:8px}#stMenu button.on{background:var(--sup2);color:var(--destL)}#stMenu button.cf{background:var(--fundo);color:#9fe3bb;margin-bottom:4px}
-.sem-agenda2 [onclick^="editar("],.sem-agenda2 [onclick^="usarUltimo("],.sem-agenda2 [onclick^="iaForm("],.sem-agenda2 [onclick^="autoEq("]{display:none!important}
+.sem-agenda2 [onclick^="editar("],.sem-agenda2 [onclick^="usarUltimo("],.sem-agenda2 [onclick^="iaForm("],.sem-agenda2 [onclick^="autoEq("]{display:none}
 .sem-checklist1 .shCkL{display:none!important}
 #t-show[data-aba]:not([data-aba=res]) .alAdd{display:none}
-.sem-lancar1 nav button[data-t="lancar"],.sem-contatos1 nav button[data-t="contatos"],.sem-agenda1 nav button[data-t="agenda"]{display:none!important}
-.sem-mais1 .mxRel,.sem-mais1 #lcNovo,.sem-checklist1 .mx-ck,.sem-rider1 .mx-rd,.sem-acoes1 .mx-ac,.sem-midia1 .mx-md,.sem-contatos1 .mx-ct,.sem-agenda1 .mx-cal,.sem-agenda2 .mx-fm,.sem-agenda1 .mx-pn,.sem-agenda1 #icsBox{display:none!important}
-#mxEq:not(:has(>.card:not(.hide))),#mxAdm:not(:has(>.card:not(.hide))){display:none!important}
+.sem-lancar1 nav button[data-t="lancar"],.sem-contatos1 nav button[data-t="contatos"],.sem-agenda1 nav button[data-t="agenda"]{display:none}
+.sem-mais1 .mxRel,.sem-mais1 #lcNovo,.sem-checklist1 .mx-ck,.sem-rider1 .mx-rd,.sem-acoes1 .mx-ac,.sem-midia1 .mx-md,.sem-contatos1 .mx-ct,.sem-agenda1 .mx-cal,.sem-agenda2 .mx-fm,.sem-agenda1 .mx-pn,.sem-agenda1 #icsBox{display:none}
+#mxEq:not(:has(>.card:not(.hide))),#mxAdm:not(:has(>.card:not(.hide))){display:none}
 .pfa{display:flex;flex-direction:column;gap:3px;margin-top:8px}.pfa select{margin:0}.pfx{font-size:13px;color:var(--destL)}
 .cev{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:2px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--tx1) 6%,transparent)}.cev:last-child{border-bottom:0}
 .cev .cr{grid-column:1/-1;font-size:13px;color:var(--tx2);text-transform:uppercase;letter-spacing:.04em}.cev .cn{min-width:0;font-weight:600;overflow-wrap:anywhere}.cev .mini{margin-top:0}
