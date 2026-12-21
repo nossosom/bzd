@@ -98,20 +98,21 @@ test('Agenda: card mostra os equipamentos confirmados do contratante', async ({ 
   expect(erros, erros.join('\n')).toEqual([]);
 });
 
-test('Show no celular: topo compacto e, ao rolar, só as abas ficam presas', async ({ page }) => {
+test('Show no celular: topo compacto, tela única que rola inteira, equipamentos à vista', async ({ page }) => {
   const erros = await preparar(page, 'admin');
   await page.goto('agenda/agenda.html');
   await calma(page);
   await page.evaluate(() => window.abrirShow('show-teste-1'));
   await calma(page);
-  const topo = await page.evaluate(() => { const t = document.querySelector('#t-show .shTop').getBoundingClientRect(), b = document.querySelector('#t-show .shBar').getBoundingClientRect(); return b.bottom - t.top; });
-  expect(topo, 'topo do show (nome, data, endereço e abas) cabe em pouco espaço').toBeLessThanOrEqual(250);
+  const topo = await page.evaluate(() => { const t = document.querySelector('#t-show .shTop').getBoundingClientRect(); return t.height; });
+  expect(topo, 'topo do show (nome, data e endereço) cabe em pouco espaço').toBeLessThanOrEqual(200);
+  expect(await page.locator('#t-show .shBar, #t-show .shTabs').count(), 'sem abas').toBe(0);
+  // equipamentos confirmados aparecem logo, sem tocar em nada
+  await expect(page.locator('#shInfo')).toContainText('Informações técnicas');
   await page.evaluate(() => scrollTo(0, 600));
   await page.waitForTimeout(200);
-  const preso = await page.evaluate(() => { const h = document.querySelector('header').getBoundingClientRect(), b = document.querySelector('#t-show .shBar').getBoundingClientRect(), t = document.querySelector('#t-show .shTop').getBoundingClientRect(); return { barTopo: b.top, cab: h.bottom, alt: b.height, topoSumiu: t.bottom <= b.top + 1 }; });
-  expect(Math.abs(preso.barTopo - preso.cab)).toBeLessThanOrEqual(2);
-  expect(preso.alt, 'parte presa (abas) pequena').toBeLessThanOrEqual(62);
-  expect(preso.topoSumiu, 'nome, data e endereço rolam junto com a página').toBe(true);
+  const sumiu = await page.evaluate(() => document.querySelector('#t-show .shTop').getBoundingClientRect().bottom <= document.querySelector('header').getBoundingClientRect().bottom + 1);
+  expect(sumiu, 'nome, data e endereço rolam junto com a página').toBe(true);
   expect(erros, erros.join('\n')).toEqual([]);
 });
 
