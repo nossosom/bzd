@@ -162,3 +162,15 @@ export async function entrarNaTela(page, modo, p) {
     }
   }, [modo, p || null]);
 }
+
+// Tela parada para foto ou medida: sem movimento, servidor falso, pessoa e modo, e o passo extra (abrir um show etc.).
+export async function abrirParada(page, { modo, perfil, url, extra, sorteioFixo }) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await servidorFalso(page, new Set());
+  if (sorteioFixo) await page.addInitScript(() => { let semente = 7; Math.random = () => ((semente = (semente * 16807) % 2147483647) - 1) / 2147483646; });
+  await entrarNaTela(page, modo, perfil && PERFIS[perfil]);
+  await page.goto(url);
+  await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
+  if (extra) { await extra(page); await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {}); }
+  await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}' });
+}

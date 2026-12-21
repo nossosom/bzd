@@ -6,7 +6,7 @@
 // Só roda com IMPORTANTE=1 (workflow "Medir !important"). Depois de tirar, o "Comparar visual" confere as fotos.
 import { test } from '@playwright/test';
 import fs from 'node:fs';
-import { servidorFalso, PERFIS, entrarNaTela } from './falso.mjs';
+import { abrirParada } from './falso.mjs';
 
 test.skip(!process.env.IMPORTANTE, 'só na medida dos !important');
 test.describe.configure({ mode: 'serial' });
@@ -64,14 +64,7 @@ function medir() {
 for (const modo of ['noite', 'dia']) {
   for (const [nome, perfil, url, extra] of TELAS) {
     test(`${nome} (${modo})`, async ({ page }) => {
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await servidorFalso(page, new Set());
-      const p = PERFIS[perfil];
-      await entrarNaTela(page, modo, p);
-      await page.goto(url);
-      await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
-      if (extra) { await extra(page); await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {}); }
-      await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}' });
+      await abrirParada(page, { modo, perfil, url, extra });
       await page.waitForTimeout(1200);
       R[nome + '-' + modo] = await page.evaluate(medir);
     });

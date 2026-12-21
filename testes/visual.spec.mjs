@@ -3,7 +3,7 @@
 // não deveria mexer no visual (limpezas, troca de cor fixa por variável do tema).
 // Só roda com VISUAL=1 (workflow "Comparar visual"); no teste normal fica de fora.
 import { test, expect } from '@playwright/test';
-import { servidorFalso, PERFIS, entrarNaTela } from './falso.mjs';
+import { abrirParada } from './falso.mjs';
 
 test.skip(!process.env.VISUAL, 'só na comparação de visual');
 
@@ -25,18 +25,7 @@ for (const modo of ['noite', 'dia']) {
     test(`${nome} (${modo})`, async ({ page }) => {
       await page.clock.setFixedTime(AGORA);
       // sem movimento: as plaquinhas não "rodam" letras sorteadas, sem cascata nem contagem
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await servidorFalso(page, new Set());
-      const p = perfil && PERFIS[perfil];
-      await page.addInitScript(() => {
-        let semente = 7;
-        Math.random = () => ((semente = (semente * 16807) % 2147483647) - 1) / 2147483646;
-      });
-      await entrarNaTela(page, modo, p);
-      await page.goto(url);
-      await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
-      if (extra) { await extra(page); await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {}); }
-      await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}' });
+      await abrirParada(page, { modo, perfil, url, extra, sorteioFixo: true });
       await page.waitForTimeout(1500);
       // diagnóstico: se algo ainda muda sozinho na tela, mostra o trecho no registro
       const h1 = await page.evaluate(() => document.documentElement.outerHTML);
