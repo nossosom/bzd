@@ -47,11 +47,15 @@ function medir() {
   const limpo = (sel) => sel.replace(/::?(before|after|placeholder|marker|selection|backdrop|-webkit-[a-z-]+)\b(\([^)]*\))?/g, '');
   const casa = (sel, e) => { try { return !!e.closest(limpo(sel)); } catch (_) { return true; } };
   const cobre = (p, q) => p === q || q.startsWith(p + '-') || p.startsWith(q + '-') || (/^(font|line-height)/.test(p) && /^(font|line-height)/.test(q)) || p.startsWith('--') || q.startsWith('--');
+  const LAYOUT = /^(width|height|inline-size|block-size|top|right|bottom|left|inset-[a-z-]+|transform-origin|perspective-origin)$/;
   const fora = new Set();
   let voltas = 0;
   for (; voltas < 15; voltas++) {
     const depois = foto(), dif = [];
     depois.forEach((tr, i) => tr.forEach((o, k) => { for (const p in o) if (o[p] !== antes[i][k][p]) dif.push([els[i], p]); }));
+    // largura, altura e posição calculadas mudam em cadeia (o vizinho cresce): só contam no elemento cuja regra declara a medida
+    const proprio = (e, q) => cand.some((x) => x.props.some((p) => cobre(p, q)) && (() => { try { return e.matches(limpo(x.r.selectorText)); } catch (_) { return true; } })());
+    for (let n = dif.length - 1; n >= 0; n--) if (LAYOUT.test(dif[n][1]) && !proprio(dif[n][0], dif[n][1])) dif.splice(n, 1);
     if (!dif.length) break;
     let volta = 0;
     for (const x of cand) {
