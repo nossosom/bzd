@@ -1,0 +1,4 @@
+# PDFs reais do app para o fluxo "Testar a IA" (um caminho do armazém por linha; muda este arquivo para rodar de novo).
+# A IA lê cada um como se alguém tivesse mandado pela tela de IA, sem gravar nada.
+2026-12-19-confra-sabin/1797467639819-xxisvt.pdf
+2026-12-18-sa-o-paulo-sp/1797537171541-j3p5v0.pdf

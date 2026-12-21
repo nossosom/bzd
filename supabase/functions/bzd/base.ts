@@ -109,4 +109,4 @@ export const GRAVA_SHOW = new Set(["salvar_show", "excluir_show", "aplicar", "li
 export const REQ = { acao: "", usu: "", imgs: [] as { mime: string; b64: string }[] };
 
 // O que cada área recebe da chamada já conferida (código, perfil e permissões).
-export type Ctx = { req: Request; b: any; eu: any; admin: boolean; P: any; COMO: any; ip: string; _REQ: number };
+export type Ctx = { req: Request; b: any; eu: any; admin: boolean; P: any; COMO: any; ip: string; _REQ: number; ensaio?: boolean };

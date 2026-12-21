@@ -241,7 +241,8 @@ Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA
         }).filter((it: any) => (it.registro || it.show_id || it.data_show || it.inicio || it.endereco || it.n_equip || it.contatos.length || it.alertas.length || it.ficha) && !(/^\d{4}-\d{2}-\d{2}$/.test(it.data_show || "") && it.data_show < hojeBR(-3)));
         const p0 = itens[0] || {};
         const _ti = Date.now();
-        const { data: ent } = await db.from("entradas").insert({ autor: eu.nome, texto: (texto + arqNomes(b)).slice(0, 200000), show_id: b.show_id ? String(b.show_id) : p0.show_id || null, resumo: itens.map((i: any) => i.registro).join("\n---\n") }).select("id").single();
+        // ensaio: teste da IA pelo GitHub (bzd-banco/testar-ia.ts), lê e devolve sem gravar nada
+        const { data: ent } = c.ensaio ? { data: null as any } : await db.from("entradas").insert({ autor: eu.nome, texto: (texto + arqNomes(b)).slice(0, 200000), show_id: b.show_id ? String(b.show_id) : p0.show_id || null, resumo: itens.map((i: any) => i.registro).join("\n---\n") }).select("id").single();
         GLOG.push("gravar " + (Date.now() - _ti) + "ms");
         return out({ ...p0, itens, modelo: ULT_MOD || MODELO_FORTE, tentativas: GLOG.splice(0), chaves: Object.keys(r || {}).slice(0, 8), pergunta: (r && r.pergunta) || p0.pergunta || "", entrada_id: ent?.id, cria_acao: admin || (P.acoes || 0) >= 3, viagem: r && (r.viagem === true || r.viagem === "true"), edita: admin || (P.agenda || 0) >= 2, cria_contato: admin || (P.contatos || 0) >= 2, opcoes: vivos.map((s: any) => ({ id: s.id, data: s.data, titulo: s.titulo })) });
       }

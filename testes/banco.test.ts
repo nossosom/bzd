@@ -15,3 +15,9 @@ Deno.test("recusa outro repositório, mesmo com o mesmo nome", () => {
 Deno.test("recusa outro ramo", () => assertEquals(recusa({ ...certo, ref: "refs/heads/teste" }), "ramo"));
 Deno.test("recusa outro fluxo", () => assertEquals(recusa({ ...certo, job_workflow_ref: "nossosom/bzd/.github/workflows/testes.yml@refs/heads/main" }), "fluxo"));
 Deno.test("recusa pull request", () => assertEquals(recusa({ ...certo, event_name: "pull_request" }), "evento"));
+Deno.test("aceita o fluxo Testar a IA no main só quando é ele que pede", () => {
+  const ia = { ...certo, job_workflow_ref: "nossosom/bzd/.github/workflows/testar-ia.yml@refs/heads/main" };
+  assertEquals(recusa(ia, "testar-ia.yml"), null);
+  assertEquals(recusa(ia), "fluxo");
+  assertEquals(recusa({ ...ia, ref: "refs/heads/x" }, "testar-ia.yml"), "ramo");
+});

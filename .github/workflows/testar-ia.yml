@@ -1,0 +1,39 @@
+name: Testar a IA
+# Roda a leitura da IA (a mesma da tela de IA do app) nos PDFs reais listados em ferramentas/testar-ia.txt,
+# sem gravar nada. Mostra só equipamentos e quais campos vieram (nada de nomes, telefones ou texto do arquivo).
+# Sem chave guardada: o GitHub dá a esta execução um token de identidade (OIDC) que só a função bzd-banco aceita.
+on:
+  push:
+    branches: [main]
+    paths: ['ferramentas/testar-ia.txt', '.github/workflows/testar-ia.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FUNCAO: https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd-banco
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ler os PDFs com a IA
+        run: |
+          falhas=0
+          for cam in $(grep -vE '^\s*(#|$)' ferramentas/testar-ia.txt); do
+            echo "::group::$cam"
+            # a função pode estar sendo publicada no mesmo envio: tenta por até 5 minutos
+            for i in $(seq 1 20); do
+              token=$(curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=bzd-conferir-banco" | jq -r '.value')
+              code=$(curl -sS -o /tmp/ia.json -w '%{http_code}' -X POST "$FUNCAO" -H "Authorization: Bearer $token" -H 'Content-Type: application/json' --data "$(jq -nc --arg c "$cam" '{caminho:$c}')" --max-time 150 || echo 000)
+              if [ "$code" = "200" ] && jq -e 'has("itens") or has("erro")' /tmp/ia.json >/dev/null; then break; fi
+              sleep 15
+            done
+            jq . /tmp/ia.json || cat /tmp/ia.json
+            echo "::endgroup::"
+            if ! jq -e '(.erro|not) and ([.itens[]?.equip|length]|add // 0) > 0' /tmp/ia.json >/dev/null; then
+              echo "::error::$cam: a IA não marcou nenhum equipamento"; falhas=$((falhas+1))
+            fi
+          done
+          [ "$falhas" = 0 ]
