@@ -164,13 +164,24 @@
   addEventListener('hashchange', function () { if (ligado && !(history.state && history.state.bz === 2)) troca(estado(cur + 1, nC)); });
   /* fecha a janela e, depois que o passo dela saiu do histórico, segue (ex.: a busca abre o resultado) */
   B.depoisVoltar = function (fn) { setTimeout(function () { depois(fn); }, 0); };
-  B.ir = function (href) { if (!irPara(href)) location.href = href; };
+  /* Se o histórico do navegador não tem mais os passos que a pilha lembra (app reaberto pelo sistema, janela nova
+     do compartilhar, que copia a sessão mas não o histórico), voltar não faz nada e o botão parece morto (21/12:
+     "O botão início não está funcionando"). Então: se em 700 ms a página não saiu nem trocou de passo, vai direto. */
+  function irOuVoltar(href) {
+    var de = location.href, n0 = cur;
+    if (!irPara(href)) return false;
+    var foi = false, marca = function () { foi = true; };
+    addEventListener('pagehide', marca, { once: true }); addEventListener('popstate', marca, { once: true });
+    setTimeout(function () { if (!foi && cur === n0 && location.href === de) { try { SS.setItem('bzCur', '-1'); SS.removeItem('bzPilha'); } catch (x) {} location.href = href; } }, 700);
+    return true;
+  }
+  B.ir = function (href) { if (!irOuVoltar(href)) location.href = href; };
   B.irInicio = function () { B.ir(INICIO); };
   document.addEventListener('click', function (e) {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
-    if (irPara(a.getAttribute('href'))) e.preventDefault();
+    if (irOuVoltar(a.getAttribute('href'))) e.preventDefault();
   }, true);
   ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { addEventListener(ev, function () { interagiu = true; }, { capture: true, passive: true }); });
 
@@ -185,7 +196,7 @@
     if (st && st.bz === 2) { cur = st.n; nC = 0; registra(estado(cur, 0, st.t)); if (st.c) troca(estado(cur, 0, st.t)); }
     else {
       var prev = SS.getItem('bzCur'), n = prev == null || !pilha().length ? 0 : (+prev + 1);
-      if (n < 0) n = 0;
+      if (n < 0 || n > history.length - 1) n = 0; // a pilha lembra mais passos do que o navegador tem: começa de novo
       if (n === 0 && PAG !== 'inicio') {
         history.replaceState({ bz: 2, n: 0, raiz: 1 }, '');
         try { SS.setItem('bzPilha', JSON.stringify([{ p: 'raiz' }])); } catch (x) {}

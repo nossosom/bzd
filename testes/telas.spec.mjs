@@ -588,6 +588,12 @@ async function tocaInicio(page) {
   expect(quem, 'nada cobre o botão Início').toBe('menu');
   await bt.click();
 }
+async function inicioAbre(page) {
+  await tocaInicio(page);
+  await page.waitForURL(/\/agenda\/(index\.html)?(#home)?$/);
+  await calma(page);
+  await expect(page.locator('#v-home')).toBeVisible();
+}
 for (const [nome, ir] of [
   ['agenda', async (p) => { await p.locator('#appNav a[data-k="agenda"]').click(); await p.waitForURL(/agenda\.html/); }],
   ['show aberto', async (p) => { await p.locator('#appNav a[data-k="agenda"]').click(); await p.waitForURL(/agenda\.html/); await calma(p); await p.locator('#c-show-teste-1').click(); await expect(p.locator('#t-show')).toBeVisible(); await p.evaluate(() => scrollTo(0, 400)); }],
@@ -601,10 +607,7 @@ for (const [nome, ir] of [
     await calma(page);
     await ir(page);
     await calma(page);
-    await tocaInicio(page);
-    await page.waitForURL(/\/agenda\/(index\.html)?(#home)?$/);
-    await calma(page);
-    await expect(page.locator('#v-home')).toBeVisible();
+    await inicioAbre(page);
     expect(erros, erros.join('\n')).toEqual([]);
   });
 }
@@ -613,10 +616,18 @@ test('Botão Início funciona na agenda aberta direto (sem histórico) e no show
   for (const u of ['agenda/agenda.html', 'agenda/agenda.html?show=show-teste-1']) {
     await page.goto(u);
     await calma(page);
-    await tocaInicio(page);
-    await page.waitForURL(/\/agenda\/(index\.html)?(#home)?$/);
-    await calma(page);
-    await expect(page.locator('#v-home')).toBeVisible();
+    await inicioAbre(page);
   }
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+test('Botão Início funciona mesmo quando a sessão lembra passos que o navegador não tem (app reaberto, janela do compartilhar)', async ({ page }) => {
+  const erros = await preparar(page, 'admin');
+  await page.goto('agenda/index.html');
+  await calma(page);
+  // sessão copiada de outra janela: pilha longa, histórico curto
+  await page.evaluate(() => { sessionStorage.setItem('bzPilha', JSON.stringify([{ p: 'raiz' }, { p: 'inicio', d: 'x', t: { v: 'home' }, c: 0 }, { p: 'agenda', d: 'y', t: { a: 'agenda' }, c: 0 }, { p: 'agenda', d: 'y', t: { a: 'lancar' }, c: 0 }, { p: 'agenda', d: 'y', t: { a: 'agenda' }, c: 0 }])); sessionStorage.setItem('bzCur', '4'); });
+  await page.goto('agenda/agenda.html');
+  await calma(page);
+  await inicioAbre(page);
   expect(erros, erros.join('\n')).toEqual([]);
 });
