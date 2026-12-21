@@ -578,3 +578,45 @@ test('IA: um lugar só; a conferência mostra cada mudança e grava só o que fi
   expect(a.ficha).toMatchObject({ chave: 'casa inventada' });
   expect(erros, erros.join('\n')).toEqual([]);
 });
+
+/* Botão Início do menu de baixo, com toque de verdade, de cada tela (21/12: "O botão início não está funcionando") */
+async function tocaInicio(page) {
+  const bt = page.locator('nav:not(#nav) button:has-text("Início"):visible, #appNav a[data-k="inicio"]:visible').first();
+  await expect(bt).toBeVisible();
+  const box = await bt.boundingBox();
+  const quem = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? (e.closest('nav,#appNav') ? 'menu' : (e.id || e.className || e.tagName)) : 'nada'; }, [box.x + box.width / 2, box.y + box.height / 2]);
+  expect(quem, 'nada cobre o botão Início').toBe('menu');
+  await bt.click();
+}
+for (const [nome, ir] of [
+  ['agenda', async (p) => { await p.locator('#appNav a[data-k="agenda"]').click(); await p.waitForURL(/agenda\.html/); }],
+  ['show aberto', async (p) => { await p.locator('#appNav a[data-k="agenda"]').click(); await p.waitForURL(/agenda\.html/); await calma(p); await p.locator('#c-show-teste-1').click(); await expect(p.locator('#t-show')).toBeVisible(); await p.evaluate(() => scrollTo(0, 400)); }],
+  ['IA', async (p) => { await p.locator('#appNav a[data-k="lancar"]').click(); await p.waitForURL(/agenda\.html/); await calma(p); await expect(p.locator('#t-lancar')).toBeVisible(); }],
+  ['Ações', async (p) => { await p.locator('#appNav a[data-k="acoes"]').click(); await p.waitForURL(/acoes\.html/); }],
+  ['checklist', async (p) => { await p.evaluate(() => go('checklist')); }],
+]) {
+  test(`Botão Início funciona a partir de: ${nome}`, async ({ page }) => {
+    const erros = await preparar(page, 'admin');
+    await page.goto('agenda/index.html');
+    await calma(page);
+    await ir(page);
+    await calma(page);
+    await tocaInicio(page);
+    await page.waitForURL(/\/agenda\/(index\.html)?(#home)?$/);
+    await calma(page);
+    await expect(page.locator('#v-home')).toBeVisible();
+    expect(erros, erros.join('\n')).toEqual([]);
+  });
+}
+test('Botão Início funciona na agenda aberta direto (sem histórico) e no show aberto por link', async ({ page }) => {
+  const erros = await preparar(page, 'admin');
+  for (const u of ['agenda/agenda.html', 'agenda/agenda.html?show=show-teste-1']) {
+    await page.goto(u);
+    await calma(page);
+    await tocaInicio(page);
+    await page.waitForURL(/\/agenda\/(index\.html)?(#home)?$/);
+    await calma(page);
+    await expect(page.locator('#v-home')).toBeVisible();
+  }
+  expect(erros, erros.join('\n')).toEqual([]);
+});
