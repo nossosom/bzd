@@ -63,7 +63,13 @@ function medir() {
       if (fora.has(x)) continue;
       if (dif.some(([e, q]) => x.props.some((p) => cobre(p, q)) && casa(x.r.selectorText, e))) { com(x); fora.add(x); volta++; }
     }
-    if (!volta) { sobra = dif.slice(0, 12).map(([e, q]) => (e.tagName + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '')) + ' ' + q); voltas = 99; break; }
+    if (!volta) {
+      // sem dono pelo seletor (herança por variável, zoom, medida em cadeia): volta toda regra que mexe numa dessas propriedades
+      sobra = dif.slice(0, 12).map(([e, q]) => (e.tagName + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '')) + ' ' + q);
+      const qs = new Set(dif.map((d) => d[1]));
+      for (const x of cand) if (!fora.has(x) && x.props.some((p) => [...qs].some((q) => cobre(p, q)))) { com(x); fora.add(x); volta++; }
+      if (!volta) { voltas = 99; break; }
+    }
   }
   cand.forEach(com);
   const k = (x) => x.arq + '\t' + x.cond + '\t' + x.r.selectorText;
