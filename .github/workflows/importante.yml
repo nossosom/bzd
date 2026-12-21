@@ -3,6 +3,8 @@ name: Medir !important
 # (testes/importante.spec.mjs). O resultado vai para o ramo importante-medida (só nomes de regras do CSS).
 on:
   workflow_dispatch:
+  push:
+    branches: [medir-importante]
 permissions:
   contents: write
 jobs:
