@@ -127,10 +127,10 @@ html body .seg{background:var(--sup)!important;border:1px solid var(--linha)!imp
 html body .seg button{color:var(--tx2)!important;border-radius:7px!important}
 html body .seg button.on{background:var(--dest)!important;color:var(--destTx)!important}
 html body .prog{background:var(--sup2)!important;height:6px!important}
-html body .prog i{background:var(--dest)!important}
+html body .prog i{background:var(--dest)}
 html body .cat{background:var(--sup)!important;border:1px solid var(--linha)!important;border-radius:12px!important}
 html body .cat summary{font:800 20px Arquivo,sans-serif!important}
-html body .item{border-top:1px solid var(--linha)!important}
+html body .item{border-top:1px solid var(--linha)}
 html body .box{border-radius:6px!important;border-color:#685343!important}
 html body .item.ck .box{background:var(--dest)!important;border-color:var(--destL)!important}
 html body .item.ck .box::after{border-color:var(--destTx)!important}
@@ -160,7 +160,7 @@ html body .card.sh.bz:active{transform:scale(.99)}
 @media (prefers-reduced-motion:reduce){.fita{transform:none}.prox .fita.grande,.shd .shTop.bz>.fita{animation:none}html body #v-home .tile:active{transform:none}}
 
 /* ---------- Cores de status iguais às da Mídia Sonora ---------- */
-html body .st.CONFIRMADO,html body .chip.CONFIRMADO,html body .card.sh.bz .chip.CONFIRMADO{color:#bae5a7!important;border-color:#bae5a7!important}html body .st.CONFIRMADO::before,html body .card.sh.bz .chip.CONFIRMADO::before{background:#bae5a7!important}
+html body .st.CONFIRMADO,html body .chip.CONFIRMADO,html body .card.sh.bz .chip.CONFIRMADO{color:#bae5a7!important;border-color:#bae5a7!important}html body .st.CONFIRMADO::before,html body .card.sh.bz .chip.CONFIRMADO::before{background:#bae5a7}
 html body .st.ON,html body .chip.ON,html body .card.sh.bz .chip.ON{color:#f3fb05!important;border-color:#f3fb05!important}html body .st.ON::before,html body .card.sh.bz .chip.ON::before{background:#f3fb05!important}
 html body .st.NEGOCIANDO,html body .chip.NEGOCIANDO,html body .card.sh.bz .chip.NEGOCIANDO{color:#f4973a!important;border-color:#f4973a!important}html body .st.NEGOCIANDO::before,html body .card.sh.bz .chip.NEGOCIANDO::before{background:#f4973a!important}
 html body .st.RESERVADO,html body .chip.RESERVADO,html body .card.sh.bz .chip.RESERVADO{color:#e85959!important;border-color:#e85959!important}html body .st.RESERVADO::before,html body .card.sh.bz .chip.RESERVADO::before{background:#e85959!important}
@@ -662,7 +662,7 @@ html body #v-home .tiles #proxShow:not(#x){background:#111113!important;border:1
 .prox .eq{font:700 14.5px/1.3 var(--fCond)!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:var(--atc)!important;margin-top:8px!important}
 .prox .eq .st{font:inherit!important;letter-spacing:inherit!important}
 .prox .eq .ef{color:var(--destL)}
-.prox .tx{gap:4px!important}
+.prox .tx{gap:4px}
 .prox .al{border-radius:var(--r)!important;font:600 14px/1.3 var(--fCorpo)!important}
 .prox .lc{font:500 15px/1.3 var(--fCorpo);color:var(--tx2);margin-top:10px;overflow-wrap:anywhere;text-transform:none;letter-spacing:0}
 .prox .pxWz{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;border-radius:var(--r);background:var(--dest);color:var(--destTx);font:700 16px/1 var(--fCond);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
@@ -720,7 +720,7 @@ html body #appNav a.navMeio,html body nav:not(#nav) button.navMeio{background:no
 html body #appNav a.navMeio::before,html body nav:not(#nav) button.navMeio::before{display:none}
 html body #appNav a.navMeio i,html body nav:not(#nav) button.navMeio i{width:54px!important;height:30px!important;margin:0 auto 4px!important;align-items:center;border-radius:var(--r)!important;background:var(--dest)!important;box-shadow:none!important}
 html body #appNav a.navMeio i svg,html body nav:not(#nav) button.navMeio i svg{stroke:var(--destTx)!important;stroke-width:2.6!important}
-nav button.on i,nav button.on svg,nav a.on svg{animation:none!important}
+nav button.on i,nav button.on svg,nav a.on svg{animation:none}
 .navN{background:var(--erc)!important;color:#111!important;box-shadow:0 0 0 2px #000!important;font-family:var(--fMono)!important}
 
 /* Topo do show: quadro escuro com a data em plaquinha */
@@ -741,7 +741,7 @@ html body .eqv span,html body .chip{border-radius:4px!important}
 
 /* Checklist e progresso */
 html body .prog{background:var(--sup2)!important;border-radius:2px!important}
-html body .prog i{background:var(--dest)!important}
+html body .prog i{background:var(--dest)}
 html body .cat summary{font:700 19px var(--fCond)!important;letter-spacing:.04em!important;text-transform:uppercase!important}
 html body .box{border-color:#55555c!important;border-radius:3px!important}
 html body .item.ck .box{background:var(--dest)!important;border-color:var(--destL)!important}
@@ -751,7 +751,7 @@ html body .item.ck .box::after{border-color:#111!important}
 .sheet .box h3,.sheet .box h2,[role=dialog] h3{font:700 22px/1.1 var(--fCond)!important;letter-spacing:.04em!important;text-transform:uppercase!important;color:var(--tx1)!important}
 
 /* Avisos */
-html body .banner{border-radius:var(--r)!important}
+html body .banner{border-radius:var(--r)}
 html body .banner.info{background:rgba(143,182,255,.1)!important;border:1px solid rgba(143,182,255,.4)!important;color:#b5cdff!important}
 html body .banner.warn{background:#231d0d!important;border:1px solid rgba(255,176,32,.5)!important;color:var(--atc)!important}
 
@@ -806,7 +806,7 @@ html body .banner.warn{background:#231d0d!important;border:1px solid rgba(255,17
 #hmPend .hmRs,#hmPend .ckTx,#hmPend .ckDep{color:var(--tx2)!important}
 #hmPend .hmRs b,#hmPend .ckTx b{color:var(--tx1)!important}
 #hmPend .hmRs em{color:var(--atc)!important;font-style:normal;font-weight:700;background:none!important;padding-bottom:0}
-#hmPend .hmRow.at .hmRt::after{background:var(--atc)!important}
+#hmPend .hmRow.at .hmRt::after{background:var(--atc)}
 #hmPend .hmRow::after{color:var(--tx2)!important}
 #hmPend .ckBar{background:var(--sup2)!important}#hmPend .ckBar i{background:var(--dest)!important}
 #hmPend .ckTx.ok,#hmPend .hmRow.ok .hmRs{color:var(--okc)!important}

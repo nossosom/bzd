@@ -4,7 +4,7 @@ name: Comparar visual
 # depois a versão nova. Se algo mudou, guarda as fotos (antes, depois e a diferença).
 on:
   push:
-    branches: [main]
+    branches: [main, 'tema-*']
     paths: ['agenda/**', 'index.html', 'testes/visual.spec.mjs', '.github/workflows/visual.yml']
   workflow_dispatch:
     inputs:
