@@ -33,6 +33,7 @@ const R = {};
 // roda dentro da página: devolve as regras com !important que podem ficar sem ele sem mudar nada nesta tela.
 // Trabalha por regra inteira (cssText), para não quebrar atalhos com var() como "font: … var(--fCond)".
 function medir() {
+  const LAYOUT = /^(width|height|inline-size|block-size|top|right|bottom|left|inset-[a-z-]+|transform-origin|perspective-origin|grid-template-(rows|columns))$/;
   const regras = [];
   const visitar = (lista, arq, cond) => { for (const r of lista) { if (r.cssRules && !r.selectorText) visitar(r.cssRules, arq, (cond ? cond + ' | ' : '') + (r.conditionText || r.media && r.media.mediaText || '')); else if (r.selectorText && r.style && /!\s*important/.test(r.style.cssText)) regras.push({ r, arq, cond: cond || '', orig: r.style.cssText, props: [...r.style] }); } };
   for (const s of document.styleSheets) { let rs; try { rs = s.cssRules; } catch (e) { continue; } const h = s.href ? new URL(s.href).pathname.split('/').pop() : ''; if (/\.css$/.test(h)) visitar(rs, h, ''); }
@@ -46,8 +47,7 @@ function medir() {
   cand.forEach(sem);
   const limpo = (sel) => sel.replace(/::?(before|after|placeholder|marker|selection|backdrop|-webkit-[a-z-]+)\b(\([^)]*\))?/g, '');
   const casa = (sel, e) => { try { return !!e.closest(limpo(sel)); } catch (_) { return true; } };
-  const cobre = (p, q) => p === q || q.startsWith(p + '-') || p.startsWith(q + '-') || (/^(font|line-height)/.test(p) && /^(font|line-height)/.test(q)) || p.startsWith('--') || q.startsWith('--');
-  const LAYOUT = /^(width|height|inline-size|block-size|top|right|bottom|left|inset-[a-z-]+|transform-origin|perspective-origin)$/;
+  const cobre = (p, q) => p === q || q.startsWith(p + '-') || p.startsWith(q + '-') || (/^(font|line-height)/.test(p) && /^(font|line-height)/.test(q)) || p.startsWith('--') || q.startsWith('--') || p === 'zoom' || (p === 'color' && /-color$/.test(q)) || (/^(display|position|float|content)$/.test(p) && LAYOUT.test(q));
   const fora = new Set();
   let sobra = [];
   let voltas = 0;
@@ -63,7 +63,7 @@ function medir() {
       if (fora.has(x)) continue;
       if (dif.some(([e, q]) => x.props.some((p) => cobre(p, q)) && casa(x.r.selectorText, e))) { com(x); fora.add(x); volta++; }
     }
-    if (!volta) { sobra = dif.slice(0, 12).map(([e, q]) => (e.tagName + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '')) + ' ' + q); cand.forEach((x) => { if (!fora.has(x)) { com(x); fora.add(x); } }); voltas = 99; break; }
+    if (!volta) { sobra = dif.slice(0, 12).map(([e, q]) => (e.tagName + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '')) + ' ' + q); voltas = 99; break; }
   }
   cand.forEach(com);
   const k = (x) => x.arq + '\t' + x.cond + '\t' + x.r.selectorText;
