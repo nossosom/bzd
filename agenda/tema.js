@@ -12,7 +12,7 @@
   function icones(){
     document.querySelectorAll('#appNav a i, nav:not(#nav) button i').forEach(function(i){
       if(i.dataset.tm)return;var t=(i.parentNode.textContent||'').trim().toLowerCase();
-      var k=/a[çc][õo]es/.test(t)?'acoes':/agenda/.test(t)?'agenda':(/lan/.test(t)||t==='ia')?'lancar':/in[ií]cio/.test(t)?'inicio':/contato/.test(t)?'contatos':/mais/.test(t)?'mais':'';
+      var k=/a[çc][õo]es/.test(t)?'acoes':/agenda/.test(t)?'agenda':/lan|\bia$/.test(t)?'lancar':/in[ií]cio/.test(t)?'inicio':/contato/.test(t)?'contatos':/mais/.test(t)?'mais':'';
       if(k){i.innerHTML=I[k];i.dataset.tm=1;}
     });
   }

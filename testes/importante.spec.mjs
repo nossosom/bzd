@@ -1,5 +1,5 @@
 // Medida dos !important (ferramenta da limpeza do tema): abre as telas principais nos modos noite e dia e, em cada uma,
-// tira o !important de todas as regras dos arquivos .css de uma vez e compara o estilo calculado de todos os elementos
+// tira o !important de todas as regras (regra inteira) dos arquivos .css de uma vez e compara o estilo calculado de todos os elementos
 // (e dos ::before/::after) com o de antes. O que muda volta a ser !important, até não mudar mais nada.
 // O que sobra em todas as telas pode perder o !important sem mudar o visual destas telas; regra de :hover, :focus e
 // :active fica de fora (o teste não passa o dedo). Resultado em testes/test-results/importante.json.
@@ -30,35 +30,40 @@ const TELAS = [
 ];
 const R = {};
 
-// roda dentro da página: devolve as declarações !important que podem sair sem mudar nada nesta tela
+// roda dentro da página: devolve as regras com !important que podem ficar sem ele sem mudar nada nesta tela.
+// Trabalha por regra inteira (cssText), para não quebrar atalhos com var() como "font: … var(--fCond)".
 function medir() {
   const regras = [];
-  const visitar = (lista, arq) => { for (const r of lista) { if (r.cssRules && !r.selectorText) visitar(r.cssRules, arq); else if (r.selectorText && r.style) { for (const p of r.style) if (r.style.getPropertyPriority(p) === 'important') regras.push({ r, p, arq }); } } };
-  for (const s of document.styleSheets) { let rs; try { rs = s.cssRules; } catch (e) { continue; } const h = s.href ? new URL(s.href).pathname.split('/').pop() : ''; if (/\.css$/.test(h)) visitar(rs, h); }
+  const visitar = (lista, arq, cond) => { for (const r of lista) { if (r.cssRules && !r.selectorText) visitar(r.cssRules, arq, (cond ? cond + ' | ' : '') + (r.conditionText || r.media && r.media.mediaText || '')); else if (r.selectorText && r.style && /!\s*important/.test(r.style.cssText)) regras.push({ r, arq, cond: cond || '', orig: r.style.cssText, props: [...r.style] }); } };
+  for (const s of document.styleSheets) { let rs; try { rs = s.cssRules; } catch (e) { continue; } const h = s.href ? new URL(s.href).pathname.split('/').pop() : ''; if (/\.css$/.test(h)) visitar(rs, h, ''); }
   const ativo = (x) => /:(hover|focus|focus-visible|focus-within|active)\b/.test(x.r.selectorText);
   const cand = regras.filter((x) => !ativo(x));
   const els = [...document.querySelectorAll('body, body *')];
   const foto = () => els.map((e) => [getComputedStyle(e), getComputedStyle(e, '::before'), getComputedStyle(e, '::after')].map((c) => { const o = {}; for (const p of c) o[p] = c.getPropertyValue(p); return o; }));
   const antes = foto();
-  const tira = (x, on) => { const v = x.r.style.getPropertyValue(x.p); x.r.style.setProperty(x.p, v, on ? 'important' : ''); };
-  cand.forEach((x) => tira(x, false));
-  const casa = (sel, e) => { try { return e.matches(sel.replace(/::?(before|after|placeholder|marker|selection|-webkit-[a-z-]+)\b/g, '')); } catch (_) { return true; } };
-  const cobre = (p, q) => p === q || q.startsWith(p + '-') || (p === 'inset' && /^(top|right|bottom|left)$/.test(q)) || (p === 'font' && /^(line-height|font-)/.test(q)) || (p === 'background' && q.startsWith('background')) || (p === 'gap' && /gap$/.test(q)) || (p === 'flex' && q.startsWith('flex')) || (p === 'overflow' && q.startsWith('overflow')) || (p === 'place-items' && /-items$/.test(q)) || (p === 'border' && q.startsWith('border')) || (p === 'outline' && q.startsWith('outline')) || (p === 'text-decoration' && q.startsWith('text-decoration'));
-  let fora = new Set(), voltas = 0;
-  for (; voltas < 12; voltas++) {
+  const sem = (x) => { x.r.style.cssText = x.orig.replace(/\s*!\s*important/g, ''); };
+  const com = (x) => { x.r.style.cssText = x.orig; };
+  cand.forEach(sem);
+  const limpo = (sel) => sel.replace(/::?(before|after|placeholder|marker|selection|backdrop|-webkit-[a-z-]+)\b(\([^)]*\))?/g, '');
+  const casa = (sel, e) => { try { return !!e.closest(limpo(sel)); } catch (_) { return true; } };
+  const cobre = (p, q) => p === q || q.startsWith(p + '-') || p.startsWith(q + '-') || (/^(font|line-height)/.test(p) && /^(font|line-height)/.test(q)) || p.startsWith('--') || q.startsWith('--');
+  const fora = new Set();
+  let voltas = 0;
+  for (; voltas < 15; voltas++) {
     const depois = foto(), dif = [];
     depois.forEach((tr, i) => tr.forEach((o, k) => { for (const p in o) if (o[p] !== antes[i][k][p]) dif.push([els[i], p]); }));
     if (!dif.length) break;
     let volta = 0;
     for (const x of cand) {
       if (fora.has(x)) continue;
-      if (dif.some(([e, q]) => cobre(x.p, q) && casa(x.r.selectorText, e))) { tira(x, true); fora.add(x); volta++; }
+      if (dif.some(([e, q]) => x.props.some((p) => cobre(p, q)) && casa(x.r.selectorText, e))) { com(x); fora.add(x); volta++; }
     }
-    if (!volta) { cand.forEach((x) => { if (!fora.has(x)) { tira(x, true); fora.add(x); } }); break; }
+    if (!volta) { cand.forEach((x) => { if (!fora.has(x)) { com(x); fora.add(x); } }); voltas = 99; break; }
   }
-  const k = (x) => x.arq + '\t' + x.r.selectorText + '\t' + x.p;
-  const visto = cand.filter((x) => els.some((e) => casa(x.r.selectorText, e))).map(k);
-  return { total: regras.length, candidatas: cand.length, voltas, sai: cand.filter((x) => !fora.has(x)).map(k), fica: [...fora].map(k), visto };
+  cand.forEach(com);
+  const k = (x) => x.arq + '\t' + x.cond + '\t' + x.r.selectorText;
+  const visto = cand.filter((x) => els.some((e) => { try { return e.matches(limpo(x.r.selectorText)); } catch (_) { return false; } })).map(k);
+  return { total: regras.length, candidatas: cand.length, voltas, sai: cand.filter((x) => !fora.has(x)).map(k), fica: [...fora].map(k).concat(regras.filter(ativo).map(k)), visto };
 }
 
 for (const modo of ['noite', 'dia']) {

@@ -115,7 +115,7 @@
   function iaLinha(){
     var t=document.querySelector('#v-home .tiles'),el=document.getElementById('hmIA');if(!t)return;
     if(!pode('lancar')){if(el)el.remove();return;}
-    if(!el){el=document.createElement('a');el.id='hmIA';el.className='hmIA';el.href='agenda.html#ia';el.innerHTML='<span class="hmIAi" aria-hidden="true">✨</span><span class="hmRx"><span class="hmRt">IA</span><span class="hmRs">Cole, mande um arquivo ou fale: ela preenche o show</span></span>';}
+    if(!el){el=document.createElement('a');el.id='hmIA';el.className='hmIA';el.href='agenda.html#ia';el.innerHTML='<span class="hmIAi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span><span class="hmRx"><span class="hmRt">IA</span><span class="hmRs">Cole, mande um arquivo ou fale: ela preenche o show</span></span>';}
     var px=document.getElementById('proxShow'),ref=px&&px.nextElementSibling&&px.nextElementSibling.id==='bzCd'?px.nextElementSibling:px;
     if(ref&&ref.parentNode===t){if(ref.nextElementSibling!==el)t.insertBefore(el,ref.nextSibling);}else if(el.parentNode!==t)t.insertBefore(el,t.firstChild);
   }
