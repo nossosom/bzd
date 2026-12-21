@@ -32,8 +32,9 @@ jobs:
             done
             jq . /tmp/ia.json || cat /tmp/ia.json
             echo "::endgroup::"
-            if ! jq -e '(.erro|not) and ([.itens[]?.equip|length]|add // 0) > 0' /tmp/ia.json >/dev/null; then
-              echo "::error::$cam: a IA não marcou nenhum equipamento"; falhas=$((falhas+1))
+            # falha só se a IA não leu nada (um roteiro de viagem não tem equipamento, e está certo)
+            if ! jq -e '(.erro|not) and (.itens|length) > 0' /tmp/ia.json >/dev/null; then
+              echo "::error::$cam: a IA não leu o PDF"; falhas=$((falhas+1))
             fi
           done
           [ "$falhas" = 0 ]
