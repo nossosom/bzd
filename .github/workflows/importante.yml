@@ -1,0 +1,36 @@
+name: Medir !important
+# Ferramenta da limpeza do tema: diz quais !important podem sair sem mudar o estilo calculado das telas
+# (testes/importante.spec.mjs). O resultado vai para o ramo importante-medida (só nomes de regras do CSS).
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  medir:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: testes/package-lock.json
+      - name: Instalar
+        working-directory: testes
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Medir
+        working-directory: testes
+        env: { IMPORTANTE: '1' }
+        run: npx playwright test importante.spec.mjs --retries=0 --workers=1
+      - name: Guardar no ramo importante-medida
+        if: always()
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          set -e
+          mkdir -p /tmp/m && cp testes/test-results/importante.json /tmp/m/ || exit 0
+          cd /tmp/m && git init -q . && git checkout -q -b importante-medida
+          git -c user.name="Medir importante" -c user.email="actions@github.com" add -A
+          git -c user.name="Medir importante" -c user.email="actions@github.com" commit -q -m "Medida de $SHA"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" importante-medida

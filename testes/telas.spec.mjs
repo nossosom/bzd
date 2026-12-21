@@ -558,7 +558,12 @@ test('IA: um lugar só; a conferência mostra cada mudança e grava só o que fi
   await page.locator('#bAn').click();
   const res = page.locator('#iaRes');
   await expect(res).toContainText('Confira antes de salvar');
-  for (const t of ['Casa Inventada', 'Passagem de som', 'Mesa de luz', 'Pessoa Técnica Inventada', 'Acesso ao palco só por escada', 'Line array inventado', 'Confirmar o gerador', 'Palco 6 x 4 m']) await expect(res).toContainText(t);
+  for (const t of ['Passagem de som', 'Mesa de luz', 'Pessoa Técnica Inventada', 'Line array inventado', 'Confirmar o gerador']) await expect(res).toContainText(t);
+  // o que dá para mudar vem num campo
+  await expect(res.locator('.iaV[data-v="casa"]')).toHaveValue('Casa Inventada');
+  await expect(res.locator('.iaV[data-v="a:0"]')).toHaveValue('Acesso ao palco só por escada');
+  await expect(res.locator('.iaV[data-v="reg"]')).toHaveValue('Palco 6 x 4 m');
+  await expect(res.locator('.iaSh')).toHaveValue('show-teste-1');
   // a pessoa desmarca o transporte e o alerta
   await res.locator('.iaC[data-k="transporte"]').uncheck();
   await res.locator('.iaC[data-k="a:0"]').uncheck();
