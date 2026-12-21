@@ -17,8 +17,6 @@ const TELAS = [
   ['rider', 'admin', 'agenda/index.html', async (p) => p.evaluate(() => window.go && window.go('rider'))],
   ['agenda', 'admin', 'agenda/agenda.html'],
   ['show', 'admin', 'agenda/agenda.html', async (p) => p.evaluate(() => abrirShow('show-teste-1'))],
-  ['tecnica', 'admin', 'agenda/agenda.html', async (p) => { await p.evaluate(() => abrirShow('show-teste-1')); await p.evaluate(() => shAba('tec')); }],
-  ['arquivos', 'admin', 'agenda/agenda.html', async (p) => { await p.evaluate(() => abrirShow('show-teste-1')); await p.evaluate(() => shAba('arq')); }],
   ['editar', 'admin', 'agenda/agenda.html', async (p) => { await p.evaluate(() => abrirShow('show-teste-1')); await p.evaluate(() => editar('show-teste-1')); }],
   ['ia', 'admin', 'agenda/agenda.html#ia'],
   ['contatos', 'admin', 'agenda/agenda.html#mapa'],

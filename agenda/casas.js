@@ -149,32 +149,12 @@
     return window.bzFichaSalvar(box.dataset.k,box.dataset.n,d,'').then(function(){var n=document.querySelector('.bzFicha[data-k="'+CSS.escape(box.dataset.k)+'"] .bzFi-c');if(n&&window.bzFita)bzFita(n,'cola');})
       ;}).catch(function(er){b.disabled=false;b.textContent='Salvar ficha';if(m)m.textContent=er instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':'Não consegui salvar: '+er.message;});
   });
-  /* aba Técnica do show: a ficha da casa no topo */
-  window.bzFichaCard=function(s){var k=chave(s);if(!k||k.length<2)return '';return cardHtml(k,nomeCasa(s),grupo(k));};
   window.bzFichaDe=function(s){var f=salva(chave(s));return temDado(f)?f:null;};
   window.bzCasaChave=chave;window.bzCasaNome=nomeCasa;
   addEventListener('bzfichas',redesenhar);
 
   /* estado do show (para a Viagem: só aparece quando o show é fora do DF) */
   window.bzUfShow=function(s){return s?ufCasa({shows:[s]}):'';};
-  /* bloco "Casa de show" no Resumo do show: só informação real de shows anteriores na mesma casa */
-  window.bzCasaResumo=function(s){
-    var k=chave(s);if(!k||k.length<2)return '';var g=agrupar().find(function(x){return x.k===k;});if(!g||/\/[A-Z]{2}$/.test(g.nome))return '';
-    var f=ficha(g),ant=g.shows.filter(function(x){return x.id!==s.id&&x.data<s.data&&String(x.status||'').toUpperCase()!=='EXCLUIDO';});
-    var n=g.shows.filter(function(x){return String(x.status||'').toUpperCase()!=='EXCLUIDO';}).length;
-    var cs=contatosDe(g).filter(function(c){return c.papel==='Técnico da casa';}).slice(0,2);
-    var fs=salva(k);if(temDado(fs))f={linhas:CAMPOS.filter(function(c){return String(fs[c[0]]||'').trim();}).map(function(c){return c[1]+': '+String(fs[c[0]]).replace(/\n/g,' · ');})};
-    /* o que este show traz da casa (lista do contratante, formulário, anotações): o mesmo bloco do roteiro */
-    var ns=window.bzCasaRoteiro?bzCasaRoteiro(s):[],doShow=ns.filter(function(l){return !/\(ficha da casa\)$/.test(l);});
-    var lista=ns.length?ns:f.linhas.slice(0,6),rot=ns.length?'Equipamentos e informações da casa':(temDado(fs)?'Da ficha da casa':'De shows anteriores aqui');
-    var kk=E(k).replace(/'/g,"\\'"),ed=podeEd()&&doShow.length&&!jaNaFicha(fs,doShow);
-    return '<div class="sec">Casa de show</div><div class="card rsCasa"><div class="rsCn">'+E(g.nome)+'</div>'+
-      '<div class="sub">'+(n===1?'1 show da banda aqui':n+' shows da banda aqui')+(ant[0]?' · último em '+dtc(ant[0].data):' · primeira vez')+'</div>'+
-      (lista.length?'<div class="rsCt">'+rot+'</div><div class="rsCl">'+lista.map(function(l){return '<div>'+E(l)+'</div>';}).join('')+'</div>':'<div class="sub" style="margin-top:6px">Ainda sem equipamentos da casa neste show.</div>')+
-      (cs.length?'<div class="sub" style="margin-top:6px">'+cs.map(function(c){return 'Técnico da casa: '+E(c.nome)+(c.tel?' · '+E(c.tel):'');}).join('<br>')+'</div>':'')+
-      '<div class="rsCb">'+(ed?'<button type="button" class="mini" onclick="bzFichaDoShow(\''+E(s.id).replace(/'/g,"\\'")+'\')">📌 Guardar na ficha da casa</button>':'')+
-      '<button type="button" class="mini" onclick="aba(\'contatos\');bzAbrirCasa(\''+kk+'\');scrollTo(0,0)">Ver a ficha da casa <span aria-hidden="true">›</span></button></div></div>';
-  };
   /* Dados da casa para o bloco "Casa de show" do Resumo (16/12): nome, histórico, técnicos da casa e o que a ficha
      guarda que o show não trouxe. Não desenha nada: o Resumo monta tudo num bloco só. */
   window.bzCasaInfo=function(s){
@@ -197,13 +177,13 @@
     return o;}
   function jaNaFicha(f,L){if(!temDado(f))return false;var t=CAMPOS.map(function(c){return String(f[c[0]]||'');}).join('\n').toLowerCase();
     var d=doShowFicha(L);return CAMPOS.every(function(c){return String(d[c[0]]||'').split('\n').every(function(x){return !x.trim()||t.indexOf(x.trim().toLowerCase())>=0;});});}
-  /* "Guardar na ficha da casa": abre o formulário da ficha (aba Técnica) já com o que este show trouxe, para conferir e salvar */
+  /* "Guardar na ficha da casa": abre a ficha da casa (em Contatos > Casas) já com o que este show trouxe, para conferir e salvar */
   window.bzFichaDoShow=function(id){
     var s=lista().find(function(x){return x.id===id;});if(!s||!window.bzCasaRoteiro)return;
     var k=chave(s),f=salva(k)||{},d=doShowFicha(bzCasaRoteiro(s)),base={};
     CAMPOS.forEach(function(c){var a=String(f[c[0]]||'').trim(),b=String(d[c[0]]||'').split('\n').filter(function(x){return x.trim()&&a.toLowerCase().indexOf(x.trim().toLowerCase())<0;}).join('\n');base[c[0]]=a&&b?a+'\n'+b:(a||b);});
-    if(typeof shAba==='function')shAba('tec');
-    setTimeout(function(){var box=document.querySelector('#shTec .bzFicha[data-k="'+CSS.escape(k)+'"]');if(!box)return;var c=box.querySelector('.bzFi-c');
+    if(typeof aba==='function')aba('contatos');window.bzAbrirCasa(k);scrollTo(0,0);
+    setTimeout(function(){var box=document.querySelector('#t-contatos .bzFicha[data-k="'+CSS.escape(k)+'"]');if(!box)return;var c=box.querySelector('.bzFi-c');
       c.innerHTML=formHtml(k,base,'Preenchido com o que veio deste show'+(temDado(f)?', somado ao que a ficha já tinha':'')+'. Confira antes de salvar.');
       box.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});var t=c.querySelector('textarea');if(t)t.focus({preventScroll:true});},60);
   };

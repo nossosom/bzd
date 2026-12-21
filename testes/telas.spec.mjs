@@ -76,7 +76,6 @@ for (const perfil of ['admin', 'banda']) {
     await page.evaluate(() => window.abrirShow && window.abrirShow('show-teste-1'));
     await calma(page);
     await expect(page.locator('#t-show')).toContainText('Show de Teste Um');
-    for (const b of await page.locator('#t-show .shTabs button:visible').all()) { await b.click(); await calma(page); }
     expect(erros, erros.join('\n')).toEqual([]);
   });
 
@@ -480,18 +479,14 @@ async function naRaiz(page) {
   expect(await passo(page), 'chegou no Início, a raiz (o próximo voltar sai do app)').toBe(0);
 }
 
-test('Voltar do celular: janela, aba do show, show, agenda e Início, nessa ordem', async ({ page }) => {
+test('Voltar do celular: janela, show, agenda e Início, nessa ordem', async ({ page }) => {
   const erros = await preparar(page, 'admin');
   await ateOShow(page);
-  await page.locator('#t-show .shTabs button[data-p="tec"]').click();
   await page.locator('header .bzB-bt').click();
   await expect(page.locator('.bzB')).toBeVisible();
   await voltar(page);
   await expect(page.locator('.bzB'), 'a busca fecha primeiro').toBeHidden();
-  expect(await page.evaluate(() => SHTAB.p)).toBe('tec');
-  await voltar(page);
   await expect(page.locator('#t-show')).toBeVisible();
-  expect(await page.evaluate(() => SHTAB.p), 'volta para a aba anterior do show').toBe('res');
   await voltar(page);
   await expect(page.locator('#t-agenda'), 'depois do show, a agenda').toBeVisible();
   await voltar(page);
@@ -546,12 +541,16 @@ test('IA: um lugar só; a conferência mostra cada mudança e grava só o que fi
   const erros = await preparar(page, 'admin');
   await page.goto('agenda/agenda.html');
   await page.waitForFunction(() => typeof SHOWS !== 'undefined' && SHOWS.length > 0);
-  // no show: a aba Arquivos (sem mural) e o botão que prende a IA ao show
+  // show numa tela só: sem abas, equipamentos à vista, arquivos numa linha e a IA uma vez só, no fim
   await page.evaluate(() => window.abrirShow('show-teste-1'));
-  await page.locator('#t-show .shTabs button[data-p="arq"]').click();
+  expect(await page.locator('#t-show .shTabs, #t-show [role="tablist"]').count()).toBe(0);
+  await expect(page.locator('#t-show .shPane')).toHaveCount(1);
+  await expect(page.locator('#t-show')).toContainText('Informações técnicas');
+  await expect(page.locator('#arqBox summary')).toContainText('· 1');
+  await page.locator('#arqBox summary').click();
   await expect(page.locator('#arqLista')).toContainText('Rider da casa inventado.pdf');
-  expect(await page.locator('#t-show .shTabs button').allTextContents()).not.toContain('Mural');
-  await page.locator('#t-show .arqIA').click();
+  await expect(page.locator('#t-show .rsIA')).toHaveCount(1);
+  await page.locator('#t-show .rsIA').click();
   await expect(page.locator('#iaPara')).toContainText('Show de Teste Um');
   await expect(page.locator('header #hTit')).toHaveText('IA');
   await page.locator('#txt').fill('Passagem 17h, show 21h às 23h. Técnico Pessoa (61) 90000-0001. A casa tem CL5 e monitores.');

@@ -40,8 +40,8 @@
 #iaRes .iaFim .btn+.btn{margin-top:8px}
 
 /* aba Arquivos do show */
-.arqC .arqIA{margin:0}
-.arqC .arqDica{margin:6px 0 10px}
+.arqN{color:var(--tx2);margin-left:6px;font-variant-numeric:tabular-nums}
+.arqHb{margin-top:6px}
 .arqI{padding:10px 0;border-top:1px solid var(--linha)}
 .arqI:first-child{border-top:0}
 .arqF{display:block;width:100%;max-height:340px;object-fit:cover;border-radius:6px;margin:0 0 6px;background:var(--sup2)}
