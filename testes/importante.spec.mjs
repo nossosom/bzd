@@ -49,6 +49,7 @@ function medir() {
   const cobre = (p, q) => p === q || q.startsWith(p + '-') || p.startsWith(q + '-') || (/^(font|line-height)/.test(p) && /^(font|line-height)/.test(q)) || p.startsWith('--') || q.startsWith('--');
   const LAYOUT = /^(width|height|inline-size|block-size|top|right|bottom|left|inset-[a-z-]+|transform-origin|perspective-origin)$/;
   const fora = new Set();
+  let sobra = [];
   let voltas = 0;
   for (; voltas < 15; voltas++) {
     const depois = foto(), dif = [];
@@ -62,12 +63,12 @@ function medir() {
       if (fora.has(x)) continue;
       if (dif.some(([e, q]) => x.props.some((p) => cobre(p, q)) && casa(x.r.selectorText, e))) { com(x); fora.add(x); volta++; }
     }
-    if (!volta) { cand.forEach((x) => { if (!fora.has(x)) { com(x); fora.add(x); } }); voltas = 99; break; }
+    if (!volta) { sobra = dif.slice(0, 12).map(([e, q]) => (e.tagName + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '')) + ' ' + q); cand.forEach((x) => { if (!fora.has(x)) { com(x); fora.add(x); } }); voltas = 99; break; }
   }
   cand.forEach(com);
   const k = (x) => x.arq + '\t' + x.cond + '\t' + x.r.selectorText;
   const visto = cand.filter((x) => els.some((e) => { try { return e.matches(limpo(x.r.selectorText)); } catch (_) { return false; } })).map(k);
-  return { total: regras.length, candidatas: cand.length, voltas, sai: cand.filter((x) => !fora.has(x)).map(k), fica: [...fora].map(k).concat(regras.filter(ativo).map(k)), visto };
+  return { total: regras.length, candidatas: cand.length, voltas, sobra, sai: cand.filter((x) => !fora.has(x)).map(k), fica: [...fora].map(k).concat(regras.filter(ativo).map(k)), visto };
 }
 
 for (const modo of ['noite', 'dia']) {
@@ -86,5 +87,5 @@ test.afterAll(() => {
   for (const r of Object.values(R)) { r.fica.forEach((x) => fica.add(x)); r.visto.forEach((x) => visto.add(x)); }
   const pode = [...visto].filter((x) => !fica.has(x)).sort();
   fs.mkdirSync('test-results', { recursive: true });
-  fs.writeFileSync('test-results/importante.json', JSON.stringify({ telas: Object.fromEntries(Object.entries(R).map(([k, v]) => [k, { total: v.total, candidatas: v.candidatas, fica: v.fica.length, voltas: v.voltas }])), pode, fica: [...fica].sort(), sem_uso: [...new Set(Object.values(R).flatMap((r) => r.sai))].filter((x) => !visto.has(x)).length }, null, 1));
+  fs.writeFileSync('test-results/importante.json', JSON.stringify({ telas: Object.fromEntries(Object.entries(R).map(([k, v]) => [k, { total: v.total, candidatas: v.candidatas, fica: v.fica.length, voltas: v.voltas, sobra: v.sobra }])), pode, fica: [...fica].sort(), sem_uso: [...new Set(Object.values(R).flatMap((r) => r.sai))].filter((x) => !visto.has(x)).length }, null, 1));
 });
