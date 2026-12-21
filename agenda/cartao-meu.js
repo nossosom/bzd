@@ -124,7 +124,8 @@
         /* não é cartão, ou é o cartão de outra pessoa: quem lança segue para o Lançar viagem com o arquivo */
         if (!feitos.length && ed && /^(nao_cartao|outra_pessoa|nome)$/.test(m || '')) {
           el.fecha();
-          if (!o.pdfs.length) return false;
+          /* não é cartão de embarque (PDF da locadora, rider, contrato): vai para a IA preencher o show */
+          if (!o.pdfs.length || m === 'nao_cartao') return false;
           for (var k = i + 1; k < fs.length; k++) arqs.push(await V.lerArq(fs[k]));
           V.folha('', arqs); return true;
         }

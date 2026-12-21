@@ -7,6 +7,7 @@
 import { EQ_LE_IA, EQ_NOMES_SIM_NAO } from "../_shared/catalogo.ts";
 import { MESA_REGRA, eqLimpo, eqPorChave, eqPorNome, infoCompleto, mesaLuzDoTexto } from "../_shared/equip.ts";
 import { HOR_CHAVES, faixaNorm, horLimpo } from "../_shared/horarios.ts";
+import { encodeBase64 } from "jsr:@std/encoding@1/base64";
 import { Ctx, REQ, db, hojeBR, out, telKey } from "./base.ts";
 import { GLOG, MODELO_FORTE, ULT_MOD, gemini } from "./ia.ts";
 import { CEV_PAP, FICHA_CAMPOS, alertasMudar, casaKey, casaNome, cevMudar, cevNorm, fichaSalvar, gravarShow, hLinhas } from "./show.ts";
@@ -34,6 +35,26 @@ async function contatosPorTelefone(r: any): Promise<Map<string, any>> {
   const { data } = await db.from("contatos").select("id,nome,telefone,funcao").or(fim.map((d) => `telefone.ilike.%${d.slice(0, 4)}%${d.slice(4)}%`).join(",")).limit(60);
   for (const c of (data || []) as any[]) { const k = telKey(c.telefone); if (k && ks.has(k)) M.set(k, c); }
   return M;
+}
+
+// Foto e PDF grandes sobem antes para o armazenamento (ia_upload_url) e o servidor os lê daqui: o corpo do pedido fica pequeno
+// e o PDF inteiro da locadora chega à IA (até ~14 MB por pedido, o limite do Gemini é 20 MB com o texto).
+const IA_PASTA = /^ia\/\d{8}\/[a-z0-9-]{6,40}\.(pdf|jpe?g|png|webp|heic|heif)$/;
+async function arquivosDoArmazem(lista: unknown, ja: number): Promise<{ mime: string; b64: string }[]> {
+  const out: { mime: string; b64: string }[] = [];
+  let tot = ja;
+  for (const a of (Array.isArray(lista) ? lista : []).slice(0, 4)) {
+    const cam = String((a as any)?.caminho || "");
+    if (!IA_PASTA.test(cam)) continue;
+    const { data, error } = await db.storage.from("bzd-pastas").download(cam);
+    if (error || !data) continue;
+    const buf = new Uint8Array(await data.arrayBuffer());
+    const b64 = encodeBase64(buf);
+    if (tot + b64.length > 19_000_000) break;
+    tot += b64.length;
+    out.push({ mime: /\.pdf$/.test(cam) ? "application/pdf" : (data.type || "image/jpeg"), b64 });
+  }
+  return out;
 }
 
 async function pessoasDaEquipe(): Promise<{ id: number; nome: string }[]> {
@@ -83,6 +104,8 @@ export async function areaIA(c: Ctx): Promise<Response | null> {
       case "analisar": {
         GLOG.push("inicio " + (Date.now() - _REQ) + "ms");
         REQ.imgs = (Array.isArray(b.imagens) ? b.imagens : []).filter((i: any) => i && typeof i.b64 === "string" && i.b64.length < 8000000).slice(0, 4).map((i: any) => ({ mime: /^(image\/[a-z0-9.+-]+|application\/pdf)$/i.test(String(i.mime || "")) ? String(i.mime) : "image/jpeg", b64: i.b64 }));
+        REQ.imgs.push(...await arquivosDoArmazem(b.arquivos, REQ.imgs.reduce((t, x) => t + x.b64.length, 0)));
+        const comArq = REQ.imgs.length > 0; // com foto ou PDF, o que a IA leu do arquivo vale mesmo sem a palavra estar na mensagem
       let _tx = String(b.texto || "");
       if (REQ.imgs.length) _tx = (_tx.trim() ? _tx + "\n\n" : "") + "[" + REQ.imgs.length + " arquivo(s) anexado(s) (foto, print ou PDF): leia com atenção todo o conteúdo (tabelas, listas de equipamentos, horários, contatos, riders) e trate como mensagem recebida sobre o show]";
         if (!_tx.trim()) return out({ erro: "Mensagem vazia" }, 400);
@@ -121,6 +144,7 @@ TAREFA: descubra TODOS os shows da agenda de que a conversa trata e, para CADA s
 - Para achar o show use: data citada, cidade, casa/local, nome do contato ou do grupo (ex.: "Jaja Som 21-11" = show de 21/11), e a data das mensagens (a conversa costuma acontecer dias antes do show). Só escolha um show da AGENDA cuja data bata; se o show não estiver na AGENDA, show_id = null com data_show e titulo_sugerido (casa ou cidade/UF).
 - Quando a mesma coisa for dita várias vezes, vale a ÚLTIMA versão (o combinado final).
 - registro: linhas curtas, uma informação por linha, linguagem técnica correta (ex.: "Dm7" -> "Yamaha DM7", "Pá" -> "PA"). Nada de narrar a conversa, nada de "fulano disse", nada de hotel, transporte, contatos ou horários de montagem e passagem (têm campo próprio), datas/horas de mensagem ou nomes de grupo. Priorize equipamentos (PA, mesas FOH/monitor, monitoração, microfones, backline, bateria/percussão, luz, LED, estrutura, energia, medidas do palco), depois pendências técnicas. O endereço do local do show NÃO vai no registro: vai no campo "endereco" (é ele que abre o Waze). NÃO repita o que já está nas informações do show. NÃO coloque no registro os itens que forem para "equipamentos".
+- CONTRA-RIDER / PDF DA LOCADORA: quando o anexo ou a mensagem for da empresa de som/luz (locadora) ou da casa dizendo o que vai ter no show (mesas, PA, monitores, side, multicabo, bateria, luz, palco, gerador), isso é o que o contratante fornece neste show: marque cada item citado como "SIM" (Mesa de som e Mesa de luz com o modelo), ponha PA e detalhes no registro e a empresa em contatos com papel "locadora" se vier nome e telefone. Leia o PDF inteiro, todas as páginas e tabelas.
 - equipamentos: preencha só o que a conversa deixar claro PARA ESSE show (nunca use o que foi dito sobre outro show). Leia todas as mensagens sobre esse show: cada item citado (ex.: "tem corpo de bateria e ferragens" = Corpo de bateria SIM e Ferragens de bateria SIM; "não tem side fill" = Side fill NÃO). "Mesa de som" = modelo(s) da mesa que o contratante fornece (ex.: "Yamaha CL5", "Midas M32"; vários separados por vírgula); se fornece mas não diz o modelo use "SIM"; se a conversa diz que não tem mesa, "NÃO". ${MESA_REGRA} Para os itens ${EQ_ITENS.join(", ")} use "SIM" (o contratante fornece/tem) ou "NÃO" (a conversa diz que não tem / a banda leva). Item que a conversa NÃO cita para esse show: deixe "" (vazio) — nunca chute NÃO.
 - contatos: as pessoas do evento que a conversa traz com NOME e TELEFONE (ou que estão na lista de contatos abaixo), cada uma com a função no evento: ${CEV_ROT}. Telefone exatamente como veio (só números, DDD e traço); nunca invente telefone nem nome. Quem não tiver função clara: "tecnico" se cuida do som, "produtor" se é da produção do evento. Se não houver, [].
 - hotel: nome e endereço do hotel/hospedagem SE a conversa disser; senão vazio. transporte: logística (van, voo, ônibus, motorista, horário de saída) SE a conversa disser; senão vazio. Nada disso vai no registro.
@@ -148,7 +172,7 @@ ${contatos.map((c) => `- ${c.nome} | ${c.funcao} | ${c.empresa} | ${c.cidade} | 
 ${exportada ? "CONVERSA" : "MENSAGEM"}:
 ${texto}
 
-Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA-MM-DD","titulo_sugerido":"casa ou cidade/UF, ou vazio","nome_evento":"nome do evento/festa SE a conversa disser explicitamente (ex.: 'Nome do evento: Confraternização', 'Evento: Casamento Ana e Leo'); nunca o nome da casa nem a cidade; senão vazio","endereco":"local do show para o Waze (ver regra), ou vazio","inicio":"HH:MM ou vazio","fim":"HH:MM ou vazio","remover":["linha exata da info que ficou velha"],"confianca":"alta|media|baixa","motivo":"por que é esse show, 1 frase","registro":"linhas de texto","equipamentos":{"Mesa de som":"","Mesa de luz":"","Multicabo":"SIM|NÃO"},"casa":"","hotel":"","transporte":"","horarios":{"chegada":"","montagem":"","passagem":"","abertura":""},"contatos":[{"papel":"tecnico","nome":"","telefone":""}],"alertas":[{"nivel":"aviso","texto":""}],"ficha":{"pa":"","mesa":"","monitores":"","energia":"","outros":""},"acao":{"texto":"","responsavel_falado":"","prazo_data":"","setor":""}}],"pergunta":"se faltar algo para decidir, a pergunta; senão vazio"}`;
+Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA-MM-DD","titulo_sugerido":"casa ou cidade/UF, ou vazio","nome_evento":"nome do evento/festa SE a conversa disser explicitamente (ex.: 'Nome do evento: Confraternização', 'Evento: Casamento Ana e Leo'); nunca o nome da casa nem a cidade; senão vazio","endereco":"local do show para o Waze (ver regra), ou vazio","inicio":"HH:MM ou vazio","fim":"HH:MM ou vazio","remover":["linha exata da info que ficou velha"],"confianca":"alta|media|baixa","motivo":"por que é esse show, 1 frase","registro":"linhas de texto","equipamentos":{"Mesa de som":"","Mesa de luz":"","Multicabo":"SIM|NÃO"},"casa":"","hotel":"","transporte":"","horarios":{"chegada":"","montagem":"","passagem":"","abertura":""},"contatos":[{"papel":"tecnico","nome":"","telefone":""}],"alertas":[{"nivel":"aviso","texto":""}],"ficha":{"pa":"","mesa":"","monitores":"","energia":"","outros":""},"acao":{"texto":"","responsavel_falado":"","prazo_data":"","setor":""}}],"pergunta":"se faltar algo para decidir, a pergunta; senão vazio","viagem":"true se o anexo ou a mensagem for passagem, reserva ou cartão de embarque (avião ou ônibus); senão false"}`;
         const _tg = Date.now();
         const r: any = await gemini(prompt, { forte: true });
         const [CT_TEL, PESSOAS] = await Promise.all([contatosPorTelefone(r), pessoasDaEquipe()]);
@@ -184,11 +208,11 @@ Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA
           const equip: Record<string, string> = {};
           if (eq["Mesa de luz"]) equip["Mesa de luz"] = eq["Mesa de luz"];
           const ms = String(eq["Mesa de som"] || "").trim();
-          if (/^sim$/i.test(ms)) equip["Mesa de som"] = "SIM"; else if (/^n[ãa]o$/i.test(ms)) { if (/mesa|console|foh/.test(texto.toLowerCase())) equip["Mesa de som"] = "NÃO"; } else if (ms && !/^(null|-)$/i.test(ms)) equip["Mesa de som"] = ms;
+          if (/^sim$/i.test(ms)) equip["Mesa de som"] = "SIM"; else if (/^n[ãa]o$/i.test(ms)) { if (comArq || /mesa|console|foh/.test(texto.toLowerCase())) equip["Mesa de som"] = "NÃO"; } else if (ms && !/^(null|-)$/i.test(ms)) equip["Mesa de som"] = ms;
           const _low = texto.toLowerCase();
           const CHAVE: Record<string, RegExp> = { "Multicabo": /multi ?cabo|multivia|snake|medusa/, "Monitores": /monitor/, "Side fill": /side/, "Corpo de bateria": /bateria|batera/, "Ferragens de bateria": /ferrag/, "Banco de bateria": /banco|banqueta/, "Tapete para bateria": /tapete/, "Kit de percussão": /percuss/, "Estantes de percussão": /estante|pedestal/, "Praticáveis": /pratic/, "Luz": /\bluz|ilumina/, "Camarim": /camarim/ };
           for (const n of EQ_ITENS) {
-            if (CHAVE[n] && !CHAVE[n].test(_low)) continue;
+            if (!comArq && CHAVE[n] && !CHAVE[n].test(_low)) continue;
             const v = String(eq[n] || "").trim().toUpperCase();
             if (v === "SIM") equip[n] = "SIM"; else if (v === "NÃO" || v === "NAO") equip[n] = "NÃO";
           }
@@ -219,7 +243,7 @@ Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA
         const _ti = Date.now();
         const { data: ent } = await db.from("entradas").insert({ autor: eu.nome, texto: (texto + arqNomes(b)).slice(0, 200000), show_id: b.show_id ? String(b.show_id) : p0.show_id || null, resumo: itens.map((i: any) => i.registro).join("\n---\n") }).select("id").single();
         GLOG.push("gravar " + (Date.now() - _ti) + "ms");
-        return out({ ...p0, itens, modelo: ULT_MOD || MODELO_FORTE, tentativas: GLOG.splice(0), chaves: Object.keys(r || {}).slice(0, 8), pergunta: (r && r.pergunta) || p0.pergunta || "", entrada_id: ent?.id, cria_acao: admin || (P.acoes || 0) >= 3, edita: admin || (P.agenda || 0) >= 2, cria_contato: admin || (P.contatos || 0) >= 2, opcoes: vivos.map((s: any) => ({ id: s.id, data: s.data, titulo: s.titulo })) });
+        return out({ ...p0, itens, modelo: ULT_MOD || MODELO_FORTE, tentativas: GLOG.splice(0), chaves: Object.keys(r || {}).slice(0, 8), pergunta: (r && r.pergunta) || p0.pergunta || "", entrada_id: ent?.id, cria_acao: admin || (P.acoes || 0) >= 3, viagem: r && (r.viagem === true || r.viagem === "true"), edita: admin || (P.agenda || 0) >= 2, cria_contato: admin || (P.contatos || 0) >= 2, opcoes: vivos.map((s: any) => ({ id: s.id, data: s.data, titulo: s.titulo })) });
       }
 
       case "aplicar": {
@@ -283,6 +307,28 @@ Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA
         }
         if (entrada_id) await db.from("entradas").update({ aplicado: true, show_id, resumo: novo }).eq("id", entrada_id);
         return out({ ok: true, feito });
+      }
+
+      case "ia_upload_url": {
+        // Foto ou PDF grande para a IA ler (PDF da locadora, rider, contrato). Fica em bzd-pastas/ia/AAAAMMDD/ até a
+        // pessoa guardar no show (pasta_salvar move para a pasta do show); o que ninguém guardou sai depois de 2 dias.
+        const ext = String(b.ext || "").toLowerCase().replace(/[^a-z]/g, "");
+        if (!/^(pdf|jpe?g|png|webp|heic|heif)$/.test(ext)) return out({ erro: "A IA lê foto e PDF." }, 400);
+        if ((Number(b.tamanho) || 0) > 14 * 1024 * 1024) return out({ erro: "Arquivo acima de 14 MB: mande as páginas que importam como foto." }, 400);
+        const dia = hojeBR(0).replace(/-/g, "");
+        const path = `ia/${dia}/${crypto.randomUUID().slice(0, 18)}.${ext}`;
+        const { data, error } = await db.storage.from("bzd-pastas").createSignedUploadUrl(path);
+        if (error) throw error;
+        // faxina: pastas ia/ de mais de 2 dias
+        try {
+          const { data: ds } = await db.storage.from("bzd-pastas").list("ia", { limit: 100 });
+          for (const d of (ds || []) as any[]) if (/^\d{8}$/.test(d.name) && d.name < hojeBR(-2).replace(/-/g, "")) {
+            const { data: fs } = await db.storage.from("bzd-pastas").list("ia/" + d.name, { limit: 1000 });
+            const ps = (fs || []).map((x: any) => "ia/" + d.name + "/" + x.name);
+            if (ps.length) await db.storage.from("bzd-pastas").remove(ps);
+          }
+        } catch (_) { /* faxina nunca derruba o pedido */ }
+        return out({ path, signedUrl: data.signedUrl });
       }
 
       case "ia_historico": {

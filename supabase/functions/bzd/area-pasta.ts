@@ -64,7 +64,14 @@ export async function areaPasta(c: Ctx): Promise<Response | null> {
       case "pasta_salvar": {
         if (!b.show_id || !b.caminho) return out({ erro: "Falta o arquivo" }, 400);
         const pre = String(b.show_id).replace(/[^a-zA-Z0-9_-]/g, "_") + "/";
-        const cam = String(b.caminho);
+        let cam = String(b.caminho);
+        // arquivo que subiu para a IA ler (ia_upload_url): muda para a pasta do show em vez de subir de novo
+        if (/^ia\/\d{8}\/[a-z0-9-]{6,40}\.[a-z]{3,4}$/.test(cam)) {
+          const novo = pre + Date.now() + "-" + cam.split("/").pop();
+          const { error: em } = await db.storage.from("bzd-pastas").move(cam, novo);
+          if (em) return out({ erro: "O arquivo não chegou. Tente de novo." }, 400);
+          cam = novo;
+        }
         if (!cam.startsWith(pre) || cam.includes("..")) return out({ erro: "Arquivo inválido" }, 400);
         const nomeArq = cam.slice(pre.length);
         const { data: ls } = await db.storage.from("bzd-pastas").list(pre.slice(0, -1), { search: nomeArq, limit: 5 });

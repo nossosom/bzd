@@ -28,7 +28,9 @@
     } catch (e) { return f; }
   }
   /* guardar um arquivo no show (a IA chama depois que a pessoa confere) */
-  window.bzArqSubir = async function (id, f, rs) {
+  /* caminho: o arquivo já subiu para a IA ler (ia_upload_url); o servidor só muda para a pasta do show */
+  window.bzArqSubir = async function (id, f, rs, caminho) {
+    if (caminho) { await api('pasta_salvar', { show_id: id, caminho: caminho, nome: f.name, tipo: f.type || 'application/pdf', restrito: !!rs }); if (D.id === id) D = {}; return; }
     f = await comprime(f); var tipo = f.type || 'application/octet-stream';
     var u = await api('pasta_upload_url', { show_id: id, nome: f.name, tipo: tipo, tamanho: f.size });
     var r = await fetch(u.signedUrl, { method: 'PUT', headers: { 'Content-Type': tipo }, body: f });
