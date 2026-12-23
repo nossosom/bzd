@@ -22,6 +22,10 @@ for (const f of todos.filter((x) => path.basename(x) === 'nucleo.js')) {
   if (n === t) { console.error(`${path.relative(raiz, f)}: não achei "var VER = 'dev';"`); process.exit(1); }
   fs.writeFileSync(f, n);
   console.log(`${path.relative(raiz, f)}: versão ${VER}`);
+  // a mesma versão num arquivo à parte, que as telas abertas conferem direto da internet (agenda/versao.js)
+  const vj = path.join(path.dirname(f), 'versao.json');
+  if (!fs.existsSync(vj)) { console.error(`${path.relative(raiz, vj)}: não existe (versao.js confere a versão publicada por ele)`); process.exit(1); }
+  fs.writeFileSync(vj, JSON.stringify({ ver: VER }) + '\n');
 }
 
 const paginas = todos.filter((f) => /\.(html|js|css)$/.test(f) && !/sw\.js$/.test(f));
