@@ -281,7 +281,7 @@ test('Equipe e acessos: mostra quem já entrou, quem ligou o aviso e o convite c
   const erros = await preparar(page, 'admin');
   await page.goto('agenda/agenda.html#mais');
   await calma(page);
-  await page.locator('#mxAdmL a').click();
+  await page.locator('#mxAdmL').click();
   await page.locator('#mxEq > summary').click();
   await expect(page.locator('#eqRes')).toContainText('1 de 2 já entraram no app · 1 com o aviso das 9h ligado');
   await expect(page.locator('#leq')).toContainText('ainda não entrou');
@@ -290,19 +290,27 @@ test('Equipe e acessos: mostra quem já entrou, quem ligou o aviso e o convite c
   expect(erros, erros.join('\n')).toEqual([]);
 });
 
-test('Mais: uma lista por uso, a administração numa linha que abre a própria tela e a aparência no fim', async ({ page }) => {
+test('Mais: uma lista por uso, Shows e Administração em linhas que abrem a própria tela, e a aparência no fim', async ({ page }) => {
   const erros = await preparar(page, 'admin');
   await page.goto('agenda/agenda.html#mais');
   await calma(page);
-  await expect(page.locator('#mxLinks .mxr:visible')).toHaveCount(6);
-  await expect(page.locator('#mxAdmN')).toHaveText('5');
+  await expect(page.locator('#mxLinks .mxr:visible')).toHaveCount(4);
+  await expect(page.locator('#mxShN')).toHaveText('3');
+  await expect(page.locator('#mxShS')).toHaveText('Painel do ano, formulário técnico e relatório de equipamentos');
+  await expect(page.locator('#mxAdmN')).toHaveText('4');
   expect(await page.locator('[onclick^="autoEq("]').count(), 'sem o botão antigo de ler anotações').toBe(0);
-  await page.locator('#mxAdmL a').click();
+  await page.locator('#mxShL').click();
+  await expect(page.locator('#t-shows')).toBeVisible();
+  await expect(page.locator('#hTit')).toHaveText('Shows');
+  for (const sel of ['.mx-pn', '.mx-fm', '#mxRel']) await expect(page.locator('#t-shows ' + sel)).toBeVisible();
+  await voltar(page);
+  await expect(page.locator('#t-mais'), 'voltar de Shows leva ao Mais').toBeVisible();
+  await page.locator('#mxAdmL').click();
   await expect(page.locator('#t-adm')).toBeVisible();
   await expect(page.locator('#t-mais')).toBeHidden();
   await expect(page.locator('#hTit')).toHaveText('Administração');
   await expect(page.locator('nav button[data-t=mais]')).toHaveClass(/\bon\b/);
-  for (const id of ['mxEq', 'mxComo', 'mxRel', 'mxLix', 'mxBk']) await expect(page.locator('#' + id)).toBeVisible();
+  for (const id of ['mxEq', 'mxComo', 'mxLix', 'mxBk']) await expect(page.locator('#' + id)).toBeVisible();
   await voltar(page);
   await expect(page.locator('#t-mais'), 'voltar da Administração leva ao Mais').toBeVisible();
   await page.locator('.bzModoC button[data-m="noite"]').click();
@@ -311,13 +319,14 @@ test('Mais: uma lista por uso, a administração numa linha que abre a própria 
   expect(erros, erros.join('\n')).toEqual([]);
 });
 
-test('Mais (banda): sem administração nem lixeira vazia', async ({ page }) => {
+test('Mais (banda): Shows só com o Painel do ano, sem administração nem lixeira vazia', async ({ page }) => {
   const erros = await preparar(page, 'banda');
   await page.goto('agenda/agenda.html#mais');
   await calma(page);
   await expect(page.locator('#t-mais')).toBeVisible();
   await expect(page.locator('#mxAdmL')).toBeHidden();
-  await expect(page.locator('.mx-fm')).toBeHidden();
+  await expect(page.locator('#mxShS')).toHaveText('Painel do ano');
+  await expect(page.locator('#mxShN')).toHaveText('');
   await expect(page.locator('.bzModoC')).toBeVisible();
   expect(erros, erros.join('\n')).toEqual([]);
 });

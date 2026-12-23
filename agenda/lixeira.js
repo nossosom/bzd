@@ -26,7 +26,7 @@
       conferiu = true;
       try { var j = await chama('lixeira_listar'); lx.classList.toggle('hide', !(j.itens || []).length); } catch (e) {}
     }
-    if (window.mxAdmConta) window.mxAdmConta();
+    if (window.mxConta) window.mxConta();
   }
   function mostra() {
     var cm = document.getElementById('mxComo');
