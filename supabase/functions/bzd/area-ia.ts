@@ -8,7 +8,7 @@ import { EQ_LE_IA, EQ_NOMES_SIM_NAO } from "../_shared/catalogo.ts";
 import { MESA_REGRA, eqLimpo, eqPorChave, eqPorNome, infoCompleto, mesaLuzDoTexto } from "../_shared/equip.ts";
 import { HOR_CHAVES, faixaNorm, horLimpo } from "../_shared/horarios.ts";
 import { encodeBase64 } from "jsr:@std/encoding@1/base64";
-import { Ctx, REQ, db, hojeBR, out, telKey } from "./base.ts";
+import { Ctx, db, hojeBR, out, telKey } from "./base.ts";
 import { GLOG, MODELO_FORTE, ULT_MOD, gemini } from "./ia.ts";
 import { CEV_PAP, FICHA_CAMPOS, alertasMudar, casaKey, casaNome, cevMudar, cevNorm, fichaSalvar, gravarShow, hLinhas } from "./show.ts";
 
@@ -103,11 +103,13 @@ export async function areaIA(c: Ctx): Promise<Response | null> {
   switch (b.acao) {
       case "analisar": {
         GLOG.push("inicio " + (Date.now() - _REQ) + "ms");
-        REQ.imgs = (Array.isArray(b.imagens) ? b.imagens : []).filter((i: any) => i && typeof i.b64 === "string" && i.b64.length < 8000000).slice(0, 4).map((i: any) => ({ mime: /^(image\/[a-z0-9.+-]+|application\/pdf)$/i.test(String(i.mime || "")) ? String(i.mime) : "image/jpeg", b64: i.b64 }));
-        REQ.imgs.push(...await arquivosDoArmazem(b.arquivos, REQ.imgs.reduce((t, x) => t + x.b64.length, 0)));
-        const comArq = REQ.imgs.length > 0; // com foto ou PDF, o que a IA leu do arquivo vale mesmo sem a palavra estar na mensagem
+        // arquivos desta leitura numa variável própria: a leitura pode rodar em segundo plano (ia_ler) enquanto
+        // outras requisições chegam e zeram a variável comum REQ.imgs
+        const imgs = (Array.isArray(b.imagens) ? b.imagens : []).filter((i: any) => i && typeof i.b64 === "string" && i.b64.length < 8000000).slice(0, 4).map((i: any) => ({ mime: /^(image\/[a-z0-9.+-]+|application\/pdf)$/i.test(String(i.mime || "")) ? String(i.mime) : "image/jpeg", b64: String(i.b64) }));
+        imgs.push(...await arquivosDoArmazem(b.arquivos, imgs.reduce((t: number, x: { b64: string }) => t + x.b64.length, 0)));
+        const comArq = imgs.length > 0; // com foto ou PDF, o que a IA leu do arquivo vale mesmo sem a palavra estar na mensagem
       let _tx = String(b.texto || "");
-      if (REQ.imgs.length) _tx = (_tx.trim() ? _tx + "\n\n" : "") + "[" + REQ.imgs.length + " arquivo(s) anexado(s) (foto, print ou PDF): leia com atenção todo o conteúdo (tabelas, listas de equipamentos, horários, contatos, riders) e trate como mensagem recebida sobre o show]";
+      if (imgs.length) _tx = (_tx.trim() ? _tx + "\n\n" : "") + "[" + imgs.length + " arquivo(s) anexado(s) (foto, print ou PDF): leia com atenção todo o conteúdo (tabelas, listas de equipamentos, horários, contatos, riders) e trate como mensagem recebida sobre o show]";
         if (!_tx.trim()) return out({ erro: "Mensagem vazia" }, 400);
         const texto = _tx.length > 150000 ? _tx.slice(0, 5000) + "\n[...]\n" + _tx.slice(-145000) : _tx;
         const exportada = /\n/.test(texto) && (texto.match(/^\[?\d{1,2}\/\d{1,2}\/\d{2,4}[ ,]/gm) || []).length > 8;
@@ -145,7 +147,7 @@ TAREFA: descubra TODOS os shows da agenda de que a conversa trata e, para CADA s
 - Quando a mesma coisa for dita várias vezes, vale a ÚLTIMA versão (o combinado final).
 - registro: linhas curtas, uma informação por linha, linguagem técnica correta (ex.: "Dm7" -> "Yamaha DM7", "Pá" -> "PA"). Nada de narrar a conversa, nada de "fulano disse", nada de hotel, transporte, contatos ou horários de montagem e passagem (têm campo próprio), datas/horas de mensagem ou nomes de grupo. Priorize equipamentos (PA, mesas FOH/monitor, monitoração, microfones, backline, bateria/percussão, luz, LED, estrutura, energia, medidas do palco), depois pendências técnicas. O endereço do local do show NÃO vai no registro: vai no campo "endereco" (é ele que abre o Waze). NÃO repita o que já está nas informações do show. NÃO coloque no registro os itens que forem para "equipamentos".
 - CONTRA-RIDER / PDF DA LOCADORA: quando o anexo ou a mensagem for da empresa de som/luz (locadora) ou da casa dizendo o que vai ter no show (mesas, PA, monitores, side, multicabo, bateria, luz, palco, gerador), isso é o que o contratante fornece neste show: marque cada item citado como "SIM" (Mesa de som e Mesa de luz com o modelo), ponha PA e detalhes no registro e a empresa em contatos com papel "locadora" se vier nome e telefone. Leia o PDF inteiro, todas as páginas e tabelas.
-- equipamentos: preencha só o que a conversa deixar claro PARA ESSE show (nunca use o que foi dito sobre outro show). Leia todas as mensagens sobre esse show: cada item citado (ex.: "tem corpo de bateria e ferragens" = Corpo de bateria SIM e Ferragens de bateria SIM; "não tem side fill" = Side fill NÃO). "Mesa de som" = modelo(s) da mesa que o contratante fornece (ex.: "Yamaha CL5", "Midas M32"; vários separados por vírgula); se fornece mas não diz o modelo use "SIM"; se a conversa diz que não tem mesa, "NÃO". ${MESA_REGRA} Para os itens ${EQ_ITENS.join(", ")} use "SIM" (o contratante fornece/tem) ou "NÃO" (a conversa diz que não tem / a banda leva). Item que a conversa NÃO cita para esse show: deixe "" (vazio) — nunca chute NÃO.
+- equipamentos: preencha só o que a conversa deixar claro PARA ESSE show (nunca use o que foi dito sobre outro show). Leia todas as mensagens sobre esse show: cada item citado (ex.: "tem corpo de bateria e ferragens" = Corpo de bateria SIM e Ferragens de bateria SIM; "não tem side fill" = Side fill NÃO). "Mesa de som" = modelo(s) da mesa de ÁUDIO que o contratante fornece (ex.: "Yamaha CL5", "Midas M32"; vários separados por vírgula). Mesa de PA, mesa de FOH, mesa de house, mesa de monitor (monitor/palco/side) e console de áudio são todas "Mesa de som": escreva cada modelo com o uso entre parênteses, ex.: "Yamaha CL5 (PA), Yamaha QL1 (monitor)"; se fornece mas não diz o modelo use "SIM"; se a conversa diz que não tem mesa, "NÃO". ${MESA_REGRA} Para os itens ${EQ_ITENS.join(", ")} use "SIM" (o contratante fornece/tem) ou "NÃO" (a conversa diz que não tem / a banda leva). Item que a conversa NÃO cita para esse show: deixe "" (vazio) — nunca chute NÃO.
 - contatos: as pessoas do evento que a conversa traz com NOME e TELEFONE (ou que estão na lista de contatos abaixo), cada uma com a função no evento: ${CEV_ROT}. Telefone exatamente como veio (só números, DDD e traço); nunca invente telefone nem nome. Quem não tiver função clara: "tecnico" se cuida do som, "produtor" se é da produção do evento. Se não houver, [].
 - hotel: nome e endereço do hotel/hospedagem SE a conversa disser; senão vazio. transporte: logística (van, voo, ônibus, motorista, horário de saída) SE a conversa disser; senão vazio. Nada disso vai no registro.
 - horarios: chegada, montagem, passagem (de som) e abertura (da casa/portões), em HH:MM ou faixa HH:MM–HH:MM, só o que for dito; nunca o horário do show (esse é inicio/fim). Não vão no registro.
@@ -174,7 +176,7 @@ ${texto}
 
 Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA-MM-DD","titulo_sugerido":"casa ou cidade/UF, ou vazio","nome_evento":"nome do evento/festa SE a conversa disser explicitamente (ex.: 'Nome do evento: Confraternização', 'Evento: Casamento Ana e Leo'); nunca o nome da casa nem a cidade; senão vazio","endereco":"local do show para o Waze (ver regra), ou vazio","inicio":"HH:MM ou vazio","fim":"HH:MM ou vazio","remover":["linha exata da info que ficou velha"],"confianca":"alta|media|baixa","motivo":"por que é esse show, 1 frase","registro":"linhas de texto","equipamentos":{"Mesa de som":"","Mesa de luz":"","Multicabo":"SIM|NÃO"},"casa":"","hotel":"","transporte":"","horarios":{"chegada":"","montagem":"","passagem":"","abertura":""},"contatos":[{"papel":"tecnico","nome":"","telefone":""}],"alertas":[{"nivel":"aviso","texto":""}],"ficha":{"pa":"","mesa":"","monitores":"","energia":"","outros":""},"acao":{"texto":"","responsavel_falado":"","prazo_data":"","setor":""}}],"pergunta":"se faltar algo para decidir, a pergunta; senão vazio","viagem":"true se o anexo ou a mensagem for passagem, reserva ou cartão de embarque (avião ou ônibus); senão false"}`;
         const _tg = Date.now();
-        const r: any = await gemini(prompt, { forte: true });
+        const r: any = await gemini(prompt, { forte: true, imgs });
         const [CT_TEL, PESSOAS] = await Promise.all([contatosPorTelefone(r), pessoasDaEquipe()]);
         GLOG.push("gemini total " + Math.round((Date.now() - _tg) / 1000) + "s");
         const _arr = Array.isArray(r) ? r : (r.itens || r.items || r.shows || r.resultado || null);
@@ -245,6 +247,45 @@ Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA
         const { data: ent } = c.ensaio ? { data: null as any } : await db.from("entradas").insert({ autor: eu.nome, texto: (texto + arqNomes(b)).slice(0, 200000), show_id: b.show_id ? String(b.show_id) : p0.show_id || null, resumo: itens.map((i: any) => i.registro).join("\n---\n") }).select("id").single();
         GLOG.push("gravar " + (Date.now() - _ti) + "ms");
         return out({ ...p0, itens, modelo: ULT_MOD || MODELO_FORTE, tentativas: GLOG.splice(0), chaves: Object.keys(r || {}).slice(0, 8), pergunta: (r && r.pergunta) || p0.pergunta || "", entrada_id: ent?.id, cria_acao: admin || (P.acoes || 0) >= 3, viagem: r && (r.viagem === true || r.viagem === "true"), edita: admin || (P.agenda || 0) >= 2, cria_contato: admin || (P.contatos || 0) >= 2, opcoes: vivos.map((s: any) => ({ id: s.id, data: s.data, titulo: s.titulo })) });
+      }
+
+      case "ia_ler": {
+        // A mesma leitura do "analisar", em segundo plano (23/12, pedido do Artur: "Eu possa sair da tela de IA, ir
+        // para outras telas, e quando eu voltar, ele está lá ainda lendo"). Responde na hora com o número do trabalho;
+        // a leitura segue no servidor mesmo que a pessoa troque de tela, feche o app ou perca o sinal, e o resultado
+        // fica em ia_trabalhos até ela abrir a IA de novo (ia_trabalho).
+        await db.from("ia_trabalhos").delete().lt("criado_em", new Date(Date.now() - 7 * 864e5).toISOString());
+        const { data: t, error } = await db.from("ia_trabalhos").insert({ quem: eu.id, autor: eu.nome, show_id: b.show_id ? String(b.show_id).slice(0, 80) : null }).select("id").single();
+        if (error || !t) throw new Error("Não consegui começar a leitura: " + (error?.message || "sem resposta"));
+        const fim = (o: Record<string, unknown>) => db.from("ia_trabalhos").update({ ...o, atualizado_em: new Date().toISOString() }).eq("id", t.id);
+        const tarefa = (async () => {
+          try {
+            const r = await areaIA({ ...c, b: { ...b, acao: "analisar" }, _REQ: Date.now() });
+            const j: any = r ? await r.json() : { erro: "A leitura não respondeu." };
+            await fim(j.erro ? { estado: "erro", erro: String(j.erro).slice(0, 500) } : { estado: "pronto", resultado: j });
+          } catch (e) {
+            const msg = e instanceof Error ? e.message : String(e);
+            await fim({ estado: "erro", erro: msg.slice(0, 500) });
+            try { await db.from("erros").insert({ funcao: "bzd", acao: "ia_ler", usuario: eu.nome, msg: msg.slice(0, 2000) }); } catch (_) { /* sem log */ }
+          }
+        })();
+        const ER = (globalThis as any).EdgeRuntime;
+        if (ER && typeof ER.waitUntil === "function") ER.waitUntil(tarefa); else await tarefa;
+        return out({ trabalho: t.id });
+      }
+
+      case "ia_trabalho": {
+        // como anda uma leitura em segundo plano; só quem pediu (ou admin) vê o resultado
+        const id = String(b.id || "");
+        if (!/^[0-9a-f-]{36}$/.test(id)) return out({ erro: "Leitura não encontrada." }, 404);
+        const { data: t } = await db.from("ia_trabalhos").select("id,quem,estado,resultado,erro,criado_em,show_id").eq("id", id).maybeSingle();
+        if (!t || (t.quem !== eu.id && !admin)) return out({ erro: "Leitura não encontrada." }, 404);
+        // o servidor tem até uns 6 min por leitura; passou disso, a leitura parou e não volta mais
+        if (t.estado === "lendo" && Date.now() - new Date(t.criado_em).getTime() > 7 * 60000) {
+          t.estado = "erro"; t.erro = "A leitura parou no meio. Mande de novo.";
+          await db.from("ia_trabalhos").update({ estado: "erro", erro: t.erro }).eq("id", id);
+        }
+        return out({ estado: t.estado, erro: t.erro || "", resultado: t.estado === "pronto" ? t.resultado : null, show_id: t.show_id || "", desde: t.criado_em });
       }
 
       case "aplicar": {
