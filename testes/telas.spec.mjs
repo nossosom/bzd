@@ -295,14 +295,14 @@ test('Mais: uma lista por uso, Shows e Administração em linhas que abrem a pr�
   await page.goto('agenda/agenda.html#mais');
   await calma(page);
   await expect(page.locator('#mxLinks .mxr:visible')).toHaveCount(4);
-  await expect(page.locator('#mxShN')).toHaveText('3');
-  await expect(page.locator('#mxShS')).toHaveText('Painel do ano, formulário técnico e relatório');
+  await expect(page.locator('#mxShN')).toHaveText('4');
+  await expect(page.locator('#mxShS')).toHaveText('Painel do ano, mapa e distâncias, formulário técnico e relatório');
   await expect(page.locator('#mxAdmN')).toHaveText('4');
   expect(await page.locator('[onclick^="autoEq("]').count(), 'sem o botão antigo de ler anotações').toBe(0);
   await page.locator('#mxShL').click();
   await expect(page.locator('#t-shows')).toBeVisible();
   await expect(page.locator('#hTit')).toHaveText('Shows');
-  for (const sel of ['.mx-pn', '.mx-fm', '#mxRel']) await expect(page.locator('#t-shows ' + sel)).toBeVisible();
+  for (const sel of ['.mx-pn', '.mx-rt', '.mx-fm', '#mxRel']) await expect(page.locator('#t-shows ' + sel)).toBeVisible();
   await voltar(page);
   await expect(page.locator('#t-mais'), 'voltar de Shows leva ao Mais').toBeVisible();
   await page.locator('#mxAdmL').click();
@@ -333,7 +333,7 @@ test('Barra de baixo: Início, Agenda, IA, Contatos e Mais; Ações, Rider e Che
   expect(erros, erros.join('\n')).toEqual([]);
 });
 
-test('Mais (banda): Shows só com o Painel do ano, sem administração nem lixeira vazia', async ({ page }) => {
+test('Mais (banda): Shows com o Painel do ano e o mapa, sem administração nem lixeira vazia', async ({ page }) => {
   const erros = await preparar(page, 'banda');
   await page.goto('agenda/agenda.html#mais');
   await calma(page);
@@ -341,8 +341,8 @@ test('Mais (banda): Shows só com o Painel do ano, sem administração nem lixei
   await expect(page.locator('#mxAdmL')).toBeHidden();
   await expect(page.locator('nav button[data-t="contatos"]')).toBeVisible();
   await expect(page.locator('nav button[data-t="lancar"]')).toBeHidden();
-  await expect(page.locator('#mxShS')).toHaveText('Painel do ano');
-  await expect(page.locator('#mxShN')).toHaveText('');
+  await expect(page.locator('#mxShS')).toHaveText('Painel do ano e mapa e distâncias');
+  await expect(page.locator('#mxShN')).toHaveText('2');
   await expect(page.locator('.bzModoC')).toBeVisible();
   expect(erros, erros.join('\n')).toEqual([]);
 });
