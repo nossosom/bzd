@@ -329,7 +329,7 @@ test('Barra de baixo: Início, Agenda, IA, Contatos e Mais; Ações, Rider e Che
   await page.goto('agenda/agenda.html#mais');
   await calma(page);
   expect(await nomes('nav button')).toBe('Início | Agenda | IA | Contatos | Mais');
-  expect(await nomes('#mxLinks .mxr b')).toBe('Ações | Rider, input e bandejas | Checklist | Mídia social');
+  expect(await nomes('#mxLinks .mxr > b')).toBe('Ações | Rider, input e bandejas | Checklist | Mídia social');
   expect(erros, erros.join('\n')).toEqual([]);
 });
 
