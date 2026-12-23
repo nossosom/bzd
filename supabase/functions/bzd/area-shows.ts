@@ -4,7 +4,7 @@ import { infoCompleto } from "../_shared/equip.ts";
 import { Ctx, db, hojeBR, lixo, out } from "./base.ts";
 import { gemini } from "./ia.ts";
 import { ICS_BASE, icsToken } from "./ics.ts";
-import { CASA_GENERICA, FORM_AUTORES, alertasMudar, casaKey, casaNome, cevMudar, cevNorm, cidadeDe, criarShow, fichaSalvar, gravarShow, hGravar, tokForm } from "./show.ts";
+import { CASA_GENERICA, FORM_AUTORES, alertasMudar, casaKey, casaNome, casaPalpite, cevMudar, cevNorm, cidadeDe, criarShow, fichaSalvar, gravarShow, hGravar, tokForm } from "./show.ts";
 
 // Responde só às ações desta área; devolve null quando a ação é de outra área.
 export async function areaShows(c: Ctx): Promise<Response | null> {
@@ -236,7 +236,7 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
       case "sync_calendario": {
         if (!admin) return out({ erro: "Só admin" }, 403);
         const evs = b.eventos || [];
-        const { data: todos } = await db.from("shows").select("id,data,titulo,cal_id,cal_pendente,status,equip");
+        const { data: todos } = await db.from("shows").select("id,data,titulo,casa,local,cal_id,cal_pendente,status,equip");
         const norm = (t: string) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
         // Itens que o Artur tirou da lista da casa (pratos, gerador/energia) não voltam pela descrição da agenda
         const semTirados = (t: string) => String(t ?? "").replace(/^[ \t]*(?:pratos|gerador|energia)[ \t]*:[ \t]*(?:sim|n[ãa]o)[ \t]*\r?\n?/gim, "");
@@ -255,6 +255,12 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
           const reg: any = { data: e.data, inicio: e.inicio, fim: e.fim, status: e.status, titulo: e.titulo, local: e.local, info: semTirados(e.info), cal_id: e.cal_id, atualizado_em: new Date().toISOString() };
           // Status: quem manda é a Mídia Sonora (linha "Status:" do evento). Se mudou, devolve para a agenda acertar o título [STATUS].
           if (s && /^Status:/m.test(e.info || "") && String(s.status || "").toUpperCase() !== String(e.status || "").toUpperCase()) reg.cal_pendente = true;
+          // Casa de show mudou na Mídia Sonora (mesmo evento, título/local novos): a casa do app acompanha,
+          // a não ser que o Artur tenha escrito outra casa à mão (casa diferente do palpite do título/local antigos).
+          if (s && (casaKey({ titulo: e.titulo, casa: null }) !== casaKey({ titulo: s.titulo, casa: null }) || norm(e.local) !== norm(s.local))) {
+            const nova = casaPalpite(e.titulo, e.local), autoAntes = casaPalpite(s.titulo, s.local);
+            if (nova && norm(nova) !== norm(s.casa) && (!norm(s.casa) || norm(s.casa) === norm(autoAntes))) reg.casa = nova;
+          }
           // mesmo caminho das telas: grava só o que mudou, com histórico "Agenda Google"; linhas "Multicabo: SIM" vão para shows.equip
           const extra: any = { cal_id: e.cal_id, ...(reg.cal_pendente ? { cal_pendente: true } : {}) };
           if (s) { const r = await gravarShow(s.id, reg, "Agenda Google", { podeStatus: true, doCalendario: true, extra: s.cal_id === e.cal_id && !reg.cal_pendente ? {} : extra }); s.cal_id = e.cal_id; if (!r.nada) atual++; }
