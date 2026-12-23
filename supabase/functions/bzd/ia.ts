@@ -75,7 +75,9 @@ export async function gemini(prompt: string, op: { forte?: boolean; medio?: bool
       const txt = (j.candidates?.[0]?.content?.parts || []).filter((x: any) => !x.thought).map((x: any) => x.text || "").join("") || "{}";
       let res: any;
       try { res = JSON.parse(txt); } catch (_e) { const m = txt.match(/\{[\s\S]*\}/); if (!m) { ultimo = mod + ": resposta sem JSON"; continue; } res = JSON.parse(m[0]); }
-      if (op.forte) MODELO_FORTE = mod; else MODELO = mod;
+      // o lite é só a última reserva: se ficasse guardado como o modelo "forte", toda leitura seguinte (PDF da locadora)
+      // começaria por ele e leria mal (23/12: mesa de PA e de monitor do Réveillon Maravilha não acenderam)
+      if (op.forte) { if (!/lite/.test(mod)) MODELO_FORTE = mod; } else MODELO = mod;
       ULT_MOD = mod;
       return res;
     }
