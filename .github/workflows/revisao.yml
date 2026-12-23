@@ -1,0 +1,34 @@
+name: Revisão das telas
+# Ferramenta da revisão semanal: fotos de todas as telas no tamanho de celular e as medidas de cada uma
+# (testes/revisao.spec.mjs). Só dados inventados (testes/falso.mjs). O resultado vai para o ramo revisao-telas.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  revisar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: testes/package-lock.json
+      - name: Instalar
+        working-directory: testes
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Fotos e medidas
+        working-directory: testes
+        env: { REVISAO: '1' }
+        run: npx playwright test revisao.spec.mjs --retries=0 || true
+      - name: Guardar no ramo revisao-telas
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          set -e
+          cp -r testes/revisao /tmp/r && cd /tmp/r && git init -q . && git checkout -q -b revisao-telas
+          git -c user.name="Revisão das telas" -c user.email="actions@github.com" add -A
+          git -c user.name="Revisão das telas" -c user.email="actions@github.com" commit -q -m "Revisão de $SHA"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" revisao-telas
