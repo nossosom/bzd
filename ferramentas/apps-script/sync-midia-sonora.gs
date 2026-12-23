@@ -85,12 +85,12 @@ function sincronizar_() {
   var y = Number(Utilities.formatDate(agora, TZ, 'yyyy'));
   var m = Number(Utilities.formatDate(agora, TZ, 'M')) - 1;
   var fimJanela = null;
-  var naoRecriar = naoRecriar_();
+  var regras = regrasApp_();
   for (var i = 0; i < MESES_A_FRENTE; i++) {
     var d = new Date(y, m + i, 1, 12);
     var html = buscarMes_(cookies, d);
     lerEventos_(html, d).forEach(function (ev) {
-      if (ev.data >= hoje && !IGNORAR[ev.status] && !naoRecriar[ev.id]) itens.push(ev);
+      if (ev.data >= hoje && !IGNORAR[ev.status] && !regras.ignorados[ev.id]) itens.push(ev);
     });
     fimJanela = new Date(y, m + i + 1, 1, 12);
   }
@@ -110,7 +110,7 @@ function sincronizar_() {
     var alvo = acharEvento_(eventos, it);
     if (alvo) {
       alvo.usado = true;
-      var msg = atualizar_(alvo, it);
+      var msg = atualizar_(alvo, it, regras);
       if (msg) mudancas.push(msg);
     } else {
       criar_(cal, it);
@@ -132,12 +132,14 @@ function sincronizar_() {
   return r;
 }
 
-// Shows excluídos de propósito no app BZD (ou que caíram e foram apagados) mas que a Mídia Sonora ainda mostra:
-// a lista fica no app (tabela ms_ignorados, chave = id msNNNN) e esses não são recriados aqui.
-// Excluir no app põe na lista; recuperar da lixeira do app tira. Se o app não responder, segue sem a lista.
-function naoRecriar_() {
-  try { return AgendaGoogle.msIgnorados(); }
-  catch (e) { Logger.log('Lista de shows excluídos indisponível: ' + (e && e.message || e)); return {}; }
+// Regras do app BZD (por id msNNNN). A Mídia Sonora manda em tudo, menos:
+//  - ignorados: shows excluídos de propósito no app (ou que caíram) que a Mídia Sonora ainda mostra: não são recriados;
+//  - horarioApp: shows com horário mudado no app: o horário daqui não é mexido (data, cidade, casa e status seguem a Mídia Sonora).
+// Shows criados no app não têm a marca [sync-midiasonora], então este script nunca mexe neles.
+// Se o app não responder, segue sem as regras.
+function regrasApp_() {
+  try { return AgendaGoogle.msRegras(); }
+  catch (e) { Logger.log('Regras do app indisponíveis: ' + (e && e.message || e)); return { ignorados: {}, horarioApp: {} }; }
 }
 
 /* ===================== Mídia Sonora ===================== */
@@ -225,7 +227,7 @@ function acharEvento_(lista, it) {
   return a.length === 1 ? a[0] : null;
 }
 
-function atualizar_(g, it) {
+function atualizar_(g, it, regras) {
   var e = g.ev, t = g.tag, notas = [];
   var desc = e.getDescription() || '';
   var titulo = e.getTitle().replace(/^\[SAIU DA MÍDIA\?\]\s*/, '');
@@ -255,12 +257,12 @@ function atualizar_(g, it) {
   } else if (divergeDaMs_(titulo, e.getLocation() || '', it)) {
     // A Mídia Sonora manda (regra do Artur): título/local mudados fora dela (app ou agenda) voltam ao que ela diz
     notas.push('título e local acertados pela Mídia Sonora');
-    titulo = tituloPadrao_(it);
+    titulo = tituloPelaMs_(titulo, e.getLocation() || '', it);
     e.setLocation(localFmt_(it));
   }
 
   // data / horário
-  var horaMs = horaNum_(it.hora);
+  var horaMs = regras && regras.horarioApp[it.id] ? null : horaNum_(it.hora); // horário mudado no app: fica o do app
   var mudouData = t.data !== it.data;
   var horaAtual = e.isAllDayEvent() ? null : Number(Utilities.formatDate(e.getStartTime(), TZ, 'H'));
   if (mudouData || (horaMs !== null && horaMs !== horaAtual)) {
@@ -317,6 +319,18 @@ function divergeDaMs_(titulo, loc, it) {
   var nt = norm_(titulo), nl = norm_(loc);
   if (cid && nt.indexOf(cid) < 0) return true;
   return !!casa && nt.indexOf(casa) < 0 && nl.indexOf(casa) < 0;
+}
+// Título que diverge da Mídia Sonora: fica o nome do evento (o que não é cidade nem casa/local antigos do evento)
+// e entram a casa e a cidade da Mídia Sonora. Ex.: "Réveillon Maravilha" -> "Réveillon Maravilha – Taiba/CE".
+function tituloPelaMs_(titulo, loc, it) {
+  var nl = norm_(loc);
+  var fica = titulo.replace(/^\[[^\]]*\]\s*/, '').split(' – ').filter(function (p) {
+    var n = norm_(p);
+    return n && !/\/\s?[a-z]{2}$/.test(n) && nl.indexOf(n) < 0;
+  });
+  var casa = norm_(it.local) && norm_(it.local) !== 'indefinido' ? titleCase_(it.local) : '';
+  if (casa && fica.some(function (p) { return norm_(p) === norm_(casa); })) casa = '';
+  return '[' + it.status + '] ' + fica.concat(casa ? [casa] : [], [cidadeFmt_(it.cidade)]).join(' – ');
 }
 function localFmt_(it) {
   return (norm_(it.local) && norm_(it.local) !== 'indefinido' ? titleCase_(it.local) + ', ' : '') + cidadeFmt_(it.cidade);
