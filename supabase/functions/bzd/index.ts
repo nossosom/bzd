@@ -12,7 +12,7 @@ import { areaRider } from "./area-rider.ts";
 import { areaShows } from "./area-shows.ts";
 import { areaSistema } from "./area-sistema.ts";
 import { areaVoos, limparCartoes } from "./area-voos.ts";
-import { CORS, GRAVA_SHOW, REQ, SO_LER, db, ipDe, out, permDe } from "./base.ts";
+import { CORS, GRAVA_SHOW, REQ, SO_LER, SYNC_USUARIO, db, ipDe, out, permDe } from "./base.ts";
 import { icsFeed } from "./ics.ts";
 import { FORM_AUTOR, FORM_AUTORES, faltaForm, textoForm, tokForm } from "./show.ts";
 
@@ -95,7 +95,8 @@ Deno.serve(async (req) => {
     // a cópia antiga pode ter um erro já corrigido (18/12/2026: Montagem caía no início do show). Com bzd_config app_min
     // posto, cópia sem "ver" ou mais antiga que ele não grava e a tela recarrega; a cópia nova manda BZD.VER (nucleo.js).
     // Ao corrigir um erro de gravação: publique o site e ponha app_min = versão publicada (AAAAMMDDHHMM).
-    if (GRAVA_SHOW.has(b.acao)) {
+    // O script de sincronização da agenda (usuário Sync Google) não é cópia do app: não passa por essa checagem.
+    if (GRAVA_SHOW.has(b.acao) && eu.nome !== SYNC_USUARIO) {
       const ver = String(b.ver || "");
       const { data: mn } = ver === "dev" ? { data: null } : await db.from("bzd_config").select("valor").eq("chave", "app_min").maybeSingle();
       if (mn && mn.valor && ver < String(mn.valor)) return out({ erro: "O app no seu celular estava numa versão antiga e está se atualizando agora. Nada foi salvo: abra o show de novo e salve.", recarregar: true }, 409);

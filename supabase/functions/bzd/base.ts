@@ -65,6 +65,8 @@ export function ipDe(req: Request) { return (req.headers.get("cf-connecting-ip")
 
 /* ===== Lixeira: o que é apagado fica 30 dias e pode ser recuperado ===== */
 export const LIX_DIAS = 30;
+// usuário do app que o script "BZD - Sync Agenda Google" usa (não é um celular: não passa pela checagem de versão do app)
+export const SYNC_USUARIO = "Sync Google";
 
 export async function lixo(tipo: string, rotulo: string, show_id: string | null, dados: any, arqs: { b: string; p: string }[], autor: string) {
   const mov: any[] = [];

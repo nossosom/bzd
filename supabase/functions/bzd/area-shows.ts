@@ -1,11 +1,8 @@
 // Servidor do app BZD, área: Shows: lista, gravar, excluir, formulário técnico, histórico, busca, alertas e sincronização com a agenda do Google.
 // Parte da função bzd (etapa 7: servidor por área). O index.ts confere quem chamou e passa para cá.
 import { infoCompleto } from "../_shared/equip.ts";
-import { Ctx, db, hojeBR, lixo, out } from "./base.ts";
+import { Ctx, SYNC_USUARIO, db, hojeBR, lixo, out } from "./base.ts";
 import { gemini } from "./ia.ts";
-
-// usuário do app que o script "BZD - Sync Agenda Google" usa (limpeza automática de shows que saíram da agenda)
-const SYNC_USUARIO = "Sync Google";
 import { ICS_BASE, icsToken } from "./ics.ts";
 import { CASA_GENERICA, FORM_AUTORES, alertasMudar, casaKey, casaNome, casaPalpite, cevMudar, cevNorm, cidadeDe, criarShow, fichaSalvar, gravarShow, hGravar, tokForm } from "./show.ts";
 
