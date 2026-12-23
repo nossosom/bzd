@@ -296,7 +296,7 @@ test('Mais: uma lista por uso, Shows e Administração em linhas que abrem a pr�
   await calma(page);
   await expect(page.locator('#mxLinks .mxr:visible')).toHaveCount(4);
   await expect(page.locator('#mxShN')).toHaveText('4');
-  await expect(page.locator('#mxShS')).toHaveText('Painel do ano, mapa e distâncias, formulário técnico e relatório');
+  await expect(page.locator('#mxShS')).toHaveText('Painel do ano, mapa dos shows, formulário técnico e relatório');
   await expect(page.locator('#mxAdmN')).toHaveText('4');
   expect(await page.locator('[onclick^="autoEq("]').count(), 'sem o botão antigo de ler anotações').toBe(0);
   await page.locator('#mxShL').click();
@@ -341,7 +341,7 @@ test('Mais (banda): Shows com o Painel do ano e o mapa, sem administração nem 
   await expect(page.locator('#mxAdmL')).toBeHidden();
   await expect(page.locator('nav button[data-t="contatos"]')).toBeVisible();
   await expect(page.locator('nav button[data-t="lancar"]')).toBeHidden();
-  await expect(page.locator('#mxShS')).toHaveText('Painel do ano e mapa e distâncias');
+  await expect(page.locator('#mxShS')).toHaveText('Painel do ano e mapa dos shows');
   await expect(page.locator('#mxShN')).toHaveText('2');
   await expect(page.locator('.bzModoC')).toBeVisible();
   expect(erros, erros.join('\n')).toEqual([]);
