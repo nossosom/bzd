@@ -9,16 +9,22 @@ function horasDoTitulo(t){const m=String(t||'').match(new RegExp('('+HRX+')(?:\\
 function limpaTitulo(t0){const o=String(t0||'');let t=o;t=t.replace(new RegExp('\\s*\\([^)]*'+HRX+'[^)]*\\)','g'),'');t=t.replace(new RegExp('\\s*[,·|–—-]?\\s*'+HRX+'(?:\\s*(?:[–—-]|às|a)\\s*(?:'+HRX+'|\\d{1,2}))?(?![\\d/])','g'),'');return t.replace(/\s{2,}/g,' ').replace(/[\s,·|–—-]+$/,'').trim()||o}
 function normTit(s){const h=horasDoTitulo(s.titulo);if(!h)return false;if(!s.inicio){s.inicio=h.ini;if(!s.fim)s.fim=h.fim}s.titulo=limpaTitulo(s.titulo);return true}
 function ordKey(s){const m=String(s.inicio||'').match(/(\d{1,2})[:hH](\d{2})?/);return (s.data||'')+' '+(m?String(+m[1]<6?+m[1]+24:+m[1]).padStart(2,'0')+':'+(m[2]||'00'):'99:99')+' '+(s.titulo||'')}
-function render(){SHOWS.forEach(normTit);SHOWS.sort((a,b)=>ordKey(a).localeCompare(ordKey(b)));const hoje=new Date(Date.now()-3*36e5).toISOString().slice(0,10);let h='',m='',hp='';const PAS=SHOWS.filter(s=>s.data<hoje);
-  const QTD=l=>{const n=l.filter(s=>String(s.status||'').toUpperCase()==='CONFIRMADO').length;return n===1?'1 show confirmado':n+' shows confirmados'};
-  const mesDe=s=>{const d=new Date(s.data+'T12:00:00');return MES[d.getMonth()]+' '+d.getFullYear()};const mesAtual=mesDe({data:hoje});
-  /* shows que já passaram: uma linha só, "Shows anteriores", no fim da lista; dentro, do mais recente para o mais antigo,
-     com o mês em cima de cada grupo (23/12: "Troca", no lugar de um mês por linha no topo) */
-  if(PAS.length){let mp0='';hp=`<details class="mesP" id="agPas"><summary class="mes"><span>Shows anteriores</span><span class="mq">${PAS.length===1?'1 show':PAS.length+' shows'}</span></summary>`;
-    for(const s of PAS.slice().reverse()){const mm=mesDe(s);if(mm!==mp0){mp0=mm;hp+=`<div class="mesPm">${mm}</div>`}hp+=cardShow(s,true)}
-    hp+=`</details>`}
-  for(const s of SHOWS.filter(s=>s.data>=hoje)){const d=new Date(s.data+'T12:00:00');const mm=MES[d.getMonth()]+' '+d.getFullYear();if(mm!==m){m=mm;h+=`<div class="mes">${mm}${mm===mesAtual?`<span class="mq">${QTD(SHOWS.filter(x=>mesDe(x)===mm))} no mês</span>`:''}</div>`}
-    h+=cardShow(s,false,s.data===hoje)}
+function mesFechados(){try{return JSON.parse(ls('bzd_mes_fechado')||'[]')}catch(e){return []}}
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.mesF'))return;const k=d.dataset.k,L=mesFechados().filter(x=>x!==k);if(!d.open)L.push(k);ls('bzd_mes_fechado',JSON.stringify(L))},true);
+function render(){SHOWS.forEach(normTit);SHOWS.sort((a,b)=>ordKey(a).localeCompare(ordKey(b)));const hoje=new Date(Date.now()-3*36e5).toISOString().slice(0,10);const PAS=SHOWS.filter(s=>s.data<hoje);
+  const mesDe=s=>{const d=new Date(s.data+'T12:00:00');return MES[d.getMonth()]+' '+d.getFullYear()};
+  /* cada mês é um bloco que abre e fecha com um toque no nome; ao lado do nome, o resumo do mês inteiro:
+     "25 confirmados · 20 feitos · faltam 5" (23/12). Os meses fechados ficam guardados no aparelho (bzd_mes_fechado). */
+  const FECH=mesFechados(),conf=x=>String(x.status||'').toUpperCase()==='CONFIRMADO';
+  const resumo=k=>{const L=SHOWS.filter(x=>x.data.slice(0,7)===k&&conf(x)),f=L.filter(x=>x.data<hoje).length,r=L.length-f;
+    return [L.length===1?'1 confirmado':L.length+' confirmados',f?(f===1?'1 feito':f+' feitos'):'',f&&r?'faltam '+r:''].filter(Boolean).join(' · ')};
+  const blocos=(L,pre,passou)=>{let o='',k='';for(const s of L){const k2=s.data.slice(0,7);if(k2!==k){if(k)o+='</details>';k=k2;
+      o+=`<details class="mesF${passou?' mesFp':''}" data-k="${pre+k}"${FECH.includes(pre+k)?'':' open'}><summary class="mes"><span>${mesDe(s)}</span><span class="mq">${resumo(k)}</span></summary>`}
+    o+=passou?cardShow(s,true):cardShow(s,false,s.data===hoje)}return k?o+'</details>':''};
+  const h=blocos(SHOWS.filter(s=>s.data>=hoje),'',false);
+  /* shows que já passaram: uma linha só, "Shows anteriores", no fim da lista; dentro, do mês mais recente para o mais antigo,
+     cada mês também abre e fecha (23/12: "Troca", no lugar de um mês por linha no topo) */
+  const hp=PAS.length?`<details class="mesP" id="agPas"><summary class="mes"><span>Shows anteriores</span><span class="mq">${PAS.length===1?'1 show':PAS.length+' shows'}</span></summary>${blocos(PAS.slice().reverse(),'p:',true)}</details>`:'';
   $('t-agenda').innerHTML=`<div id="agHoje"></div>`+(h||'<div class="sub bz-vazio">Nenhum show futuro. Toque em IA para colar a mensagem do contratante.</div>')+hp+'<div id="agAvisos"></div><div style="height:24px"></div>';
   /* faixa de ações suas (avisos.js): fica depois dos próximos shows, não no topo (23/12) */
   if(window.bzAvisosAg)bzAvisosAg();

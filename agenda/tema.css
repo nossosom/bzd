@@ -353,7 +353,7 @@ body:has(#t-agenda.hide) #bzAvisos{display:none}
 
 /* Agenda: total de shows por mês e meses passados recolhidos */
 .mes .mq{margin-left:10px;font:600 13px Arquivo,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--tx2);font-variant-numeric:tabular-nums}
-details.mesP{margin:12px 0 0}#agPas .mesPm{margin:14px 2px 2px;font:600 13px/1.3 var(--fCond);letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+details.mesP{margin:12px 0 0}
 details.mesP>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;margin:6px 0 4px;padding:6px 12px;border:1px solid var(--linha);border-radius:12px;background:var(--sup);font-size:16px!important;color:var(--tx2)!important}
 details.mesP>summary::-webkit-details-marker{display:none}
 details.mesP>summary>span:first-child{flex:1;min-width:0}
@@ -610,6 +610,13 @@ html body main h2{font:700 28px/1.05 var(--fCond)!important;letter-spacing:.03em
 html body main h3{font:700 20px/1.1 var(--fCond)!important;letter-spacing:.04em!important;text-transform:uppercase!important;color:var(--destL)!important}
 html body .mes{font:700 21px/1 var(--fCond)!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:var(--tx1)!important;border-bottom:2px solid var(--tx1)!important;padding-bottom:7px!important;margin:24px 0 0!important}
 html body .mes .mq{font:600 13px var(--fCond)!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:var(--tx2)!important}
+/* Agenda: mês que abre e fecha com um toque no nome; o resumo (confirmados · feitos · faltam) fica ao lado, sempre à vista */
+details.mesF>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;align-items:end;column-gap:10px;min-height:44px;box-sizing:border-box}
+details.mesF>summary::-webkit-details-marker{display:none}
+details.mesF>summary .mq{margin-left:0;line-height:1.3}
+details.mesF>summary::after{content:'›';font:400 24px/1 var(--fCorpo);color:var(--tx2);transform:rotate(90deg);transition:transform .25s cubic-bezier(.23,1,.32,1)}
+details.mesF:not([open])>summary::after{transform:none}
+html body details.mesFp>summary.mes{font:700 16px/1.1 var(--fCond)!important;border-bottom:1px solid var(--linha)!important;margin:14px 0 0!important}
 
 /* Data na lista: dia em plaquinha grande, dia da semana em plaquinha pequena amarela */
 .fita{background:none!important;clip-path:none!important;box-shadow:none!important;transform:none!important;padding:0!important;color:var(--flapTx)!important;animation:none!important}

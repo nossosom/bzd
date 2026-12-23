@@ -10,7 +10,7 @@ test('Agenda: próximos shows no topo, depois Shows anteriores (uma linha) e a f
   await expect(page.locator('#agAvisos #bzAvisos')).toHaveCount(1);
   const ordem = () => page.evaluate(() => {
     const y = (el) => (el ? el.getBoundingClientRect().top + scrollY : null);
-    const cards = [...document.querySelectorAll('#t-agenda > .card.sh[id^="c-"]')];
+    const cards = [...document.querySelectorAll('#t-agenda > details.mesF .card.sh[id^="c-"]')];
     return { faixa: y(document.getElementById('bzAvisos')), ultimo: y(cards[cards.length - 1]), passados: y(document.getElementById('agPas')) };
   });
   let o = await ordem();
@@ -42,4 +42,29 @@ test('Mapa e distâncias: fora da Agenda, em Mais > Shows, e volta para Shows', 
   await expect(page.locator('#t-rota')).toBeVisible();
   await page.locator('#t-rota .bk').click();
   await expect(page.locator('#t-shows')).toBeVisible();
+});
+
+// 23/12: "quando eu clico em dezembro, ele recolha toda a agenda de dezembro e deixa o resumo";
+// ao lado do mês: "X confirmados · Y feitos · faltam Z", sempre à vista; o aparelho lembra o mês fechado
+test('Agenda: mês abre e fecha com um toque no nome, resumo ao lado e fechado fica guardado', async ({ page }) => {
+  await abrirParada(page, { perfil: 'admin', url: 'agenda/agenda.html' });
+  const mes = page.locator('#t-agenda > details.mesF').first();
+  await expect(mes).toHaveAttribute('open', '');
+  await expect(mes.locator(':scope > summary .mq')).toHaveText(/^\d+ confirmados?( · \d+ feitos?)?( · faltam \d+)?$/);
+  const card = mes.locator('.card.sh').first();
+  await expect(card).toBeVisible();
+  await mes.locator(':scope > summary').click();
+  await expect(mes).not.toHaveAttribute('open', '');
+  await expect(card).toBeHidden();
+  await expect(mes.locator(':scope > summary .mq')).toBeVisible();
+  // nova carga da lista e nova visita: continua fechado
+  await page.evaluate(() => render());
+  await expect(page.locator('#t-agenda > details.mesF').first()).not.toHaveAttribute('open', '');
+  await page.reload();
+  await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
+  await expect(page.locator('#t-agenda > details.mesF').first()).not.toHaveAttribute('open', '');
+  await page.locator('#t-agenda > details.mesF > summary').first().click();
+  await expect(page.locator('#t-agenda > details.mesF').first()).toHaveAttribute('open', '');
+  // dentro de Shows anteriores, cada mês também tem o resumo e abre e fecha
+  await expect(page.locator('#agPas details.mesFp > summary .mq').first()).toHaveText(/confirmad/);
 });
