@@ -11,7 +11,7 @@
 :root{
   /* Painel de embarque (noite). Contraste conferido: texto 2 no cartão 7,6:1; amarelo no fundo 13,9:1; escuro no amarelo 13,4:1 */
   --fundo:#0b0b0c; --sup:#161618; --sup2:#232327; --linha:#2d2d32; --tx1:#f3f3ef; --tx2:#a8a8a3;
-  --dest:#ffd60a; --destL:#ffd60a; --campo:#0f0f11; --destTx:#111111; --flap:#202024; --flapTx:#f5f5f0; --okc:#3fdc86; --atc:#ffb020; --erc:#ff6b62; --azul:#8fb6ff;
+  --dest:#ffd60a; --destL:#ffd60a; --campo:#0f0f11; --destTx:#111111; --flap:#202024; --flapTx:#f5f5f0; --okc:#3fdc86; --atc:#ffb020; --erc:#ff6b62; --azul:#8fb6ff; --wa:#25d366; --waTx:#08260f;
   --fCorpo:Arquivo,system-ui,sans-serif; --fCond:Painel,"Arial Narrow",Arquivo,sans-serif; --fMono:Plaqueta,ui-monospace,monospace; --r:6px;
   color-scheme:dark;
 }
@@ -831,11 +831,6 @@ html body .bzVo h3,html body .bzHi summary,html body .bzVF h2,html body .bzP-top
 .bzR-h.fl{font-size:17px}
 
 /* Mais > Aparência */
-html body .bzModoC{padding:14px!important;display:flex;flex-direction:column;gap:10px}
-.bzModoT b{display:block;font:700 18px/1.2 var(--fCorpo);color:var(--tx1)}
-.bzModoT span{display:block;font-size:14px;color:var(--tx2);margin-top:2px}
-html body .bzModoC .seg{display:flex!important}
-html body .bzModoC .seg button{flex:1 1 0;min-height:44px;font:700 15px/1.1 var(--fCond)!important;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;touch-action:manipulation}
 
 /* Toque para editar: bloco que abre a edição ao tocar (resumo do show, ações, mídia) */
 .tap{cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent;transition:background-color .15s}

@@ -71,44 +71,42 @@
     </section>
     <section id="t-mais" class="hide">
       <div id="mxLinks" class="card mxl">
-        <a class="mxr mx-ct" href="#mapa" onclick="aba('contatos');return false"><b>Contatos</b><span>Técnicos, fornecedores, contatos de shows e casas</span></a>
-        <a class="mxr mx-ck" href="./#checklist"><b>Checklist</b><span>Conferir o equipamento na ida e na volta</span></a>
-        <a class="mxr mx-md" href="midia.html"><b>Mídia social</b><span>Posts dos shows, números das redes, ideias e vídeos</span></a>
-        <a class="mxr mx-rd" href="./#rider"><b>Rider, input e bandejas</b><span>Canais, vias, bandejas e rider técnico</span></a>
-        
-        <a class="mxr mx-fm" href="#" onclick="formFolha();return false"><b>Formulário técnico</b><span>Mandar o link para a locadora, o técnico ou a produção de um show</span></a>
-        <a class="mxr mx-pn" href="#painel" onclick="bzPainel();return false"><b>Painel do ano</b><span>Shows por mês, cidade e casa, e as próximas datas livres</span></a>
-        <a class="mxr mx-cal" href="#" onclick="icsAbrir();return false"><b>Agenda no calendário do celular</b><span>Os shows confirmados aparecem e se atualizam sozinhos na agenda do celular</span></a>
-        <div id="icsBox" class="hide" style="padding:4px 14px 12px"></div>
+        <a class="mxr mx-ct" href="#mapa" onclick="aba('contatos');return false"><b>Contatos</b><span>Técnicos, fornecedores e casas</span></a>
+        <a class="mxr mx-ck" href="./#checklist"><b>Checklist</b><span>Equipamento na ida e na volta</span></a>
+        <a class="mxr mx-rd" href="./#rider"><b>Rider, input e bandejas</b><span>Canais, vias e rider técnico</span></a>
+        <a class="mxr mx-md" href="midia.html"><b>Mídia social</b><span>Posts dos shows, redes, ideias e vídeos</span></a>
+        <a class="mxr mx-pn" href="#painel" onclick="bzPainel();return false"><b>Painel do ano</b><span>Shows por mês, cidade e datas livres</span></a>
+        <a class="mxr mx-fm" href="#" onclick="formFolha();return false"><b>Formulário técnico</b><span>Link para locadora, técnico ou produção</span></a>
       </div>
-      <style>
-.eqWa{flex-shrink:0;width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#25D366;color:#08260f;text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.23,1,.32,1)}
-.eqWa.semFone{background:transparent;color:#25D366;box-shadow:inset 0 0 0 1.5px #25D366}
-.eqWa:active{transform:scale(.9)}
-.eqWa:focus-visible,.eqSug:focus-visible{outline:2px solid var(--destL);outline-offset:2px}
-html body .btn.eqWaG{background:#25D366!important;color:#08260f!important;border:0!important;text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center;font-weight:700}
-.eqSug{display:block;width:100%;text-align:left;margin-top:6px;padding:10px 12px;min-height:44px;border-radius:10px;border:1px solid color-mix(in srgb,var(--tx1) 12%,transparent);background:color-mix(in srgb,var(--tx1) 4%,transparent);color:inherit;font:inherit;touch-action:manipulation}
-.eqSug span{display:block;font-size:13px;color:var(--tx2);font-variant-numeric:tabular-nums}
-@media (hover:hover) and (pointer:fine){.eqWa:hover{filter:brightness(1.08)}.eqSug:hover{border-color:#25D366}}
-@media (prefers-reduced-motion:reduce){.eqWa{transition:none}}
-</style>
-      <details class="card mxd" id="mxEq"><summary>Equipe e acessos</summary>
+      <div id="mxAdmL" class="card mxl hide"><a class="mxr" href="#adm" onclick="aba('adm');return false"><b id="mxAdmT">Administração</b><span id="mxAdmS">Equipe, ver como, relatório, lixeira e backup</span><i id="mxAdmN" class="mxN" aria-hidden="true"></i></a></div>
+      <div class="mxSec" role="heading" aria-level="2">Seu celular</div>
+      <div class="card mxl">
+        <div class="mxr mxFixo bzModoC"><b>Aparência</b><div class="seg mxSeg" role="radiogroup" aria-label="Aparência"><button type="button" role="radio" data-m="auto">Auto</button><button type="button" role="radio" data-m="dia">Dia</button><button type="button" role="radio" data-m="noite">Noite</button></div></div>
+        <a class="mxr mx-cal" href="#" onclick="icsAbrir();return false"><b>Agenda no calendário</b><span>Shows confirmados na agenda do celular</span></a>
+        <div id="icsBox" class="hide"></div>
+        <button type="button" class="mxr mxFixo" onclick="sair()"><b>Sair</b></button>
+      </div>
+    </section>
+    <section id="t-adm" class="hide">
+      <div class="card mxl mxAdmin">
+      <details class="mxd" id="mxEq"><summary>Equipe e acessos</summary>
       <div id="eq" class="card hide"><div class="tt">Equipe</div><div class="sub">Toque numa pessoa para editar nome, cargo, perfil, código e telefone. O botão verde abre o WhatsApp dela com o convite pronto: o link já entra com o código. Você só confere e envia.</div><div id="eqRes" class="eqRes" aria-live="polite"></div><div id="leq"></div>
         <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--destL);font-weight:700">+ Adicionar pessoa</summary>
         <label>Nome</label><input id="eNome"><label>Cargo</label><input id="eCargo" placeholder="Ex.: Roadie, Baixo, Produção geral"><label>Perfil</label><select id="ePerf"></select><label>Código (4 dígitos)</label><input id="eCod" inputmode="numeric" maxlength="6"><label>Telefone (WhatsApp)</label><input id="eTel" type="tel" inputmode="tel" autocomplete="off" placeholder="(61) 99999-9999">
         <button class="btn" onclick="addEq()">Adicionar</button><div id="eMsg" class="sub"></div></details></div>
       <div id="pfCard" class="card hide"><div class="tt">Perfis e acessos</div><div class="sub">Cada perfil define o que a pessoa vê e pode fazer. Exceções por pessoa ficam na edição da pessoa (Equipe). O admin sempre tem acesso a tudo.</div><div id="lpf"></div><button class="btn sec" style="margin-top:10px" onclick="pfAbrir(null)">+ Criar perfil</button></div>
       </details>
-      <details class="card mxd mxRel"><summary>Relatório de equipamentos</summary><div class="sub">Corpo de bateria, multicabo e mesa de som por show, e o que tivemos que levar.</div>
+      <details class="mxd hide" id="mxComo"><summary>Ver o app como outra pessoa</summary><div class="sub">Abre o app como a pessoa vê, com o perfil dela. É só para olhar: nada é salvo enquanto o modo estiver ligado. Uma faixa embaixo mostra que o modo está ligado e tem o botão para sair.</div><div id="comoOut" class="bzCm"></div></details>
+      <details class="mxd" id="mxRel"><summary>Relatório de equipamentos</summary><div class="sub">Corpo de bateria, multicabo e mesa de som por show, e o que tivemos que levar.</div>
         <div style="display:flex;gap:8px"><div style="flex:1"><label>De</label><input id="rDe" type="date"></div><div style="flex:1"><label>Até</label><input id="rAte" type="date"></div></div>
         <button class="btn" onclick="relEq()">📋 Ver relatório</button>
-        <button class="btn sec" onclick="autoEq()">🤖 Ler anotações e marcar botões</button>
         <div id="rOut"></div></details>
-      <details class="card mxd" id="mxAdm"><summary>Sincronizar e saúde do app</summary>
+      <details class="mxd hide" id="mxLix"><summary>Lixeira</summary><div class="sub">O que foi apagado fica aqui por 30 dias e volta com um toque. Depois disso some sozinho. Cartões de embarque não voltam: continuam com a regra dos 7 dias.</div><div id="lixOut" class="sub">Abrindo…</div></details>
+      <details class="mxd hide" id="mxBk"><summary>Backup e sincronizar</summary>
       <div id="syCard" class="card hide"><div class="tt">🔄 Sincronizar tudo</div><div class="sub">Atualiza agora, nesta ordem: Mídia Sonora → agenda Google “Benza Deus” → app BZD, e os contatos (app, planilha, celular e Contatos do Google). Só admin.</div><div id="syBody" class="sub"></div><button class="btn" style="margin-top:8px" id="bSync" onclick="sincronizarTudo()">🔄 Sincronizar tudo</button></div>
       <div id="sdCard" class="card hide"><div class="tt">Saúde do app</div><div class="sub">Backup automático todo dia às 4h (guarda 30 dias) e erros do servidor. Código com 10 erros em 15 min bloqueia o aparelho por 15 min.</div><div id="sdBody" class="sub">Carregando…</div><button class="btn sec" style="margin-top:8px" onclick="sdBackup(this)">💾 Fazer backup agora</button><button class="btn sec" style="margin-top:8px" onclick="sdBaixar(this)">⬇️ Baixar cópia de segurança</button><div class="sub" style="margin-top:6px">A cópia baixada tem os dados do app BZD (shows, equipe, contatos, ações, rider). Guarde num lugar privado: ela inclui os códigos de acesso.</div></div>
       </details>
-      <button class="btn sec" onclick="sair()">Sair</button>
+      </div>
     </section>
   </main>
   <nav>
