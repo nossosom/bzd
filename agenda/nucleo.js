@@ -83,9 +83,33 @@
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); }
   });
 
+  /* Erro na tela (23/12/2026): erro de JavaScript que acontece no celular de alguém vai para a lista de erros do servidor
+     (Mais > Sincronizar e saúde, funcao "tela"), com a página, o arquivo e a linha. Sem isso só víamos erro do servidor.
+     No máximo 5 por página aberta, sem repetir o mesmo; não manda sinal fraco, código inválido, extensão do navegador
+     nem erro que o servidor já registrou. Nos testes (versão 'dev') não manda nada, a não ser que o teste peça. */
+  var RELATADOS = {}, NREL = 0;
+  function relatar(msg, onde) {
+    try {
+      if ((VER === 'dev' && !window.BZD_RELATAR) || !cod() || NREL >= 5) return;
+      msg = String(msg || '').replace(/\s+/g, ' ').slice(0, 400);
+      if (!msg || RELATADOS[msg] || /Script error|ResizeObserver|extension:\/\/|Failed to fetch|NetworkError|Load failed|AbortError|Sinal fraco|Código inválido|versão antiga/i.test(msg + ' ' + (onde || ''))) return;
+      RELATADOS[msg] = 1; NREL++;
+      var so = String(navigator.userAgent || '').match(/Android [\d.]+|iPhone OS [\d_]+|iPad; CPU OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/);
+      chamar('bzd', 'erro_tela', { tela: (location.pathname.split('/').pop() || 'index.html') + location.hash, msg: msg + (onde ? ' @ ' + onde : '') + ' · v' + VER + (so ? ' · ' + so[0] : '') }, { semRecarregar: true }).catch(function () {});
+    } catch (e) {}
+  }
+  window.addEventListener('error', function (e) {
+    if (!e || !e.message) return; /* arquivo ou foto que não carregou não tem mensagem */
+    relatar(e.message, String(e.filename || '').split('/').pop().split('?')[0] + ':' + e.lineno + ':' + e.colno);
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e && e.reason; if (!r || r.dados) return; /* r.dados: resposta de erro do servidor, que ele mesmo já registrou */
+    relatar(r.stack ? String(r.stack).split('\n').slice(0, 2).join(' ') : (r.message || String(r)));
+  });
+
   window.BZD = {
     VER: VER, atualizar: atualizar, FN: FN, url: url, API: url('bzd'), ACOES: url('bzd-acoes'), PDEF: PDEF, COR: COR,
-    esc: esc, J: J, cod: cod, eu: eu, pode: pode, chamar: chamar,
+    esc: esc, J: J, cod: cod, eu: eu, pode: pode, chamar: chamar, relatar: relatar,
     nz: nz, casaNome: casaNome, casaKey: casaKey, casaDifere: casaDifere, dataLer: dataLer
   };
 })();

@@ -188,7 +188,6 @@ for (const sw of ['sw.js', 'agenda/sw.js']) {
   const TETO = {
     'agenda/tema.css': 87000,
     'agenda/acoes.js': 55000,
-    'agenda/index-checklist.js': 49000,
     'supabase/functions/bzd-acoes/index.ts': 41000,
   };
   const lista = [];

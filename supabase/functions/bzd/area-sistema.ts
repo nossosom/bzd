@@ -63,6 +63,17 @@ export async function areaSistema(c: Ctx): Promise<Response | null> {
         return out({ ok: true, tipo: l.tipo, show_id: l.show_id || null });
       }
 
+      // Erro de JavaScript no celular de alguém (nucleo.js, BZD.relatar): entra na mesma lista de erros, funcao "tela".
+      // No máximo 30 por pessoa por hora, para um erro em laço não encher a tabela.
+      case "erro_tela": {
+        const msg = String(b.msg || "").slice(0, 600), tela = String(b.tela || "").slice(0, 80);
+        if (!msg) return out({ ok: true });
+        const { count } = await db.from("erros").select("id", { count: "exact", head: true }).eq("funcao", "tela").eq("usuario", eu.nome).gte("quando", new Date(Date.now() - 3600e3).toISOString());
+        if ((count || 0) >= 30) return out({ ok: true, limite: true });
+        await db.from("erros").insert({ funcao: "tela", acao: tela, usuario: COMO ? eu.nome + " (visto pelo admin)" : eu.nome, msg });
+        return out({ ok: true });
+      }
+
       case "erros": {
         if (!admin) return out({ erro: "Só admin" }, 403);
         const { data } = await db.from("erros").select("*").order("id", { ascending: false }).limit(50);

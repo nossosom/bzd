@@ -47,6 +47,7 @@ function quem(corpo) {
 }
 
 // devolve [status, json]; "desconhecida" marca ações que o falso ainda não conhece (o teste lista, não falha)
+export const ERROS_TELA = []; // erros de JavaScript que as telas mandaram (BZD.relatar em nucleo.js)
 export const GRAVADOS = []; // o que as telas mandaram gravar no show (o teste confere)
 export const IA_LEITURA = { voltas: 0, n: 0, pedido: null }; // leitura em segundo plano (ia_ler / ia_trabalho)
 // a IA lê a mensagem e devolve só o que muda (dados inventados; o servidor real chama o Gemini)
@@ -58,7 +59,7 @@ export function responder(funcao, corpo, desconhecidas) {
   if (funcao === 'bzd' && (a === 'form_ver' || a === 'form_enviar')) {
     if (a === 'form_enviar') return [200, { ok: true }];
     const s = SHOWS[0];
-    return [200, { show: { data: s.data, titulo: s.titulo, inicio: s.inicio, fim: s.fim, local: s.local }, falta: ['monitores', 'luz'], ok: ['multicabo'], respondido: '' }];
+    return [200, { show: { data: s.data, titulo: s.titulo, inicio: s.inicio, fim: s.fim, local: s.local }, falta: [{ k: 'monitores', n: 'Monitores' }, { k: 'luz', n: 'Luz' }], ok: ['Multicabo (a casa tem)'], respondido: '' }];
   }
   const p = quem(corpo);
   if (!p) return [401, { erro: 'Código inválido' }];
@@ -120,6 +121,7 @@ export function responder(funcao, corpo, desconhecidas) {
       return [200, { ok: true, numero: v.numero, data: v.data, origem: v.origem, destino: v.destino, voo_novo: false, show_id: v.show_id }];
     }
     case 'lixeira_listar': return [200, { dias: 30, itens: [] }];
+    case 'erro_tela': ERROS_TELA.push({ tela: corpo.tela, msg: corpo.msg }); return [200, { ok: true }];
     case 'erros': return [200, { erros: [], backups: [] }];
     case 'buscar': return [200, { shows: [], casas: [], contatos: [] }];
     case 'ics_link': return [200, { url: 'https://exemplo.invalid/ics' }];
@@ -127,7 +129,7 @@ export function responder(funcao, corpo, desconhecidas) {
     case 'sync_pendentes': return [200, { entradas: [], shows: [] }];
     case 'form_estado': return [200, { existe: false, cancelado: false }];
     // checklist (até a etapa 7 vinha pela ação 'gs')
-    case 'checklist_dados': return [200, { r: { items: EQN.map((n, i) => ({ cat: i < 3 ? 'Áudio' : 'Palco', name: n, id: i + 1, fixo: true })), shows: SHOWS.map((s) => ({ id: s.id, date: s.data, name: s.titulo, alertas: [] })), pend: [] } }];
+    case 'checklist_dados': return [200, { r: { items: EQN.map((n, i) => ({ cat: i < 3 ? 'Áudio' : 'Palco', name: n, id: i + 1, fixo: true })), shows: SHOWS.map((s) => ({ id: s.id, date: s.data, name: s.titulo, alertas: [] })), user: { nome: 'Pessoa Admin', canEdit: true }, pend: [] } }];
     case 'checklist_marcas': return [200, { r: {} }];
     case 'agenda_google': return [200, { r: SHOWS.map((s) => ({ date: s.data, ini: s.inicio, fim: s.fim, status: s.status, title: s.titulo, local: s.local, det: s.info, showId: s.id })) }];
     case 'gs': desconhecidas.add('gs:' + corpo.fn); return [400, { erro: 'O app não usa mais a ação gs' }];

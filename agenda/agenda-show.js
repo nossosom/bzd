@@ -37,7 +37,7 @@ function rsNotas(s){const p=String(s.info||'').split(/—\s*Do último show aqui
 function rsCasa(s){const ed=pode('agenda',2),id=esc(s.id),ci=window.bzCasaInfo?bzCasaInfo(s):null;
   const nome=BZD.casaNome(s)||(ci?ci.nome:'');
   const sub=ci?(ci.n===1?'1 show da banda aqui':ci.n+' shows da banda aqui')+(ci.ultimo?' · último em '+ci.ultimo:' · primeira vez'):'';
-  return `<div class="sec">Casa de show</div><div class="card rsB" id="shInfo">
+  return `<div class="sec shCasaT">Casa de show</div><div class="card rsB" id="shInfo">
   <div class="rsR rsTopo"><div class="rsCn${ed?' tap':''}"${rsTap(ed,`rsEd('${id}','casa')`,'Editar o nome da casa de show')}>${nome?esc(nome):`<span class="rsMu">Casa a definir${ed?'. Toque para pôr.':'.'}</span>`}</div>${sub?`<div class="rsMu">${esc(sub)}</div>`:''}${ci?`<button type="button" class="rsLk" onclick="aba('contatos');bzAbrirCasa(${esc(JSON.stringify(ci.k))});scrollTo(0,0)">ficha da casa ›</button>`:''}</div>
   ${rsHorarios(s,ed)}${rsEndereco(s)}${rsTecnica(s,ed,ci)}${ctEvHtml(s)}</div>`}
 /* "Montagem às 18h30", "Passagem de som: 17h" viram plaquinhas; o resto fica em linha */
@@ -58,7 +58,7 @@ function rsEndereco(s){
   return `<div class="rsR"><button type="button" class="rsLk" onclick="locTog()" aria-controls="locBox"><span id="locSeta">distância e trajetos</span> <span aria-hidden="true">›</span></button>
   <div id="locBox" class="hide" style="margin:6px 0 4px"><div class="rsK" style="margin-top:8px">Deslocamento</div><div id="shLeg"><span class="sub">Calculando distância…</span></div>
   <div class="rsK" style="margin-top:12px">Trajetos</div><div id="shTraj"><div class="chips" style="flex-wrap:wrap;margin-top:0">${trajChips(s)}</div>
-  <label>De</label><input id="tjDe" placeholder="Ex.: Aeroporto de Salvador, Minha localização…"><label>Para</label><input id="tjPara" placeholder="Ex.: hotel, local do show, endereço…">
+  <label for="tjDe">De</label><input id="tjDe" placeholder="Ex.: Aeroporto de Salvador, Minha localização…"><label for="tjPara">Para</label><input id="tjPara" placeholder="Ex.: hotel, local do show, endereço…">
   <button class="btn sec" onclick="calcTraj()">Calcular trajeto</button><div id="tjRes"></div></div></div></div>`}
 function rsTecnica(s,ed,ci){const o=eqEf(s).o,de=eqEf(s).de,M=mesasDe(o),id=esc(s.id);
   const tem=M.tem.map(esc).concat(EQN.filter(n=>o[n]==='SIM').map(esc));

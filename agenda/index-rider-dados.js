@@ -1,7 +1,7 @@
 // Início: listas do rider (input list, saídas e bandejas)
 // Parte da tela index.html (etapa 6: telas em módulos). Script comum: as partes dividem as mesmas variáveis globais
 // e são carregadas na ordem em que aparecem na página.
-                                                                                                                                                                                                                            let INPUT = [
+let INPUT = [
 [1, "BB (Bumbo)", "Sennheiser E602", "Direto", "BATERIA"],
 [2, "CX (Caixa)", "Sennheiser E904", "Clamp", "BATERIA"],
 [3, "HH (Hi-Hat)", "Sennheiser E904", "Clamp", "BATERIA"],
@@ -41,7 +41,7 @@
 [37, "OFF ROADIE 2", "Shure SM58", "Pedestal Grande", "COMUNICAÇÃO"],
 [38, "TIME CODE", "Linha", "Linha", "CLICK/TIME"]
 ];
-                                                                                                                                                                                                                            let OUTPUT = [
+let OUTPUT = [
 [1, "SURDO – VOZ", "IN EAR"],
 [2, "RECO – VOZ", "IN EAR"],
 [3, "BANJO – VOZ", "IN EAR"],
@@ -56,7 +56,7 @@
 [12, "PRODUÇÃO", "IN EAR (3 bodypacks)"],
 [13, "ILUMINADOR", "IN EAR"]
 ];
-                                                                                                                                                                                                                            let BANDEJAS = [
+let BANDEJAS = [
  {nome:"Bandeja 1 · Bateria & Bass (10 vias)",ch:[["BB",1],["CX",2],["HH",3],["T1",4],["T2",5],["T3",6],["OH L",7],["OH R",8],["BASS",17],["OFF ROADIE 2",37]]},
  {nome:"Bandeja 2 · Percussão & Roadie (6 vias)",ch:[["SURDO",9],["CAIXA PERC",13],["CONGA HI",14],["CONGA LO",15],["BACURINHA",16],["OFF ROADIE 1",35]]},
  {nome:"Bandeja 3 · Harmonia, VS, Com. & TC (10 vias)",ch:[["CAVACO",18],["VIOLÃO",19],["BANJO",20],["TECLADO VS L",21],["TECLADO VS R",22],["CORO",23],["OFF DIREÇÃO",32],["CLICK",33],["REGÊNCIA",34],["TIME CODE",38]]}

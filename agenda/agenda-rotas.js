@@ -29,7 +29,6 @@ async function rota(a,b){if(!a||!b)return null;if(nrm(a)===nrm(b))return {km:0,h
   if(!r.est){ROT[k]=r;ls('bzd_rot',JSON.stringify(ROT))}return r}
 function fmtR(r){if(!r)return 'distância indisponível agora';if(r.mesma)return 'mesma cidade';const h=r.h?Math.floor(r.h)+'h'+String(Math.round(r.h%1*60)).padStart(2,'0'):'';return r.km.toLocaleString('pt-BR')+' km'+(h?' · '+h+' de carro':'')+(r.est?' (aprox.)':'')+(r.km>700?' · ✈️ provável voo':'')}
 function origemDe(s){const ant=SHOWS.filter(x=>x.data<s.data&&cidadeShow(x)).sort((a,b)=>a.data<b.data?-1:1).pop();if(ant&&(new Date(s.data)-new Date(ant.data))/864e5<=2)return {c:cidadeShow(ant),s:ant};return {c:'Brasília/DF',s:null}}
-function dirUrl(a,b){return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(a)+'&destination='+encodeURIComponent(b)}
 async function legShow(s){const el=$('shLeg');const c=cidadeShow(s);if(!c){el.innerHTML='<span class="sub">Cidade do show não identificada.</span>';return}const o=origemDe(s);const r=await rota(o.c,c);if(!$('shLeg'))return;
   $('shLeg').innerHTML=`<div class="sub">Saindo de <b style="color:var(--tx1)">${esc(o.c)}</b>${o.s?' (show de '+o.s.data.split('-').reverse().slice(0,2).join('/')+')':' (base)'}</div><div style="font-size:18px;font-weight:700;margin-top:4px">${esc(fmtR(r))}</div>${r&&!r.mesma?`<div class="acts"><a class="wz" href="https://waze.com/ul?q=${encodeURIComponent(c)}&navigate=yes" target="_blank">🚗 Waze</a></div>`:''}`}
 const MINHA='Minha localização';let SHT=null;
@@ -45,7 +44,6 @@ async function geoQ(q){if(!q)return null;const k='q:'+nrm(q);if(GEO[k]!==undefin
   await _gq;return GEO[k]===undefined?null:GEO[k]}
 async function rotaPts(A,B){const d=hav(A,B);if(d<0.15)return {km:0,h:0,perto:true};try{const j=await (await fetch('https://router.project-osrm.org/route/v1/driving/'+A[1]+','+A[0]+';'+B[1]+','+B[0]+'?overview=false')).json();if(j.routes&&j.routes[0])return {km:Math.round(j.routes[0].distance/100)/10,h:j.routes[0].duration/3600}}catch(e){}return {km:Math.round(d*12.5)/10,h:null,est:true}}
 function fmtT(r){if(r.perto)return 'você já está no local';const h=r.h==null?'':r.h<1?Math.max(1,Math.round(r.h*60))+' min':Math.floor(r.h)+'h'+String(Math.round(r.h%1*60)).padStart(2,'0');return (r.km<10?String(r.km).replace('.',','):Math.round(r.km).toLocaleString('pt-BR'))+' km'+(h?' · '+h+' de carro':'')+(r.est?' (aprox.)':'')}
-function mapsDir(de,para,A){const o=de===MINHA?'':'&origin='+encodeURIComponent(A&&de===MINHA?A.join(','):de);return 'https://www.google.com/maps/dir/?api=1&travelmode=driving'+o+'&destination='+encodeURIComponent(para)}
 async function trajeto(de,para){let A,B,err='';try{A=de===MINHA?await posAtual():await geoQ(de);B=para===MINHA?await posAtual():await geoQ(para)}catch(e){err=e.message}
   const link=`<a class="wz" href="https://waze.com/ul?q=${encodeURIComponent(para)}&navigate=yes" target="_blank">🚗 Waze</a>`;
   if(err||!A||!B)return `<div class="pc"><div class="nm">${esc(de)} → ${esc(para)}</div><div class="sub">${esc(err||'Não achei um dos endereços no mapa, mas o Waze resolve:')}</div><div class="acts">${link}</div></div>`;

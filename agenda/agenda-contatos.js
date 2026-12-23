@@ -56,13 +56,13 @@ function ctHist(b,id){const box=b.nextElementSibling;const ab=box.classList.togg
 function formCt(id){const c=id?CONT.find(x=>x.id===id)||{}:{};const f=$('ctForm');const A=['Som','Luz','Palco','Backline','Produção','Camarim','Roadie','Logística','Equipamento','Outros'];
   f.innerHTML=`<div class="tt">${id?'Editar contato':'Novo contato'}</div>
   <button class="btn sec" style="margin:8px 0" onclick="ctCelular()">📱 Buscar na agenda do celular</button>
-  <label>Nome *</label><input id="cfN" value="${esc(String(c.nome||'').replace(/\s*\(sem nome salvo\)/i,''))}">
-  <label>Telefone</label><input id="cfT" inputmode="tel" placeholder="(61) 99999-9999" value="${esc(c.telefone||'')}">
-  <label>Função</label><input id="cfF" placeholder="Técnico(a) de PA, iluminador(a), produtor(a), camarim…" value="${esc(c.funcao||'')}">
-  <label>Área</label><select id="cfA"><option value="">—</option>${A.map(a=>`<option ${nrm(c.area)===nrm(a)?'selected':''}>${a}</option>`).join('')}${c.area&&!A.some(a=>nrm(a)===nrm(c.area))?`<option selected>${esc(c.area)}</option>`:''}</select>
-  <label>Empresa / casa / evento</label><input id="cfE" value="${esc(c.empresa||'')}">
-  <label>Cidade/UF</label><input id="cfC" placeholder="Brasília/DF" value="${esc(c.cidade||'')}">
-  <label>Notas</label><textarea id="cfO" style="min-height:80px">${esc(c.notas||'')}</textarea>
+  <label for="cfN">Nome *</label><input id="cfN" value="${esc(String(c.nome||'').replace(/\s*\(sem nome salvo\)/i,''))}">
+  <label for="cfT">Telefone</label><input id="cfT" inputmode="tel" placeholder="(61) 99999-9999" value="${esc(c.telefone||'')}">
+  <label for="cfF">Função</label><input id="cfF" placeholder="Técnico(a) de PA, iluminador(a), produtor(a), camarim…" value="${esc(c.funcao||'')}">
+  <label for="cfA">Área</label><select id="cfA"><option value="">—</option>${A.map(a=>`<option ${nrm(c.area)===nrm(a)?'selected':''}>${a}</option>`).join('')}${c.area&&!A.some(a=>nrm(a)===nrm(c.area))?`<option selected>${esc(c.area)}</option>`:''}</select>
+  <label for="cfE">Empresa / casa / evento</label><input id="cfE" value="${esc(c.empresa||'')}">
+  <label for="cfC">Cidade/UF</label><input id="cfC" placeholder="Brasília/DF" value="${esc(c.cidade||'')}">
+  <label for="cfO">Notas</label><textarea id="cfO" style="min-height:80px">${esc(c.notas||'')}</textarea>
   <button class="btn" id="cfS" onclick="salvarCt(${id||0})">Salvar</button><button class="btn sec" onclick="$('ctForm').classList.add('hide')">Cancelar</button><div id="cfM"></div>`;
   f.classList.remove('hide');scrollTo(0,0);$('cfN').focus()}
 async function salvarCt(id){const ant=id?CONT.find(x=>x.id===id)||{}:{};const c={...ant,id:id||undefined,nome:$('cfN').value.trim(),telefone:$('cfT').value.trim(),funcao:$('cfF').value.trim(),area:$('cfA').value,empresa:$('cfE').value.trim(),cidade:$('cfC').value.trim(),notas:$('cfO').value.trim()};

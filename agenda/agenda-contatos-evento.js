@@ -117,8 +117,8 @@ async function ctUsar(c){if(!CONT)await carregarContatos();
   if(c.tels.length>1)return outrosTels(c,'cfM',gravar);await gravar(c.telefone)}
 function ctEvForm(cid){const c=cid!=null?(CONT||[]).find(x=>String(x.id)===String(cid))||{}:{};const k=CEV_ED.k;const rot=(CEV.find(x=>x[0]===k)||[])[1];
   $('cevF').innerHTML=`<div class="card" style="margin-top:8px"><div class="tt" style="font-size:15px">${cid!=null?'Editar contato':'Novo contato'}</div>
-  <label>Nome *</label><input id="cevN" value="${esc(c.nome||'')}"><label>Telefone</label><input id="cevT" inputmode="tel" placeholder="(61) 99999-9999" value="${esc(c.telefone||'')}">
-  <label>Função</label><input id="cevFn" value="${esc(c.funcao||(cid==null?rot:''))}"><label>Empresa / referência</label><input id="cevE" value="${esc(c.empresa||'')}">
+  <label for="cevN">Nome *</label><input id="cevN" value="${esc(c.nome||'')}"><label for="cevT">Telefone</label><input id="cevT" inputmode="tel" placeholder="(61) 99999-9999" value="${esc(c.telefone||'')}">
+  <label for="cevFn">Função</label><input id="cevFn" value="${esc(c.funcao||(cid==null?rot:''))}"><label for="cevE">Empresa / referência</label><input id="cevE" value="${esc(c.empresa||'')}">
   <div class="sub" style="margin-top:6px">Nome e referência também atualizam o contato no seu celular (pelo telefone) na próxima sincronização.</div>
   <button class="btn" id="cevS" style="margin-top:8px" onclick='ctEvSalvarCt(${cid!=null?JSON.stringify(c.id):"null"})'>Salvar contato</button></div>`;$('cevN').focus()}
 /* A IA confere o contato antes de salvar (nome, telefone, função, empresa, cidade, notas); manda só o que foi escrito ou mudou */

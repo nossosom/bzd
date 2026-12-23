@@ -1,7 +1,7 @@
 // Abre cada tela do app como pessoas diferentes (admin, banda, videomaker), com um servidor falso,
 // e falha se aparecer qualquer erro de JavaScript não tratado. Roda no GitHub antes de publicar.
 import { test, expect } from '@playwright/test';
-import { PERFIS, GRAVADOS, IA_APLICADO, IA_LEITURA } from './falso.mjs';
+import { PERFIS, GRAVADOS, IA_APLICADO, IA_LEITURA, ERROS_TELA } from './falso.mjs';
 import { preparar, calma, conferirFim } from './preparar.mjs';
 
 test.afterAll(conferirFim);
@@ -130,6 +130,8 @@ test('Formulário do contratante abre pelo link e mostra o show', async ({ page 
   // os equipamentos do formulário vêm do catálogo único (agenda/catalogo.js)
   await expect(page.locator('.it[data-k]')).toHaveCount(8);
   await expect(page.locator('.it[data-k="luz"]')).toContainText('Iluminação');
+  // o que falta vem com nome (o servidor manda {k, n}): nenhum botão vazio
+  await expect(page.locator('.faltaBox button[data-ir]').first()).toHaveText('Monitores');
   expect(erros, erros.join('\n')).toEqual([]);
 });
 
@@ -670,4 +672,22 @@ test('IA lê em segundo plano: sai para o Início, o menu mostra que está lendo
     await expect(page.locator('nav button[data-t="lancar"]')).not.toHaveClass(/iaPronto|iaLendo/);
     expect(erros, erros.join('\n')).toEqual([]);
   } finally { IA_LEITURA.voltas = 0; }
+});
+
+test('Erro na tela vai para a lista de erros do servidor, uma vez só e sem o erro que o servidor já registrou', async ({ page }) => {
+  await preparar(page, 'banda');
+  await page.addInitScript(() => { window.BZD_RELATAR = true; });
+  await page.goto('agenda/agenda.html');
+  await calma(page);
+  const antes = ERROS_TELA.length;
+  await page.evaluate(() => {
+    setTimeout(() => { throw new Error('erro inventado do teste'); });
+    setTimeout(() => { throw new Error('erro inventado do teste'); });
+    const e = new Error('Seu perfil não tem acesso a isso'); e.dados = { erro: 'x' }; Promise.reject(e);
+  });
+  await page.waitForTimeout(800);
+  const novos = ERROS_TELA.slice(antes);
+  expect(novos.length, JSON.stringify(novos)).toBe(1);
+  expect(novos[0].tela).toBe('agenda.html');
+  expect(novos[0].msg).toMatch(/erro inventado do teste @ .*· vdev/);
 });

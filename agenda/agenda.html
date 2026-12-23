@@ -55,8 +55,8 @@
       <div id="iaRes"></div>
       <div id="amsg"></div>
       <details class="card mxd" id="lcNovo"><summary>Criar show em branco</summary><div class="sub">Para quando ainda não tem mensagem: só data, título, local e status.</div>
-        <label>Data</label><input id="mData" type="date"><label>Título</label><input id="mTit" placeholder="Ordinário – Brasília/DF">
-        <label>Local</label><input id="mLoc"><label>Status</label><select id="nSt"><option>CONFIRMADO</option><option>ON</option><option>NEGOCIANDO</option><option>RESERVADO</option><option>PARTICIPAÇÃO</option><option>A CONFIRMAR</option></select>
+        <label for="mData">Data</label><input id="mData" type="date"><label for="mTit">Título</label><input id="mTit" placeholder="Ordinário – Brasília/DF">
+        <label for="mLoc">Local</label><input id="mLoc"><label for="nSt">Status</label><select id="nSt"><option>CONFIRMADO</option><option>ON</option><option>NEGOCIANDO</option><option>RESERVADO</option><option>PARTICIPAÇÃO</option><option>A CONFIRMAR</option></select>
         <button class="btn" onclick="novoShow()">Criar show</button><div id="nmsg"></div></details>
     </section>
     <section id="t-show" class="hide shd"></section>
@@ -94,7 +94,7 @@
         <a class="mxr mx-rt" data-c="mapa dos shows" href="#" onclick="aba('rota');return false"><b>Mapa e distâncias</b><span>Rota dos próximos shows e quanto se viaja de um ao outro</span></a>
         <a class="mxr mx-fm" data-c="formulário técnico" href="#" onclick="formFolha();return false"><b>Formulário técnico</b><span>Link para locadora, técnico ou produção</span></a>
       <details class="mxd" id="mxRel" data-c="relatório"><summary>Relatório de equipamentos</summary><div class="sub">Corpo de bateria, multicabo e mesa de som por show, e o que tivemos que levar.</div>
-        <div style="display:flex;gap:8px"><div style="flex:1"><label>De</label><input id="rDe" type="date"></div><div style="flex:1"><label>Até</label><input id="rAte" type="date"></div></div>
+        <div style="display:flex;gap:8px"><div style="flex:1"><label for="rDe">De</label><input id="rDe" type="date"></div><div style="flex:1"><label for="rAte">Até</label><input id="rAte" type="date"></div></div>
         <button class="btn" onclick="relEq()">📋 Ver relatório</button>
         <div id="rOut"></div></details>
       </div>
@@ -104,7 +104,7 @@
       <details class="mxd" id="mxEq" data-c="equipe"><summary>Equipe e acessos</summary>
       <div id="eq" class="card hide"><div class="tt">Equipe</div><div class="sub">Toque numa pessoa para editar nome, cargo, perfil, código e telefone. O botão verde abre o WhatsApp dela com o convite pronto: o link já entra com o código. Você só confere e envia.</div><div id="eqRes" class="eqRes" aria-live="polite"></div><div id="leq"></div>
         <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--destL);font-weight:700">+ Adicionar pessoa</summary>
-        <label>Nome</label><input id="eNome"><label>Cargo</label><input id="eCargo" placeholder="Ex.: Roadie, Baixo, Produção geral"><label>Perfil</label><select id="ePerf"></select><label>Código (4 dígitos)</label><input id="eCod" inputmode="numeric" maxlength="6"><label>Telefone (WhatsApp)</label><input id="eTel" type="tel" inputmode="tel" autocomplete="off" placeholder="(61) 99999-9999">
+        <label for="eNome">Nome</label><input id="eNome"><label for="eCargo">Cargo</label><input id="eCargo" placeholder="Ex.: Roadie, Baixo, Produção geral"><label for="ePerf">Perfil</label><select id="ePerf"></select><label for="eCod">Código (4 dígitos)</label><input id="eCod" inputmode="numeric" maxlength="6"><label for="eTel">Telefone (WhatsApp)</label><input id="eTel" type="tel" inputmode="tel" autocomplete="off" placeholder="(61) 99999-9999">
         <button class="btn" onclick="addEq()">Adicionar</button><div id="eMsg" class="sub"></div></details></div>
       <div id="pfCard" class="card hide"><div class="tt">Perfis e acessos</div><div class="sub">Cada perfil define o que a pessoa vê e pode fazer. Exceções por pessoa ficam na edição da pessoa (Equipe). O admin sempre tem acesso a tudo.</div><div id="lpf"></div><button class="btn sec" style="margin-top:10px" onclick="pfAbrir(null)">+ Criar perfil</button></div>
       </details>

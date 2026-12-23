@@ -184,12 +184,6 @@ function render() {
   }
   m.appendChild(el('p', 'foot', 'Ações combinadas na reunião geral de 08/12/2026'));
 }
-function anel(pct, f, t) {
-  const C = 2 * Math.PI * 50;
-  return `<svg viewBox="0 0 120 120" role="img" aria-label="${pct}% concluído"><circle cx="60" cy="60" r="50" fill="none" stroke="#2d2d32" stroke-width="12"/>` +
-    (pct ? `<circle cx="60" cy="60" r="50" fill="none" stroke="${BZD.COR.dest}" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}"/>` : '') +
-    `<text x="60" y="62" text-anchor="middle" fill="${BZD.COR.tx1}" font-size="30" font-weight="800" font-family="Arquivo,Arquivo">${pct}%</text><text x="60" y="82" text-anchor="middle" fill="${BZD.COR.tx2}" font-size="10">${f} de ${t} feitas</text></svg>`;
-}
 const dt = (x) => new Date(x).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const podeEvoluir = (a) => EU.editaTudo || (a.responsavel_id && a.responsavel_id === EU.id);
 function filtra(t) { F = F === t ? '' : t; render(); }
