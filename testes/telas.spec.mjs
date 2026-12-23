@@ -365,8 +365,8 @@ test('Mais: uma lista por uso, a administração numa linha que abre a própria 
   await expect(page.locator('#hTit')).toHaveText('Administração');
   await expect(page.locator('nav button[data-t=mais]')).toHaveClass(/\bon\b/);
   for (const id of ['mxEq', 'mxComo', 'mxRel', 'mxLix', 'mxBk']) await expect(page.locator('#' + id)).toBeVisible();
-  await page.goBack();
-  await expect(page.locator('#t-mais')).toBeVisible();
+  await voltar(page);
+  await expect(page.locator('#t-mais'), 'voltar da Administração leva ao Mais').toBeVisible();
   await page.locator('.bzModoC button[data-m="noite"]').click();
   await expect(page.locator('html')).toHaveAttribute('data-modo', 'noite');
   await expect(page.locator('.bzModoC button[data-m="noite"]')).toHaveAttribute('aria-checked', 'true');
