@@ -202,6 +202,18 @@ create table if not exists public.foto_import (
   url text
 );
 
+create table if not exists public.ia_trabalhos (
+  id uuid default gen_random_uuid() not null,
+  criado_em timestamp with time zone default now() not null,
+  atualizado_em timestamp with time zone default now() not null,
+  quem integer not null,
+  autor text default ''::text not null,
+  show_id text,
+  estado text default 'lendo'::text not null,
+  resultado jsonb,
+  erro text
+);
+
 create table if not exists public.itens (
   id text not null,
   cat text default ''::text,
@@ -457,6 +469,10 @@ alter table public.foto_import add constraint foto_import_pkey PRIMARY KEY (id);
 
 alter table public.foto_import add constraint foto_import_token_key UNIQUE (token);
 
+alter table public.ia_trabalhos add constraint ia_trabalhos_estado_check CHECK ((estado = ANY (ARRAY['lendo'::text, 'pronto'::text, 'erro'::text])));
+
+alter table public.ia_trabalhos add constraint ia_trabalhos_pkey PRIMARY KEY (id);
+
 alter table public.itens add constraint itens_pkey PRIMARY KEY (id);
 
 alter table public.lixeira add constraint lixeira_pkey PRIMARY KEY (id);
@@ -545,6 +561,10 @@ CREATE INDEX entradas_show_id_idx ON public.entradas USING btree (show_id);
 
 CREATE INDEX foto_import_acao_id_idx ON public.foto_import USING btree (acao_id);
 
+CREATE INDEX ia_trabalhos_criado_idx ON public.ia_trabalhos USING btree (criado_em);
+
+CREATE INDEX ia_trabalhos_quem_idx ON public.ia_trabalhos USING btree (quem, criado_em DESC);
+
 CREATE INDEX lixeira_apagado_em ON public.lixeira USING btree (apagado_em DESC);
 
 CREATE INDEX login_falhas_ip_quando ON public.login_falhas USING btree (ip, quando);
@@ -596,6 +616,8 @@ alter table public.erros enable row level security;
 alter table public.form_links enable row level security;
 
 alter table public.foto_import enable row level security;
+
+alter table public.ia_trabalhos enable row level security;
 
 alter table public.itens enable row level security;
 
