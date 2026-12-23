@@ -323,8 +323,9 @@ test('Barra de baixo: Início, Agenda, IA, Contatos e Mais; Ações, Rider e Che
   const erros = await preparar(page, 'admin');
   await page.goto('agenda/index.html');
   await calma(page);
-  const nomes = async (sel) => (await page.locator(sel).evaluateAll((L) => L.filter((e) => e.offsetParent).map((e) => e.textContent.trim()))).join(' | ');
+  const nomes = async (sel) => (await page.locator(sel).evaluateAll((L) => L.filter((e) => e.offsetParent).map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.navN').forEach((n) => n.remove()); return c.textContent.trim(); }))).join(' | ');
   expect(await nomes('#appNav a')).toBe('Início | Agenda | IA | Contatos | Mais');
+  await expect(page.locator('#navMais2 .navN'), 'o número de ações com você vai no Mais').toHaveText('1');
   await page.goto('agenda/agenda.html#mais');
   await calma(page);
   expect(await nomes('nav button')).toBe('Início | Agenda | IA | Contatos | Mais');
