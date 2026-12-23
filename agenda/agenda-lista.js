@@ -19,7 +19,7 @@ function render(){SHOWS.forEach(normTit);SHOWS.sort((a,b)=>ordKey(a).localeCompa
     hp+=`</details>`}
   for(const s of SHOWS.filter(s=>s.data>=hoje)){const d=new Date(s.data+'T12:00:00');const mm=MES[d.getMonth()]+' '+d.getFullYear();if(mm!==m){m=mm;h+=`<div class="mes">${mm}${mm===mesAtual?`<span class="mq">${QTD(SHOWS.filter(x=>mesDe(x)===mm))} no mês</span>`:''}</div>`}
     h+=cardShow(s,false,s.data===hoje)}
-  $('t-agenda').innerHTML=`<div id="agHoje"></div><button class="btn sec" style="margin:6px 0 4px" onclick="aba('rota')">🗺️ Mapa e distâncias da agenda</button>`+(h||'<div class="sub bz-vazio">Nenhum show futuro. Toque em IA para colar a mensagem do contratante.</div>')+hp+'<div id="agAvisos"></div><div style="height:24px"></div>';
+  $('t-agenda').innerHTML=`<div id="agHoje"></div>`+(h||'<div class="sub bz-vazio">Nenhum show futuro. Toque em IA para colar a mensagem do contratante.</div>')+hp+'<div id="agAvisos"></div><div style="height:24px"></div>';
   /* faixa de ações suas (avisos.js): fica depois dos próximos shows, não no topo (23/12) */
   if(window.bzAvisosAg)bzAvisosAg();
   if(!$('t-agenda').classList.contains('hide')&&!window._agPos){window._agPos=1;irHoje()}}

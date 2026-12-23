@@ -67,7 +67,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .sem-agenda2 [onclick^="editar("],.sem-agenda2 [onclick^="usarUltimo("],.sem-agenda2 [onclick^="iaForm("]{display:none!important}
 .sem-checklist1 .shCkL{display:none!important}
 .sem-lancar1 nav button[data-t="lancar"],.sem-contatos1 nav button[data-t="contatos"],.sem-agenda1 nav button[data-t="agenda"]{display:none!important}
-.sem-mais1 #mxRel,.sem-mais1 #lcNovo,.sem-acoes1 .mx-ac,.sem-contatos1 nav .navCt,.sem-equipe1 #mxEq,.sem-checklist1 .mx-ck,.sem-rider1 .mx-rd,.sem-midia1 .mx-md,.sem-contatos1 .mx-ct,.sem-agenda1 .mx-cal,.sem-agenda2 .mx-fm,.sem-agenda1 .mx-pn,.sem-agenda1 #icsBox{display:none!important}
+.sem-mais1 #mxRel,.sem-mais1 #lcNovo,.sem-acoes1 .mx-ac,.sem-contatos1 nav .navCt,.sem-equipe1 #mxEq,.sem-checklist1 .mx-ck,.sem-rider1 .mx-rd,.sem-midia1 .mx-md,.sem-contatos1 .mx-ct,.sem-agenda1 .mx-cal,.sem-agenda2 .mx-fm,.sem-agenda1 .mx-pn,.sem-agenda1 .mx-rt,.sem-agenda1 #icsBox{display:none!important}
 .pfa{display:flex;flex-direction:column;gap:3px;margin-top:8px}.pfa select{margin:0}.pfx{font-size:13px;color:var(--destL)}
 .cev{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:2px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--tx1) 6%,transparent)}.cev:last-child{border-bottom:0}
 .cev .cr{grid-column:1/-1;font-size:13px;color:var(--tx2);text-transform:uppercase;letter-spacing:.04em}.cev .cn{min-width:0;font-weight:600;overflow-wrap:anywhere}.cev .mini{margin-top:0}

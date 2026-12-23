@@ -30,3 +30,16 @@ test('Agenda: próximos shows no topo, depois Shows anteriores (uma linha) e a f
   expect(o.faixa).toBeGreaterThan(o.ultimo);
   expect(erros, erros.join('\n')).toEqual([]);
 });
+
+// 23/12: "Esse mapa de distância dos shows pode sair lá da agenda": fica em Mais > Shows
+test('Mapa e distâncias: fora da Agenda, em Mais > Shows, e volta para Shows', async ({ page }) => {
+  await abrirParada(page, { perfil: 'admin', url: 'agenda/agenda.html' });
+  await expect(page.locator('#t-agenda')).not.toContainText('Mapa e distâncias');
+  await page.evaluate(() => aba('shows'));
+  const linha = page.locator('#t-shows .mx-rt');
+  await expect(linha).toBeVisible();
+  await linha.click();
+  await expect(page.locator('#t-rota')).toBeVisible();
+  await page.locator('#t-rota .bk').click();
+  await expect(page.locator('#t-shows')).toBeVisible();
+});
