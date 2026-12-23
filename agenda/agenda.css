@@ -150,8 +150,8 @@ html body .btn.eqWaG{background:var(--wa)!important;color:var(--waTx)!important;
 .bzLx button{flex:none;min-height:44px;padding:0 14px;border:2px solid var(--destL);border-radius:8px;background:transparent;color:var(--destL);font:800 14px var(--fCorpo);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .bzLx button:active{transform:scale(.97)}.bzLx button:disabled{opacity:.5}
 .bzLx .ok{flex:none;font:700 16px var(--fCond);color:var(--destL)}
-.bzCm{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.bzCm button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--linha);border-radius:10px;background:var(--sup2);color:var(--tx1);font:700 15px var(--fCorpo);text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.bzCm button span{min-width:0;overflow-wrap:anywhere}.bzCm button small{flex:none;font:500 13px var(--fCorpo);color:var(--tx2)}
-.bzCm button:active{transform:scale(.99)}
-@media (hover:hover) and (pointer:fine){.bzLx button:hover{background:var(--dest);color:var(--destTx)}.bzCm button:hover{border-color:var(--destL)}}
+.bzComo{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.bzComo button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--linha);border-radius:10px;background:var(--sup2);color:var(--tx1);font:700 15px var(--fCorpo);text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.bzComo button span{min-width:0;overflow-wrap:anywhere}.bzComo button small{flex:none;font:500 13px var(--fCorpo);color:var(--tx2)}
+.bzComo button:active{transform:scale(.99)}
+@media (hover:hover) and (pointer:fine){.bzLx button:hover{background:var(--dest);color:var(--destTx)}.bzComo button:hover{border-color:var(--destL)}}
