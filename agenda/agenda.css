@@ -155,3 +155,4 @@ html body .btn.eqWaG{background:var(--wa)!important;color:var(--waTx)!important;
 .bzComo button span{min-width:0;overflow-wrap:anywhere}.bzComo button small{flex:none;font:500 13px var(--fCorpo);color:var(--tx2)}
 .bzComo button:active{transform:scale(.99)}
 @media (hover:hover) and (pointer:fine){.bzLx button:hover{background:var(--dest);color:var(--destTx)}.bzComo button:hover{border-color:var(--destL)}}
+#mxSubL>.mxr{padding-right:76px}

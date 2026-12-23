@@ -296,7 +296,7 @@ test('Mais: uma lista por uso, Shows e Administração em linhas que abrem a pr�
   await calma(page);
   await expect(page.locator('#mxLinks .mxr:visible')).toHaveCount(4);
   await expect(page.locator('#mxShN')).toHaveText('3');
-  await expect(page.locator('#mxShS')).toHaveText('Painel do ano, formulário técnico e relatório de equipamentos');
+  await expect(page.locator('#mxShS')).toHaveText('Painel do ano, formulário técnico e relatório');
   await expect(page.locator('#mxAdmN')).toHaveText('4');
   expect(await page.locator('[onclick^="autoEq("]').count(), 'sem o botão antigo de ler anotações').toBe(0);
   await page.locator('#mxShL').click();
