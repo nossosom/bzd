@@ -359,14 +359,7 @@ test('Mais: uma lista por uso, a administração numa linha que abre a própria 
   await expect(page.locator('#mxLinks .mxr:visible')).toHaveCount(6);
   await expect(page.locator('#mxAdmN')).toHaveText('5');
   expect(await page.locator('[onclick^="autoEq("]').count(), 'sem o botão antigo de ler anotações').toBe(0);
-  const dbg = (r) => page.evaluate((r) => console.log('DBG ' + r + ' ' + JSON.stringify({ st: history.state, len: history.length, url: location.href, pilha: sessionStorage.getItem('bzPilha'), cur: sessionStorage.getItem('bzCur'), aba: typeof ABA0 !== 'undefined' ? ABA0 : '?', emb: !!(window.aba && window.aba.__bzV), sh: !!(window.abrirShow && window.abrirShow.__bzV) })), r);
-  page.on('console', (m) => { if (m.text().startsWith('DBG')) console.log(m.text()); });
-  await dbg('antes');
   await page.locator('#mxAdmL a').click();
-  await page.waitForTimeout(300);
-  await dbg('depois');
-  await page.evaluate(() => aba('contatos')); await page.waitForTimeout(300); await dbg('contatos');
-  await page.evaluate(() => aba('adm')); await page.waitForTimeout(300); await dbg('adm2');
   await expect(page.locator('#t-adm')).toBeVisible();
   await expect(page.locator('#t-mais')).toBeHidden();
   await expect(page.locator('#hTit')).toHaveText('Administração');
@@ -540,6 +533,18 @@ test('Voltar do celular: o botão Início leva à raiz, sem empilhar telas', asy
   await ateOShow(page);
   await page.evaluate(() => BZD.irInicio());
   await naRaiz(page);
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
+test('Voltar do celular: aba trocada pelo menu (com a transição de tela) volta para a aba anterior, não sai do app', async ({ page }) => {
+  const erros = await preparar(page, 'admin');
+  await page.goto('agenda/agenda.html');
+  await calma(page);
+  await page.locator('nav button[data-t="lancar"]').click();
+  await expect(page.locator('#t-lancar')).toBeVisible();
+  await page.waitForTimeout(400);
+  await voltar(page);
+  await expect(page.locator('#t-agenda'), 'volta para a Agenda').toBeVisible();
   expect(erros, erros.join('\n')).toEqual([]);
 });
 
