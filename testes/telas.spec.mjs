@@ -1,7 +1,7 @@
 // Abre cada tela do app como pessoas diferentes (admin, banda, videomaker), com um servidor falso,
 // e falha se aparecer qualquer erro de JavaScript não tratado. Roda no GitHub antes de publicar.
 import { test, expect } from '@playwright/test';
-import { PERFIS, GRAVADOS, IA_APLICADO } from './falso.mjs';
+import { PERFIS, GRAVADOS, IA_APLICADO, IA_LEITURA } from './falso.mjs';
 import { preparar, calma, conferirFim } from './preparar.mjs';
 
 test.afterAll(conferirFim);
