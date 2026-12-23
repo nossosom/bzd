@@ -23,6 +23,9 @@
     return null;
   }
   function inserir(el){var l=lugar();if(!l)return false;l.pai.insertBefore(el,l.antes);return true;}
+  /* faixa de ações na Agenda: a lista é desenhada de novo a cada carga, então ela chama isto para recolocar a faixa no lugar */
+  var AV_AG=null;
+  window.bzAvisosAg=function(){var s=document.getElementById('agAvisos');if(s&&AV_AG&&AV_AG.parentNode!==s)s.appendChild(AV_AG);};
 
   /* 2. Avisos de ações: prazo em até 2 dias (ou vencido) e ação parada há 7+ dias */
   function avisos(){
@@ -46,6 +49,8 @@
       var box=document.createElement('a');box.id='bzAvisos';box.href='acoes.html';box.className='bz-aviso';
       box.innerHTML='<span class="bz-av-ic" aria-hidden="true">'+lst.length+'</span><span class="bz-av-tx"><b>'+(lst.length===1?'1 ação sua precisa de atenção':lst.length+' ações suas precisam de atenção')+'</b>'+
         lst.slice(0,2).map(function(x){return '<span><em>'+esc(x.m)+'</em> · '+esc(x.t)+'</span>';}).join('')+(lst.length>2?'<span>e mais '+(lst.length-2)+'</span>':'')+'</span><span class="bz-av-ar" aria-hidden="true">›</span>';
+      /* na Agenda a faixa vai para depois dos próximos shows (#agAvisos, que a lista desenha); 23/12: "tira as ações lá de cima, bota lá para baixo" */
+      if(AGENDA){AV_AG=box;window.bzAvisosAg();return;}
       inserir(box);
     }).catch(function(){});
   }

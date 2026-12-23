@@ -18,7 +18,9 @@ function render(){SHOWS.forEach(normTit);SHOWS.sort((a,b)=>ordKey(a).localeCompa
     hp+=`</details>`}
   for(const s of SHOWS.filter(s=>s.data>=hoje)){const d=new Date(s.data+'T12:00:00');const mm=MES[d.getMonth()]+' '+d.getFullYear();if(mm!==m){m=mm;h+=`<div class="mes">${mm}${mm===mesAtual?`<span class="mq">${QTD(SHOWS.filter(x=>mesDe(x)===mm))} no mês</span>`:''}</div>`}
     h+=cardShow(s,false,s.data===hoje)}
-  $('t-agenda').innerHTML=(PAS.length?`<div id="agPas" style="padding-top:4px">${hp}</div>`:'')+`<div id="agHoje"></div><button class="btn sec" style="margin:6px 0 4px" onclick="aba('rota')">🗺️ Mapa e distâncias da agenda</button>`+(h||'<div class="sub bz-vazio">Nenhum show futuro. Toque em IA para colar a mensagem do contratante.</div>')+'<div style="height:70vh"></div>';
+  $('t-agenda').innerHTML=(PAS.length?`<div id="agPas" style="padding-top:4px">${hp}</div>`:'')+`<div id="agHoje"></div><button class="btn sec" style="margin:6px 0 4px" onclick="aba('rota')">🗺️ Mapa e distâncias da agenda</button>`+(h||'<div class="sub bz-vazio">Nenhum show futuro. Toque em IA para colar a mensagem do contratante.</div>')+'<div id="agAvisos"></div><div style="height:70vh"></div>';
+  /* faixa de ações suas (avisos.js): fica depois dos próximos shows, não no topo (23/12) */
+  if(window.bzAvisosAg)bzAvisosAg();
   if(!$('t-agenda').classList.contains('hide')&&!window._agPos){window._agPos=1;irHoje()}}
 /* Card do show na agenda, já no desenho final (Painel de embarque): plaquinha da data, nome, uma linha com hora · casa · local · cidade,
    status e equipamentos. O nome é o botão que abre o show e cobre o card todo; o status (quem edita troca) fica por cima.
