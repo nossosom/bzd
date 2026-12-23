@@ -419,7 +419,9 @@ create table if not exists public.shows (
   equip jsonb default '{}'::jsonb not null,
   casa text default ''::text not null,
   horarios jsonb default '{}'::jsonb not null,
-  ms_id text
+  ms_id text,
+  origem text,
+  horario_manual boolean default false not null
 );
 
 create table if not exists public.voo_nomes (
