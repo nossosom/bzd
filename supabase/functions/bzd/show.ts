@@ -243,6 +243,8 @@ export async function gravarShow(id: string, mudou: any, quem: string, o: Gravar
   if (!Object.keys(mud).length && !Object.keys(o.extra || {}).length) { if (o.hist?.length) await hGravar(id, quem, o.hist); return { ok: true, nada: true, show: atual }; }
   const up: any = { ...mud, ...(o.extra || {}), atualizado_em: new Date().toISOString(), atualizado_por: quem };
   if (!o.doCalendario && Object.keys(mud).length) up.cal_pendente = true;
+  // horário mudado por alguém no app vale mais que o da Mídia Sonora (regra do Artur, 23/12/2026)
+  if (!o.doCalendario && ("inicio" in mud || "fim" in mud) && !atual.horario_manual) up.horario_manual = true;
   const { error } = await db.from("shows").update(up).eq("id", id);
   if (error) throw error;
   await hGravar(id, quem, hist);
@@ -257,6 +259,8 @@ export async function criarShow(s: any, quem: string, o: { podeStatus?: boolean;
   if (ja) return { ok: true, ja_existia: true };
   const row: any = { ...soCampos(s), ...(o.extra || {}), id, atualizado_em: new Date().toISOString(), atualizado_por: quem, cal_pendente: !o.doCalendario };
   if (!o.podeStatus) row.status = "";
+  // criado por alguém no app (não pela agenda Google / Mídia Sonora): a Mídia Sonora não mexe nele
+  if (!o.doCalendario) row.origem = "app";
   // casa de show: campo próprio; show novo sem casa informada ganha o palpite pelo local/título (editável depois)
   if (row.casa === undefined || row.casa === null) row.casa = casaPalpite(row.titulo, row.local);
   row.casa = String(row.casa || "").trim().slice(0, 80);

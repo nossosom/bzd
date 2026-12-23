@@ -252,6 +252,11 @@ function atualizar_(g, it) {
     titulo = trocarCasaNoTitulo_(titulo, t, it);
     var loc = localFmt_(it);
     if (loc && loc !== (e.getLocation() || '')) e.setLocation(loc);
+  } else if (divergeDaMs_(titulo, e.getLocation() || '', it)) {
+    // A Mídia Sonora manda (regra do Artur): título/local mudados fora dela (app ou agenda) voltam ao que ela diz
+    notas.push('título e local acertados pela Mídia Sonora');
+    titulo = tituloPadrao_(it);
+    e.setLocation(localFmt_(it));
   }
 
   // data / horário
@@ -304,6 +309,14 @@ function tituloPadrao_(it) {
   if (it.local && norm_(it.local) !== 'indefinido') partes.push(titleCase_(it.local));
   partes.push(cidadeFmt_(it.cidade));
   return '[' + it.status + '] ' + partes.join(' – ');
+}
+// O título não traz a cidade da Mídia Sonora, ou a casa dela não aparece nem no título nem no local do evento?
+function divergeDaMs_(titulo, loc, it) {
+  var cid = norm_(cidadeFmt_(it.cidade).split('/')[0]);
+  var casa = norm_(it.local) && norm_(it.local) !== 'indefinido' ? norm_(titleCase_(it.local)) : '';
+  var nt = norm_(titulo), nl = norm_(loc);
+  if (cid && nt.indexOf(cid) < 0) return true;
+  return !!casa && nt.indexOf(casa) < 0 && nl.indexOf(casa) < 0;
 }
 function localFmt_(it) {
   return (norm_(it.local) && norm_(it.local) !== 'indefinido' ? titleCase_(it.local) + ', ' : '') + cidadeFmt_(it.cidade);

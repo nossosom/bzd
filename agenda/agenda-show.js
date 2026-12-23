@@ -5,7 +5,7 @@ let SHTAB={id:null,p:'res'};
 function abrirShow(id){const s=SHOWS.find(x=>x.id===id);if(!s)return;$('t-show').dataset.id=id;const d=new Date(s.data+'T12:00:00');
   const dia=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
   $('t-show').innerHTML=`<div class="shTop"><button class="bk" onclick="aba('agenda')">‹ Voltar à agenda</button>
-  <h2${pode('agenda',2)?` class="tap"${rsTap(1,`editar('${esc(s.id)}',0,1)`,'Editar nome, data e status do show')}`:''}>${esc(s.titulo)}</h2>${BZD.casaDifere(s)?`<div class="shCasa">📍 ${esc(BZD.casaNome(s))}</div>`:''}<div class="shDt">${esc(dia)}${s.inicio?` · ${esc(hF(s.inicio))}${s.fim?'–'+esc(hF(s.fim)):''}`:''} <span class="chip ${esc(s.status)}" data-id="${esc(s.id)}" style="margin:0 0 0 4px;vertical-align:middle">${esc(s.status||'A CONFIRMAR')}</span></div>${shLoc(s,pode('agenda',2))}</div>
+  <h2${pode('agenda',2)?` class="tap"${rsTap(1,`editar('${esc(s.id)}',0,1)`,'Editar nome, data e status do show')}`:''}>${esc(s.titulo)}</h2>${BZD.casaDifere(s)?`<div class="shCasa">📍 ${esc(BZD.casaNome(s))}</div>`:''}<div class="shDt">${esc(dia)}${s.inicio?` · ${esc(hF(s.inicio))}${s.fim?'–'+esc(hF(s.fim)):''}`:''} <span class="chip ${esc(s.status)}" data-id="${esc(s.id)}" style="margin:0 0 0 4px;vertical-align:middle">${esc(s.status||'A CONFIRMAR')}</span>${s.origem==='app'?` <span class="chip shOrig" title="Criado no app: a Mídia Sonora não mexe neste show">CRIADO NO APP</span>`:''}${s.horario_manual?` <span class="chip shOrig" title="Horário mudado no app: a Mídia Sonora não muda o horário">HORÁRIO DO APP</span>`:''}</div>${shLoc(s,pode('agenda',2))}</div>
 <div class="shPane" data-p="res">
   ${alResumo(s)}
   ${rsCasa(s)}
