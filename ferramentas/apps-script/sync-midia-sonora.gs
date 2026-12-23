@@ -24,8 +24,6 @@ var STATUS_POR_COR = {
   'D2D2D2': 'OUTROS', 'E2FE72': 'PARTICIPAÇÃO', '2D6AD2': 'RÁDIO/TV', 'E85959': 'RESERVADO'
 };
 var IGNORAR = { 'LEMBRETES': true }; // feriados etc.
-// Shows que o Artur apagou de propósito (caíram) mas a Mídia Sonora ainda mostra: não recriar (chave = id msNNNN)
-var NAO_RECRIAR = { '1929': 'Espaço Matadouro, Barreiras – 26/12/2026 (caiu; apagado em 23/12/2026)' };
 var COR_AGENDA = {
   'CONFIRMADO': '2', 'ON': '5', 'PARTICIPAÇÃO': '10', 'NEGOCIANDO': '6', 'RESERVADO': '11',
   'ENSAIO': '3', 'GRAVAÇÃO': '7', 'MEDIA DAY': '7', 'RÁDIO/TV': '7', 'OUTROS': '8', 'LANÇAMENTOS': '8'
@@ -87,11 +85,12 @@ function sincronizar_() {
   var y = Number(Utilities.formatDate(agora, TZ, 'yyyy'));
   var m = Number(Utilities.formatDate(agora, TZ, 'M')) - 1;
   var fimJanela = null;
+  var naoRecriar = naoRecriar_();
   for (var i = 0; i < MESES_A_FRENTE; i++) {
     var d = new Date(y, m + i, 1, 12);
     var html = buscarMes_(cookies, d);
     lerEventos_(html, d).forEach(function (ev) {
-      if (ev.data >= hoje && !IGNORAR[ev.status] && !NAO_RECRIAR[ev.id]) itens.push(ev);
+      if (ev.data >= hoje && !IGNORAR[ev.status] && !naoRecriar[ev.id]) itens.push(ev);
     });
     fimJanela = new Date(y, m + i + 1, 1, 12);
   }
@@ -131,6 +130,14 @@ function sincronizar_() {
   var r = (mudancas.length ? mudancas.join('\n') : 'Agenda Google: tudo em dia.') + '\nApp BZD atualizado (' + nApp + ' eventos com detalhes).';
   Logger.log(r);
   return r;
+}
+
+// Shows excluídos de propósito no app BZD (ou que caíram e foram apagados) mas que a Mídia Sonora ainda mostra:
+// a lista fica no app (tabela ms_ignorados, chave = id msNNNN) e esses não são recriados aqui.
+// Excluir no app põe na lista; recuperar da lixeira do app tira. Se o app não responder, segue sem a lista.
+function naoRecriar_() {
+  try { return AgendaGoogle.msIgnorados(); }
+  catch (e) { Logger.log('Lista de shows excluídos indisponível: ' + (e && e.message || e)); return {}; }
 }
 
 /* ===================== Mídia Sonora ===================== */
