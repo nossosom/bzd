@@ -1,37 +1,10 @@
 // Abre cada tela do app como pessoas diferentes (admin, banda, videomaker), com um servidor falso,
 // e falha se aparecer qualquer erro de JavaScript não tratado. Roda no GitHub antes de publicar.
 import { test, expect } from '@playwright/test';
-import { servidorFalso, PERFIS, GRAVADOS, VIAGEM, VOO_TESTE, SEM_REGIAO, IA_APLICADO } from './falso.mjs';
+import { PERFIS, GRAVADOS, IA_APLICADO } from './falso.mjs';
+import { preparar, calma, conferirFim } from './preparar.mjs';
 
-const desconhecidas = new Set();
-
-async function preparar(page, perfil) {
-  const erros = [];
-  page.on('pageerror', (e) => erros.push(String(e && e.stack || e).split('\n').slice(0, 3).join(' | ')));
-  page.on('console', (m) => { if (m.type() === 'error' && /(TypeError|ReferenceError|SyntaxError|is not defined|is not a function|Cannot read)/.test(m.text())) erros.push('console: ' + m.text().slice(0, 300)); });
-  page.on('dialog', (d) => d.dismiss().catch(() => {}));
-  await servidorFalso(page, desconhecidas);
-  if (perfil) {
-    const p = PERFIS[perfil];
-    await page.addInitScript(([cod, eu, perm]) => {
-      if (!sessionStorage.getItem('bzdTesteIni')) {
-        sessionStorage.setItem('bzdTesteIni', '1');
-        localStorage.setItem('bzd_cod', cod);
-        localStorage.setItem('bzd_eu', JSON.stringify(eu));
-        localStorage.setItem('bzd_perm', JSON.stringify(perm));
-      }
-    }, [p.codigo, { nome: p.eu.nome, papel: p.eu.papel, perfil: p.eu.perfil, perm: p.perm }, p.perm]);
-  }
-  return erros;
-}
-
-const calma = (page) => page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {}).then(() => page.waitForTimeout(400));
-
-test.afterAll(() => {
-  // chamada que não foi para a função no Oregon (ao lado do banco): fica lenta no celular
-  if (SEM_REGIAO.size) throw new Error('Chamadas sem forceFunctionRegion=us-west-2: ' + [...SEM_REGIAO].join(', '));
-  if (desconhecidas.size) console.log('Ações que o servidor falso ainda não conhece (responde {ok:true}): ' + [...desconhecidas].sort().join(', '));
-});
+test.afterAll(conferirFim);
 
 test('entrar com o código leva ao Início', async ({ page }) => {
   const erros = await preparar(page, null);
@@ -180,67 +153,6 @@ test('Catálogo: mural reconhece equipamentos e a tela tem os 4 grupos', async (
   expect(r.eq).toMatchObject({ 'Mesa de som': 'Yamaha QL1', 'Multicabo': 'SIM', 'Side fill': 'NÃO', 'Camarim': 'SIM' });
   expect(r.ida).toEqual({ mesa: 'Midas M32', luz: 'SIM' });
   expect(erros, erros.join('\n')).toEqual([]);
-});
-
-test('Mandar meu cartão: quem viaja manda o próprio cartão na Viagem do show e em "Com você"', async ({ page }) => {
-  VIAGEM.voos = [{ ...VOO_TESTE }]; VIAGEM.mandados.length = 0; VIAGEM.meus.length = 0;
-  try {
-    const erros = await preparar(page, 'banda');
-    await page.goto('agenda/agenda.html');
-    await page.waitForFunction(() => typeof SHOWS !== 'undefined' && SHOWS.length > 0);
-    await page.evaluate(() => window.abrirShow('show-teste-2'));
-    await calma(page);
-    const linha = page.locator('.rsViaV .bzCm[data-cm="v7"]');
-    await expect(linha).toContainText('Mandar meu cartão');
-    expect(await page.locator('[data-vlan]').count(), 'perfil só de leitura não ganha o Lançar').toBe(0);
-    const [fc] = await Promise.all([page.waitForEvent('filechooser'), linha.click()]);
-    await fc.setFiles({ name: 'cartao.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgo=', 'base64') });
-    await expect(page.locator('.rsViaV .bzCm.ok')).toContainText('G31234');
-    await expect(page.locator('.rsViaV .bzVo-cart')).toContainText('Seu cartão de embarque');
-    expect(VIAGEM.mandados).toEqual([{ quem: 2, voo_id: 7, show_id: null, mime: 'image/png', b64: true }]);
-    // "Com você": voo de avião daqui a 1 dia, ainda sem cartão
-    VIAGEM.meus.length = 0; VIAGEM.voos[0].data = new Date(Date.now() - 3 * 36e5 + 864e5).toISOString().slice(0, 10);
-    await page.goto('agenda/index.html');
-    await calma(page);
-    await expect(page.locator('#hmPendL .bzCmRow .bzCm')).toContainText('Mandar meu cartão');
-    expect(erros, erros.join('\n')).toEqual([]);
-  } finally { VIAGEM.voos = []; VIAGEM.mandados.length = 0; VIAGEM.meus.length = 0; }
-});
-
-test('Compartilhar > BZD: o cartão que vem do app da companhia ou do PDF vai só para quem mandou', async ({ page }) => {
-  VIAGEM.mandados.length = 0; VIAGEM.meus.length = 0;
-  const compartilhar = async (k, tipo, txt) => {
-    await page.evaluate(async ([k, tipo, txt]) => { const c = await caches.open('bzd-share'); await c.put(k, new Response(new Blob([txt], { type: tipo }))); }, [k, tipo, txt]);
-    await page.goto('agenda/agenda.html?shared=1');
-  };
-  try {
-    const erros = await preparar(page, 'banda');
-    await page.goto('agenda/agenda.html');
-    await page.waitForFunction(() => typeof SHOWS !== 'undefined' && SHOWS.length > 0);
-    // PDF do e-mail da companhia: um show só perto do voo, grava direto
-    await compartilhar('pdf0', 'application/pdf', '%PDF-1.4 cartao inventado');
-    await expect(page.locator('.bzVF h2')).toHaveText('Pronto');
-    await expect(page.locator('.bzVF')).toContainText('G31234');
-    expect(VIAGEM.mandados).toEqual([{ quem: 2, voo_id: null, show_id: null, mime: 'application/pdf', b64: true }]);
-    await page.locator('.bzVF [data-cmf=""]').click();
-    await expect(page.locator('.bzVF')).toHaveCount(0);
-    // print do app da companhia com dois shows perto: a pessoa escolhe o show
-    VIAGEM.escolher = true; VIAGEM.mandados.length = 0;
-    await compartilhar('img0', 'image/png', 'png inventado');
-    await expect(page.locator('.bzVF h2')).toHaveText('Qual show é este voo?');
-    await page.locator('.bzVF [data-cmsh="show-teste-2"]').click();
-    await expect(page.locator('.bzVF h2')).toHaveText('Pronto');
-    expect(VIAGEM.mandados).toEqual([{ quem: 2, voo_id: null, show_id: 'show-teste-2', mime: 'image/png', b64: true }]);
-    await page.locator('.bzVF [data-cmf="show-teste-2"]').click();
-    await expect(page.locator('#t-show')).toBeVisible();
-    // cartão de outra pessoa: não grava e explica
-    VIAGEM.escolher = false; VIAGEM.recusa = 'outra_pessoa'; VIAGEM.mandados.length = 0;
-    await compartilhar('pdf0', 'application/pdf', '%PDF-1.4 outro');
-    await expect(page.locator('.bzVF h2')).toHaveText('Não salvei o cartão');
-    await expect(page.locator('.bzVF')).toContainText('outra pessoa');
-    expect(VIAGEM.mandados).toEqual([]);
-    expect(erros, erros.join('\n')).toEqual([]);
-  } finally { VIAGEM.escolher = false; VIAGEM.recusa = ''; VIAGEM.mandados.length = 0; VIAGEM.meus.length = 0; }
 });
 
 test('Um caminho só: a tela manda só o que mudou e avisa quando outra pessoa mudou o mesmo campo', async ({ page }) => {

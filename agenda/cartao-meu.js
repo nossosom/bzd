@@ -3,8 +3,9 @@
      se ela não está em nenhum voo do show, uma linha só para o show (o servidor cria o trecho só com ela).
    - Em "Com você" (Início): voo de avião de hoje até 3 dias, sem cartão.
    - A IA confere o nome impresso e o voo; o servidor (ação cartao_meu) grava sempre em quem está logado. Só a pessoa e o admin veem.
-   - Compartilhar > BZD (app da companhia ou PDF do e-mail): receber() abre uma folhinha, confere e grava; mais de um show perto do voo, a pessoa escolhe.
-   Usa as funções de voos.js (window.bzVo), carregado antes. Não abre o Lançar para quem só vê a agenda. */
+   - Compartilhar > BZD: só o arquivo com o código de barras do cartão (padrão das companhias) vem para cá; o resto vai para a IA do app.
+     receber() abre uma folhinha, confere e grava; mais de um show perto do voo, a pessoa escolhe.
+   Usa as funções de voos.js (window.bzVo), carregado antes. Quem não usa a IA do app manda qualquer arquivo por aqui. */
 (function () {
   var V = window.bzVo; if (!V) return;
   var E = BZD.esc, ST = {}, ALVO = null;
@@ -81,10 +82,36 @@
   }, true);
   /* ---------- Compartilhar > BZD ---------- */
   function arquivo(b, i) { var t = b.type || 'image/jpeg'; return new File([b], 'cartao-' + (i + 1) + (t === 'application/pdf' ? '.pdf' : '.' + (t.split('/')[1] || 'jpg')), { type: t }); }
-  /* o código de barras do cartão (PDF417, Aztec, QR), pelo leitor do próprio Android; null = o aparelho não sabe ler */
-  async function temCodigo(f) {
+  /* Só é cartão de embarque quando o código de barras do arquivo é o do padrão das companhias (BCBP: "M1", nome, localizador,
+     origem e destino), lido pelo leitor do próprio Android. Foto pelo BarcodeDetector; PDF desenhado pelo pdf.js (carregado só aqui).
+     Qualquer outro arquivo segue para a IA. true = cartão; false = não é; null = o aparelho não sabe ler. */
+  var BCBP = /^M[1-4].{20}[E ].{7}[A-Z]{6}.{8}\d{3}/, PDFJS = 'https://unpkg.com/pdfjs-dist@4.10.38/build/';
+  function bcbp(t) { return BCBP.test(String(t || '')); }
+  async function leCodigo(src) {
     if (!('BarcodeDetector' in window)) return null;
-    try { var l = await new window.BarcodeDetector({ formats: ['pdf417', 'aztec', 'qr_code', 'data_matrix'] }).detect(await createImageBitmap(f)); return l.length > 0; } catch (e) { return null; }
+    try { var l = await new window.BarcodeDetector({ formats: ['pdf417', 'aztec', 'qr_code', 'data_matrix'] }).detect(src); return l.some(function (c) { return bcbp(c.rawValue); }); } catch (e) { return null; }
+  }
+  async function pdfjs() {
+    if (window.bzPdfJs) return window.bzPdfJs;
+    var m = await import(PDFJS + 'pdf.min.mjs'); m.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs'; return (window.bzPdfJs = m);
+  }
+  async function codigoPdf(b) {
+    if (!('BarcodeDetector' in window)) return null;
+    try {
+      var doc = await (await pdfjs()).getDocument({ data: new Uint8Array(await b.arrayBuffer()) }).promise, r = false;
+      for (var n = 1; n <= Math.min(doc.numPages, 2) && !r; n++) {
+        var pg = await doc.getPage(n), vp = pg.getViewport({ scale: 2.5 }), cv = document.createElement('canvas');
+        cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+        await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+        r = (await leCodigo(cv)) === true;
+      }
+      return r;
+    } catch (e) { return null; }
+  }
+  async function ehCartao(o) {
+    for (var i = 0; i < o.pdfs.length; i++) if ((await codigoPdf(o.pdfs[i])) === true) return true;
+    for (var k = 0; k < o.imgs.length; k++) { var bm = null; try { bm = await createImageBitmap(o.imgs[k]); } catch (e) { } if (bm && (await leCodigo(bm)) === true) return true; }
+    return false;
   }
   function folhinha() {
     var el = document.createElement('div'); el.className = 'bzVF'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Cartão de embarque');
@@ -100,16 +127,16 @@
       el.onclick = function (e) { var b = e.target.closest('[data-cmsh]'); if (b) { el.onclick = null; ok(b.dataset.cmsh); } };
     });
   }
-  /* devolve true quando cuidou do que foi compartilhado; false = segue o caminho de sempre (Lançar) */
+  /* Compartilhar > BZD. Devolve true quando cuidou do arquivo; false = segue para a IA do app (o caminho de sempre).
+     Quem usa a IA: só entra aqui o que tem o código do cartão de embarque. Quem não usa a IA (só vê a agenda): tudo vem para cá. */
   async function receber(o) {
     if (!pode()) return false;
-    var ed = V.pode('agenda', 2), fs = o.pdfs.map(arquivo).concat(o.imgs.map(function (b, i) { return arquivo(b, i + o.pdfs.length); })).slice(0, 4);
-    /* só fotos: quem lança só tenta como cartão se a foto tem o código de barras do cartão */
-    if (!o.pdfs.length && ed && (await temCodigo(fs[0])) !== true) return false;
-    var el = folhinha(), feitos = [], arqs = [], show = '';
+    var ia = V.pode('lancar', 1), fs = o.pdfs.map(arquivo).concat(o.imgs.map(function (b, i) { return arquivo(b, i + o.pdfs.length); })).slice(0, 4);
+    if (ia && (await ehCartao(o)) !== true) return false;
+    var el = folhinha(), feitos = [], show = '';
     for (var i = 0; i < fs.length; i++) {
-      el.innerHTML = '<h2>Cartão de embarque</h2><p class="sub" role="status">⏳ Conferindo ' + (fs.length > 1 ? 'o arquivo ' + (i + 1) + ' de ' + fs.length : 'o cartão') + '… A IA está lendo o nome e o voo.</p>';
-      var a = await V.lerArq(fs[i]), d = { arquivo: { mime: a.mime, b64: a.b64 } }; arqs.push(a);
+      el.innerHTML = '<h2>' + (ia ? 'Cartão de embarque' : 'Arquivo compartilhado') + '</h2><p class="sub" role="status">⏳ Conferindo ' + (fs.length > 1 ? 'o arquivo ' + (i + 1) + ' de ' + fs.length : ia ? 'o cartão' : 'o arquivo') + '… A IA está lendo o nome e o voo.</p>';
+      var a = await V.lerArq(fs[i]), d = { arquivo: { mime: a.mime, b64: a.b64 } };
       try {
         var j = await V.call('cartao_meu', d);
         if (j.escolher) {
@@ -121,14 +148,8 @@
         feitos.push(j); show = show || j.show_id;
       } catch (e) {
         var m = e.dados && e.dados.motivo;
-        /* não é cartão, ou é o cartão de outra pessoa: quem lança segue para o Lançar viagem com o arquivo */
-        if (!feitos.length && ed && /^(nao_cartao|outra_pessoa|nome)$/.test(m || '')) {
-          el.fecha();
-          /* não é cartão de embarque (PDF da locadora, rider, contrato): vai para a IA preencher o show */
-          if (!o.pdfs.length || m === 'nao_cartao') return false;
-          for (var k = i + 1; k < fs.length; k++) arqs.push(await V.lerArq(fs[k]));
-          V.folha('', arqs); return true;
-        }
+        /* não é cartão, ou é o cartão de outra pessoa: quem usa a IA segue para ela com o arquivo (lá tem o Lançar como viagem) */
+        if (!feitos.length && ia && /^(nao_cartao|outra_pessoa|nome)$/.test(m || '')) { el.fecha(); return false; }
         feitos.push({ erro: V.erroTx(e) });
       }
     }
