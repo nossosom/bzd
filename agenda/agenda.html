@@ -71,9 +71,9 @@
     </section>
     <section id="t-mais" class="hide">
       <div id="mxLinks" class="card mxl">
-        <a class="mxr mx-ct" href="#mapa" onclick="aba('contatos');return false"><b>Contatos</b><span>Técnicos, fornecedores e casas</span></a>
-        <a class="mxr mx-ck" href="./#checklist"><b>Checklist</b><span>Equipamento na ida e na volta</span></a>
+        <a class="mxr mx-ac" href="acoes.html"><b>Ações</b><span id="mxAcS">Tarefas da equipe por setor</span></a>
         <a class="mxr mx-rd" href="./#rider"><b>Rider, input e bandejas</b><span>Canais, vias e rider técnico</span></a>
+        <a class="mxr mx-ck" href="./#checklist"><b>Checklist</b><span>Equipamento na ida e na volta</span></a>
         <a class="mxr mx-md" href="midia.html"><b>Mídia social</b><span>Posts dos shows, redes, ideias e vídeos</span></a>
       </div>
       <div id="mxSubL" class="card mxl hide">
@@ -120,9 +120,8 @@
     <button onclick="BZD.irInicio()"><i>🏠</i>Início</button>
     <button data-t="agenda" class="on"><i>📅</i>Agenda</button>
     <button data-t="lancar" class="navMeio"><i>✨</i>IA</button>
-    <button class="navAc" onclick="BZD.ir('acoes.html')"><i>✅</i>Ações</button>
     <button data-t="contatos" class="navCt"><i>👥</i>Contatos</button>
-    <button data-t="mais" id="navMais" class="hide"><i>☰</i>Mais</button>
+    <button data-t="mais" id="navMais" class="hide navBd"><i>☰</i>Mais</button>
   </nav>
 </div>
 <script src="agenda-base.js?v=2"></script>

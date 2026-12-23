@@ -319,12 +319,27 @@ test('Mais: uma lista por uso, Shows e Administração em linhas que abrem a pr�
   expect(erros, erros.join('\n')).toEqual([]);
 });
 
+test('Barra de baixo: Início, Agenda, IA, Contatos e Mais; Ações, Rider e Checklist no topo do Mais', async ({ page }) => {
+  const erros = await preparar(page, 'admin');
+  await page.goto('agenda/index.html');
+  await calma(page);
+  const nomes = async (sel) => (await page.locator(sel).evaluateAll((L) => L.filter((e) => e.offsetParent).map((e) => e.textContent.trim()))).join(' | ');
+  expect(await nomes('#appNav a')).toBe('Início | Agenda | IA | Contatos | Mais');
+  await page.goto('agenda/agenda.html#mais');
+  await calma(page);
+  expect(await nomes('nav button')).toBe('Início | Agenda | IA | Contatos | Mais');
+  expect(await nomes('#mxLinks .mxr b')).toBe('Ações | Rider, input e bandejas | Checklist | Mídia social');
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
 test('Mais (banda): Shows só com o Painel do ano, sem administração nem lixeira vazia', async ({ page }) => {
   const erros = await preparar(page, 'banda');
   await page.goto('agenda/agenda.html#mais');
   await calma(page);
   await expect(page.locator('#t-mais')).toBeVisible();
   await expect(page.locator('#mxAdmL')).toBeHidden();
+  await expect(page.locator('nav button[data-t="contatos"]')).toBeVisible();
+  await expect(page.locator('nav button[data-t="lancar"]')).toBeHidden();
   await expect(page.locator('#mxShS')).toHaveText('Painel do ano');
   await expect(page.locator('#mxShN')).toHaveText('');
   await expect(page.locator('.bzModoC')).toBeVisible();
@@ -590,7 +605,7 @@ for (const [nome, ir] of [
   ['agenda', async (p) => { await p.locator('#appNav a[data-k="agenda"]').click(); await p.waitForURL(/agenda\.html/); }],
   ['show aberto', async (p) => { await p.locator('#appNav a[data-k="agenda"]').click(); await p.waitForURL(/agenda\.html/); await calma(p); await p.locator('#c-show-teste-1').click(); await expect(p.locator('#t-show')).toBeVisible(); await p.evaluate(() => scrollTo(0, 400)); }],
   ['IA', async (p) => { await p.locator('#appNav a[data-k="lancar"]').click(); await p.waitForURL(/agenda\.html/); await calma(p); await expect(p.locator('#t-lancar')).toBeVisible(); }],
-  ['Ações', async (p) => { await p.locator('#appNav a[data-k="acoes"]').click(); await p.waitForURL(/acoes\.html/); }],
+  ['Ações', async (p) => { await p.locator('#appNav a[data-k="mais"]').click(); await p.waitForURL(/agenda\.html/); await calma(p); await p.locator('#t-mais .mx-ac').click(); await p.waitForURL(/acoes\.html/); }],
   ['checklist', async (p) => { await p.evaluate(() => go('checklist')); }],
 ]) {
   test(`Botão Início funciona a partir de: ${nome}`, async ({ page }) => {
