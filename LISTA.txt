@@ -1,0 +1,7 @@
+LISTA.txt
+visual-agenda-dia--celular__agenda-dia-actual.png
+visual-agenda-dia--celular__agenda-dia-diff.png
+visual-agenda-dia--celular__agenda-dia-expected.png
+visual-agenda-noite--celular__agenda-noite-actual.png
+visual-agenda-noite--celular__agenda-noite-diff.png
+visual-agenda-noite--celular__agenda-noite-expected.png
