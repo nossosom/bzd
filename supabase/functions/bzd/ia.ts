@@ -25,7 +25,7 @@ export async function listaModelos(G: string) {
 
 export function versao(n: string) { const m = n.match(/(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; }
 
-export async function gemini(prompt: string, op: { forte?: boolean; medio?: boolean; schema?: any; pensar?: string } = {}) {
+export async function gemini(prompt: string, op: { forte?: boolean; medio?: boolean; schema?: any; pensar?: string; imgs?: { mime: string; b64: string }[] } = {}) {
   if (!GEMINI) throw new Error("Falta a chave GEMINI_API_KEY nos segredos da função.");
   const G = "https://generativelanguage.googleapis.com/v1beta/models";
   let cands: string[] = [];
@@ -62,7 +62,7 @@ export async function gemini(prompt: string, op: { forte?: boolean; medio?: bool
       signal: AbortSignal.timeout(op.forte ? 55000 : 40000),
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }, ...REQ.imgs.map((i) => ({ inline_data: { mime_type: i.mime || "image/jpeg", data: i.b64 } }))] }], generationConfig: gc }),
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }, ...(op.imgs || REQ.imgs).map((i: { mime: string; b64: string }) => ({ inline_data: { mime_type: i.mime || "image/jpeg", data: i.b64 } }))] }], generationConfig: gc }),
     });
     } catch (_e) { ultimo = mod + ": demorou demais"; GLOG.push(mod + ":timeout"); continue; }
     const j = await r.json();
