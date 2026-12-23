@@ -614,3 +614,33 @@ test('Botão Início funciona mesmo quando a sessão lembra passos que o navegad
   await inicioAbre(page);
   expect(erros, erros.join('\n')).toEqual([]);
 });
+
+/* 23/12, pedido do Artur: "Eu possa sair da tela de IA, ir para outras telas, e quando eu voltar, ele está lá ainda lendo" */
+test('IA lê em segundo plano: sai para o Início, o menu mostra que está lendo e, ao voltar, a conferência está lá', async ({ page }) => {
+  IA_LEITURA.voltas = 3;
+  try {
+    const erros = await preparar(page, 'admin');
+    await page.goto('agenda/index.html');
+    await calma(page);
+    await page.locator('#appNav a[data-k="lancar"]').click();
+    await page.waitForURL(/agenda\.html/);
+    await expect(page.locator('#t-lancar')).toBeVisible();
+    await page.locator('#txt').fill('Show 21h às 23h. A casa tem CL5.');
+    await page.locator('#bAn').click();
+    await expect(page.locator('#iaRes')).toContainText('A IA está lendo');
+    await expect(page.locator('nav button[data-t="lancar"]')).toHaveClass(/iaLendo/);
+    // sai para o Início no meio da leitura
+    await page.locator('nav:not(#nav) button:has-text("Início")').click();
+    await page.waitForURL(/\/agenda\/(index\.html)?(#home)?$/);
+    const ia = page.locator('#appNav a[data-k="lancar"]');
+    await expect(ia).toHaveClass(/iaLendo/);
+    await expect(ia, 'ficou pronta enquanto estava no Início').toHaveClass(/iaPronto/, { timeout: 15000 });
+    // volta para a IA: a conferência e a mensagem estão lá
+    await ia.click();
+    await page.waitForURL(/agenda\.html/);
+    await expect(page.locator('#iaRes')).toContainText('Confira antes de salvar');
+    await expect(page.locator('#txt')).toHaveValue(/CL5/);
+    await expect(page.locator('nav button[data-t="lancar"]')).not.toHaveClass(/iaPronto|iaLendo/);
+    expect(erros, erros.join('\n')).toEqual([]);
+  } finally { IA_LEITURA.voltas = 0; }
+});

@@ -5,7 +5,7 @@
 // linha e o servidor (ação aplicar) grava cada coisa pelo seu caminho. Ação para a equipe vai para a bzd-acoes e os
 // arquivos para a aba Arquivos do show (arquivos.js). O rider da casa continua podendo ser comparado com o nosso.
 // Parte da tela agenda.html (etapa 6: telas em módulos): script comum, divide as variáveis globais com as outras partes.
-let IA={show:null,anx:[],res:null};
+let IA={show:null,anx:[],res:null,trab:null};
 const IA_MAX=6,IA_LER=4;
 const IA_HOR=[['chegada','Chegada'],['montagem','Montagem'],['passagem','Passagem de som'],['abertura','Abertura da casa']];
 const iaEhPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name||'');
@@ -44,12 +44,29 @@ async function iaForm(id,b){const t0=b&&b.textContent;try{if(b){b.disabled=true;
 /* ---------- interpretar ---------- */
 /* PDF (da locadora, rider, contrato) sobe inteiro para o armazenamento: o servidor lê de lá e manda todas as páginas para a IA */
 async function iaSobe(f){const ext=(String(f.name||'').match(/\.([a-z0-9]{1,5})$/i)||[,'pdf'])[1].toLowerCase();const u=await api('ia_upload_url',{ext,tamanho:f.size});const r=await fetch(u.signedUrl,{method:'PUT',headers:{'Content-Type':f.type||'application/pdf'},body:f});if(!r.ok)throw new Error('Não consegui enviar '+f.name+'. Tente de novo.');return u.path}
+/* A leitura roda no servidor em segundo plano (ação ia_ler; ia-fundo.js acompanha): dá para sair da tela, ir para o
+   Início ou fechar o app, e ao voltar a IA está lendo ainda ou com o resultado pronto (23/12, pedido do Artur).
+   Fotos e PDFs sobem antes para o armazenamento, assim o servidor lê de lá e, ao salvar, só move o arquivo para o show. */
+function iaFoto(a){const m=a.ia.mime||'image/jpeg',bin=atob(a.ia.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return new File([u],String(a.nome||'imagem').replace(/\.[^.]*$/,'')+'.'+(m.split('/')[1]==='png'?'png':m.split('/')[1]==='webp'?'webp':'jpg'),{type:m})}
+function iaBt(lendo){const b=$('bAn');if(!b)return;b.disabled=!!lendo;if(lendo)b.innerHTML='<span class="spin"></span> Lendo…';else b.textContent='Interpretar'}
+function iaLendo(){iaBt(1);$('iaRes').innerHTML=`<div class="card iaLe" role="status"><span class="spin"></span><div><b>A IA está lendo.</b><div class="sub">Pode ir para outras telas ou fechar o app: a leitura continua e o resultado aparece aqui.</div></div></div>`}
 async function analisar(){let t=$('txt').value.trim();const ler=IA.anx.filter(iaLe);if(!t&&!ler.length){if(IA.anx.length)aviso('amsg','A IA não lê esses arquivos. Escreva o que eles são ou mande um PDF ou uma foto.','q');return}
-  t=t?limparConversa(t):'';const longa=t.split('\n').length>15,b=$('bAn');b.disabled=true;b.innerHTML='<span class="spin"></span> '+(longa?'Lendo a conversa (pode levar até 1 min)…':ler.length?'Lendo '+(ler.length>1?'os arquivos':'o arquivo')+'…':'Interpretando…');aviso('amsg','');$('iaRes').innerHTML='';
-  try{for(const a of ler)if(a.pdf&&!a.caminho)a.caminho=await iaSobe(a.arq);
-    IA.res=await api('analisar',{texto:t,imagens:ler.filter(a=>a.ia).map(a=>a.ia),arquivos:ler.filter(a=>a.caminho).map(a=>({caminho:a.caminho})),arquivos_nomes:IA.anx.map(a=>a.nome),show_id:IA.show||undefined});iaMostra(IA.res)}
-  catch(e){aviso('amsg',e instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':e.message,'er')}
-  b.disabled=false;b.textContent='Interpretar'}
+  t=t?limparConversa(t):'';const b=$('bAn');b.disabled=true;b.innerHTML='<span class="spin"></span> '+(ler.length?'Enviando '+(ler.length>1?'os arquivos':'o arquivo')+'…':'Enviando…');aviso('amsg','');$('iaRes').innerHTML='';IA.res=null;
+  try{for(const a of ler)if(!a.caminho)a.caminho=await iaSobe(a.pdf?a.arq:iaFoto(a));
+    const r=await api('ia_ler',{texto:t,arquivos:ler.map(a=>({caminho:a.caminho})),arquivos_nomes:IA.anx.map(a=>a.nome),show_id:IA.show||undefined});
+    IA.trab=r.trabalho;BZD.iaTrab.comeca({id:r.trabalho,show:IA.show||'',texto:t.slice(0,4000),anx:IA.anx.map(a=>({nome:a.nome,mime:a.mime,caminho:a.caminho||''})),desde:Date.now()});iaLendo()}
+  catch(e){iaBt(0);aviso('amsg',e instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':e.message,'er')}}
+/* terminou (ia-fundo.js avisa) ou a pessoa voltou para a tela de IA: mostra o que já tem */
+function iaFim(t,r){if(r.estado==='pronto'&&r.resultado){IA.trab=t.id;IA.res=r.resultado;iaBt(0);iaMostra(IA.res);BZD.iaTrab.visto();return}
+  if(r.estado==='erro'){iaBt(0);$('iaRes').innerHTML='';aviso('amsg',(r.erro||'A leitura parou.')+' Toque em Interpretar para tentar de novo.','er');BZD.iaTrab.limpar()}}
+async function iaRetoma(){const t=BZD.iaTrab&&BZD.iaTrab.ler();if(!t||(IA.trab===t.id&&(IA.res||t.estado==='lendo')))return;
+  /* a página foi recarregada ou veio do Início: refaz a entrada com o que ficou guardado */
+  IA.trab=t.id;if(t.show&&!IA.show)IA.show=t.show;const tx=$('txt');if(tx&&!tx.value.trim()&&t.texto)tx.value=t.texto;
+  if(!IA.anx.length)IA.anx=(t.anx||[]).filter(a=>a.caminho).map(a=>({nome:a.nome,mime:a.mime,caminho:a.caminho,pdf:true,arq:{name:a.nome,type:a.mime}}));iaAnx();iaPara();
+  if(t.estado==='lendo'){iaLendo();BZD.iaTrab.olhar();return}
+  try{iaFim(t,await api('ia_trabalho',{id:t.id}))}catch(e){if(/não encontrada/i.test(e.message||''))BZD.iaTrab.limpar()}}
+if(window.BZD&&BZD.iaTrab)BZD.iaTrab.ouvir((t,r)=>{if(typeof ABA0!=='undefined'&&ABA0==='lancar'){IA.trab=null;iaRetoma()}else if(r.estado==='pronto')brinde('A IA terminou de ler. Toque em IA para conferir.')});
 
 /* ---------- conferir: uma linha por mudança, cada uma com caixa ---------- */
 function iaLin(k,rot,val,antes,o={}){const ed=o.ed!==false;
@@ -83,9 +100,9 @@ function iaItem(r,it,i,n){const a=it.atual||{},op=r.opcoes||[],dt=d=>rDt(d),cev=
   if(i===0&&r.edita&&IA.anx.length)h+=iaBloco('Arquivos',iaLin('arq','Guardar na aba Arquivos do show',IA.anx.length===1?IA.anx[0].nome:IA.anx.length+' arquivos','',{ed:false})+`<label class="iaSo"><input type="checkbox" class="iaRs"> Só produção (some para quem não edita shows)</label>`);
   if(!h)h='<div class="sub">A IA não achou nada novo para este show.</div>';
   return `<div class="card iaIt" id="mi${i}">${n>1?`<label class="iaUsa"><input type="checkbox" class="iaOn" checked> Usar este</label>`:''}${sel}${it.motivo||it.confianca?`<div class="sub iaMot">${it.confianca&&it.confianca!=='alta'?'Confiança '+esc(it.confianca)+'. ':''}${esc(it.motivo||'')}</div>`:''}${h}</div>`}
-function iaMostra(r){const L=r.itens||[],vg=r.viagem&&window.bzVo&&pode('agenda',2)&&IA.anx.length?'<button class="btn sec" onclick="iaViagem()">🧳 Lançar como viagem (passagem ou cartão)</button>':'';
+function iaMostra(r){const L=r.itens||[],real=IA.anx.length&&IA.anx.every(a=>a.arq instanceof Blob),vg=r.viagem&&window.bzVo&&pode('agenda',2)&&real?'<button class="btn sec" onclick="iaViagem()">🧳 Lançar como viagem (passagem ou cartão)</button>':'';
   if(!L.length){$('iaRes').innerHTML=vg?`<div class="card iaFim"><div class="sub">É uma passagem ou cartão de embarque.</div>${vg}</div>`:'';return aviso('amsg',vg?'':'A IA não achou informação de show nisso.'+(r.pergunta?' '+r.pergunta:''),'q')}
-  const pdf=IA.anx.some(iaLe)&&(IA.anx.some(iaEhPdf)||L.some(x=>x.ficha));
+  const pdf=real&&IA.anx.some(iaLe)&&(IA.anx.some(iaEhPdf)||L.some(x=>x.ficha)); /* arquivo guardado de antes (app reaberto) já não está no celular: sem viagem nem comparar rider */
   $('iaRes').innerHTML=`<div class="card iaTop"><div class="tt">Confira antes de salvar</div><div class="sub">${L.length>1?L.length+' shows nesta mensagem. ':''}Desmarque o que não quiser. Toque num texto para mudar.</div>${r.pergunta?`<div class="msg q">❓ ${esc(r.pergunta)}</div>`:''}</div>`+
     L.map((it,i)=>iaItem(r,it,i,L.length)).join('')+
     `<div class="card iaFim"><button class="btn" id="bIA" onclick="iaSalvar()">${L.length>1?'Salvar nos shows marcados':'Salvar no show'}</button>${vg}${pdf?'<button class="btn sec" onclick="iaRider()">Comparar com o nosso rider</button>':''}<button class="btn sec" onclick="iaLimpar()">Descartar</button></div>`;
@@ -121,4 +138,4 @@ async function iaSalvar(){const r=IA.res;if(!r)return;const b=$('bIA');b.disable
   const n=(f,k,u,p)=>{const q=f.filter(x=>x===k).length;return q?(q>1?q+' '+p:u):''};
   const tx=ok.map(([id,f])=>{const s=SHOWS.find(y=>y.id===id);const p=[f.includes('show')?'campos do show':'',n(f,'contato','1 contato','contatos'),n(f,'alerta','1 alerta','alertas'),f.includes('ficha')?'ficha da casa':'',n(f,'ação','1 ação','ações'),n(f,'arquivo','1 arquivo','arquivos')].filter(Boolean);return (s?s.titulo:'show novo')+(p.length?': '+p.join(', '):'')}).join(' · ');
   const msg='Salvo. '+tx+'.'+casa+(er.length?' Faltou: '+er.join('; '):'');iaLimpar();await carregar();if(abre&&SHOWS.find(y=>y.id===abre)){abrirShow(abre);brinde(msg)}else aviso('amsg',msg,er.length?'q':'ok')}
-function iaLimpar(){IA.anx=[];IA.res=null;IA.show=null;if($('txt'))$('txt').value='';if($('iaRes'))$('iaRes').innerHTML='';iaAnx();iaPara()}
+function iaLimpar(){IA.anx=[];IA.res=null;IA.show=null;IA.trab=null;if(BZD.iaTrab)BZD.iaTrab.limpar();if($('txt'))$('txt').value='';if($('iaRes'))$('iaRes').innerHTML='';iaAnx();iaPara()}

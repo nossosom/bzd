@@ -59,3 +59,7 @@
 .arqHh{font-size:13px;color:var(--tx2);font-variant-numeric:tabular-nums}
 .arqHh b{color:var(--tx1);font-weight:600}
 .arqHi .txi{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+/* a IA lendo no servidor: pode sair da tela */
+#t-lancar .iaLe{display:flex;align-items:flex-start;gap:12px}
+#t-lancar .iaLe .spin{flex-shrink:0;margin-top:3px}
+#t-lancar .iaLe b{display:block;font-size:16px;color:var(--tx1)}
