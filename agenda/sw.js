@@ -22,21 +22,22 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(/^fonts\.(go
   const req=e.request,doc=req.mode==='navigate'||req.destination==='document';
   /* arquivo com ?v=N nunca muda: do cache na hora */
   if(!doc&&/[?&]v=/.test(u.search)){e.respondWith(caches.match(req).then(r=>r||rede(req).catch(()=>caches.match(req,{ignoreSearch:true}))));return}
-  /* páginas: abre a guardada na hora (sem esperar a internet) e busca a nova por trás; se mudou, avisa a página */
+  /* versao.json diz qual é a versão publicada (versao.js): sempre da internet, nunca guardado */
+  if(/\/versao\.json$/.test(u.pathname)){e.respondWith(fetch(req.url,{cache:'no-store',credentials:'same-origin'}));return}
   /* página aberta com ?atualizar=: o app sabe que esta cópia é antiga, então vem da internet (a guardada só sem sinal) */
   if(doc&&u.searchParams.has('atualizar')){const k=u.origin+u.pathname;e.respondWith(fetch(k,{cache:'no-cache',credentials:'same-origin'}).then(r=>{if(r&&r.ok){const cp=r.clone();e.waitUntil(caches.open(C).then(async c=>{await c.delete(k,{ignoreSearch:true});await c.put(k,cp)}))}return r}).catch(()=>caches.match(k,{ignoreSearch:true}).then(v=>v||Response.error())));return}
-  if(doc){e.respondWith(caches.match(req,{ignoreSearch:true}).then(vel=>{
-    const net=fetch(req.url,{cache:'no-cache',credentials:'same-origin'});
-    if(!vel)return net.then(r=>guarda(req,r)).catch(()=>Response.error());
-    e.waitUntil(net.then(async r=>{if(!r||!r.ok)return;const [a,b]=await Promise.all([vel.clone().text(),r.clone().text()]);const c=await caches.open(C);await c.put(req,r);
-      if(a!==b){const cl=await self.clients.matchAll({type:'window'});cl.forEach(x=>x.postMessage({bzd:'nova'}))}}).catch(()=>{}));
-    return vel}));return}
+  /* páginas: primeiro a internet (abre sempre a publicada); sem resposta em 2,5 s ou sem sinal, a guardada.
+     A da internet que chegar depois fica guardada para a próxima vez. (Até 23/12/2026 abria a guardada e a nova só
+     entrava na outra vez: no PC, que abre rápido e troca de janela sem esconder a aba, ficava sempre uma versão atrás.) */
+  if(doc){const net=fetch(req.url,{cache:'no-cache',credentials:'same-origin'}).then(r=>guarda(req,r));e.waitUntil(net.then(()=>{},()=>{}));
+    e.respondWith((async()=>{const ok=net.then(r=>{if(!r||!r.ok)throw 0;return r});const espera=new Promise(r=>setTimeout(r,2500));
+      try{const r=await Promise.race([ok,espera]);if(r)return r}catch(x){}
+      const vel=await caches.match(req,{ignoreSearch:true});if(vel)return vel;return net.catch(()=>Response.error())})());return}
   /* o resto (ícones, logo): o guardado na hora e atualiza por trás */
   e.respondWith(caches.match(req,{ignoreSearch:true}).then(r=>{const net=rede(req);e.waitUntil(net.then(()=>{},()=>{}));return r||net}))});
-/* a página pede para conferir se tem versão nova (ao abrir e ao voltar para o app): busca a página, guarda e avisa se mudou */
-self.addEventListener('message',e=>{const d=e.data||{};if(d.bzd!=='checar'||!d.url)return;e.waitUntil((async()=>{const u=new URL(d.url);if(u.origin!==location.origin)return;self.registration.update().catch(()=>{});
-  const k=u.origin+u.pathname,vel=await caches.match(k,{ignoreSearch:true});const r=await fetch(k,{cache:'no-cache',credentials:'same-origin'});if(!r||!r.ok)return;const b=await r.clone().text();
-  if(vel&&(await vel.text())===b)return;const c=await caches.open(C);await c.delete(k,{ignoreSearch:true});await c.put(k,r);if(vel&&e.source)e.source.postMessage({bzd:'nova'})})().catch(()=>{}))});
+/* "checar" só vem de página com o tema.js de antes de 23/12/2026 (a nova confere versao.json sozinha): essa página é antiga, então manda recarregar.
+   Pode sair quando ninguém mais tiver aba aberta dessa época. */
+self.addEventListener('message',e=>{const d=e.data||{};if(d.bzd!=='checar')return;self.registration.update().catch(()=>{});if(e.source&&self.navigator.onLine)e.source.postMessage({bzd:'nova'})});
 // Aviso das 9h: show do dia e ações atrasadas (notificação do próprio app): o servidor manda só um "toque"; aqui buscamos o texto e mostramos
 /* função no Oregon, ao lado do banco (mesmo endereço de BZD.ACOES em nucleo.js) */
 const BZA='https://axbpgfktzmjtlntdhape.supabase.co/functions/v1/bzd-acoes?forceFunctionRegion=us-west-2';

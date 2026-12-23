@@ -377,6 +377,9 @@ test('Card sem erro: um horário por show, Waze só com endereço e aviso quando
 
 test('Versão nova: a folha aberta sem nada digitado não segura a atualização, e cópia antiga não grava', async ({ page }) => {
   const erros = await preparar(page, 'admin');
+  // publicado: uma versão mais nova que a desta cópia (versao.json, conferido ao voltar para a janela)
+  await page.route('**/agenda/versao.json*', (r) => r.fulfill({ contentType: 'application/json', body: '{"ver":"209901010000"}' }));
+  const publicou = () => page.evaluate(() => { window.__antiga = 1; sessionStorage.removeItem('bzdRec'); BZD.VER = '202601010000'; window.dispatchEvent(new Event('focus')); });
   await page.goto('agenda/agenda.html');
   await calma(page);
   await page.evaluate(() => window.abrirShow('show-teste-2'));
@@ -393,9 +396,8 @@ test('Versão nova: a folha aberta sem nada digitado não segura a atualização
   // folha aberta, campos com o valor de sempre: a versão nova entra na hora (página abre de novo com ?atualizar)
   await page.locator('#t-show .rsHp', { hasText: 'Montagem' }).click();
   await expect(page.locator('#rsH_montagem')).toBeFocused();
-  await page.evaluate(() => { window.__antiga = 1; sessionStorage.removeItem('bzdRec'); });
   const nav = page.waitForNavigation();
-  await page.evaluate(() => setTimeout(() => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { bzd: 'nova' } })), 50));
+  await publicou();
   await nav;
   await expect.poll(() => page.evaluate(() => window.__antiga).catch(() => 1)).toBeUndefined();
   await calma(page);
@@ -406,7 +408,7 @@ test('Versão nova: a folha aberta sem nada digitado não segura a atualização
   await page.locator('#t-show .rsHp', { hasText: 'Montagem' }).click();
   await expect(page.locator('#rsH_montagem')).toBeFocused();
   await page.keyboard.type('7h');
-  await page.evaluate(() => { window.__antiga = 1; sessionStorage.removeItem('bzdRec'); navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { bzd: 'nova' } })); });
+  await publicou();
   await expect(page.locator('#bzNova')).toBeVisible();
   expect(await page.evaluate(() => window.__antiga)).toBe(1);
   // cópia antiga (sem versão) não grava: o servidor recusa e a tela se atualiza sozinha
