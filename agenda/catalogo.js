@@ -67,6 +67,8 @@
     }
     return '';
   }
+  /* Os três que todo card de show mostra sempre (Início e Agenda), na mesma ordem: [chave, rótulo]. */
+  var BASICOS = [['corpo', 'Bateria'], ['multicabo', 'Multicabo'], ['mesa', 'Mesa de som']];
   var C = {
     equip: EQUIP,
     mesaLuz: MESA_LUZ,
@@ -130,6 +132,21 @@
       if (e.mesa === 'luz') return (RX_GENERICA.test(semPonto(t)) && !modeloNaLinha(t) ? 'SIM' : t).slice(0, 80);
       var som = C.mesaSeparar(t).som; /* mesa de luz não é mesa de som */
       return som ? som.slice(0, 80) : '';
+    },
+    /* shows.equip (por chave) -> [{ chave, rot, tem, modelo }] dos três básicos. Sem informação conta como "não"
+       (pedido do Artur, 23/12/2026: "pode vir não como padrão"). modelo só na mesa de som, quando o show diz qual. */
+    basicos: function (eq) {
+      eq = eq || {};
+      return BASICOS.map(function (b) {
+        var e = EQUIP.find(function (x) { return x.chave === b[0]; }), v = C.valor(e, eq[b[0]]);
+        return { chave: b[0], rot: b[1], tem: !!v && v !== 'NÃO', modelo: e.mesa && v && v !== 'SIM' && v !== 'NÃO' ? v : '' };
+      });
+    },
+    /* os três básicos desenhados para o card (Início e Agenda): ✓ tem / ✕ não tem. esc é o BZD.esc da tela. */
+    basicosHtml: function (eq, esc) {
+      return '<span class="b3" role="list" aria-label="Equipamento da casa">' + C.basicos(eq).map(function (b) {
+        return '<span class="b3i' + (b.tem ? ' sim' : '') + '" role="listitem" aria-label="' + esc(b.rot + (b.tem ? ': tem' + (b.modelo ? ', ' + b.modelo : '') : ': não tem')) + '"><i aria-hidden="true">' + (b.tem ? '✓' : '✕') + '</i>' + esc(b.rot) + (b.modelo ? ' <small>' + esc(b.modelo) + '</small>' : '') + '</span>';
+      }).join('') + '</span>';
     },
     /* shows.equip (por chave) -> { nome: valor } na ordem do catálogo */
     porNome: function (eq) {

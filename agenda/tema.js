@@ -70,14 +70,14 @@
     var pd=d.data.split('-'),dt=new Date(+pd[0],+pd[1]-1,+pd[2]),ds=dias[dt.getDay()],mes=meses[dt.getMonth()];
     var hb=BZD.textoShow.hm(d.ini),hh=hb?('0'+hb.h).slice(-2)+':'+('0'+hb.m).slice(-2):'';
     var cr=d.aln==='critico',al=d.alt?'<span class="al '+(cr?'crit':'avi')+'" role="note" aria-label="'+esc((cr?'Alerta crítico: ':'Alerta: ')+d.alt)+'"><span aria-hidden="true">'+(cr?'🚨':'⚠️')+'</span><span class="alx">'+esc(d.alt)+'</span>'+(+d.alm>0?'<span class="alm">+'+(+d.alm)+'</span>':'')+(d.alv?'<span class="alv">você</span>':'')+'</span>':'';
-    var falta=[d.eqf,d.cf].filter(Boolean).map(function(x){return '<span class="ef">⚠ '+esc(x)+'</span>';}).join(' · ');
+    var falta=[d.cf].filter(Boolean).map(function(x){return '<span class="ef">⚠ '+esc(x)+'</span>';}).join(' · ');
     var rot='Próximo show · '+ds.toLowerCase()+', '+pd[2]+' de '+mes+(hh?' · '+BZD.textoShow.hora(d.ini):'');
     var cabP='<div class="pe-cab"><span><small aria-hidden="true">'+ds+'</small><span class="fl flz">'+flz(pd[2]+' '+mes.toUpperCase(),BZD.dataLer(d.data))+'</span></span>'+
       (hh?'<span><small aria-hidden="true">Hora</small><span class="fl flz am">'+flz(hh,'às '+BZD.textoShow.hora(d.ini))+'</span></span>':'')+'</div>';
     var cid=[d.cid,d.mad].filter(Boolean).join(' · ');
     el.innerHTML='<div class="prox">'+cabP+
       '<div class="tx"><span class="rot">Próximo show</span><span class="nm">'+esc(d.nome)+'</span>'+(cid?'<span class="ct">'+esc(cid)+'</span>':'')+
-      '<span class="eq"><span class="st '+esc(String(d.st||'').toUpperCase())+'">'+esc(d.st||'')+'</span>'+(falta?' · '+falta:'')+'</span>'+al+
+      '<span class="eq"><span class="st '+esc(String(d.st||'').toUpperCase())+'">'+esc(d.st||'')+'</span>'+(falta?' · '+falta:'')+'</span>'+(d.eq3?BZD_CAT.basicosHtml(JSON.parse(d.eq3),esc):'')+al+
       (d.loc?'<span class="lc">'+esc(d.loc)+'</span><span class="pxWz" role="link" tabindex="0" data-q="'+esc(d.loc)+'" aria-label="Abrir '+esc(d.loc)+' no Waze">Abrir no Waze</span>':'<span class="lc">Endereço a confirmar</span>')+'</div></div>';
     el.dataset.tm=el.innerHTML.length+'';el.setAttribute('aria-label',rot+' · '+d.nome+(cid?' · '+cid:''));
     roda(el.querySelector('.prox'));

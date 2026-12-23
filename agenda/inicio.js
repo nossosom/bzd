@@ -31,7 +31,7 @@
         l.forEach(function(s){
           var d=new Date(s.data+'T12:00:00');var st=String(s.status||'').toUpperCase();
           var sub=[hora(s.inicio),/^(CONFIRMADO|ON|REALIZADO)$/.test(st)?'':(st?st.toLowerCase():'a confirmar')].filter(Boolean).join(' · ');
-          r+='<a class="hmRow hmSh" href="agenda.html?show='+encodeURIComponent(s.id)+'"><span class="sr">'+BZD.dataLer(s.data)+', </span><span class="bz-pl-dt" aria-hidden="true"><b>'+String(d.getDate()).padStart(2,'0')+'</b><i>'+SEM[d.getDay()]+'</i></span><span class="hmRx"><span class="hmRt">'+esc(s.titulo||'Show')+'</span>'+(sub?'<span class="hmRs">'+esc(sub)+'</span>':'')+'</span></a>';
+          r+='<a class="hmRow hmSh" href="agenda.html?show='+encodeURIComponent(s.id)+'"><span class="sr">'+BZD.dataLer(s.data)+', </span><span class="bz-pl-dt" aria-hidden="true"><b>'+String(d.getDate()).padStart(2,'0')+'</b><i>'+SEM[d.getDay()]+'</i></span><span class="hmRx"><span class="hmRt">'+esc(s.titulo||'Show')+'</span>'+(sub?'<span class="hmRs">'+esc(sub)+'</span>':'')+BZD_CAT.basicosHtml(s.equip,esc)+'</span></a>';
         });
       }
       h='<div class="hmSec">Próximos shows</div><div class="hmList">'+r+'<a class="hmRow hmAg" href="agenda.html">Ver a agenda inteira</a></div>';

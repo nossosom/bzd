@@ -98,6 +98,32 @@ test('Agenda: card mostra os equipamentos confirmados do contratante', async ({ 
   expect(erros, erros.join('\n')).toEqual([]);
 });
 
+test('Cards de show: Bateria, Multicabo e Mesa de som sempre, sem informação = não', async ({ page }) => {
+  const erros = await preparar(page, 'banda');
+  await page.goto('agenda/agenda.html');
+  await calma(page);
+  const tem = page.locator('#c-show-teste-1 .b3i');
+  await expect(tem).toHaveCount(3);
+  await expect(tem.nth(0)).toHaveText('✓Bateria');
+  await expect(tem.nth(1)).toHaveText('✓Multicabo');
+  await expect(tem.nth(2)).toContainText('Mesa de som Yamaha QL1');
+  await expect(tem.nth(2)).toHaveAttribute('aria-label', 'Mesa de som: tem, Yamaha QL1');
+  const nada = page.locator('#c-show-teste-2 .b3i');
+  await expect(nada).toHaveCount(3);
+  for (let i = 0; i < 3; i++) await expect(nada.nth(i)).not.toHaveClass(/sim/);
+  await expect(nada.nth(0)).toHaveAttribute('aria-label', 'Bateria: não tem');
+  // os três não se repetem na lista de baixo
+  await expect(page.locator('#c-show-teste-1 .eqs .ok', { hasText: 'Multicabo' })).toHaveCount(0);
+  // Início: próximo show e a lista de próximos shows
+  await page.goto('agenda/index.html');
+  await calma(page);
+  await expect(page.locator('#proxShow .b3i')).toHaveCount(3);
+  await expect(page.locator('#proxShow .b3i.sim')).toHaveCount(3);
+  const lista = page.locator('#hmMais .hmSh .b3');
+  expect(await lista.count()).toBeGreaterThan(0);
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
 test('Show no celular: topo compacto, tela única que rola inteira, equipamentos à vista', async ({ page }) => {
   const erros = await preparar(page, 'admin');
   await page.goto('agenda/agenda.html');

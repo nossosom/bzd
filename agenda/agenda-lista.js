@@ -42,9 +42,10 @@ const casaKey=s=>BZD.casaKey(s);/* casa de show: campo próprio (s.casa), não o
 function ultimoNaCasa(s){const k=casaKey(s);if(!k||k.length<2)return null;return SHOWS.filter(x=>x.id!==s.id&&x.data<s.data&&casaKey(x)===k&&String(x.info||'').trim()).sort((a,b)=>a.data<b.data?1:-1)[0]||null}
 const temEq=o=>Object.keys(o).length>0;const eqDe=s=>BZD_CAT.porNome(s&&s.equip);
 function eqEf(s){const o=eqDe(s);if(temEq(o))return{o,de:null};const u=ultimoNaCasa(s);const ou=u?eqDe(u):{};return temEq(ou)?{o:ou,de:u}:{o,de:null}}
-/* equipamentos confirmados do contratante: sempre no card da agenda (e na ficha da casa) */
+/* equipamentos do contratante no card: Bateria, Multicabo e Mesa de som sempre (✓/✕, sem informação = não), e depois
+   os outros itens confirmados. Os três básicos não se repetem na lista de baixo. */
+const B3=['Corpo de bateria','Multicabo','Mesa de som'];
 function eqResumo(s){const E=eqEf(s),o=E.o,M=mesasDe(o);
-  const gr=M.tem.concat(eqGrupos(o).map(([g,l])=>(g==='Bateria'||g==='Percussão')?g+': '+l.join(', '):l.join(' · ')));
-  if(!gr.length&&!M.nao.length&&!EQN.some(n=>o[n]==='NÃO'))return /^(CONFIRMADO|ON)$/.test(s.status||'')?'<div class="eqs"><span class="no">falta conferir equipamento</span></div>':'';
-  return `<div class="eqs">${E.de?`<span class="w">↺ do último show (${rDt(E.de.data)})</span>`:''}${gr.map(x=>`<span class="ok">✓ ${esc(x)}</span>`).join('')}</div>`}
+  const gr=M.tem.filter(x=>!/^Mesa de som\b/.test(x)).concat(eqGrupos(Object.fromEntries(Object.entries(o).filter(([n])=>!B3.includes(n)))).map(([g,l])=>g==='Percussão'?g+': '+l.join(', '):l.join(' · ')));
+  return `<div class="eqs">${BZD_CAT.basicosHtml(E.de?E.de.equip:s.equip,esc)}${E.de?`<span class="w">↺ do último show (${rDt(E.de.data)})</span>`:''}${gr.map(x=>`<span class="ok">✓ ${esc(x)}</span>`).join('')}</div>`}
 function irHoje(){const a=$('agHoje'),hd=document.querySelector('header');if(!a)return;setTimeout(()=>scrollTo(0,Math.max(0,a.getBoundingClientRect().top+scrollY-(hd?hd.getBoundingClientRect().height:0)-2)),30)}

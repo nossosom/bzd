@@ -837,3 +837,10 @@ html body .bzVo h3,html body .bzHi summary,html body .bzVF h2,html body .bzP-top
 .tap:active{background:color-mix(in srgb,var(--destL) 16%,transparent)}
 @media (hover:hover) and (pointer:fine){.tap:hover{background:color-mix(in srgb,var(--tx1) 6%,transparent)}}
 .tap:focus-visible{outline:2px solid var(--destL);outline-offset:2px}
+/* Bateria, Multicabo e Mesa de som: sempre no card do show (Início e Agenda), na mesma ordem. ✓ tem, ✕ não tem (sem informação = não) */
+.b3{display:flex;flex-wrap:wrap;gap:4px}
+.b3i{display:inline-flex;align-items:center;gap:4px;font:700 13px/1 var(--fCond);letter-spacing:.04em;text-transform:uppercase;padding:4px 7px;border-radius:4px;border:1px solid var(--linha);color:var(--atc);white-space:nowrap}
+.b3i i{font-style:normal;font-weight:800}
+.b3i.sim{color:var(--okc);border-color:var(--okc)}
+.b3i small{font:600 13px/1 var(--fCond);letter-spacing:0;text-transform:none;color:var(--tx1)}
+.prox .b3{margin-top:8px}.hmRx .b3{margin-top:5px}
