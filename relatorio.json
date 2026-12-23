@@ -1,0 +1,441 @@
+[
+ {
+  "tela": "acoes",
+  "perfil": "admin",
+  "kb": 406,
+  "pedidos": 24,
+  "longas": "0",
+  "toques": [
+   "Confirmar hotel do show de teste 334x21",
+   "Prazo amanhã. Tocar para mudar o prazo 84x34",
+   "Status: Pendente. Tocar para mudar 82x34",
+   "Ensaiar repertório novo 334x21"
+  ],
+  "vaza": [
+   "step",
+   "sd",
+   "st"
+  ],
+  "semNome": [],
+  "estilos": 27,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "agenda",
+  "perfil": "admin",
+  "kb": 750,
+  "pedidos": 58,
+  "longas": "0",
+  "toques": [
+   "sexta, 25 de dezembro, Show de Teste Um 284x22",
+   "sexta, 1 de janeiro, Show de Teste Dois 284x22",
+   "terça, 22 de dezembro, Show que Passou 284x22"
+  ],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 51,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "banda-agenda",
+  "perfil": "banda",
+  "kb": 750,
+  "pedidos": 56,
+  "longas": "0",
+  "toques": [
+   "sexta, 25 de dezembro, Show de Teste Um 284x22",
+   "sexta, 1 de janeiro, Show de Teste Dois 284x22",
+   "terça, 22 de dezembro, Show que Passou 284x22"
+  ],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 18,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "banda-inicio",
+  "perfil": "banda",
+  "kb": 640,
+  "pedidos": 56,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 72,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright",
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "banda-mais",
+  "perfil": "banda",
+  "kb": 727,
+  "pedidos": 55,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 18,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "banda-viagem",
+  "perfil": "banda",
+  "kb": 773,
+  "pedidos": 61,
+  "longas": "0",
+  "toques": [
+   "‹ Voltar à agenda 103x18",
+   "ficha da casa › 84x36",
+   "distância e trajetos › 115x36",
+   "o que já chegou pela IA › 135x36"
+  ],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 23,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright",
+   "error: Failed to load resource: net::ERR_FAILED",
+   "error: Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "tela": "bandejas",
+  "perfil": "admin",
+  "kb": 640,
+  "pedidos": 56,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 72,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright",
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "checklist",
+  "perfil": "admin",
+  "kb": 640,
+  "pedidos": 56,
+  "longas": "0",
+  "toques": [
+   "Só pendentes 107x38",
+   "Compartilhar resumo 129x38",
+   "👤 Pessoa Admin 125x38",
+   "✓ Kit completo 122x40",
+   "✓ Marcar todos os 3 381x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38",
+   "✓ Marcar todos os 9 381x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38"
+  ],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 72,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright",
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "confirmar",
+  "perfil": null,
+  "kb": 177,
+  "pedidos": 11,
+  "longas": "0",
+  "toques": [
+   "Já combinado (1) 350x28"
+  ],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 2,
+  "larguraPagina": 412,
+  "console": []
+ },
+ {
+  "tela": "contatos",
+  "perfil": "admin",
+  "kb": 773,
+  "pedidos": 60,
+  "longas": "0",
+  "toques": [
+   "Todas 60x32",
+   "Som 52x32",
+   "Luz 46x32",
+   "Palco 58x32",
+   "Backline 75x32",
+   "Produção 81x32",
+   "Roadie 65x32",
+   "Logística 78x32",
+   "Equipamento 102x32",
+   "Camarim 78x32",
+   "Cidade não informada1 382x38",
+   "Salvar no meu celular 36x26",
+   "📞 Ligar 174x37",
+   "💬 WhatsApp 174x37",
+   "🗂️ Histórico com a banda 168x30"
+  ],
+  "vaza": [
+   "BUTTON",
+   "BUTTON",
+   "BUTTON",
+   "BUTTON",
+   "BUTTON"
+  ],
+  "semNome": [],
+  "estilos": 54,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "editar",
+  "perfil": "admin",
+  "kb": 773,
+  "pedidos": 61,
+  "longas": "0",
+  "toques": [
+   "‹ Voltar à agenda 103x18",
+   "Editar nome, data e status do show 276x24",
+   "Editar endereço 249x18",
+   "Abrir Casa de Teste, Brasília - DF no Wa 79x36",
+   "tudo sim 49x16",
+   "limpar 36x16",
+   "Sim 58x32",
+   "Não 58x32",
+   "Yamaha CL5 97x32",
+   "Yamaha QL5 97x32",
+   "Yamaha QL1 95x32",
+   "Yamaha PM5D 107x32",
+   "Yamaha M7CL 105x32",
+   "Yamaha LS9 97x32",
+   "Behringer X32 107x32",
+   "Midas M32 84x32",
+   "Allen & Heath SQ-5 134x32",
+   "Allen & Heath SQ-6 134x32",
+   "Allen & Heath dLive 137x32",
+   "DiGiCo 63x32",
+   "Digidesign SC48 118x32",
+   "Digidesign Venue 122x32",
+   "Soundcraft Vi 105x32",
+   "Violet dMix 128 110x32",
+   "Yamaha DM3 99x32"
+  ],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 75,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "ia",
+  "perfil": "admin",
+  "kb": 750,
+  "pedidos": 58,
+  "longas": "0",
+  "toques": [
+   "Lançar viagem: avião, ônibus ou van › 213x36",
+   "Criar show em branco 354x32"
+  ],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 51,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "inicio",
+  "perfil": "admin",
+  "kb": 640,
+  "pedidos": 58,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 72,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright",
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "input",
+  "perfil": "admin",
+  "kb": 640,
+  "pedidos": 56,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 72,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright",
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "mais",
+  "perfil": "admin",
+  "kb": 727,
+  "pedidos": 57,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 51,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "mais-adm",
+  "perfil": "admin",
+  "kb": 750,
+  "pedidos": 58,
+  "longas": "0",
+  "toques": [
+   "+ Adicionar pessoa 354x23"
+  ],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 51,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "mais-shows",
+  "perfil": "admin",
+  "kb": 727,
+  "pedidos": 57,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 51,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "midia",
+  "perfil": "videomaker",
+  "kb": 397,
+  "pedidos": 25,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 6,
+  "larguraPagina": 412,
+  "console": []
+ },
+ {
+  "tela": "output",
+  "perfil": "admin",
+  "kb": 640,
+  "pedidos": 56,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 72,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright",
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "rider",
+  "perfil": "admin",
+  "kb": 640,
+  "pedidos": 56,
+  "longas": "0",
+  "toques": [
+   "Resumo 76x35",
+   "Contratante 76x35",
+   "Input 76x35",
+   "Output 76x35",
+   "Bandejas 76x35",
+   "(61) 9 9901-5654 118x25",
+   "(61) 9826-8888 107x25",
+   "(61) 98617-5737 110x25",
+   "(61) 9 9429-4251 118x25"
+  ],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 72,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright",
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "show",
+  "perfil": "admin",
+  "kb": 773,
+  "pedidos": 61,
+  "longas": "0",
+  "toques": [
+   "‹ Voltar à agenda 103x18",
+   "Editar nome, data e status do show 276x24",
+   "Editar endereço 249x18",
+   "Abrir Casa de Teste, Brasília - DF no Wa 79x36",
+   "Editar o nome da casa de show 354x25",
+   "ficha da casa › 84x36",
+   "distância e trajetos › 115x36",
+   "Editar equipamentos do contratante 370x32",
+   "Editar informações técnicas 370x34",
+   "guardar na ficha da casa › 146x36",
+   "Pôr ou trocar contatos do evento 184x36",
+   "o que já chegou pela IA › 135x36"
+  ],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 58,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ }
+]
