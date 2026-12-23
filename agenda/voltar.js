@@ -132,6 +132,7 @@
     (function vai() { if (H.dataset.vt && n++ < 20) return setTimeout(vai, 30); aplica(); })();
   }
   B.telaMudou = window.bzMudou = mudou;
+  B._dbg = function () { return { cur: cur, nC: nC, ignorar: ignorar, interagiu: interagiu, ligado: ligado, fila: fila.length, rest: restaurando, ler: TELA.ler(), ab: abertas().map(function (x) { return x.el.id || x.el.className; }) }; };
 
   function restaura(t) { if (!t || igual(t, TELA.ler())) return; restaurando = true; try { TELA.ir(t); } catch (e) { setTimeout(function () { throw e; }); } finally { restaurando = false; } }
 
