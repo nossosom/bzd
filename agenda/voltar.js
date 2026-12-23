@@ -125,14 +125,13 @@
   }
   /* a troca de aba pode vir dentro de uma transição de tela (tema.js): a tela nova só existe quando a transição
      termina de trocar. Antes disso a tela ainda é a velha, o passo não era empilhado e o voltar saía do app
-     (achado no Mais > Administração, 23/12). Espera a transição, no máximo ~600 ms. */
+     (achado no Mais > Administração, 23/12). Espera a tela nova aparecer (ou a transição acabar), no máximo ~600 ms. */
   function mudou() {
     if (!ligado || restaurando) return;
     var n = 0, H = document.documentElement;
-    (function vai() { if (H.dataset.vt && n++ < 20) return setTimeout(vai, 30); aplica(); })();
+    (function vai() { var st = history.state; if (H.dataset.vt && st && st.bz === 2 && igual(st.t, TELA.ler()) && n++ < 20) return setTimeout(vai, 30); aplica(); })();
   }
   B.telaMudou = window.bzMudou = mudou;
-  B._dbg = function () { return { cur: cur, nC: nC, ignorar: ignorar, interagiu: interagiu, ligado: ligado, fila: fila.length, rest: restaurando, ler: TELA.ler(), ab: abertas().map(function (x) { return x.el.id || x.el.className; }) }; };
 
   function restaura(t) { if (!t || igual(t, TELA.ler())) return; restaurando = true; try { TELA.ir(t); } catch (e) { setTimeout(function () { throw e; }); } finally { restaurando = false; } }
 

@@ -359,11 +359,7 @@ test('Mais: uma lista por uso, a administração numa linha que abre a própria 
   await expect(page.locator('#mxLinks .mxr:visible')).toHaveCount(6);
   await expect(page.locator('#mxAdmN')).toHaveText('5');
   expect(await page.locator('[onclick^="autoEq("]').count(), 'sem o botão antigo de ler anotações').toBe(0);
-  page.on('console', (m) => { if (m.text().startsWith('DBG')) console.log(m.text()); });
-  await page.evaluate(() => console.log('DBG antes ' + JSON.stringify([history.state, BZD._dbg()])));
   await page.locator('#mxAdmL a').click();
-  await page.waitForTimeout(900);
-  await page.evaluate(() => console.log('DBG depois ' + JSON.stringify([history.state, BZD._dbg(), document.documentElement.dataset.vt || ''])));
   await expect(page.locator('#t-adm')).toBeVisible();
   await expect(page.locator('#t-mais')).toBeHidden();
   await expect(page.locator('#hTit')).toHaveText('Administração');
