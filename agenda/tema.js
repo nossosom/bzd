@@ -407,22 +407,18 @@ window.bzCkHtml=function(t){
     try { if (m === 'auto') localStorage.removeItem(K); else localStorage.setItem(K, m); } catch (e) {}
     aplica(m); marca();
   };
-  var NOMES = [['auto', 'Igual ao celular'], ['dia', 'Dia'], ['noite', 'Noite']];
   function marca() {
     var m = le();
     document.querySelectorAll('.bzModoC button[data-m]').forEach(function (b) {
       var on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
     });
   }
+  /* o seletor de Aparência já vem no desenho da tela (Mais > Seu celular): aqui só liga os botões */
   function poe() {
-    var mx = document.getElementById('mxLinks');
-    if (!mx || document.querySelector('.bzModoC')) return;
-    var c = document.createElement('div'); c.className = 'card bzModoC';
-    c.innerHTML = '<div class="bzModoT"><b>Aparência</b><span>Fundo claro de dia, escuro à noite, ou igual ao celular</span></div>' +
-      '<div class="seg" role="radiogroup" aria-label="Aparência">' +
-      NOMES.map(function (n) { return '<button type="button" role="radio" data-m="' + n[0] + '">' + n[1] + '</button>'; }).join('') + '</div>';
-    c.addEventListener('click', function (e) { var b = e.target.closest('button[data-m]'); if (b) window.bzModo(b.dataset.m); });
-    mx.parentNode.insertBefore(c, mx.nextSibling);
+    document.querySelectorAll('.bzModoC').forEach(function (c) {
+      if (c.dataset.liga) return; c.dataset.liga = '1';
+      c.addEventListener('click', function (e) { var b = e.target.closest('button[data-m]'); if (b) window.bzModo(b.dataset.m); });
+    });
     marca();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poe); else poe();

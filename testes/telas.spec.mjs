@@ -343,11 +343,44 @@ test('Equipe e acessos: mostra quem já entrou, quem ligou o aviso e o convite c
   const erros = await preparar(page, 'admin');
   await page.goto('agenda/agenda.html#mais');
   await calma(page);
+  await page.locator('#mxAdmL a').click();
   await page.locator('#mxEq > summary').click();
   await expect(page.locator('#eqRes')).toContainText('1 de 2 já entraram no app · 1 com o aviso das 9h ligado');
   await expect(page.locator('#leq')).toContainText('ainda não entrou');
   const href = await page.locator('.eqp[data-id="2"] .eqWa').getAttribute('href');
   expect(decodeURIComponent(href)).toContain('agenda.html#c=9002');
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
+test('Mais: uma lista por uso, a administração numa linha que abre a própria tela e a aparência no fim', async ({ page }) => {
+  const erros = await preparar(page, 'admin');
+  await page.goto('agenda/agenda.html#mais');
+  await calma(page);
+  await expect(page.locator('#mxLinks .mxr:visible')).toHaveCount(6);
+  await expect(page.locator('#mxAdmN')).toHaveText('5');
+  expect(await page.locator('[onclick^="autoEq("]').count(), 'sem o botão antigo de ler anotações').toBe(0);
+  await page.locator('#mxAdmL a').click();
+  await expect(page.locator('#t-adm')).toBeVisible();
+  await expect(page.locator('#t-mais')).toBeHidden();
+  await expect(page.locator('#hTit')).toHaveText('Administração');
+  await expect(page.locator('nav button[data-t=mais]')).toHaveClass(/\bon\b/);
+  for (const id of ['mxEq', 'mxComo', 'mxRel', 'mxLix', 'mxBk']) await expect(page.locator('#' + id)).toBeVisible();
+  await voltar(page);
+  await expect(page.locator('#t-mais'), 'voltar da Administração leva ao Mais').toBeVisible();
+  await page.locator('.bzModoC button[data-m="noite"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-modo', 'noite');
+  await expect(page.locator('.bzModoC button[data-m="noite"]')).toHaveAttribute('aria-checked', 'true');
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
+test('Mais (banda): sem administração nem lixeira vazia', async ({ page }) => {
+  const erros = await preparar(page, 'banda');
+  await page.goto('agenda/agenda.html#mais');
+  await calma(page);
+  await expect(page.locator('#t-mais')).toBeVisible();
+  await expect(page.locator('#mxAdmL')).toBeHidden();
+  await expect(page.locator('.mx-fm')).toBeHidden();
+  await expect(page.locator('.bzModoC')).toBeVisible();
   expect(erros, erros.join('\n')).toEqual([]);
 });
 
@@ -500,6 +533,18 @@ test('Voltar do celular: o botão Início leva à raiz, sem empilhar telas', asy
   await ateOShow(page);
   await page.evaluate(() => BZD.irInicio());
   await naRaiz(page);
+  expect(erros, erros.join('\n')).toEqual([]);
+});
+
+test('Voltar do celular: aba trocada pelo menu (com a transição de tela) volta para a aba anterior, não sai do app', async ({ page }) => {
+  const erros = await preparar(page, 'admin');
+  await page.goto('agenda/agenda.html');
+  await calma(page);
+  await page.locator('nav button[data-t="lancar"]').click();
+  await expect(page.locator('#t-lancar')).toBeVisible();
+  await page.waitForTimeout(400);
+  await voltar(page);
+  await expect(page.locator('#t-agenda'), 'volta para a Agenda').toBeVisible();
   expect(erros, erros.join('\n')).toEqual([]);
 });
 

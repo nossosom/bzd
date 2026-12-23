@@ -8,44 +8,32 @@
   var plural = function (n, a, b) { return n + ' ' + (n === 1 ? a : b); };
   function chama(acao, dados) { return typeof api === 'function' ? api(acao, dados || {}) : Promise.reject(new Error('Abra pela Agenda.')); }
 
-  var st = document.createElement('style');
-  st.textContent =
-    '.bzLx{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}' +
-    '.bzLx li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--linha)}' +
-    '.bzLx li:last-child{border-bottom:0}' +
-    '.bzLx .tx{flex:1;min-width:0}' +
-    '.bzLx .tp{display:inline-block;margin-bottom:3px;padding:1px 7px 2px;background:var(--dest);color:var(--destTx);font:700 13px/1.3 Arquivo,system-ui,sans-serif;clip-path:polygon(2% 0,98% 6%,100% 52%,97% 100%,3% 94%,0 50%);transform:none}' +
-    '.bzLx .nm{display:block;font:700 15px/1.3 Arquivo,system-ui,sans-serif;color:var(--tx1);overflow-wrap:anywhere}' +
-    '.bzLx .sb{display:block;font:500 13px/1.35 Arquivo,system-ui,sans-serif;color:var(--tx2);font-variant-numeric:tabular-nums}' +
-    '.bzLx button{flex:none;min-height:44px;padding:0 14px;border:2px solid var(--destL);border-radius:8px;background:transparent;color:var(--destL);font:800 14px Arquivo,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
-    '.bzLx button:active{transform:scale(.97)}.bzLx button:disabled{opacity:.5}' +
-    '.bzLx .ok{flex:none;font:400 18px Marcador,Arquivo,sans-serif;color:var(--destL)}' +
-    '.bzCm{display:flex;flex-direction:column;gap:8px;margin-top:10px}' +
-    '.bzCm button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--linha);border-radius:10px;background:var(--sup2);color:var(--tx1);font:700 15px Arquivo,system-ui,sans-serif;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
-    '.bzCm button span{min-width:0;overflow-wrap:anywhere}.bzCm button small{flex:none;font:500 13px Arquivo,system-ui,sans-serif;color:var(--tx2)}' +
-    '.bzCm button:active{transform:scale(.99)}' +
-    '@media (hover:hover) and (pointer:fine){.bzLx button:hover{background:var(--dest);color:var(--destTx)}.bzCm button:hover{border-color:var(--destL)}}';
-  document.head.appendChild(st);
-
+  /* o desenho (Mais > Administração: Lixeira e "Ver como") já vem na página; aqui só liga.
+     Admin sempre vê a Lixeira; os outros só quando têm algo para recuperar. */
   function monta() {
-    var adm = document.getElementById('mxAdm');
-    if (!adm || document.getElementById('mxLix')) return;
-    var lx = document.createElement('details'); lx.className = 'card mxd'; lx.id = 'mxLix';
-    lx.innerHTML = '<summary>Lixeira</summary><div class="sub">O que foi apagado fica aqui por 30 dias e volta com um toque. Depois disso some sozinho. Cartões de embarque não voltam: continuam com a regra dos 7 dias.</div><div id="lixOut" class="sub">Abrindo…</div>';
-    adm.parentNode.insertBefore(lx, adm.nextSibling);
+    var lx = document.getElementById('mxLix'), cm = document.getElementById('mxComo');
+    if (!lx || lx.dataset.liga) return; lx.dataset.liga = '1';
     lx.addEventListener('toggle', function () { if (lx.open) lista(); });
-
-    var cm = document.createElement('details'); cm.className = 'card mxd hide'; cm.id = 'mxComo';
-    cm.innerHTML = '<summary>Ver o app como outra pessoa</summary><div class="sub">Abre o app como a pessoa vê, com o perfil dela. É só para olhar: nada é salvo enquanto o modo estiver ligado. Uma faixa embaixo mostra que o modo está ligado e tem o botão para sair.</div><div id="comoOut" class="bzCm"></div>';
-    lx.parentNode.insertBefore(cm, lx);
-    cm.addEventListener('toggle', function () { if (cm.open) pessoas(); });
+    if (cm) cm.addEventListener('toggle', function () { if (cm.open) pessoas(); });
     mostra();
+  }
+  var conferiu = false;
+  async function confere() {
+    var lx = document.getElementById('mxLix'); if (!lx) return;
+    var adm = typeof EU !== 'undefined' && EU && EU.papel === 'admin';
+    if (adm) lx.classList.remove('hide');
+    else if (!conferiu && typeof api === 'function' && typeof EU !== 'undefined' && EU && EU.nome) {
+      conferiu = true;
+      try { var j = await chama('lixeira_listar'); lx.classList.toggle('hide', !(j.itens || []).length); } catch (e) {}
+    }
+    if (window.mxAdmConta) window.mxAdmConta();
   }
   function mostra() {
     var cm = document.getElementById('mxComo');
     var adm = typeof EU !== 'undefined' && EU && EU.papel === 'admin';
     var vendo = window.bzComo && window.bzComo();
     if (cm) cm.classList.toggle('hide', !adm || !!vendo);
+    confere();
   }
 
   async function lista() {
