@@ -38,6 +38,8 @@ export async function areaSistema(c: Ctx): Promise<Response | null> {
         let er: any = null;
         if (l.tipo === "show") {
           ({ error: er } = await db.from("shows").update({ status: d.status || "A CONFIRMAR", atualizado_por: eu.nome, atualizado_em: new Date().toISOString() }).eq("id", l.show_id).eq("status", "EXCLUIDO"));
+          // recuperado: a sincronização da Mídia Sonora volta a acompanhar esse show
+          if (!er) { const { data: sr } = await db.from("shows").select("ms_id").eq("id", l.show_id).maybeSingle(); if (sr && sr.ms_id) await db.from("ms_ignorados").delete().eq("ms_id", sr.ms_id); }
         } else if (l.tipo === "pasta") ({ error: er } = await db.from("show_arquivos").upsert(d));
         else if (l.tipo === "viagem") ({ error: er } = await db.from("voos").upsert(d));
         else if (l.tipo === "mural") ({ error: er } = await db.from("mural").upsert(d));

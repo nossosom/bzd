@@ -3,6 +3,9 @@
 import { infoCompleto } from "../_shared/equip.ts";
 import { Ctx, db, hojeBR, lixo, out } from "./base.ts";
 import { gemini } from "./ia.ts";
+
+// usuário do app que o script "BZD - Sync Agenda Google" usa (limpeza automática de shows que saíram da agenda)
+const SYNC_USUARIO = "Sync Google";
 import { ICS_BASE, icsToken } from "./ics.ts";
 import { CASA_GENERICA, FORM_AUTORES, alertasMudar, casaKey, casaNome, casaPalpite, cevMudar, cevNorm, cidadeDe, criarShow, fichaSalvar, gravarShow, hGravar, tokForm } from "./show.ts";
 
@@ -105,8 +108,11 @@ export async function areaShows(c: Ctx): Promise<Response | null> {
       case "excluir_show": {
         if (!admin && P.agenda < 3) return out({ erro: "Só admin" }, 403);
         if (!b.id) return out({ erro: "Falta o id do show" }, 400);
-        const { data: sx } = await db.from("shows").select("id,data,titulo,status").eq("id", b.id).maybeSingle();
+        const { data: sx } = await db.from("shows").select("id,data,titulo,status,ms_id").eq("id", b.id).maybeSingle();
         if (sx && sx.status !== "EXCLUIDO") await lixo("show", sx.titulo || "Show", sx.id, { status: sx.status, data: sx.data, titulo: sx.titulo }, [], eu.nome);
+        // Excluído por uma pessoa: a sincronização da Mídia Sonora não recria. A limpeza automática (usuário Sync Google,
+        // show que saiu da Mídia Sonora) não entra, para o show poder voltar se for remarcado.
+        if (sx && sx.ms_id && eu.nome !== SYNC_USUARIO) await db.from("ms_ignorados").upsert({ ms_id: sx.ms_id, rotulo: ((sx.titulo || "Show") + " – " + sx.data.split("-").reverse().join("/")).slice(0, 120), criado_por: eu.nome });
         const { error } = await db.from("shows").update({ status: "EXCLUIDO", atualizado_por: eu.nome, atualizado_em: new Date().toISOString() }).eq("id", b.id);
         if (error) throw error;
         await hGravar(String(b.id), eu.nome, [{ campo: "excluido" }]);
@@ -215,6 +221,13 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
         return out({ ok: true, ficha: data });
       }
 
+      case "ms_ignorados": {
+        // ids da Mídia Sonora que o script de sincronização não recria (shows excluídos de propósito)
+        if (!admin) return out({ erro: "Só admin" }, 403);
+        const { data } = await db.from("ms_ignorados").select("ms_id,rotulo");
+        return out({ ids: (data || []).map((x: any) => x.ms_id), itens: data || [] });
+      }
+
       case "sync_pendentes": {
         if (!admin) return out({ erro: "Só admin" }, 403);
         const { data: ents } = await db.from("entradas").select("id,criado_em,autor,resumo,show_id").eq("aplicado", true).eq("enviado_cal", false);
@@ -236,11 +249,15 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
       case "sync_calendario": {
         if (!admin) return out({ erro: "Só admin" }, 403);
         const evs = b.eventos || [];
-        const { data: todos } = await db.from("shows").select("id,data,titulo,casa,local,cal_id,cal_pendente,status,equip");
+        const { data: todos } = await db.from("shows").select("id,data,titulo,casa,local,cal_id,cal_pendente,status,equip,ms_id");
         const norm = (t: string) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
         // Itens que o Artur tirou da lista da casa (pratos, gerador/energia) não voltam pela descrição da agenda
         const semTirados = (t: string) => String(t ?? "").replace(/^[ \t]*(?:pratos|gerador|energia)[ \t]*:[ \t]*(?:sim|n[ãa]o)[ \t]*\r?\n?/gim, "");
         let novos = 0, atual = 0;
+        // shows excluídos de propósito (ms_ignorados): se a agenda trouxer o evento de novo, não cria e devolve para o script apagar
+        const { data: ign } = await db.from("ms_ignorados").select("ms_id");
+        const IGN = new Set((ign || []).map((x: any) => String(x.ms_id)));
+        const apagar: string[] = [];
         for (const e of evs) {
           let s = (todos || []).find((x) => x.cal_id === e.cal_id) ||
             (todos || []).find((x) => !x.cal_id && x.data === e.data && (norm(x.titulo).includes(norm(e.titulo)) || norm(e.titulo).includes(norm(x.titulo))));
@@ -251,6 +268,7 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
             if (livres.length === 1 && evDia.length === 1) s = livres[0];
           }
           if (s && s.status === "EXCLUIDO") continue;
+          if (!s && e.ms && IGN.has(String(e.ms).replace(/\D/g, ""))) { apagar.push(e.cal_id); continue; }
         if (s && s.cal_pendente) { if (!s.cal_id) { await db.from("shows").update({ cal_id: e.cal_id }).eq("id", s.id); s.cal_id = e.cal_id; } continue; }
           const reg: any = { data: e.data, inicio: e.inicio, fim: e.fim, status: e.status, titulo: e.titulo, local: e.local, info: semTirados(e.info), cal_id: e.cal_id, atualizado_em: new Date().toISOString() };
           // Status: quem manda é a Mídia Sonora (linha "Status:" do evento). Se mudou, devolve para a agenda acertar o título [STATUS].
@@ -262,15 +280,16 @@ Responda só JSON: {"info": "texto limpo com quebras de linha"}`;
             if (nova && norm(nova) !== norm(s.casa) && (!norm(s.casa) || norm(s.casa) === norm(autoAntes))) reg.casa = nova;
           }
           // mesmo caminho das telas: grava só o que mudou, com histórico "Agenda Google"; linhas "Multicabo: SIM" vão para shows.equip
-          const extra: any = { cal_id: e.cal_id, ...(reg.cal_pendente ? { cal_pendente: true } : {}) };
-          if (s) { const r = await gravarShow(s.id, reg, "Agenda Google", { podeStatus: true, doCalendario: true, extra: s.cal_id === e.cal_id && !reg.cal_pendente ? {} : extra }); s.cal_id = e.cal_id; if (!r.nada) atual++; }
+          const ms = String(e.ms || "").replace(/\D/g, "") || null; // id da Mídia Sonora (linha [sync-midiasonora] do evento)
+          const extra: any = { ...(s && s.cal_id === e.cal_id && !reg.cal_pendente ? {} : { cal_id: e.cal_id, ...(reg.cal_pendente ? { cal_pendente: true } : {}) }), ...(ms && (!s || s.ms_id !== ms) ? { ms_id: ms } : {}) };
+          if (s) { const r = await gravarShow(s.id, reg, "Agenda Google", { podeStatus: true, doCalendario: true, extra }); s.cal_id = e.cal_id; if (!r.nada) atual++; }
           else {
             reg.id = e.data + "-" + norm(e.titulo).replace(/ /g, "-").slice(0, 30);
             if ((todos || []).some((x) => x.id === reg.id)) reg.id += "-" + e.cal_id.slice(0, 5);
-            const r = await criarShow(reg, "Agenda Google", { podeStatus: true, doCalendario: true, extra: { cal_id: e.cal_id }, casa: false }); if (r.criado) novos++;
+            const r = await criarShow(reg, "Agenda Google", { podeStatus: true, doCalendario: true, extra: { cal_id: e.cal_id, ...(ms ? { ms_id: ms } : {}) }, casa: false }); if (r.criado) novos++;
           }
         }
-        return out({ ok: true, novos, atual });
+        return out({ ok: true, novos, atual, apagar });
       }
   }
   return null;
