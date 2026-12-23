@@ -492,8 +492,6 @@ a.shCk::after{content:"›" / "";position:absolute;right:16px;top:50%;transform:
 html body #v-home .tiles>.bz-aviso,html body #v-home .tiles>#bzPainel{grid-column:1/-1}
 
 /* Menu de baixo: Ações no lugar de Contatos; Contatos volta só para quem não tem Ações */
-html:not(.nav-sem-ac) .navCt{display:none!important}
-html.nav-sem-ac .navAc{display:none!important}
 html body #appNav a i,html body nav:not(#nav) button i{position:relative}
 .navN{position:absolute;top:-3px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--dest);color:var(--destTx);font:800 13px/18px Arquivo,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--sup)}
 

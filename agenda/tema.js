@@ -16,25 +16,24 @@
       if(k){i.innerHTML=I[k];i.dataset.tm=1;}
     });
   }
-  /* Menu de baixo: Ações no lugar de Contatos (Contatos fica no Mais). Sem acesso a Ações, Contatos volta para o menu. */
+  /* Menu de baixo (23/12): Início, Agenda, IA, Contatos e Mais. Ações, Rider e Checklist ficam no topo do Mais; o número de ações com você vai no Mais. */
   function lsJ(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
   function navPerm(eu){
     eu=eu||lsJ('bzd_eu');var pm=(eu&&eu.perm)||lsJ('bzd_perm')||{},adm=eu&&eu.papel==='admin';
     var D=BZD.PDEF;
     var ok=function(k){return !eu||adm||((pm[k]!=null?pm[k]:D[k])||0)>=1};
-    var semAc=!ok('acoes');document.documentElement.classList.toggle('nav-sem-ac',semAc);
     var temM=adm||['mais','equipe','checklist','rider','acoes','contatos','midia'].some(function(k){return eu&&ok(k)});
-    if(eu)['agenda','lancar'].forEach(function(k){document.querySelectorAll('#appNav a[data-k="'+k+'"]').forEach(function(a){if(!ok(k))a.style.display='none'})});
+    if(eu)['agenda','lancar','contatos'].forEach(function(k){document.querySelectorAll('#appNav a[data-k="'+k+'"]').forEach(function(a){if(!ok(k))a.style.display='none'})});
     var m2=document.getElementById('navMais2');if(m2&&temM&&eu)m2.style.display='';
     navBadge();
   }
   function navBadge(){
     var a=lsJ('bzd_ini_acoes'),n=a&&a.minhas||0;
-    document.querySelectorAll('.navAc').forEach(function(b){
+    document.querySelectorAll('.navBd').forEach(function(b){
       var i=b.querySelector('i');if(!i)return;var e=i.querySelector('.navN');
       if(!n){if(e)e.remove();b.removeAttribute('aria-label');return}
       if(!e){e=document.createElement('b');e.className='navN';i.appendChild(e)}
-      e.textContent=n>9?'9+':n;b.setAttribute('aria-label','Ações, '+n+' com você');
+      e.textContent=n>9?'9+':n;b.setAttribute('aria-label','Mais, '+n+(n>1?' ações':' ação')+' com você');
     });
   }
   window.bzNavPerm=navPerm;
