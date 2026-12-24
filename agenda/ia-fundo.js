@@ -12,20 +12,31 @@
   function sinal() {
     var t = ler(), st = t ? t.estado : '', novo = st && st !== 'lendo' && !t.visto;
     document.querySelectorAll('nav button[data-t="lancar"], #appNav a[data-k="lancar"]').forEach(function (b) {
-      b.classList.toggle('iaLendo', st === 'lendo'); b.classList.toggle('iaPronto', !!novo);
+      b.classList.toggle('iaLendo', st === 'lendo'); b.classList.toggle('iaPronto', !!novo && st === 'pronto'); b.classList.toggle('iaErro', !!novo && st === 'erro');
       if (st === 'lendo') b.setAttribute('aria-label', 'IA, lendo'); else if (novo) b.setAttribute('aria-label', st === 'erro' ? 'IA, a leitura parou' : 'IA, leitura pronta'); else b.removeAttribute('aria-label');
     });
   }
   function proxima() { if (tm || document.hidden) return; var t = ler(); if (t && t.estado === 'lendo') tm = setTimeout(olha, 2500); }
+  /* 24/12: o servidor manda o motivo em "motivo"; se vier em "erro" (servidor antigo), BZD.chamar dá a chamada como
+     falha e antes a tela perguntava para sempre, presa em "lendo". Agora erro com estado é fim, e uma leitura sem
+     resposta por 12 min vira erro aqui mesmo, com a mensagem guardada para mandar de novo. */
+  var MAX = 12 * 60000;
+  function acabou(t, r) {
+    var t2 = ler(); if (!t2 || t2.id !== t.id) return;
+    t2.estado = r.estado; t2.erro = r.motivo || r.erro || ''; if (r.texto && r.texto.length > (t2.texto || '').length) t2.texto = r.texto;
+    guarda(t2); sinal();
+    ouvintes.forEach(function (f) { try { f(t2, r); } catch (e) { setTimeout(function () { throw e; }); } });
+  }
+  function velho(t) { return t.desde && Date.now() - t.desde > MAX; }
   function olha() {
     tm = 0; var t = ler(); if (!t || t.estado !== 'lendo' || !B.chamar) return;
     B.chamar('bzd', 'ia_trabalho', { id: t.id }, { limite: 15000 }).then(function (r) {
-      var t2 = ler(); if (!t2 || t2.id !== t.id) return;
-      if (r.estado === 'lendo') return proxima();
-      t2.estado = r.estado; t2.erro = r.erro || ''; guarda(t2); sinal();
-      ouvintes.forEach(function (f) { try { f(t2, r); } catch (e) { setTimeout(function () { throw e; }); } });
+      if (r.estado === 'lendo') { if (velho(t)) return acabou(t, { estado: 'erro', motivo: 'A leitura não terminou.' }); return proxima(); }
+      acabou(t, r);
     }, function (e) {
       if (e && /não encontrada/i.test(e.message || '')) { guarda(null); sinal(); return; }
+      if (e && e.dados && e.dados.estado) return acabou(t, e.dados);
+      if (velho(t)) return acabou(t, { estado: 'erro', motivo: 'A leitura não respondeu.' });
       proxima(); /* sem sinal: tenta de novo */
     });
   }

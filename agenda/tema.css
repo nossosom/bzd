@@ -850,8 +850,8 @@ html body .bzVo h3,html body .bzHi summary,html body .bzVF h2,html body .bzP-top
 .b3i small{font:600 13px/1 var(--fCond);letter-spacing:0;text-transform:none;color:var(--tx1)}
 .prox .b3{margin-top:8px}.hmRx .b3{margin-top:5px}
 /* IA lendo em segundo plano (ia-fundo.js): ponto no botão IA do menu, piscando enquanto lê e verde quando ficou pronta */
-html body #appNav a.navMeio:is(.iaLendo,.iaPronto) i,html body nav:not(#nav) button.navMeio:is(.iaLendo,.iaPronto) i{position:relative}
-#appNav a:is(.iaLendo,.iaPronto) i::after,nav:not(#nav) button:is(.iaLendo,.iaPronto) i::after{content:"";position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--azul);box-shadow:0 0 0 2px var(--fundo)}
-#appNav a.iaPronto i::after,nav:not(#nav) button.iaPronto i::after{background:var(--okc)}
+html body #appNav a.navMeio:is(.iaLendo,.iaPronto,.iaErro) i,html body nav:not(#nav) button.navMeio:is(.iaLendo,.iaPronto,.iaErro) i{position:relative}
+#appNav a:is(.iaLendo,.iaPronto,.iaErro) i::after,nav:not(#nav) button:is(.iaLendo,.iaPronto,.iaErro) i::after{content:"";position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--azul);box-shadow:0 0 0 2px var(--fundo)}
+#appNav a.iaPronto i::after,nav:not(#nav) button.iaPronto i::after{background:var(--okc)}#appNav a.iaErro i::after,nav:not(#nav) button.iaErro i::after{background:var(--erc)}
 @media (prefers-reduced-motion:no-preference){#appNav a.iaLendo i::after,nav:not(#nav) button.iaLendo i::after{animation:iaPisca 1.1s ease-in-out infinite}}
 @keyframes iaPisca{50%{opacity:.3}}

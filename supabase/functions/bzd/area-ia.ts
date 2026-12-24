@@ -249,45 +249,6 @@ Responda só JSON: {"itens":[{"show_id":"id da agenda ou null","data_show":"AAAA
         return out({ ...p0, itens, modelo: ULT_MOD || MODELO_FORTE, tentativas: GLOG.splice(0), chaves: Object.keys(r || {}).slice(0, 8), pergunta: (r && r.pergunta) || p0.pergunta || "", entrada_id: ent?.id, cria_acao: admin || (P.acoes || 0) >= 3, viagem: r && (r.viagem === true || r.viagem === "true"), edita: admin || (P.agenda || 0) >= 2, cria_contato: admin || (P.contatos || 0) >= 2, opcoes: vivos.map((s: any) => ({ id: s.id, data: s.data, titulo: s.titulo })) });
       }
 
-      case "ia_ler": {
-        // A mesma leitura do "analisar", em segundo plano (23/12, pedido do Artur: "Eu possa sair da tela de IA, ir
-        // para outras telas, e quando eu voltar, ele está lá ainda lendo"). Responde na hora com o número do trabalho;
-        // a leitura segue no servidor mesmo que a pessoa troque de tela, feche o app ou perca o sinal, e o resultado
-        // fica em ia_trabalhos até ela abrir a IA de novo (ia_trabalho).
-        await db.from("ia_trabalhos").delete().lt("criado_em", new Date(Date.now() - 7 * 864e5).toISOString());
-        const { data: t, error } = await db.from("ia_trabalhos").insert({ quem: eu.id, autor: eu.nome, show_id: b.show_id ? String(b.show_id).slice(0, 80) : null }).select("id").single();
-        if (error || !t) throw new Error("Não consegui começar a leitura: " + (error?.message || "sem resposta"));
-        const fim = (o: Record<string, unknown>) => db.from("ia_trabalhos").update({ ...o, atualizado_em: new Date().toISOString() }).eq("id", t.id);
-        const tarefa = (async () => {
-          try {
-            const r = await areaIA({ ...c, b: { ...b, acao: "analisar" }, _REQ: Date.now() });
-            const j: any = r ? await r.json() : { erro: "A leitura não respondeu." };
-            await fim(j.erro ? { estado: "erro", erro: String(j.erro).slice(0, 500) } : { estado: "pronto", resultado: j });
-          } catch (e) {
-            const msg = e instanceof Error ? e.message : String(e);
-            await fim({ estado: "erro", erro: msg.slice(0, 500) });
-            try { await db.from("erros").insert({ funcao: "bzd", acao: "ia_ler", usuario: eu.nome, msg: msg.slice(0, 2000) }); } catch (_) { /* sem log */ }
-          }
-        })();
-        const ER = (globalThis as any).EdgeRuntime;
-        if (ER && typeof ER.waitUntil === "function") ER.waitUntil(tarefa); else await tarefa;
-        return out({ trabalho: t.id });
-      }
-
-      case "ia_trabalho": {
-        // como anda uma leitura em segundo plano; só quem pediu (ou admin) vê o resultado
-        const id = String(b.id || "");
-        if (!/^[0-9a-f-]{36}$/.test(id)) return out({ erro: "Leitura não encontrada." }, 404);
-        const { data: t } = await db.from("ia_trabalhos").select("id,quem,estado,resultado,erro,criado_em,show_id").eq("id", id).maybeSingle();
-        if (!t || (t.quem !== eu.id && !admin)) return out({ erro: "Leitura não encontrada." }, 404);
-        // o servidor tem até uns 6 min por leitura; passou disso, a leitura parou e não volta mais
-        if (t.estado === "lendo" && Date.now() - new Date(t.criado_em).getTime() > 7 * 60000) {
-          t.estado = "erro"; t.erro = "A leitura parou no meio. Mande de novo.";
-          await db.from("ia_trabalhos").update({ estado: "erro", erro: t.erro }).eq("id", id);
-        }
-        return out({ estado: t.estado, erro: t.erro || "", resultado: t.estado === "pronto" ? t.resultado : null, show_id: t.show_id || "", desde: t.criado_em });
-      }
-
       case "aplicar": {
         // Grava só o que a pessoa deixou marcado na conferência. Cada coisa vai pelo seu caminho, sem duplicar regra.
         const { show_id, registro, entrada_id } = b;

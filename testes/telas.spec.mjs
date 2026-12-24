@@ -674,6 +674,32 @@ test('IA lê em segundo plano: sai para o Início, o menu mostra que está lendo
   } finally { IA_LEITURA.voltas = 0; }
 });
 
+/* 24/12, "O app bzd está travado numa leitura de texto na ia": a leitura que para no meio aparece como parada, com a mensagem de volta e um toque para mandar de novo */
+test('IA: leitura que para no meio não trava a tela, mostra o motivo e manda de novo com um toque', async ({ page }) => {
+  IA_LEITURA.voltas = 1; IA_LEITURA.falhas = 1;
+  try {
+    const erros = await preparar(page, 'admin');
+    await page.goto('agenda/agenda.html#ia');
+    await calma(page);
+    await expect(page.locator('#t-lancar')).toBeVisible();
+    await page.locator('#txt').fill('Show 21h às 23h. A casa tem CL5.');
+    await page.locator('#bAn').click();
+    await expect(page.locator('#iaRes')).toContainText('A leitura parou', { timeout: 15000 });
+    await expect(page.locator('#iaRes')).toContainText('Mande de novo');
+    await expect(page.locator('nav button[data-t="lancar"]')).not.toHaveClass(/iaLendo/);
+    await expect(page.locator('#bAn')).toBeEnabled();
+    await expect(page.locator('#txt')).toHaveValue(/CL5/);
+    // a mensagem segue guardada: recarregou, ela volta com o aviso
+    await page.reload();
+    await calma(page);
+    await expect(page.locator('#txt')).toHaveValue(/CL5/);
+    await expect(page.locator('#iaRes')).toContainText('A leitura parou');
+    await page.locator('#iaRes button:has-text("Mandar de novo")').click();
+    await expect(page.locator('#iaRes')).toContainText('Confira antes de salvar', { timeout: 15000 });
+    expect(erros, erros.join('\n')).toEqual([]);
+  } finally { IA_LEITURA.voltas = 0; IA_LEITURA.falhas = 0; }
+});
+
 test('Erro na tela vai para a lista de erros do servidor, uma vez só e sem o erro que o servidor já registrou', async ({ page }) => {
   await preparar(page, 'banda');
   await page.addInitScript(() => { window.BZD_RELATAR = true; });

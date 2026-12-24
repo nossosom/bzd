@@ -5,6 +5,7 @@ import { CK_ESCREVE, CK_LER, gsParaNovo } from "./checklist-nomes.ts";
 import { areaContatos } from "./area-contatos.ts";
 import { areaEquipe } from "./area-equipe.ts";
 import { areaIA } from "./area-ia.ts";
+import { areaIAFundo } from "./area-ia-fundo.ts";
 import { areaLancar } from "./area-lancar.ts";
 import { areaMidia } from "./area-midia.ts";
 import { areaPasta } from "./area-pasta.ts";
@@ -17,7 +18,7 @@ import { icsFeed } from "./ics.ts";
 import { FORM_AUTOR, FORM_AUTORES, faltaForm, textoForm, tokForm } from "./show.ts";
 
 // Ordem não importa: cada ação está em uma área só.
-const AREAS = [areaShows, areaIA, areaLancar, areaPasta, areaVoos, areaContatos, areaRider, areaMidia, areaEquipe, areaChecklist, areaSistema];
+const AREAS = [areaShows, areaIA, areaIAFundo, areaLancar, areaPasta, areaVoos, areaContatos, areaRider, areaMidia, areaEquipe, areaChecklist, areaSistema];
 
 
 Deno.serve(async (req) => {

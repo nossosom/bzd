@@ -63,3 +63,5 @@
 #t-lancar .iaLe{display:flex;align-items:flex-start;gap:12px}
 #t-lancar .iaLe .spin{flex-shrink:0;margin-top:3px}
 #t-lancar .iaLe b{display:block;font-size:16px;color:var(--tx1)}
+#t-lancar .iaParou{border-color:var(--erc)}
+#t-lancar .iaParou .btn{margin-top:12px}

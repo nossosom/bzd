@@ -55,18 +55,24 @@ async function analisar(){let t=$('txt').value.trim();const ler=IA.anx.filter(ia
   t=t?limparConversa(t):'';const b=$('bAn');b.disabled=true;b.innerHTML='<span class="spin"></span> '+(ler.length?'Enviando '+(ler.length>1?'os arquivos':'o arquivo')+'…':'Enviando…');aviso('amsg','');$('iaRes').innerHTML='';IA.res=null;
   try{for(const a of ler)if(!a.caminho)a.caminho=await iaSobe(a.pdf?a.arq:iaFoto(a));
     const r=await api('ia_ler',{texto:t,arquivos:ler.map(a=>({caminho:a.caminho})),arquivos_nomes:IA.anx.map(a=>a.nome),show_id:IA.show||undefined});
-    IA.trab=r.trabalho;BZD.iaTrab.comeca({id:r.trabalho,show:IA.show||'',texto:t.slice(0,4000),anx:IA.anx.map(a=>({nome:a.nome,mime:a.mime,caminho:a.caminho||''})),desde:Date.now()});iaLendo()}
+    IA.trab=r.trabalho;BZD.iaTrab.comeca({id:r.trabalho,show:IA.show||'',texto:t.slice(0,30000),anx:IA.anx.map(a=>({nome:a.nome,mime:a.mime,caminho:a.caminho||''})),desde:Date.now()});iaLendo()}
   catch(e){iaBt(0);aviso('amsg',e instanceof TypeError?'Sem internet agora. Tente de novo quando o sinal voltar.':e.message,'er')}}
 /* terminou (ia-fundo.js avisa) ou a pessoa voltou para a tela de IA: mostra o que já tem */
 function iaFim(t,r){if(r.estado==='pronto'&&r.resultado){IA.trab=t.id;IA.res=r.resultado;iaBt(0);iaMostra(IA.res);BZD.iaTrab.visto();return}
-  if(r.estado==='erro'){iaBt(0);$('iaRes').innerHTML='';aviso('amsg',(r.erro||'A leitura parou.')+' Toque em Interpretar para tentar de novo.','er');BZD.iaTrab.limpar()}}
+  if(r.estado==='erro')iaParou(t,r)}
+/* a leitura parou (24/12): a mensagem volta para a caixa e um toque manda de novo; nada some até mandar outra ou descartar */
+function iaParou(t,r){iaBt(0);const tx=$('txt'),m=r.texto||t.texto||'';if(tx&&m&&tx.value.trim().length<m.length)tx.value=m;
+  if(!IA.anx.length&&Array.isArray(r.arquivos))IA.anx=r.arquivos.filter(a=>a&&a.caminho).map((a,i)=>({nome:((t.anx||[])[i]||{}).nome||'arquivo',mime:'application/pdf',caminho:a.caminho,pdf:true,arq:{name:'arquivo',type:'application/pdf'}}));iaAnx();
+  $('iaRes').innerHTML=`<div class="card iaLe iaParou" role="alert"><div><b>A leitura parou.</b><div class="sub">${esc(r.motivo||r.erro||t.erro||'O servidor não terminou.')} Sua mensagem continua na caixa acima.</div><button class="btn" type="button" onclick="analisar()">Mandar de novo</button></div></div>`;
+  BZD.iaTrab.visto()}
 async function iaRetoma(){const t=BZD.iaTrab&&BZD.iaTrab.ler();if(!t||(IA.trab===t.id&&(IA.res||t.estado==='lendo')))return;
   /* a página foi recarregada ou veio do Início: refaz a entrada com o que ficou guardado */
   IA.trab=t.id;if(t.show&&!IA.show)IA.show=t.show;const tx=$('txt');if(tx&&!tx.value.trim()&&t.texto)tx.value=t.texto;
   if(!IA.anx.length)IA.anx=(t.anx||[]).filter(a=>a.caminho).map(a=>({nome:a.nome,mime:a.mime,caminho:a.caminho,pdf:true,arq:{name:a.nome,type:a.mime}}));iaAnx();iaPara();
   if(t.estado==='lendo'){iaLendo();BZD.iaTrab.olhar();return}
-  try{iaFim(t,await api('ia_trabalho',{id:t.id}))}catch(e){if(/não encontrada/i.test(e.message||''))BZD.iaTrab.limpar()}}
-if(window.BZD&&BZD.iaTrab)BZD.iaTrab.ouvir((t,r)=>{if(typeof ABA0!=='undefined'&&ABA0==='lancar'){IA.trab=null;iaRetoma()}else if(r.estado==='pronto')brinde('A IA terminou de ler. Toque em IA para conferir.')});
+  if(t.estado==='erro'&&t.visto)return iaParou(t,{});
+  try{iaFim(t,await api('ia_trabalho',{id:t.id}))}catch(e){if(/não encontrada/i.test(e.message||''))BZD.iaTrab.limpar();else if(e.dados&&e.dados.estado)iaFim(t,e.dados)}}
+if(window.BZD&&BZD.iaTrab)BZD.iaTrab.ouvir((t,r)=>{if(typeof ABA0!=='undefined'&&ABA0==='lancar'){IA.trab=null;iaRetoma()}else brinde(r.estado==='pronto'?'A IA terminou de ler. Toque em IA para conferir.':'A leitura da IA parou. Toque em IA para mandar de novo.')});
 
 /* ---------- conferir: uma linha por mudança, cada uma com caixa ---------- */
 function iaLin(k,rot,val,antes,o={}){const ed=o.ed!==false;

@@ -49,7 +49,7 @@ function quem(corpo) {
 // devolve [status, json]; "desconhecida" marca ações que o falso ainda não conhece (o teste lista, não falha)
 export const ERROS_TELA = []; // erros de JavaScript que as telas mandaram (BZD.relatar em nucleo.js)
 export const GRAVADOS = []; // o que as telas mandaram gravar no show (o teste confere)
-export const IA_LEITURA = { voltas: 0, n: 0, pedido: null }; // leitura em segundo plano (ia_ler / ia_trabalho)
+export const IA_LEITURA = { voltas: 0, n: 0, pedido: null, falhas: 0, falha: false }; // leitura em segundo plano (ia_ler / ia_trabalho); falhas: quantas leituras param no meio
 // a IA lê a mensagem e devolve só o que muda (dados inventados; o servidor real chama o Gemini)
 const leitura = (corpo, admin) => ({ itens: [{ show_id: corpo.show_id || SHOWS[0].id, data_show: SHOWS[0].data, motivo: 'Mesma data e casa.', confianca: 'alta', nome_evento: '', casa: 'Casa Inventada', endereco: 'Rua Inventada, 10 – Brasília/DF', inicio: '21:00', fim: '23:00', horarios: { passagem: '17:00' }, hotel: '', transporte: 'Van sai às 18h', equip: { 'Mesa de som': 'Yamaha CL5', 'Mesa de luz': 'grandMA3', 'Monitores': 'SIM' }, equip_antes: {}, contatos: [{ papel: 'tecnico', nome: 'Pessoa Técnica Inventada', telefone: '(61) 90000-0001', contato_id: null }], alertas: [{ nivel: 'aviso', texto: 'Acesso ao palco só por escada' }], ficha: { pa: 'Line array inventado', chave: 'casa inventada', nome: 'Casa Inventada' }, acao: { texto: 'Confirmar o gerador', setor: 'Produção', responsavel: '', responsavel_id: null, prazo_data: '' }, registro: 'Palco 6 x 4 m', remover: [], atual: { inicio: '', fim: '', local: '', titulo: SHOWS[0].titulo, horarios: {} } }], opcoes: SHOWS.map((s) => ({ id: s.id, data: s.data, titulo: s.titulo })), entrada_id: 77, edita: admin || (p.perm.agenda || 0) >= 2, cria_acao: admin, cria_contato: admin });
 export const IA_APLICADO = []; // o que a tela IA mandou gravar depois da conferência (o teste confere)
@@ -98,8 +98,10 @@ export function responder(funcao, corpo, desconhecidas) {
     case 'ia_historico': return [200, { itens: [{ id: 1, criado_em: hoje.toISOString(), autor: 'Pessoa Admin', texto: 'Recado inventado do antigo mural', aplicado: true }] }];
     case 'analisar': return [200, leitura(corpo, admin)];
     // leitura em segundo plano: IA_LEITURA.voltas = quantas perguntas respondem "lendo" antes de ficar pronta
-    case 'ia_ler': IA_LEITURA.pedido = corpo; IA_LEITURA.n = 0; return [200, { trabalho: '00000000-0000-4000-8000-000000000077' }];
-    case 'ia_trabalho': return (IA_LEITURA.n++ < IA_LEITURA.voltas) ? [200, { estado: 'lendo', resultado: null }] : [200, { estado: 'pronto', resultado: leitura(IA_LEITURA.pedido || {}, admin) }];
+    case 'ia_ler': IA_LEITURA.pedido = corpo; IA_LEITURA.n = 0; IA_LEITURA.falha = IA_LEITURA.falhas > 0; if (IA_LEITURA.falha) IA_LEITURA.falhas--; return [200, { trabalho: '00000000-0000-4000-8000-00000000007' + (IA_LEITURA.falha ? '8' : '7') }];
+    case 'ia_trabalho': if (IA_LEITURA.n++ < IA_LEITURA.voltas) return [200, { estado: 'lendo', resultado: null }];
+      // como o servidor de verdade: o motivo vem em "motivo" (nunca "erro", que o BZD.chamar trata como falha) e a mensagem volta
+      return IA_LEITURA.falha ? [200, { estado: 'erro', motivo: 'A leitura parou no meio. Mande de novo.', resultado: null, texto: String((IA_LEITURA.pedido || {}).texto || '') }] : [200, { estado: 'pronto', resultado: leitura(IA_LEITURA.pedido || {}, admin) }];
     case 'ia_upload_url': return [200, { signedUrl: 'https://armazem.invalid/sobe', path: 'ia/20261223/teste-arquivo.' + (corpo.ext || 'pdf') }];
     case 'aplicar': IA_APLICADO.push(JSON.parse(JSON.stringify(corpo))); return [200, { ok: true, feito: ['show', 'contato', 'alerta', 'ficha'] }];
     case 'show_hist': return [200, { itens: [] }];
