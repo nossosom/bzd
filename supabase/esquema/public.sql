@@ -211,7 +211,10 @@ create table if not exists public.ia_trabalhos (
   show_id text,
   estado text default 'lendo'::text not null,
   resultado jsonb,
-  erro text
+  erro text,
+  entrada jsonb,
+  tentativas integer default 1 not null,
+  batida timestamp with time zone default now() not null
 );
 
 create table if not exists public.itens (
