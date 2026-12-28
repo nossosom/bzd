@@ -11,41 +11,66 @@ function normTit(s){const h=horasDoTitulo(s.titulo);if(!h)return false;if(!s.ini
 function ordKey(s){const m=String(s.inicio||'').match(/(\d{1,2})[:hH](\d{2})?/);return (s.data||'')+' '+(m?String(+m[1]<6?+m[1]+24:+m[1]).padStart(2,'0')+':'+(m[2]||'00'):'99:99')+' '+(s.titulo||'')}
 function mesFechados(){try{return JSON.parse(ls('bzd_mes_fechado')||'[]')}catch(e){return []}}
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.mesF'))return;const k=d.dataset.k,L=mesFechados().filter(x=>x!==k);if(!d.open)L.push(k);ls('bzd_mes_fechado',JSON.stringify(L))},true);
+/* Agenda em linha do tempo (28/12/2026, escolha do Artur: "B, linha do tempo"). Cada mês abre e fecha (resumo ao lado);
+   dentro, um dia por linha: número do dia, trilho com o ponto do status e os shows do dia. Viagens (2+ shows fora de
+   Brasília com até 2 dias entre eles) ganham uma faixa amarela no trilho. Recesso, reunião e outros que não são show
+   ficam numa linha só, sem selos, e dias seguidos com o mesmo nome viram um intervalo ("11 a 18 de fevereiro · 8 dias"). */
+const NAOSHOW=/^(OUTROS|ENSAIO|GRAVAÇÃO|MEDIA DAY|RÁDIO\/TV|LANÇAMENTOS|LEMBRETES)$/;
+const ehShow=s=>!NAOSHOW.test(String(s.status||'').toUpperCase());
+const diaDe=d=>new Date(d+'T12:00:00'),entre=(a,b)=>Math.round((diaDe(b)-diaDe(a))/864e5);
+function partes(s){const pt=String(s.titulo||'').split(/\s+[–-]\s+/),cid=pt.length>1?pt.pop():'';return{nome:pt.join(' – ')||s.titulo||'',cid}}
+function cidadeDe(s){const c=partes(s).cid;return /\//.test(c)?c:((String(s.local||'').match(/[^,]*\/\s?[A-Z]{2}$/)||[''])[0].trim())}
+/* dias seguidos de algo que não é show, com o mesmo nome, viram uma linha só */
+function juntar(L){const o=[];for(const s of L){const u=o[o.length-1];
+  if(u&&!ehShow(s)&&!ehShow(u.s)&&partes(u.s).nome===partes(s).nome&&entre(u.ate,s.data)===1){u.ate=s.data;continue}o.push({s,ate:s.data})}return o}
+/* viagens: shows fora de Brasília, no máximo 2 dias entre um e outro, 2 ou mais seguidos */
+function viagens(L){const V=new Map(),em=new Set(),fora=x=>ehShow(x.s)&&(c=>!!c&&!/bras[ií]lia/i.test(c))(cidadeDe(x.s));let t=[];
+  const fecha=()=>{if(t.length>1){const c=[];t.forEach(x=>{const k=cidadeDe(x.s);if(!c.includes(k))c.push(k)});const a=diaDe(t[0].s.data),b=diaDe(t[t.length-1].s.data),f=d=>d.getDate()+' '+MES[d.getMonth()].slice(0,3).toLowerCase();
+    V.set(t[0].s.data,{rota:c.join(' → '),quando:f(a)+' – '+f(b)});t.forEach(x=>em.add(x.s.data))}t=[]};
+  L.forEach(x=>{if(!ehShow(x.s))return;if(fora(x)&&(!t.length||entre(t[t.length-1].s.data,x.s.data)<=2))t.push(x);else{fecha();if(fora(x))t.push(x)}});fecha();return{V,em}}
+const AVIAO='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16l20-6-4-2-6 2-6-5-2 1 4 5-4 1-2-1-1 1z"/></svg>';
 function render(){SHOWS.forEach(normTit);SHOWS.sort((a,b)=>ordKey(a).localeCompare(ordKey(b)));const hoje=new Date(Date.now()-3*36e5).toISOString().slice(0,10);const PAS=SHOWS.filter(s=>s.data<hoje);
-  const mesDe=s=>{const d=new Date(s.data+'T12:00:00');return MES[d.getMonth()]+' '+d.getFullYear()};
+  const mesDe=s=>{const d=diaDe(s.data),m=MES[d.getMonth()];return m[0].toUpperCase()+m.slice(1)+' <i>'+d.getFullYear()+'</i>'};
   /* cada mês é um bloco que abre e fecha com um toque no nome; ao lado do nome, o resumo do mês inteiro:
      "25 confirmados · 20 feitos · faltam 5" (23/12). Os meses fechados ficam guardados no aparelho (bzd_mes_fechado). */
   const FECH=mesFechados(),conf=x=>String(x.status||'').toUpperCase()==='CONFIRMADO';
   const resumo=k=>{const L=SHOWS.filter(x=>x.data.slice(0,7)===k&&conf(x)),f=L.filter(x=>x.data<hoje).length,r=L.length-f;
-    return [L.length===1?'1 confirmado':L.length+' confirmados',f?(f===1?'1 feito':f+' feitos'):'',f&&r?'faltam '+r:''].filter(Boolean).join(' · ')};
-  const blocos=(L,pre,passou)=>{let o='',k='';for(const s of L){const k2=s.data.slice(0,7);if(k2!==k){if(k)o+='</details>';k=k2;
-      o+=`<details class="mesF${passou?' mesFp':''}" data-k="${pre+k}"${FECH.includes(pre+k)?'':' open'}><summary class="mes"><span>${mesDe(s)}</span><span class="mq">${resumo(k)}</span></summary>`}
-    o+=passou?cardShow(s,true):cardShow(s,false,s.data===hoje)}return k?o+'</details>':''};
-  const h=blocos(SHOWS.filter(s=>s.data>=hoje),'',false);
+    return [L.length===1?'1 confirmado':L.length+' confirmados',f?(f===1?'1 feito':f+' feitos'):'',f&&r?(r===1?'falta 1':'faltam '+r):''].filter(Boolean).join(' · ')};
+  const FUT=juntar(SHOWS.filter(s=>s.data>=hoje)),VI=viagens(FUT),px=FUT.find(x=>ehShow(x.s));
+  const rotulo=x=>{if(x.s.data===hoje&&ehShow(x.s))return 'Hoje';if(x!==px)return '';const n=entre(hoje,x.s.data);return 'Próximo show · '+(n===1?'amanhã':'em '+n+' dias')};
+  const blocos=(L,pre,passou)=>{let o='',k='';for(let i=0;i<L.length;){const d=L[i].s.data,k2=d.slice(0,7),dia=[];while(i<L.length&&L[i].s.data===d)dia.push(L[i++]);
+      if(k2!==k){if(k)o+='</details>';k=k2;
+        o+=`<details class="mesF${passou?' mesFp':''}" data-k="${pre+k}"${FECH.includes(pre+k)?'':' open'}><summary class="mes"><span>${mesDe(dia[0].s)}</span><span class="mq">${resumo(k)}</span></summary>`}
+      const v=passou?null:VI.V.get(d),dt=diaDe(d);
+      if(v)o+=`<div class="tlV"><span></span><span class="tlR" aria-hidden="true"></span><p>${AVIAO}<span>Viagem · ${esc(v.rota)} <small>· ${esc(v.quando)}</small></span></p></div>`;
+      o+=`<div class="tlDia${!passou&&VI.em.has(d)?' via':''}${passou?' passou':''}"><span class="tlD" aria-hidden="true"><b>${String(dt.getDate()).padStart(2,'0')}</b><i>${esc(DS[dt.getDay()].slice(0,3).toLowerCase())}</i></span>`+
+        `<span class="tlR" aria-hidden="true"><span class="tlN"><span class="st ${esc(dia[0].s.status)}"></span></span></span><div class="tlI">${dia.map(x=>cardShow(x.s,passou,x.s.data===hoje,{ate:x.ate,rot:passou?'':rotulo(x)})).join('')}</div></div>`}
+    return k?o+'</details>':''};
+  const h=blocos(FUT,'',false);
   /* shows que já passaram: uma linha só, "Shows anteriores", no fim da lista; dentro, do mês mais recente para o mais antigo,
      cada mês também abre e fecha (23/12: "Troca", no lugar de um mês por linha no topo) */
-  const hp=PAS.length?`<details class="mesP" id="agPas"><summary class="mes"><span>Shows anteriores</span><span class="mq">${PAS.length===1?'1 show':PAS.length+' shows'}</span></summary>${blocos(PAS.slice().reverse(),'p:',true)}</details>`:'';
-  $('t-agenda').innerHTML=`<div id="agHoje"></div>`+(h||'<div class="sub bz-vazio">Nenhum show futuro. Toque em IA para colar a mensagem do contratante.</div>')+hp+'<div id="agAvisos"></div><div style="height:24px"></div>';
+  const hp=PAS.length?`<details class="mesP" id="agPas"><summary class="mes"><span>Shows anteriores</span><span class="mq">${PAS.length===1?'1 show':PAS.length+' shows'}</span></summary>${blocos(PAS.slice().reverse().map(s=>({s,ate:s.data})),'p:',true)}</details>`:'';
+  $('t-agenda').innerHTML=`<div id="agHoje"></div>`+(h||'<div class="sub bz-vazio">Nenhum show futuro. Toque em IA para colar a mensagem do contratante.</div>')+hp+'<div id="agAvisos"></div><div class="tlFim"></div>';
   /* faixa de ações suas (avisos.js): fica depois dos próximos shows, não no topo (23/12) */
   if(window.bzAvisosAg)bzAvisosAg();
   if(!$('t-agenda').classList.contains('hide')&&!window._agPos){window._agPos=1;irHoje()}}
-/* Card do show na agenda, já no desenho final (Painel de embarque): plaquinha da data, nome, uma linha com hora · casa · local · cidade,
-   status e equipamentos. O nome é o botão que abre o show e cobre o card todo; o status (quem edita troca) fica por cima.
-   A plaquinha é escondida do leitor de tela, que lê a data por extenso junto do nome. */
-function cardShow(s,passou,hoje){const d=new Date(s.data+'T12:00:00'),T=BZD.textoShow,N=x=>BZD.nz(x).replace(/ /g,'');
-  const pt=String(s.titulo||'').split(/\s+[–-]\s+/),cid=pt.length>1?pt.pop():'',nome=pt.join(' – ')||s.titulo||'';
-  const casa=BZD.casaDifere(s)?BZD.casaNome(s):'',hb=passou?null:T.hm(s.inicio),hf=passou?null:T.hm(s.fim),p2=x=>('0'+x.h).slice(-2)+':'+('0'+x.m).slice(-2);
-  const hora=hb?p2(hb):hf?'até '+p2(hf):'';
-  const loc=passou||hb||hf?String(s.local||'').trim():['horário a definir',String(s.local||'').trim()].filter(Boolean).join(' · ');
+/* Um show dentro do dia: nome (botão que abre o show e cobre o card), linha "21h–23h · casa · local · cidade", status,
+   Bateria · Multicabo · Mesa de som (✓ verde / ✕ cinza: sem informação = não, a banda leva) e os outros itens confirmados.
+   O que não é show (recesso, reunião) fica numa linha só, sem selos. */
+function cardShow(s,passou,hoje,o){o=o||{};const T=BZD.textoShow,N=x=>BZD.nz(x).replace(/ /g,''),show=ehShow(s);
+  const {nome,cid}=partes(s),casa=BZD.casaDifere(s)?BZD.casaNome(s):'',hb=passou?'':T.hora(s.inicio),hf=passou?'':T.hora(s.fim);
+  let hora=hb&&hf?hb+'–'+hf:hb||(hf?'até '+hf:'');
+  if(o.ate&&o.ate!==s.data){const a=diaDe(s.data),b=diaDe(o.ate);hora=a.getDate()+' a '+b.getDate()+' de '+MES[b.getMonth()].toLowerCase()+' · '+(entre(s.data,o.ate)+1)+' dias'}
+  const loc=passou||hora||!show?String(s.local||'').trim():['horário a definir',String(s.local||'').trim()].filter(Boolean).join(' · ');
   const l2=N(loc.replace(new RegExp(',?\\s*'+cid.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')+'$'),'')),nl=N(loc);
-  const pular=!nl||nl===N(cid)||nl.indexOf(N(nome))===0||(l2&&N(nome).indexOf(l2)===0)||(casa&&nl.indexOf(N(casa))===0);
+  const pular=!nl||nl===N(cid)||N(nome).indexOf(nl)>=0||nl.indexOf(N(nome))===0||(l2&&N(nome).indexOf(l2)===0)||(casa&&nl.indexOf(N(casa))===0);
   let extra=[casa,pular?'':loc,cid].filter(Boolean).filter((v,i,a)=>a.map(N).indexOf(N(v))===i).map(esc).join(' · ');
   if(hora)extra='<b class="lnH">'+esc(hora)+'</b>'+(extra?' · '+extra:'');
   const chip=passou?'':`<span class="chip ${esc(s.status)}" data-id="${esc(s.id)}">${esc(s.status||'A CONFIRMAR')}</span>`;
-  const eq=passou?'':eqResumo(s),eqs=eq?eq.replace('<div class="eqs">','<div class="eqs">'+chip):`<div class="eqs">${chip}</div>`;
-  return `<div class="card sh bz${hoje?' hoje':''}"${passou?' style="opacity:.75"':` id="c-${esc(s.id)}"`}><span class="fita${passou?' passou':''}" aria-hidden="true"><b class="fl">${String(d.getDate()).padStart(2,'0')}</b><i class="fl">${esc(DS[d.getDay()].slice(0,3))}</i></span>`+
-    `<div class="tx" style="min-width:0"><button type="button" class="shLk" onclick="abrirShow('${esc(s.id)}')"><span class="sr">${esc(BZD.dataLer(s.data))}, </span><span class="nm">${esc(nome)}</span></button>${extra?`<div class="lin">${extra}</div>`:''}</div>`+
-    `<span class="ar" aria-hidden="true">›</span>${passou?'':alCard(s)}${eqs}</div>`}
+  const eq=passou||!show?'':eqResumo(s),eqs=eq?eq.replace('<div class="eqs">','<div class="eqs">'+chip):chip?`<div class="eqs">${chip}</div>`:'';
+  return `<div class="card sh tl${hoje?' hoje':''}${show?'':' tlO'}"${passou?'':` id="c-${esc(s.id)}"`}>${o.rot?`<p class="tlP">${esc(o.rot)}</p>`:''}`+
+    `<button type="button" class="shLk" onclick="abrirShow('${esc(s.id)}')"><span class="sr">${esc(BZD.dataLer(s.data))}, </span><span class="nm">${esc(nome)}</span></button>${extra?`<div class="lin">${extra}</div>`:''}`+
+    `${passou?'':alCard(s)}${eqs}</div>`}
 // ===== Casa repetida: herda informações do último show no mesmo local =====
 const casaKey=s=>BZD.casaKey(s);/* casa de show: campo próprio (s.casa), não o nome do evento */
 function ultimoNaCasa(s){const k=casaKey(s);if(!k||k.length<2)return null;return SHOWS.filter(x=>x.id!==s.id&&x.data<s.data&&casaKey(x)===k&&String(x.info||'').trim()).sort((a,b)=>a.data<b.data?1:-1)[0]||null}

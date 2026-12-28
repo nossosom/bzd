@@ -1,0 +1,59 @@
+/* Agenda em linha do tempo (28/12/2026, escolha do Artur entre 3 prévias: "B, linha do tempo").
+   Mês: nome grande, ano em cinza, resumo embaixo, bolinha com a seta. Dia: número | trilho com o ponto do status | shows.
+   Viagem: faixa amarela no trilho. Sem caixas em volta dos shows. Desenho só aqui (o tema.css está no teto de tamanho). */
+details.mesF,details.mesP{margin:0}
+.mes{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:5px;min-height:44px;padding:28px 0 14px;-webkit-tap-highlight-color:transparent}
+.mes::-webkit-details-marker{display:none}
+.mes>span:first-child{font:800 30px/1.05 var(--fCorpo);letter-spacing:-.02em;color:var(--tx1);overflow-wrap:anywhere}
+.mes>span:first-child i{font-style:normal;font-weight:600;color:var(--tx2)}
+.mes .mq{grid-column:1;grid-row:2;font:500 14px/1.3 var(--fCorpo);color:var(--tx2);font-variant-numeric:tabular-nums}
+.mes::after{content:'›';grid-column:2;grid-row:1/span 2;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sup2);font:400 24px/1 var(--fCorpo);color:var(--tx2);transform:rotate(90deg)}
+details:not([open])>.mes::after{transform:none}
+.mes:focus-visible{outline:2px solid var(--destL);outline-offset:2px;border-radius:8px}
+details.mesP{margin-top:14px;border-top:1px solid var(--linha)}
+details.mesP>.mes{padding:18px 0}
+details.mesP>.mes>span:first-child,details.mesFp>.mes>span:first-child{font-size:20px;letter-spacing:-.01em}
+details.mesFp>.mes{padding:18px 0 10px}
+.tlDia,.tlV{display:grid;grid-template-columns:44px 22px minmax(0,1fr);column-gap:10px}
+.tlD{text-align:right;padding-top:2px}
+.tlD b{display:block;font:700 30px/1 var(--fCond);color:var(--tx1);font-variant-numeric:tabular-nums}
+.tlD i{display:block;margin-top:3px;font:600 13px/1 var(--fCorpo);font-style:normal;color:var(--tx2)}
+.tlR{position:relative;display:flex;justify-content:center}
+.tlR::before{content:'';position:absolute;top:0;bottom:0;width:2px;background:var(--linha)}
+.via>.tlR::before,.tlV>.tlR::before{background:var(--destL)}
+.tlN{position:relative;display:grid;place-items:center;width:14px;height:14px;margin-top:10px;border-radius:50%;background:var(--fundo);box-shadow:0 0 0 2px var(--linha)}
+.via .tlN{box-shadow:0 0 0 2px var(--destL)}
+.tlI{display:flex;flex-direction:column;gap:18px;min-width:0;padding:4px 0 26px}
+.tlV p{margin:0;display:flex;align-items:center;gap:8px;min-width:0;padding:2px 0 12px;font:700 13px/1.35 var(--fCorpo);color:var(--destL)}
+.tlV small{font:500 13px/1.35 var(--fCorpo)}
+.tlV svg{flex:none;width:16px;height:16px}
+.tlDia.passou{opacity:.72}
+.tlDia.passou .tlI{gap:10px;padding-bottom:18px}
+.card.sh.tl{position:relative;min-width:0;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
+.tl .shLk{display:block;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tl .shLk::after{content:'';position:absolute;inset:-6px -8px}
+.tl .shLk:focus-visible{outline:0}
+.tl:has(.shLk:focus-visible){outline:2px solid var(--destL);outline-offset:4px;border-radius:6px}
+.tl .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:700 19px/1.2 var(--fCorpo);letter-spacing:-.01em;color:var(--tx1);overflow-wrap:anywhere;text-wrap:balance}
+.tl.tlO .nm{font:600 16px/1.3 var(--fCorpo);color:var(--tx2)}
+.tl .lin{margin-top:3px;font:500 14px/1.4 var(--fCorpo);color:var(--tx2);overflow-wrap:anywhere}
+.tl .lnH{font-weight:600;color:var(--tx1);font-variant-numeric:tabular-nums}
+.tl .tlP{margin:0 0 4px;font:700 13px/1.2 var(--fCorpo);color:var(--destL)}
+.tl .eqs{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:14px;row-gap:4px;margin:8px 0 0;font:600 13px/1.35 var(--fCorpo)}
+.tl .eqs .ok{font-weight:500}
+.tl .b3{display:contents}
+.tl .b3i{display:inline;padding:0;border:0;border-radius:0;font:600 13px/1.35 var(--fCorpo);letter-spacing:0;text-transform:none;color:var(--tx2);white-space:normal}
+.tl .b3i i{margin-right:3px}
+.tl .b3i.sim{color:var(--okc)}
+.tl .b3i small{font:500 13px/1.35 var(--fCorpo);color:var(--tx1)}
+.card.sh.tl .chip,.card.sh.tl .chip[data-id]{position:relative;z-index:1;display:inline-block;margin:0;padding:0 0 0 14px;border:0;border-radius:0;background:radial-gradient(circle at 4px 50%,currentColor 3.5px,transparent 4px) no-repeat;font:600 13px/1.35 var(--fCorpo);letter-spacing:0;text-transform:lowercase}
+.card.sh.tl .chip::first-letter{text-transform:uppercase}
+.card.sh.tl .chip[data-id]::before{content:'';position:absolute;inset:-12px -6px}
+.tlFim{height:24px}
+@media (prefers-reduced-motion:no-preference){
+  html.bz-intro .tlDia,html.bz-intro .mes{animation:tlSobe .5s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--i,0) * 40ms)}
+  .mes::after{transition:transform .25s cubic-bezier(.23,1,.32,1)}
+  .tlDia:has(.hoje) .tlN{animation:tlPulso 2.4s ease-in-out infinite}
+  @keyframes tlSobe{from{opacity:0;transform:translateY(14px)}}
+  @keyframes tlPulso{50%{box-shadow:0 0 0 2px var(--destL),0 0 0 7px color-mix(in srgb,var(--destL) 25%,transparent)}}
+}

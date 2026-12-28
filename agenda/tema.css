@@ -75,28 +75,20 @@ html body #v-home .tiles #instHome:not(#x){grid-column:1/-1;order:9;min-height:4
 .prox .al .alv{font:700 13px Arquivo,system-ui,sans-serif;background:var(--dest);color:var(--destTx);border-radius:6px;padding:2px 6px}
 
 /* ---------- Status: ponto + texto ---------- */
-html body .card.sh.bz .chip{margin:0!important;border:0!important;padding:0!important;background:none!important}
-.st,html body .card.sh.bz .chip{display:inline-flex;align-items:center;gap:6px;font:600 13px Arquivo,system-ui,sans-serif;color:var(--tx2);text-transform:lowercase}
-.st::first-letter,.card.sh.bz .chip::first-letter{text-transform:uppercase}
-.st::before,.card.sh.bz .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tx2)}
-.st.CONFIRMADO,.st.ON,.card.sh.bz .chip.CONFIRMADO,.card.sh.bz .chip.ON{color:var(--okc)}.st.CONFIRMADO::before,.st.ON::before,.card.sh.bz .chip.CONFIRMADO::before,.card.sh.bz .chip.ON::before{background:var(--okc)}
-.st.NEGOCIANDO,.st.RESERVADO,.card.sh.bz .chip.NEGOCIANDO,.card.sh.bz .chip.RESERVADO{color:var(--atc)}.st.NEGOCIANDO::before,.st.RESERVADO::before,.card.sh.bz .chip.NEGOCIANDO::before,.card.sh.bz .chip.RESERVADO::before{background:var(--atc)}
-.st.PARTICIPAÇÃO,.card.sh.bz .chip.PARTICIPAÇÃO{color:var(--azul)}.st.PARTICIPAÇÃO::before,.card.sh.bz .chip.PARTICIPAÇÃO::before{background:var(--azul)}
+
+.st{display:inline-flex;align-items:center;gap:6px;font:600 13px Arquivo,system-ui,sans-serif;color:var(--tx2);text-transform:lowercase}
+.st::first-letter{text-transform:uppercase}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tx2)}
+.st.CONFIRMADO,.st.ON{color:var(--okc)}.st.CONFIRMADO::before,.st.ON::before{background:var(--okc)}
+.st.NEGOCIANDO,.st.RESERVADO{color:var(--atc)}.st.NEGOCIANDO::before,.st.RESERVADO::before{background:var(--atc)}
+.st.PARTICIPAÇÃO{color:var(--azul)}.st.PARTICIPAÇÃO::before{background:var(--azul)}
 
 /* ---------- Agenda (lista) ---------- */
-html body .mes{font:800 22px/1 Arquivo,sans-serif!important;color:var(--tx1)!important;text-transform:capitalize!important;letter-spacing:0!important;
-  margin:22px 2px 6px!important;padding-bottom:6px;border-bottom:1px solid var(--linha)}
-html body .card.sh{background:none!important;border:0!important;border-bottom:1px solid var(--linha)!important;border-radius:0!important;
+
+html body .card.sh:not(.tl){background:none!important;border:0!important;border-bottom:1px solid var(--linha)!important;border-radius:0!important;
   padding:12px 2px!important;margin:0!important}
-html body .card.sh:active{background:var(--sup)!important}
-html body .card.sh.bz{display:grid!important;grid-template-columns:54px minmax(0,1fr) auto;column-gap:14px;align-items:center}
-.card.sh.bz>.fita{grid-row:1/span 3}
-.card.sh.bz .nm{font:800 22px/1.05 Arquivo,sans-serif;color:var(--tx1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.card.sh.bz .lin{margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 13px Arquivo,system-ui,sans-serif;color:var(--tx2)}
-.card.sh.bz .ar{grid-column:3;grid-row:1/span 3;color:var(--tx2);font-size:22px}
-.card.sh.bz>.row,.card.sh.bz>.sub{display:none!important}
-.card.sh.bz .eqs{grid-column:2;margin-top:5px!important;font-size:13px!important;align-items:center}
-html body .card.sh.bz .st[data-id]{cursor:pointer}
+html body .card.sh:not(.tl):active{background:var(--sup)!important}
+
 html body .card.sh[style*="opacity"]{opacity:.55!important}
 .eqs .w{color:var(--tx2)!important}.eqs .ok{color:var(--okc)!important}.eqs .no{color:var(--atc)!important}
 
@@ -156,22 +148,22 @@ html body .shd .eqv .s{color:var(--okc);border-color:rgba(63,220,134,.45)}
 /* um único momento: a fita "cola" no próximo show */
 @keyframes colar{0%{transform:rotate(-12deg) scale(1.25);opacity:0}60%{transform:rotate(1deg) scale(.96);opacity:1}100%{transform:rotate(-2deg) scale(1)}}
 .prox .fita.grande,.shd .shTop.bz>.fita{animation:colar .55s cubic-bezier(.2,.9,.3,1.2) both .1s;box-shadow:0 6px 18px -6px rgba(255,214,10,.45)}
-html body .card.sh.bz:active{transform:scale(.99)}
+
 @media (prefers-reduced-motion:reduce){.fita{transform:none}.prox .fita.grande,.shd .shTop.bz>.fita{animation:none}html body #v-home .tile:active{transform:none}}
 
 /* ---------- Cores de status iguais às da Mídia Sonora ---------- */
-html body .st.CONFIRMADO,html body .chip.CONFIRMADO,html body .card.sh.bz .chip.CONFIRMADO{color:#bae5a7!important;border-color:#bae5a7!important}html body .st.CONFIRMADO::before,html body .card.sh.bz .chip.CONFIRMADO::before{background:#bae5a7}
-html body .st.ON,html body .chip.ON,html body .card.sh.bz .chip.ON{color:#f3fb05!important;border-color:#f3fb05!important}html body .st.ON::before,html body .card.sh.bz .chip.ON::before{background:#f3fb05!important}
-html body .st.NEGOCIANDO,html body .chip.NEGOCIANDO,html body .card.sh.bz .chip.NEGOCIANDO{color:#f4973a!important;border-color:#f4973a!important}html body .st.NEGOCIANDO::before,html body .card.sh.bz .chip.NEGOCIANDO::before{background:#f4973a!important}
-html body .st.RESERVADO,html body .chip.RESERVADO,html body .card.sh.bz .chip.RESERVADO{color:#e85959!important;border-color:#e85959!important}html body .st.RESERVADO::before,html body .card.sh.bz .chip.RESERVADO::before{background:#e85959!important}
-html body .st.PARTICIPAÇÃO,html body .chip.PARTICIPAÇÃO,html body .card.sh.bz .chip.PARTICIPAÇÃO{color:#e2fe72!important;border-color:#e2fe72!important}html body .st.PARTICIPAÇÃO::before,html body .card.sh.bz .chip.PARTICIPAÇÃO::before{background:#e2fe72!important}
-html body .st.ENSAIO,html body .chip.ENSAIO,html body .card.sh.bz .chip.ENSAIO{color:#f96ae1!important;border-color:#f96ae1!important}html body .st.ENSAIO::before,html body .card.sh.bz .chip.ENSAIO::before{background:#f96ae1!important}
-html body .st.GRAVAÇÃO,html body .chip.GRAVAÇÃO,html body .card.sh.bz .chip.GRAVAÇÃO{color:#9fa90c!important;border-color:#9fa90c!important}html body .st.GRAVAÇÃO::before,html body .card.sh.bz .chip.GRAVAÇÃO::before{background:#9fa90c!important}
-html body .st.LANÇAMENTOS,html body .chip.LANÇAMENTOS,html body .card.sh.bz .chip.LANÇAMENTOS{color:#e9cc7a!important;border-color:#e9cc7a!important}html body .st.LANÇAMENTOS::before,html body .card.sh.bz .chip.LANÇAMENTOS::before{background:#e9cc7a!important}
-html body .st.MEDIA.DAY,html body .chip.MEDIA.DAY,html body .card.sh.bz .chip.MEDIA.DAY{color:#27c7c2!important;border-color:#27c7c2!important}html body .st.MEDIA.DAY::before,html body .card.sh.bz .chip.MEDIA.DAY::before{background:#27c7c2!important}
-html body .st.OUTROS,html body .chip.OUTROS,html body .card.sh.bz .chip.OUTROS{color:#dfd1c5!important;border-color:#dfd1c5!important}html body .st.OUTROS::before,html body .card.sh.bz .chip.OUTROS::before{background:#dfd1c5!important}
-html body .st.RÁDIO\/TV,html body .chip.RÁDIO\/TV,html body .card.sh.bz .chip.RÁDIO\/TV{color:#2D6AD2!important;border-color:#2D6AD2!important}html body .st.RÁDIO\/TV::before,html body .card.sh.bz .chip.RÁDIO\/TV::before{background:#2D6AD2!important}
-html body .st.LEMBRETES,html body .chip.LEMBRETES,html body .card.sh.bz .chip.LEMBRETES{color:#adafea!important;border-color:#adafea!important}html body .st.LEMBRETES::before,html body .card.sh.bz .chip.LEMBRETES::before{background:#adafea!important}
+html body .st.CONFIRMADO,html body .chip.CONFIRMADO{color:#bae5a7!important;border-color:#bae5a7!important}html body .st.CONFIRMADO::before{background:#bae5a7}
+html body .st.ON,html body .chip.ON{color:#f3fb05!important;border-color:#f3fb05!important}html body .st.ON::before{background:#f3fb05!important}
+html body .st.NEGOCIANDO,html body .chip.NEGOCIANDO{color:#f4973a!important;border-color:#f4973a!important}html body .st.NEGOCIANDO::before{background:#f4973a!important}
+html body .st.RESERVADO,html body .chip.RESERVADO{color:#e85959!important;border-color:#e85959!important}html body .st.RESERVADO::before{background:#e85959!important}
+html body .st.PARTICIPAÇÃO,html body .chip.PARTICIPAÇÃO{color:#e2fe72!important;border-color:#e2fe72!important}html body .st.PARTICIPAÇÃO::before{background:#e2fe72!important}
+html body .st.ENSAIO,html body .chip.ENSAIO{color:#f96ae1!important;border-color:#f96ae1!important}html body .st.ENSAIO::before{background:#f96ae1!important}
+html body .st.GRAVAÇÃO,html body .chip.GRAVAÇÃO{color:#9fa90c!important;border-color:#9fa90c!important}html body .st.GRAVAÇÃO::before{background:#9fa90c!important}
+html body .st.LANÇAMENTOS,html body .chip.LANÇAMENTOS{color:#e9cc7a!important;border-color:#e9cc7a!important}html body .st.LANÇAMENTOS::before{background:#e9cc7a!important}
+html body .st.MEDIA.DAY,html body .chip.MEDIA.DAY{color:#27c7c2!important;border-color:#27c7c2!important}html body .st.MEDIA.DAY::before{background:#27c7c2!important}
+html body .st.OUTROS,html body .chip.OUTROS{color:#dfd1c5!important;border-color:#dfd1c5!important}html body .st.OUTROS::before{background:#dfd1c5!important}
+html body .st.RÁDIO\/TV,html body .chip.RÁDIO\/TV{color:#2D6AD2!important;border-color:#2D6AD2!important}html body .st.RÁDIO\/TV::before{background:#2D6AD2!important}
+html body .st.LEMBRETES,html body .chip.LEMBRETES{color:#adafea!important;border-color:#adafea!important}html body .st.LEMBRETES::before{background:#adafea!important}
 
 /* modo dia: as mesmas cores de status da Mídia Sonora, escurecidas até 4,6:1 no cinza claro (no painel preto continuam claras) */
 @media (prefers-color-scheme:light){
@@ -213,14 +205,14 @@ button,.btn,[role=button],.tile,.chip{-webkit-user-select:none;user-select:none}
 /* Folhas, menus e listas com rolagem não arrastam a página de trás */
 .sheet .box,#cevSh .bx,#ckVol .vfalta,#printSheet,.hist,[role=dialog],dialog{overscroll-behavior:contain}
 /* Contraste: RÁDIO/TV (#2D6AD2) tinha 3,4:1 no fundo escuro; texto mais claro, ponto mantém a cor da Mídia Sonora */
-html body .st.RÁDIO\/TV,html body .chip.RÁDIO\/TV,html body .card.sh.bz .chip.RÁDIO\/TV{color:#7fb2ff!important}
+html body .st.RÁDIO\/TV,html body .chip.RÁDIO\/TV{color:#7fb2ff!important}
 /* Foco visível para teclado */
 :focus-visible{outline:2px solid var(--destL);outline-offset:2px}
 /* Quem desligou animações no celular não vê animação */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 /* Revisão design-artur (dez/2026) */
 /* Nome do show na agenda: até 2 linhas em vez de cortar ("Festa de fim de ano da Associ…") */
-.card.sh.bz .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-wrap:balance}
+
 /* Área de toque de pelo menos ~44px sem mudar o desenho */
 .mini,.shTop .bk,#t-show .chip{position:relative}
 .mini::after,.shTop .bk::after{content:'';position:absolute;inset:-13px -6px}
@@ -259,11 +251,11 @@ nav{view-transition-name:bz-nav}
 /* Pacote de movimento v2 (design-artur): mais vida, sem atrapalhar a consulta */
 @media (prefers-reduced-motion:no-preference){
   /* 1. Agenda e Início entram em cascata (só na primeira vez que a lista aparece) */
-  html.bz-intro .card.sh.bz,html.bz-intro .mes,html.bz-intro .tiles>.tile{animation:bzRise .5s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--i,0) * 40ms)}
+  html.bz-intro .tiles>.tile{animation:bzRise .5s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--i,0) * 40ms)}
   @keyframes bzRise{from{opacity:0;transform:translateY(14px) scale(.985)}}
   /* 2. Fita gaffer reage ao toque (o gesto marcante do BZD) */
-  .card.sh.bz .fita{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
-  .card.sh.bz:active .fita{transform:rotate(-5deg) scale(1.06)}
+  
+  
   /* 3. Menu de baixo: pílula de destaque atrás do ícone ativo + ícone que "pula" */
   nav button,nav a{position:relative}
   nav button::before,nav a::before{content:'';position:absolute;top:5px;left:50%;width:52px;height:30px;margin-left:-26px;border-radius:15px;background:rgba(255,214,10,.16);transform:scale(.3,.6);opacity:0;transition:transform .32s cubic-bezier(.23,1,.32,1),opacity .2s;pointer-events:none;z-index:-1}
@@ -352,26 +344,15 @@ body:has(#t-agenda.hide) #bzAvisos{display:none}
 @media (prefers-reduced-motion:no-preference){.bz-aviso,.bz-painel{animation:bzRise .45s cubic-bezier(.23,1,.32,1) both}}
 
 /* Agenda: total de shows por mês e meses passados recolhidos */
-.mes .mq{margin-left:10px;font:600 13px Arquivo,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--tx2);font-variant-numeric:tabular-nums}
-details.mesP{margin:12px 0 0}
-details.mesP>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;margin:6px 0 4px;padding:6px 12px;border:1px solid var(--linha);border-radius:12px;background:var(--sup);font-size:16px!important;color:var(--tx2)!important}
-details.mesP>summary::-webkit-details-marker{display:none}
-details.mesP>summary>span:first-child{flex:1;min-width:0}
-details.mesP>summary .mq{margin-left:0;color:var(--tx1)}
-details.mesP>summary::after{content:'›';font:400 22px/1 Arquivo,system-ui,sans-serif;color:var(--tx2);transition:transform .25s cubic-bezier(.23,1,.32,1)}
-details.mesP[open]>summary::after{transform:rotate(90deg)}
-details.mesP[open]>summary{border-color:var(--destL)}
-details.mesP .card.sh{opacity:.78}
-@media (prefers-reduced-motion:no-preference){details.mesP[open]>*:not(summary){animation:bzRise .35s cubic-bezier(.23,1,.32,1) both}}
-details.mesP>summary{margin:4px 0 6px!important}
+
 /* Movimento v3: meses abrem em cascata, show de hoje brilha, próximo show com luz passando */
 @media (prefers-reduced-motion:no-preference){
-  details.mesP[open]>.card{animation:bzRise .4s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--i,0) * 35ms)}
-  details.mesP>summary{transition:border-color .25s,background-color .25s,transform .12s cubic-bezier(.23,1,.32,1)}
-  details.mesP>summary:active{transform:scale(.98)}
-  .card.sh.bz.hoje{animation:bzGlow 2.6s ease-in-out infinite}
+  
+  
+  
+  
   @keyframes bzGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,0)}50%{box-shadow:0 0 0 4px rgba(255,214,10,.16),0 0 24px -6px rgba(255,214,10,.35)}}
-  .card.sh.bz.hoje .fita{animation:bzBalanca 3.2s ease-in-out infinite}
+  
   @keyframes bzBalanca{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
   #proxShow{position:relative;overflow:hidden;isolation:isolate}
   #proxShow::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,214,10,.12) 50%,transparent 65%);transform:translateX(-100%);animation:bzSweep 6s ease-in-out 1.4s infinite;pointer-events:none;z-index:1}
@@ -381,9 +362,6 @@ details.mesP>summary{margin:4px 0 6px!important}
 }
 
 /* Confirmação do contratante (link com formulário) */
-
-
-
 
 .bz-conf-novo{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(63,220,134,.10);border:1px solid rgba(63,220,134,.45);font:500 13px/1.4 Arquivo,system-ui,sans-serif}
 .bz-plw{display:flex;align-items:center;gap:8px;border-top:1px solid var(--linha)}
@@ -461,8 +439,8 @@ html body #ckFix .seg4 i,html body #ckFix #ckShow,html body #ckVol .vtit,html bo
   html body .khead{flex-wrap:wrap;gap:6px}html body .khead .cbtns{margin-left:auto}
   #bzCd{flex-wrap:wrap}#bzCd .cdl{flex-basis:100%}#bzCd .sg{flex:1;min-width:0}
 }
-html body #proxShow,html body #proxShow .prox,html body #proxShow .tx,html body .card.sh.bz>*{min-width:0}
-html body #proxShow .nm,html body .card.sh.bz .tt{overflow-wrap:anywhere}
+html body #proxShow,html body #proxShow .prox,html body #proxShow .tx{min-width:0}
+html body #proxShow .nm{overflow-wrap:anywhere}
 
 /* ---------- Organização limpa (dez/2026): botão do meio, Mais e Início ---------- */
 html body #appNav a.navMeio i, html body nav:not(#nav) button.navMeio i{height:46px!important;width:46px;margin:-18px auto 1px!important;border-radius:50%;background:var(--dest);align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.55),0 0 0 4px var(--sup)}
@@ -481,7 +459,6 @@ html body #appNav a.navMeio, html body nav:not(#nav) button.navMeio{color:var(--
 html body .mxd>.card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:12px 0 0!important}
 #hmMais{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .hmLin{display:flex;flex-direction:column;gap:2px;position:relative;padding:12px 40px 12px 14px;border:1px solid var(--linha);border-radius:14px;background:var(--sup);color:var(--tx1);text-decoration:none}
-
 
 .hmSec{font:700 13px Arquivo,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);margin:8px 2px 0}
 html body #hmMais .hmAg{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:48px;margin-top:4px}
@@ -515,9 +492,6 @@ html body #v-home #bzCd .sg i{display:inline;font:500 13px Arquivo,system-ui,san
 /* checklist do próximo show */
 .hmCk{display:flex;flex-direction:column;gap:2px;position:relative;min-height:48px;padding:11px 40px 12px 16px;color:var(--tx1);text-decoration:none;-webkit-tap-highlight-color:transparent}
 .hmCk::after{content:"›" / "";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--destL)}
-
-
-
 
 .hmCk:active{background:rgba(255,214,10,.08)}
 /* listas do Início */
@@ -608,15 +582,8 @@ html body header b#hTit,html body .brand h1,html body header>h1{font:700 24px/1 
 html body header .lg,html body .brand img{border-radius:var(--r)!important;box-shadow:none!important}
 html body main h2{font:700 28px/1.05 var(--fCond)!important;letter-spacing:.03em!important;text-transform:uppercase!important;color:var(--tx1)!important;margin-bottom:12px}
 html body main h3{font:700 20px/1.1 var(--fCond)!important;letter-spacing:.04em!important;text-transform:uppercase!important;color:var(--destL)!important}
-html body .mes{font:700 21px/1 var(--fCond)!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:var(--tx1)!important;border-bottom:2px solid var(--tx1)!important;padding-bottom:7px!important;margin:24px 0 0!important}
-html body .mes .mq{font:600 13px var(--fCond)!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:var(--tx2)!important}
+
 /* Agenda: mês que abre e fecha com um toque no nome; o resumo (confirmados · feitos · faltam) fica ao lado, sempre à vista */
-details.mesF>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;align-items:end;column-gap:10px;min-height:44px;box-sizing:border-box}
-details.mesF>summary::-webkit-details-marker{display:none}
-details.mesF>summary .mq{margin-left:0;line-height:1.3}
-details.mesF>summary::after{content:'›';font:400 24px/1 var(--fCorpo);color:var(--tx2);transform:rotate(90deg);transition:transform .25s cubic-bezier(.23,1,.32,1)}
-details.mesF:not([open])>summary::after{transform:none}
-html body details.mesFp>summary.mes{font:700 16px/1.1 var(--fCond)!important;border-bottom:1px solid var(--linha)!important;margin:14px 0 0!important}
 
 /* Data na lista: dia em plaquinha grande, dia da semana em plaquinha pequena amarela */
 .fita{background:none!important;clip-path:none!important;box-shadow:none!important;transform:none!important;padding:0!important;color:var(--flapTx)!important;animation:none!important}
@@ -626,7 +593,6 @@ html body details.mesFp>summary.mes{font:700 16px/1.1 var(--fCond)!important;bor
 .fita.grande{width:auto;align-items:flex-start}.fita.grande b{font-size:30px!important}.fita.grande i{font-size:13px!important}
 .shTop.bz>.fita.grande b{font-size:22px!important}.shTop.bz>.fita.grande i{font-size:13px!important}
 .fita.passou{opacity:.55}.fita.passou i .fc{color:var(--tx2)}
-html body .card.sh.bz{grid-template-columns:58px minmax(0,1fr) auto!important}
 
 /* Rótulos de seção e de grupo */
 .hmSec,#v-home .hmSec,html body .eqbox>.tt{font:700 19px/1.1 var(--fCond)!important;letter-spacing:.05em!important;text-transform:uppercase!important;color:var(--tx1)!important}
@@ -635,13 +601,9 @@ html body .card.sh.bz{grid-template-columns:58px minmax(0,1fr) auto!important}
 html body .card,.hmList,.hmLin,html body .eqbox,html body .cat,.sheet .box,#cevSh .bx,#printSheet,.hist,[role=dialog]:not(.bzR),dialog{
   background:var(--sup)!important;border:1px solid var(--linha)!important;border-radius:var(--r)!important;box-shadow:none!important}
 /* Agenda como quadro de partidas */
-html body .card.sh{box-shadow:none!important;border:0!important;border-bottom:1px solid var(--linha)!important;border-radius:0!important;background:none!important;padding:11px 0!important}
-html body .card.sh:active{background:var(--sup)!important}
-.card.sh.bz .nm{font:700 19px/1.15 var(--fCond)!important;letter-spacing:.02em!important;text-transform:uppercase!important;color:var(--tx1)!important;white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.card.sh.bz .lin{font:500 13.5px/1.3 var(--fCorpo)!important;color:var(--tx2)!important}
-.card.sh.bz .ar{color:var(--tx2)!important}
-.card.sh.bz .lin .lnH{color:var(--tx1);font:700 15px/1 var(--fMono);font-variant-numeric:tabular-nums}
-.card.sh.bz .eqs{font-size:13px!important}
+html body .card.sh:not(.tl){box-shadow:none!important;border:0!important;border-bottom:1px solid var(--linha)!important;border-radius:0!important;background:none!important;padding:11px 0!important}
+html body .card.sh:not(.tl):active{background:var(--sup)!important}
+
 .hmRow{border-top:1px solid var(--linha)!important}
 .hmRow::after,.mxr::after,.hmLin::after{color:var(--tx2)!important}
 .hmRt{font-weight:700}
@@ -732,9 +694,9 @@ html body .shd .kv{border-radius:var(--r)!important;background:var(--sup)!import
 html body .eqv span,html body .chip{border-radius:4px!important}
 
 /* Status: ponto + texto condensado maiúsculo */
-.st,html body .card.sh.bz .chip{font:700 13.5px/1.2 var(--fCond)!important;letter-spacing:.07em!important;text-transform:uppercase!important}
-.st::first-letter,.card.sh.bz .chip::first-letter{text-transform:uppercase}
-.st::before,html body .card.sh.bz .chip::before{box-shadow:none!important;width:8px!important;height:8px!important}
+.st{font:700 13.5px/1.2 var(--fCond)!important;letter-spacing:.07em!important;text-transform:uppercase!important}
+.st::first-letter{text-transform:uppercase}
+.st::before{box-shadow:none!important;width:8px!important;height:8px!important}
 
 /* Checklist e progresso */
 html body .prog{background:var(--sup2)!important;border-radius:2px!important}
@@ -775,10 +737,9 @@ html body .banner.warn{background:#231d0d!important;border:1px solid rgba(255,17
   ::view-transition-old(root),:root[data-vt=fwd]::view-transition-old(root),:root[data-vt=back]::view-transition-old(root){animation:bzFadeOut .16s ease-in both!important}
   ::view-transition-new(bz-fita){animation:none!important}
   @keyframes bzSobe{from{opacity:0;transform:translateY(10px)}}
-  .card.sh.bz:active .fita,.card.sh.bz.hoje .fita{transform:none!important;animation:none!important}
-  .card.sh.bz.hoje{animation:none!important;box-shadow:inset 3px 0 0 var(--destL)!important}
+  
+  
 }
-.card.sh.bz.hoje{box-shadow:inset 3px 0 0 var(--destL)!important;padding-left:8px!important}
 
 /* Início: painel de pendências do produtor */
 .bz-pl-dt{background:none!important;color:var(--flapTx)!important;border:0!important;border-radius:0!important;clip-path:none!important;padding:0!important;width:44px!important;transform:none!important;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -815,7 +776,6 @@ html body .banner.warn{background:#231d0d!important;border:1px solid rgba(255,17
 .acL .ln{font:700 20px/1.1 var(--fCond)!important;letter-spacing:.05em!important;text-transform:uppercase!important;color:var(--tx1)!important}
 html body .acNova{background:var(--dest)!important;color:var(--destTx)!important;border-color:transparent!important;box-shadow:none!important;border-radius:var(--r)!important;font-family:var(--fCond)!important;letter-spacing:.05em;text-transform:uppercase}
 html body .acCh button.on,html body .chips button.on,html body .pill.on{background:var(--dest)!important;color:var(--destTx)!important;border-color:transparent!important}
-
 
 /* Contratante (link por show) */
 

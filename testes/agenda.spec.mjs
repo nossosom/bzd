@@ -50,7 +50,7 @@ test('Agenda: mês abre e fecha com um toque no nome, resumo ao lado e fechado f
   await abrirParada(page, { perfil: 'admin', url: 'agenda/agenda.html' });
   const mes = page.locator('#t-agenda > details.mesF').first();
   await expect(mes).toHaveAttribute('open', '');
-  await expect(mes.locator(':scope > summary .mq')).toHaveText(/^\d+ confirmados?( · \d+ feitos?)?( · faltam \d+)?$/);
+  await expect(mes.locator(':scope > summary .mq')).toHaveText(/^\d+ confirmados?( · \d+ feitos?)?( · faltam? \d+)?$/);
   const card = mes.locator('.card.sh').first();
   await expect(card).toBeVisible();
   await mes.locator(':scope > summary').click();
@@ -67,4 +67,28 @@ test('Agenda: mês abre e fecha com um toque no nome, resumo ao lado e fechado f
   await expect(page.locator('#t-agenda > details.mesF').first()).toHaveAttribute('open', '');
   // dentro de Shows anteriores, cada mês também tem o resumo e abre e fecha
   await expect(page.locator('#agPas details.mesFp > summary .mq').first()).toHaveText(/confirmad/);
+});
+
+// 28/12: "B, linha do tempo" (escolhida entre 3 prévias): um dia por linha com a data uma vez só, viagem marcada no trilho,
+// dias seguidos de recesso numa linha só e nada de selos de bateria/multicabo/mesa no que não é show
+test('Agenda em linha do tempo: dia, viagem, recesso numa linha e sem selos fora de show', async ({ page }) => {
+  const erros = [];
+  page.on('pageerror', (e) => erros.push(String(e && e.stack || e).split('\n')[0]));
+  await abrirParada(page, { perfil: 'admin', url: 'agenda/agenda.html' });
+  await page.evaluate(() => {
+    const d = (n) => new Date(Date.now() - 3 * 36e5 + n * 864e5).toISOString().slice(0, 10);
+    const sh = (id, n, titulo, status) => ({ id, data: d(n), titulo, local: titulo.split(' – ').pop(), status, equip: {}, info: '' });
+    SHOWS.push(sh('v1', 20, 'Festa Um – Salvador/BA', 'CONFIRMADO'), sh('v2', 21, 'Festa Dois – Recife/PE', 'ON'), sh('v3', 21, 'Festa Três – Recife/PE', 'CONFIRMADO'),
+      sh('r0', 30, 'Recesso – Brasília/DF', 'OUTROS'), sh('r1', 31, 'Recesso – Brasília/DF', 'OUTROS'), sh('r2', 32, 'Recesso – Brasília/DF', 'OUTROS'));
+    render();
+  });
+  await expect(page.locator('.tlDia:has(#c-v2) .card.sh')).toHaveCount(2);
+  await expect(page.locator('.tlV').first()).toContainText('Salvador/BA → Recife/PE');
+  await expect(page.locator('.tlDia:has(#c-v1)')).toHaveClass(/via/);
+  await expect(page.locator('#t-agenda .card.sh', { hasText: 'Recesso' })).toHaveCount(1);
+  await expect(page.locator('#c-r0 .lin')).toContainText('3 dias');
+  await expect(page.locator('#c-r0 .b3i')).toHaveCount(0);
+  await expect(page.locator('#c-v1 .b3i')).toHaveCount(3);
+  await expect(page.locator('#c-show-teste-1 .tlP')).toHaveText(/^Próximo show · (amanhã|em \d+ dias)$/);
+  expect(erros, erros.join('\n')).toEqual([]);
 });

@@ -125,7 +125,7 @@
   if(typeof window.abrirShow==='function'){
     var abrir0=window.abrirShow;
     window.abrirShow=function(id){var a=arguments,s=this;ultimo=id;
-      vt('fwd',function(){var c=cartao(id);if(c){nomear(c.querySelector('.fita'),'bz-fita');nomear(c.querySelector('.nm'),'bz-tt');}},
+      vt('fwd',function(){var c=cartao(id);if(c){nomear((c.closest('.tlDia')||c).querySelector('.tlD,.fita'),'bz-fita');nomear(c.querySelector('.nm'),'bz-tt');}},
         function(){abrir0.apply(s,a);},
         function(){nomear(document.querySelector('.shTop .fita'),'bz-fita');nomear(document.querySelector('.shTop h2'),'bz-tt');});
     };
@@ -139,7 +139,7 @@
       vt(t==='show'?'fwd':(volta?'back':'tab'),
         function(){if(volta){nomear(document.querySelector('.shTop .fita'),'bz-fita');nomear(document.querySelector('.shTop h2'),'bz-tt');}},
         function(){aba0.apply(s,a);},
-        function(){if(volta&&ultimo){var c=cartao(ultimo);if(c){nomear(c.querySelector('.fita'),'bz-fita');nomear(c.querySelector('.nm'),'bz-tt');}}});
+        function(){if(volta&&ultimo){var c=cartao(ultimo);if(c){nomear((c.closest('.tlDia')||c).querySelector('.tlD,.fita'),'bz-fita');nomear(c.querySelector('.nm'),'bz-tt');}}});
     };
   }
 })();
@@ -150,7 +150,7 @@
   var feito=false;
   function cascata(){
     if(feito)return;
-    var els=document.querySelectorAll('.card.sh.bz, .mes, .tiles>.tile');
+    var els=document.querySelectorAll('.tlDia, .mes, .tiles>.tile');
     if(els.length<2)return;
     feito=true;var i=0;
     els.forEach(function(e){var r=e.getBoundingClientRect();if(r.top<innerHeight+40&&e.offsetParent){e.style.setProperty('--i',Math.min(i++,14));}});

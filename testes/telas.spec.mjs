@@ -446,7 +446,7 @@ test('Leitura no palco: data lida por extenso, card como botão, sem setas solta
   const bt = page.locator('#c-show-teste-1 .shLk');
   await expect(bt).toBeVisible();
   expect(await bt.evaluate((b) => b.textContent)).toMatch(DIAS);
-  expect(await page.locator('#c-show-teste-1 .fita').getAttribute('aria-hidden')).toBe('true');
+  expect(await page.locator('.tlDia:has(#c-show-teste-1) .tlD').getAttribute('aria-hidden')).toBe('true');
   // Enter no botão abre o show
   await bt.focus();
   await page.keyboard.press('Enter');
