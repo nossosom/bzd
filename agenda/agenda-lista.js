@@ -61,11 +61,11 @@ function cardShow(s,passou,hoje,o){o=o||{};const T=BZD.textoShow,N=x=>BZD.nz(x).
   const {nome,cid}=partes(s),casa=BZD.casaDifere(s)?BZD.casaNome(s):'',hb=passou?'':T.hora(s.inicio),hf=passou?'':T.hora(s.fim);
   let hora=hb&&hf?hb+'–'+hf:hb||(hf?'até '+hf:'');
   if(o.ate&&o.ate!==s.data){const a=diaDe(s.data),b=diaDe(o.ate);hora=a.getDate()+' a '+b.getDate()+' de '+MES[b.getMonth()].toLowerCase()+' · '+(entre(s.data,o.ate)+1)+' dias'}
-  const loc=passou||hora||!show?String(s.local||'').trim():['horário a definir',String(s.local||'').trim()].filter(Boolean).join(' · ');
-  const l2=N(loc.replace(new RegExp(',?\\s*'+cid.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')+'$'),'')),nl=N(loc);
-  const pular=!nl||nl===N(cid)||N(nome).indexOf(nl)>=0||nl.indexOf(N(nome))===0||(l2&&N(nome).indexOf(l2)===0)||(casa&&nl.indexOf(N(casa))===0);
-  let extra=[casa,pular?'':loc,cid].filter(Boolean).filter((v,i,a)=>a.map(N).indexOf(N(v))===i).map(esc).join(' · ');
-  if(hora)extra='<b class="lnH">'+esc(hora)+'</b>'+(extra?' · '+extra:'');
+  /* "21h–23h · casa · local · cidade": local sem a cidade do fim, e nada que já esteja no nome ou na casa */
+  const cidade=cid||cidadeDe(s),loc=String(s.local||'').trim().replace(/,?\s*[^,]*\/\s?[A-Z]{2}$/,'').trim();
+  const usar=v=>v&&N(nome).indexOf(N(v))<0&&!(casa&&N(casa).indexOf(N(v))>=0);
+  let extra=[casa,usar(loc)?loc:'',N(cidade)!==N(nome)?cidade:''].filter(Boolean).filter((v,i,a)=>a.map(N).indexOf(N(v))===i).map(esc).join(' · ');
+  if(hora)extra='<b class="lnH">'+esc(hora)+'</b>'+(extra?' · '+extra:'');else if(show&&!passou)extra='horário a definir'+(extra?' · '+extra:'');
   const chip=passou?'':`<span class="chip ${esc(s.status)}" data-id="${esc(s.id)}">${esc(s.status||'A CONFIRMAR')}</span>`;
   const eq=passou||!show?'':eqResumo(s),eqs=eq?eq.replace('<div class="eqs">','<div class="eqs">'+chip):chip?`<div class="eqs">${chip}</div>`:'';
   return `<div class="card sh tl${hoje?' hoje':''}${show?'':' tlO'}"${passou?'':` id="c-${esc(s.id)}"`}>${o.rot?`<p class="tlP">${esc(o.rot)}</p>`:''}`+

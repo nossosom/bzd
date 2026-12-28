@@ -59,3 +59,4 @@ details.mesFp>.mes{padding:18px 0 10px}
   @keyframes tlSobe{from{opacity:0;transform:translateY(14px)}}
   @keyframes tlPulso{50%{box-shadow:0 0 0 2px var(--destL),0 0 0 7px color-mix(in srgb,var(--destL) 25%,transparent)}}
 }
+.card.sh.tl .chip.ON{text-transform:none}
