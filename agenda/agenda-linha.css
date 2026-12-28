@@ -49,7 +49,8 @@ details.mesFp>.mes{padding:18px 0 10px}
 .tl .b3i small{font:500 13px/1.35 var(--fCorpo);color:var(--tx1)}
 .card.sh.tl .chip,.card.sh.tl .chip[data-id]{position:relative;z-index:1;display:inline-block;margin:0;padding:0 0 0 14px;border:0;border-radius:0;background:radial-gradient(circle at 4px 50%,currentColor 3.5px,transparent 4px) no-repeat;font:600 13px/1.35 var(--fCorpo);letter-spacing:0;text-transform:lowercase}
 .card.sh.tl .chip::first-letter{text-transform:uppercase}
-.card.sh.tl .chip[data-id]::before{content:'';position:absolute;inset:-12px -6px}
+/* área de toque de 44 px no status (quem edita troca) sem mudar o desenho; ::before e ::after já são usados pelo tema e pelo ▾ */
+.card.sh.tl .chip[data-id]{padding-block:12px;margin-block:-12px}
 .tlFim{height:24px}
 @media (prefers-reduced-motion:no-preference){
   html.bz-intro .tlDia,html.bz-intro .mes{animation:tlSobe .5s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--i,0) * 40ms)}
