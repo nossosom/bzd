@@ -598,7 +598,7 @@ html body main h3{font:700 20px/1.1 var(--fCond)!important;letter-spacing:.04em!
 .hmSec,#v-home .hmSec,html body .eqbox>.tt{font:700 19px/1.1 var(--fCond)!important;letter-spacing:.05em!important;text-transform:uppercase!important;color:var(--tx1)!important}
 
 /* Cartões e caixas: superfície lisa, borda fina, canto pequeno */
-html body .card,.hmList,.hmLin,html body .eqbox,html body .cat,.sheet .box,#cevSh .bx,#printSheet,.hist,[role=dialog]:not(.bzR),dialog{
+html body .card:not(.tl),.hmList,.hmLin,html body .eqbox,html body .cat,.sheet .box,#cevSh .bx,#printSheet,.hist,[role=dialog]:not(.bzR),dialog{
   background:var(--sup)!important;border:1px solid var(--linha)!important;border-radius:var(--r)!important;box-shadow:none!important}
 /* Agenda como quadro de partidas */
 html body .card.sh:not(.tl){box-shadow:none!important;border:0!important;border-bottom:1px solid var(--linha)!important;border-radius:0!important;background:none!important;padding:11px 0!important}

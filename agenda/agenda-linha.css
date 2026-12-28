@@ -11,6 +11,7 @@ details.mesF,details.mesP{margin:0}
 details:not([open])>.mes::after{transform:none}
 .mes:focus-visible{outline:2px solid var(--destL);outline-offset:2px;border-radius:8px}
 details.mesP{margin-top:14px;border-top:1px solid var(--linha)}
+#agHoje+details>.mes{padding-top:6px}
 details.mesP>.mes{padding:18px 0}
 details.mesP>.mes>span:first-child,details.mesFp>.mes>span:first-child{font-size:20px;letter-spacing:-.01em}
 details.mesFp>.mes{padding:18px 0 10px}
