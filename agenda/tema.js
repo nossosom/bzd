@@ -248,11 +248,13 @@ window.bzCkHtml=function(t){
   document.addEventListener('toggle',function(e){var d=e.target;if(!d.classList||!d.classList.contains('mesP')||!d.open)return;var i=0;[].forEach.call(d.children,function(c){if(c.tagName!=='SUMMARY')c.style.setProperty('--i',Math.min(i++,12));});},true);
   var contado=false;
   function conta(){
+    /* o número sobe contando: a palavra acompanha ("1 confirmado", "2 confirmados", "falta 1", "faltam 2") */
+    function plural(t){return t.replace(/(\d+) (confirmado|feito|show)s?\b/g,function(m,n,w){return n+' '+w+(+n===1?'':'s');}).replace(/\bfaltam? (\d+)/g,function(m,n){return (+n===1?'falta ':'faltam ')+n;});}
     if(contado)return;var els=document.querySelectorAll('.mes .mq');if(!els.length)return;contado=true;
     var alvos=[].map.call(els,function(el){var n=el.firstChild;return n&&n.nodeType===3?{n:n,t:n.nodeValue}:null;}).filter(Boolean);
     var t0=performance.now(),dur=700;
     function passo(t){var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
-      alvos.forEach(function(a){a.n.nodeValue=a.t.replace(/\d+/g,function(x){return String(Math.round(+x*e));});});
+      alvos.forEach(function(a){a.n.nodeValue=plural(a.t.replace(/\d+/g,function(x){return String(Math.round(+x*e));}));});
       if(p<1)requestAnimationFrame(passo);}
     requestAnimationFrame(passo);
   }
