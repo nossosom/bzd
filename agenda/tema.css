@@ -437,7 +437,7 @@ html body #ckFix .seg4 i,html body #ckFix #ckShow,html body #ckVol .vtit,html bo
 html body #appNav a.navMeio i, html body nav:not(#nav) button.navMeio i{height:46px!important;width:46px;margin:-18px auto 1px!important;border-radius:50%;background:var(--dest);align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.55),0 0 0 4px var(--sup)}
 html body #appNav a.navMeio i svg, html body nav:not(#nav) button.navMeio i svg{stroke:var(--fundo)!important;stroke-width:2.6!important;width:24px;height:24px}
 html body #appNav a.navMeio, html body nav:not(#nav) button.navMeio{color:var(--tx1)!important}
-.mxl{padding:4px 0!important}
+.mxl{padding:0}
 .mxr{display:flex;flex-direction:column;gap:2px;padding:12px 40px 12px 14px;min-height:52px;color:var(--tx1);text-decoration:none;position:relative;border-top:1px solid color-mix(in srgb,var(--tx1) 7%,transparent)}
 .mxl .mxr:first-child{border-top:0}
 .mxr b{font:700 17px/1.2 Arquivo,sans-serif;letter-spacing:.02em}

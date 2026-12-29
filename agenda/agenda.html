@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="agenda.css?v=1">
-<link rel="stylesheet" href="tema.css?v=38"><link rel="stylesheet" href="tema-leitura.css?v=1"><link rel="stylesheet" href="agenda-ia.css?v=1"><link rel="stylesheet" href="agenda-linha.css?v=1"><link rel="stylesheet" href="bilhete.css?v=1"><link rel="stylesheet" href="show.css?v=1">
+<link rel="stylesheet" href="tema.css?v=38"><link rel="stylesheet" href="tema-leitura.css?v=1"><link rel="stylesheet" href="agenda-ia.css?v=1"><link rel="stylesheet" href="agenda-linha.css?v=1"><link rel="stylesheet" href="bilhete.css?v=1"><link rel="stylesheet" href="show.css?v=1"><link rel="stylesheet" href="listas.css?v=1">
 <script src="catalogo.js?v=1"></script><script src="como.js?v=4"></script><script src="telas.js?v=7"></script>
 </head>
 <body>
@@ -66,41 +66,41 @@
       <div id="ctForm" class="card hide"></div>
       <input id="busca" placeholder="Buscar nome, cidade, empresa, função…" oninput="clearTimeout(window._b);window._b=setTimeout(rMapa,200)">
       <div class="fl"><select id="fUf" onchange="rMapa()"></select><select id="fTipo" onchange="rMapa()"><option value="">Todos os tipos</option><option value="tec">Técnicos(as) e fornecedores</option><option value="ag">Contatos de shows</option><option value="eq">Equipe</option></select></div>
-      <div class="chips" id="chips"></div>
-      <div id="lc" style="margin-top:12px"></div>
+      <div class="chips hscroll" id="chips"></div>
+      <div id="lc"></div>
     </section>
     <section id="t-mais" class="hide">
-      <div id="mxLinks" class="card mxl">
+      <div id="mxLinks" class="mxl">
         <a class="mxr mx-ac" href="acoes.html"><b>Ações</b><span id="mxAcS">Tarefas da equipe por setor</span></a>
         <a class="mxr mx-rd" href="./#rider"><b>Rider, input e bandejas</b><span>Canais, vias e rider técnico</span></a>
         <a class="mxr mx-ck" href="./#checklist"><b>Checklist</b><span>Equipamento na ida e na volta</span></a>
         <a class="mxr mx-md" href="midia.html"><b>Mídia social</b><span>Posts dos shows, redes, ideias e vídeos</span></a>
       </div>
-      <div id="mxSubL" class="card mxl hide">
-        <a id="mxShL" class="mxr hide" href="#shows" onclick="mxShows();return false"><b>Shows</b><span id="mxShS"></span><i id="mxShN" class="mxN" aria-hidden="true"></i></a>
-        <a id="mxAdmL" class="mxr hide" href="#adm" onclick="aba('adm');return false"><b id="mxAdmT">Administração</b><span id="mxAdmS"></span><i id="mxAdmN" class="mxN" aria-hidden="true"></i></a>
+      <div id="mxSubL" class="mxl hide">
+        <a id="mxShL" class="mxr hide" href="#shows" onclick="mxShows();return false"><b>Shows</b><span id="mxShS"></span></a>
+        <a id="mxAdmL" class="mxr hide" href="#adm" onclick="aba('adm');return false"><b id="mxAdmT">Administração</b><span id="mxAdmS"></span></a>
       </div>
       <div class="mxSec" role="heading" aria-level="2">Seu celular</div>
-      <div class="card mxl">
+      <div class="mxl">
         <div class="mxr mxFixo bzModoC"><b>Aparência</b><div class="seg mxSeg" role="radiogroup" aria-label="Aparência"><button type="button" role="radio" data-m="auto">Auto</button><button type="button" role="radio" data-m="dia">Dia</button><button type="button" role="radio" data-m="noite">Noite</button></div></div>
         <a class="mxr mx-cal" href="#" onclick="icsAbrir();return false"><b>Agenda no calendário</b><span>Shows confirmados na agenda do celular</span></a>
         <div id="icsBox" class="hide"></div>
-        <button type="button" class="mxr mxFixo" onclick="sair()"><b>Sair</b></button>
+        <button type="button" class="mxr mxFixo mxSair" onclick="sair()"><b>Sair</b></button>
       </div>
     </section>
     <section id="t-shows" class="hide">
-      <div class="card mxl mxAdmin">
+      <div class="mxl mxAdmin">
         <a class="mxr mx-pn" data-c="painel do ano" href="#painel" onclick="bzPainel();return false"><b>Painel do ano</b><span>Shows por mês, cidade e datas livres</span></a>
         <a class="mxr mx-rt" data-c="mapa dos shows" href="#" onclick="aba('rota');return false"><b>Mapa e distâncias</b><span>Rota dos próximos shows e quanto se viaja de um ao outro</span></a>
         <a class="mxr mx-fm" data-c="formulário técnico" href="#" onclick="formFolha();return false"><b>Formulário técnico</b><span>Link para locadora, técnico ou produção</span></a>
       <details class="mxd" id="mxRel" data-c="relatório"><summary>Relatório de equipamentos</summary><div class="sub">Corpo de bateria, multicabo e mesa de som por show, e o que tivemos que levar.</div>
-        <div style="display:flex;gap:8px"><div style="flex:1"><label for="rDe">De</label><input id="rDe" type="date"></div><div style="flex:1"><label for="rAte">Até</label><input id="rAte" type="date"></div></div>
+        <div class="rsDuo"><div><label for="rDe">De</label><input id="rDe" type="date"></div><div><label for="rAte">Até</label><input id="rAte" type="date"></div></div>
         <button class="btn" onclick="relEq()">📋 Ver relatório</button>
         <div id="rOut"></div></details>
       </div>
     </section>
     <section id="t-adm" class="hide">
-      <div class="card mxl mxAdmin">
+      <div class="mxl mxAdmin">
       <details class="mxd" id="mxEq" data-c="equipe"><summary>Equipe e acessos</summary>
       <div id="eq" class="card hide"><div class="tt">Equipe</div><div class="sub">Toque numa pessoa para editar nome, cargo, perfil, código e telefone. O botão verde abre o WhatsApp dela com o convite pronto: o link já entra com o código. Você só confere e envia.</div><div id="eqRes" class="eqRes" aria-live="polite"></div><div id="leq"></div>
         <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--destL);font-weight:700">+ Adicionar pessoa</summary>

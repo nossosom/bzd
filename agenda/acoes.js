@@ -36,6 +36,14 @@ function pzInfo(a) {
   return temPz(a) ? { t: a.prazo, c: '' } : null;
 }
 const pzTxt = (a) => (pzInfo(a) || { t: 'A definir' }).t;
+/* coluna da esquerda da ação, como o número do "Com você" do Início: o dia do prazo grande, vermelho se atrasou */
+const MESC = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+function acDia(a) {
+  const f = a.status !== 'Concluído' && a.prazo_data ? diasAte(a.prazo_data) : null;
+  const d = el('div', 'acDt' + (f != null && f < 0 ? ' late' : f != null && f <= 1 ? ' soon' : '')); d.setAttribute('aria-hidden', 'true');
+  if (a.prazo_data) d.append(el('b', null, a.prazo_data.slice(8, 10)), el('small', null, MESC[+a.prazo_data.slice(5, 7) - 1])); else d.append(el('b', null, '–'));
+  return d;
+}
 const REL = { 'Semana que vem': 1, 'Próximo ensaio': 2 };
 const pzOrd = (a) => a.prazo_data ? diasAte(a.prazo_data) : temPz(a) ? 1000 + (REL[a.prazo] || 5) : 9999;
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -112,7 +120,7 @@ function render() {
   // Cartão de ação: título e uma linha de detalhes
   const cartao = (a) => {
     // o título é o botão que abre a ação e cobre o cartão todo; status, prazo e foto são botões à parte, por cima (nada de botão dentro de botão)
-    const c = el('div', 'card ed acC'); const d = el('div', 'sdot'); d.style.background = ST[a.status] || BZD.COR.tx2;
+    const c = el('div', 'card ed acC'); const d = acDia(a);
     const body = el('div', 'acB'); { const ct = el('button', 'ct acAbre'); ct.type = 'button'; ct.appendChild(document.createTextNode(a.acao)); ct.onclick = () => abrirEvo(a); body.appendChild(ct); }
     const quem = el('div', 'acQ'); const cm = el('div', 'acM'); const pode = podeEvoluir(a);
     const stt = el(pode ? 'button' : 'span', 'acSt' + (pode ? ' acStB' : ''), a.status || 'A fazer'); stt.style.color = ({ 'A fazer': 'var(--erc)', 'Em andamento': 'var(--atc)', 'Concluído': 'var(--okc)' })[a.status] || 'var(--tx2)'; cm.appendChild(stt);
@@ -146,14 +154,14 @@ function render() {
   // Por setor: abertas primeiro, concluídas recolhidas no fim de cada setor
   const lanes = el('div', 'lanes acLanes'); const ordS = { 'Em andamento': 0, 'A fazer': 1, 'Concluído': 2 };
   setores().forEach((s) => {
-    const cfg = SETOR[s] || { c: BZD.COR.tx2, p: 'M4 4h16v16H4z' }; const all = ACOES.filter((a) => a.setor === s);
+    const all = ACOES.filter((a) => a.setor === s);
     const rows = all.filter(passa).sort((a, b) => pzOrd(a) - pzOrd(b) || (ordS[a.status] ?? 9) - (ordS[b.status] ?? 9) || (a.ordem || 0) - (b.ordem || 0));
     if (F && !rows.length) return;
     const fe = all.filter((a) => a.status === 'Concluído').length;
     const lane = el('div', 'lane acL');
-    const lh = el('div', 'lh'); const ic = el('div', 'ic'); ic.style.background = cfg.c + '22'; ic.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${cfg.p}" fill="${cfg.c}"/></svg>`;
+    const lh = el('div', 'lh');
     const nm = el('div', 'ln', s); const ct = el('span', 'acLc' + (fe === all.length && all.length ? ' ok' : ''), `${fe}/${all.length}${fe === all.length && all.length ? ' ✓' : ''}`); ct.setAttribute('aria-label', `${fe} de ${all.length} concluídas`);
-    lh.append(ic, nm, ct);
+    lh.append(nm, ct);
     const mb = el('div', 'mini'); const sp = el('span'); sp.style.width = (all.length ? 100 * fe / all.length : 0) + '%'; mb.appendChild(sp); lane.append(lh, mb);
     const ab = rows.filter((a) => a.status !== 'Concluído'), dn = rows.filter((a) => a.status === 'Concluído');
     ab.forEach((a) => lane.appendChild(cartao(a)));
@@ -167,7 +175,7 @@ function render() {
 
   // Próximos marcos e mapa: recolhidos no fim
   const com = ACOES.filter((a) => (a.prazo_data || temPz(a)) && a.status !== 'Concluído').sort((a, b) => pzOrd(a) - pzOrd(b));
-  const steps = com.map((a) => ({ d: pzTxt(a), t: a.acao, late: atrasada(a) })); steps.push({ d: '11 a 18/01', t: 'Recesso da equipe', rec: true });
+  const steps = com.map((a) => ({ d: pzTxt(a), t: a.acao, late: atrasada(a) })); steps.push({ d: '11 a 18/02', t: 'Recesso da equipe', rec: true });
   const ms = el('details', 'acX'); ms.open = !!ABERTO.marcos; ms.ontoggle = () => { ABERTO.marcos = ms.open; };
   const msu = el('summary'); msu.append(el('span', 'acXt', 'Próximos marcos'), el('span', 'acXn', String(steps.length)), acV()); ms.appendChild(msu);
   const tl = el('div', 'time'); steps.forEach((s) => { const w = el('div', 'step' + (s.rec ? ' rec' : '') + (s.late ? ' late' : '')); w.append(el('i'), el('div', 'sd', s.d), el('div', 'st', s.t)); tl.appendChild(w); }); ms.appendChild(tl); m.appendChild(ms);

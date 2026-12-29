@@ -117,8 +117,6 @@ html body .lcFer .btn{font-size:15px!important;letter-spacing:.03em!important;li
 /* Mais: uma lista por uso, a administração numa linha que abre a própria tela e o que é do celular no fim */
 .mxSec{font:700 16px/1.1 var(--fCond);letter-spacing:.06em;text-transform:uppercase;color:var(--tx1);margin:20px 4px 8px}
 #t-mais>.mxl+.mxl{margin-top:12px}
-.mxr .mxN{position:absolute;right:38px;top:50%;transform:translateY(-50%);font:700 14px/1 var(--fMono);font-style:normal;background:var(--flap);color:var(--dest);padding:6px 6px 5px;border-radius:3px;box-shadow:inset 0 -1px 0 #000}
-.mxr .mxN:empty{display:none}
 .mxr.mxFixo{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding-right:14px;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .mxr.mxFixo::after{content:none}
 .mxSeg{display:flex;flex:none;padding:3px;gap:3px}
@@ -156,4 +154,3 @@ html body .btn.eqWaG{background:var(--wa)!important;color:var(--waTx)!important;
 .bzComo button span{min-width:0;overflow-wrap:anywhere}.bzComo button small{flex:none;font:500 13px var(--fCorpo);color:var(--tx2)}
 .bzComo button:active{transform:scale(.99)}
 @media (hover:hover) and (pointer:fine){.bzLx button:hover{background:var(--dest);color:var(--destTx)}.bzComo button:hover{border-color:var(--destL)}}
-#mxSubL>.mxr{padding-right:76px}
