@@ -79,3 +79,18 @@
 .shL .rsBx+.rsBx,.shL .rsTx.tap+.rsTx{margin-top:1px}
 /* formulário técnico: uma linha da lista, sem moldura tracejada */
 .shL .rsFl{margin-top:8px;padding:8px 0 0;border:0;border-top:1px dashed var(--linha);border-radius:0}
+
+/* Editar show (29/12): a mesma tipografia da lista, toques de 44 px e os equipamentos sem caixa em volta */
+#shInfo .edTt{margin:14px 0 4px;font:700 22px/1.1 var(--fCond);letter-spacing:.05em;text-transform:uppercase;color:var(--tx1)}
+#shInfo .edDica{font-size:13px;margin-top:4px}
+#shInfo .edAv{margin-top:4px;color:var(--atc)}
+#shInfo .edTx{min-height:180px}
+#shInfo .rsDuo{display:flex;gap:8px}
+#shInfo .rsDuo>div{flex:1;min-width:0}
+.eqSub{margin:0 0 6px 4px;padding:2px 0 10px 12px;border-left:2px solid var(--linha)}
+.eqSub .chips{flex-wrap:wrap;margin:4px 0}
+.eqSub .chips button,#shInfo .eqr button{min-height:44px}
+.eqg .ga a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;cursor:pointer}
+.eqg{display:flow-root}
+.svbar>.btn{flex:1}
+.svbar>.btn:last-child{flex:2}

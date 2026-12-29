@@ -1,0 +1,19 @@
+/* BZD — Checklist e Rider no jeito do Início (29/12/2026): um fio grosso em cima de cada grupo, linhas separadas por
+   fio fino, sem caixa em volta, e tudo que se toca com 44 px. Carregado por último na index.html. */
+
+/* Checklist */
+#ckList .cat{margin:0 0 18px;border:0;border-top:2px solid var(--tx1);border-radius:0;background:none;overflow:visible}
+html body #ckList .cat>summary{padding:12px 0 8px!important}
+#ckList .item{padding-left:0;padding-right:0}
+#ckList .item .pbtn{min-width:44px;min-height:44px}
+#ckList .cAll{min-height:44px}
+.ckTb .btn{min-height:44px}
+#ckList .kok,#ckList .khead .btn{min-height:44px}
+
+/* Rider: cada parte é uma lista com o título em cima */
+#riderBody h3{margin:22px 0 0;padding:0 0 8px}
+#riderBody .rdB{padding:0;border:0;border-top:2px solid var(--tx1);border-radius:0;background:none}
+#riderBody .rdB>.kv:last-child{border-bottom:1px solid var(--linha)}
+#riderBody .rdTx{margin:10px 0 8px}
+#riderBody .kv a{display:inline-flex;align-items:center;min-height:44px}
+.rseg button{min-height:44px}

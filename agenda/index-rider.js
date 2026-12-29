@@ -55,12 +55,12 @@ const kv=l=>(l||[]).map(([k,v])=>`<div class="kv"><span class="muted">${e(k)}</s
 const q=l=>(l||[]).map(([n,d])=>`<div class="kv q"><b>${e(n)}</b><span>${e(d)}</span></div>`).join('');
 const dest=t=>e(t).replace(/\*([^*]+)\*/g,'<b style="color:var(--atc)">$1</b>');
 const tel=(n,num)=>`<div class="kv"><span>${e(n)}</span><a href="tel:+55${String(num).replace(/\D/g,"")}">${e(num)}</a></div>`;
-return `<h3>P.A. & Consoles</h3><div class="card">${R.pa_texto?`<div class="small" style="margin-bottom:8px">${dest(R.pa_texto)}</div>`:''}${kv(R.pa)}</div>
-<h3>Palco · Energia · Efeitos</h3><div class="card">${kv(R.palco)}</div>
-<h3>Backline</h3><div class="card">${q(R.backline)}</div>
-<h3>Luz</h3><div class="card">${R.luz_texto?`<div class="small" style="margin-bottom:8px">${dest(R.luz_texto)}</div>`:''}${q(R.luz)}</div>
-<h3>Diretrizes</h3><div class="card"><ul class="l">${(R.diretrizes||[]).map(x=>`<li>${e(x)}</li>`).join('')}</ul></div>
-<h3>Contatos</h3><div class="card">${(R.contatos||[]).map(([n,t])=>tel(n,t)).join('')}</div>`}
+return `<h3>P.A. & Consoles</h3><div class="rdB">${R.pa_texto?`<div class="small rdTx">${dest(R.pa_texto)}</div>`:''}${kv(R.pa)}</div>
+<h3>Palco · Energia · Efeitos</h3><div class="rdB">${kv(R.palco)}</div>
+<h3>Backline</h3><div class="rdB">${q(R.backline)}</div>
+<h3>Luz</h3><div class="rdB">${R.luz_texto?`<div class="small rdTx">${dest(R.luz_texto)}</div>`:''}${q(R.luz)}</div>
+<h3>Diretrizes</h3><div class="rdB"><ul class="l">${(R.diretrizes||[]).map(x=>`<li>${e(x)}</li>`).join('')}</ul></div>
+<h3>Contatos</h3><div class="rdB">${(R.contatos||[]).map(([n,t])=>tel(n,t)).join('')}</div>`}
 function renderRider(){
   const tel=(n,num)=>`<div class="kv"><span>${n}</span><a href="tel:+55${num.replace(/\D/g,"")}">${num}</a></div>`;
   const PDF_ID="1MTtB6Gha3q4SG8uSXyvN72b3HTLUdT-X";

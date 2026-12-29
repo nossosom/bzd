@@ -48,7 +48,7 @@
           .tools{display:flex;gap:8px;margin:10px 0}
           .btn{background:var(--sup2);color:var(--tx1);border:1px solid var(--linha);border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600}
           .btn.on{border-color:var(--destL);color:var(--destL)}
-          .cat{margin-bottom:10px;background:var(--sup);border:1px solid var(--linha);border-radius:14px;overflow:hidden}
+          .cat{margin-bottom:18px;border-top:2px solid var(--tx1)}
           .cat summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;font-weight:700;cursor:pointer}
           .cat summary::-webkit-details-marker{display:none}
           .cat summary .c{font-size:13px;color:var(--tx2);font-weight:600}

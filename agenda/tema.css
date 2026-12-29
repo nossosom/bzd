@@ -103,7 +103,6 @@ html body .kv .muted{text-transform:none!important;letter-spacing:0!important;fo
 html body textarea,html body input,html body select{background:var(--sup);border-color:var(--linha)}
 
 /* detalhe do show */
-html body .eqbox{background:var(--sup);border-color:var(--linha)}
 html body .eqbox>.tt{font:800 20px Arquivo,sans-serif!important;text-transform:none!important;color:var(--tx1)!important;letter-spacing:0!important}
 html body .eqv span{border-radius:6px}
 html body .eqg{text-transform:none!important;letter-spacing:0!important;font:700 13px Arquivo,system-ui,sans-serif!important;color:var(--tx2)!important}
@@ -118,7 +117,6 @@ html body .seg button{color:var(--tx2)!important;border-radius:7px!important}
 html body .seg button.on{background:var(--dest)!important;color:var(--destTx)!important}
 html body .prog{background:var(--sup2)!important;height:6px!important}
 html body .prog i{background:var(--dest)}
-html body .cat{background:var(--sup)!important;border:1px solid var(--linha)!important;border-radius:12px!important}
 html body .cat summary{font:800 20px Arquivo,sans-serif!important}
 html body .item{border-top:1px solid var(--linha)}
 html body .box{border-radius:6px!important;border-color:#685343!important}
@@ -586,7 +584,7 @@ html body main h3{font:700 20px/1.1 var(--fCond)!important;letter-spacing:.04em!
 .hmSec,#v-home .hmSec,html body .eqbox>.tt{font:700 19px/1.1 var(--fCond)!important;letter-spacing:.05em!important;text-transform:uppercase!important;color:var(--tx1)!important}
 
 /* Cartões e caixas: superfície lisa, borda fina, canto pequeno */
-html body .card:not(.tl),.hmList,.hmLin,html body .eqbox,html body .cat,.sheet .box,#cevSh .bx,#printSheet,.hist,[role=dialog]:not(.bzR),dialog{
+html body .card:not(.tl),.hmList,.hmLin,.sheet .box,#cevSh .bx,#printSheet,.hist,[role=dialog]:not(.bzR),dialog{
   background:var(--sup)!important;border:1px solid var(--linha)!important;border-radius:var(--r)!important;box-shadow:none!important}
 /* Agenda como quadro de partidas */
 html body .card.sh:not(.tl){box-shadow:none!important;border:0!important;border-bottom:1px solid var(--linha)!important;border-radius:0!important;background:none!important;padding:11px 0!important}
