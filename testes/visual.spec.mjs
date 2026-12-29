@@ -18,6 +18,13 @@ const TELAS = [
   ['banda', 'banda', 'agenda/index.html'],
   ['viagem', 'banda', 'agenda/agenda.html', async (page) => { await page.evaluate(() => abrirShow('show-teste-2')); }],
   ['confirmar', null, 'agenda/confirmar.html?s=show-teste-1&t=teste'],
+  // 29/12: mais telas, para a limpeza dos !important provar que nada mudou em nenhuma
+  ...['checklist', 'rider', 'input', 'output', 'bandejas'].map((t) => [t, 'admin', 'agenda/index.html', async (page) => { await page.evaluate((t) => window.go && window.go(t), t); }]),
+  ['editar', 'admin', 'agenda/agenda.html', async (page) => { await page.evaluate(() => abrirShow('show-teste-1')); await page.evaluate(() => editar('show-teste-1')); }],
+  ['contatos', 'admin', 'agenda/agenda.html', async (page) => { await page.evaluate(() => aba('contatos')); await page.waitForTimeout(300); await page.evaluate(() => document.querySelectorAll('#lc details').forEach((d) => { d.open = true; })); }],
+  ['ia', 'admin', 'agenda/agenda.html#ia'],
+  ['mais-shows', 'admin', 'agenda/agenda.html#shows'],
+  ['mais-adm', 'admin', 'agenda/agenda.html#adm'],
 ];
 
 for (const modo of ['noite', 'dia']) {

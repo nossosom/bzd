@@ -5,7 +5,7 @@
 
 /* Checklist */
 #ckList .cat{margin:0 0 18px;border:0;border-top:2px solid var(--tx1);border-radius:0;background:none;overflow:visible}
-html body #ckList .cat>summary{padding:12px 0 8px!important}
+html body #ckList .cat>summary{padding:12px 0 8px}
 #ckList .item{padding-left:0;padding-right:0}
 #ckList .item .pbtn{min-width:var(--alvo);min-height:var(--alvo)}
 #ckList .cAll{min-height:var(--alvo)}
@@ -19,3 +19,4 @@ html body #ckList .cat>summary{padding:12px 0 8px!important}
 #riderBody .rdTx{margin:10px 0 8px}
 #riderBody .kv a{display:inline-flex;align-items:center;min-height:var(--alvo)}
 .rseg button{min-height:var(--alvo)}
+#riderBody .rdPdf{text-align:center}

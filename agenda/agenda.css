@@ -67,7 +67,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 #stMenu{position:fixed;z-index:500;background:var(--sup);border:1px solid var(--linha);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.7);min-width:170px}#stMenu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx1);font:600 14px Arquivo,system-ui;padding:10px 12px;border-radius:8px}#stMenu button.on{background:var(--sup2);color:var(--destL)}#stMenu button.cf{background:var(--fundo);color:#9fe3bb;margin-bottom:4px}
 .sem-agenda2 [onclick^="editar("],.sem-agenda2 [onclick^="usarUltimo("],.sem-agenda2 [onclick^="iaForm("]{display:none!important}
 .sem-checklist1 .shCkL{display:none!important}
-.sem-lancar1 nav button[data-t="lancar"],.sem-contatos1 nav button[data-t="contatos"],.sem-agenda1 nav button[data-t="agenda"]{display:none!important}
+.sem-lancar1 nav button[data-t="lancar"],.sem-contatos1 nav button[data-t="contatos"],.sem-agenda1 nav button[data-t="agenda"]{display:none}
 .sem-mais1 #mxRel,.sem-mais1 #lcNovo,.sem-acoes1 .mx-ac,.sem-contatos1 nav .navCt,.sem-equipe1 #mxEq,.sem-checklist1 .mx-ck,.sem-rider1 .mx-rd,.sem-midia1 .mx-md,.sem-contatos1 .mx-ct,.sem-agenda1 .mx-cal,.sem-agenda2 .mx-fm,.sem-agenda1 .mx-pn,.sem-agenda1 .mx-rt,.sem-agenda1 #icsBox{display:none!important}
 .pfa{display:flex;flex-direction:column;gap:3px;margin-top:8px}.pfa select{margin:0}.pfx{font-size:13px;color:var(--destL)}
 .cev{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:2px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--tx1) 6%,transparent)}.cev:last-child{border-bottom:0}
@@ -107,7 +107,7 @@ body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm
 .lcCard textarea{min-height:120px}
 .lcFer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .lcFer .btn{margin:0;min-height:52px;padding:6px 4px;white-space:normal}
-html body .lcFer .btn{font-size:15px!important;letter-spacing:.03em!important;line-height:1.15!important}
+html body .lcFer .btn{font-size:15px;letter-spacing:.03em;line-height:1.15}
 .lcFer .bzVoz.on,.lcFer .bzVoz:disabled{grid-column:1/-1}
 .lcFer .bzVoz:not(.on) .vLed{display:none}
 .lcFer:not(:has(.bzVoz)){grid-template-columns:repeat(2,minmax(0,1fr))}

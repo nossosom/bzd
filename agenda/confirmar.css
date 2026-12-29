@@ -26,7 +26,7 @@ textarea{min-height:90px;resize:vertical}
 .tres input,.hr input{text-align:center;font-weight:600}
 .gt{margin:14px 0 -4px;font:700 13px Arquivo,sans-serif;color:var(--giz);text-transform:uppercase;letter-spacing:.06em}
 .gt+.duas .fld label{margin-top:6px;font-weight:500;color:var(--poe);font-size:13px}
-.hr{grid-template-columns:1fr 1fr!important}
+.hr{grid-template-columns:1fr 1fr}
 @media (max-width:360px){.duas{grid-template-columns:1fr}}
 .it{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
 .it>span{font-weight:600;font-size:14px;flex:1;min-width:140px}
@@ -113,7 +113,7 @@ input:focus,textarea:focus{box-shadow:0 0 0 4px rgba(255,214,10,.15);background:
 :root,.fita,.fc{--fundo:#0b0b0c;--sup:#161618;--sup2:#232327;--linha:#2d2d32;--tx1:#f3f3ef;--tx2:#a8a8a3;--dest:#ffd60a;--destL:#ffd60a;--destTx:#111111;--okc:#3fdc86;--atc:#ffb020;--erc:#ff6b62;--campo:#0f0f11;--aviso:#231d0d;--asf:var(--fundo);--case:var(--sup);--reb:var(--linha);--giz:var(--tx1);--poe:var(--tx2);--gaf:var(--destL);--verde:var(--okc);--lar:var(--atc);--fita:var(--dest);--marca:#111111;--caneta:#111111;--sulco:var(--sup);--risco:#b3201a;--rasgo:inset(0);color-scheme:dark}
 /* modo dia: segue o celular do contratante; as plaquinhas continuam pretas */
 @media (prefers-color-scheme:light){:root{--fundo:#efeee9;--sup:#ffffff;--sup2:#e6e5df;--linha:#cfcec7;--tx1:#141414;--tx2:#57574f;--destL:#7a5c00;--okc:#0f6e39;--atc:#8f5000;--erc:#c0281f;--campo:#ffffff;--aviso:#fff4dc;color-scheme:light}:root{--asf:var(--fundo);--case:var(--sup);--reb:var(--linha);--giz:var(--tx1);--poe:var(--tx2);--gaf:var(--destL);--verde:var(--okc);--lar:var(--atc);--fita:var(--dest);--caneta:#111111;--sulco:var(--sup);--risco:#b3201a;--rasgo:inset(0);}.fita,.fc{--fundo:#0b0b0c;--sup:#161618;--sup2:#232327;--linha:#2d2d32;--tx1:#f3f3ef;--tx2:#a8a8a3;--dest:#ffd60a;--destL:#ffd60a;--destTx:#111111;--okc:#3fdc86;--atc:#ffb020;--erc:#ff6b62;--campo:#0f0f11;--aviso:#231d0d;--asf:var(--fundo);--case:var(--sup);--reb:var(--linha);--giz:var(--tx1);--poe:var(--tx2);--gaf:var(--destL);--verde:var(--okc);--lar:var(--atc);--fita:var(--dest);--marca:#111111;--caneta:#111111;--sulco:var(--sup);--risco:#b3201a;--rasgo:inset(0);}}
-html,body{background:var(--fundo)!important}body{font-family:Arquivo,system-ui,sans-serif;font-weight:500}
+html,body{background:var(--fundo)}body{font-family:Arquivo,system-ui,sans-serif;font-weight:500}
 .marca{font:700 26px/1 Painel,Arquivo,sans-serif;color:var(--destL);letter-spacing:.1em;text-transform:uppercase}
 .show{background:var(--sup);border:1px solid var(--linha);border-radius:6px;box-shadow:none}
 .fita{background:none;color:#f5f5f0;border-radius:0;clip-path:none;box-shadow:none;transform:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0}
@@ -134,12 +134,12 @@ input:focus,textarea:focus{outline:2px solid var(--destL);outline-offset:1px}
 .btn:active{transform:translateY(1px)}
 .ok h2{font:700 30px Painel,Arquivo,sans-serif;color:var(--destL);text-transform:uppercase;letter-spacing:.03em}
 .carr{background:var(--sup)}
-.faltaBox{background:var(--aviso)!important;color:var(--tx1)!important;clip-path:none!important;transform:none!important;border:1px solid rgba(255,176,32,.5);border-left:4px solid var(--atc);border-radius:6px}
+.faltaBox{background:var(--aviso);color:var(--tx1);clip-path:none;transform:none;border:1px solid rgba(255,176,32,.5);border-left:4px solid var(--atc);border-radius:6px}
 .faltaBox .resp{color:var(--tx2)!important}
-.faltaBox h2{color:var(--atc)!important;font:700 20px/1.15 Painel,Arquivo,sans-serif!important;text-transform:uppercase;letter-spacing:.05em}
-.faltaBox .fl button{color:var(--tx1)!important;border-bottom-color:color-mix(in srgb,var(--tx1) 14%,transparent)!important}
-.faltaBox .fl button::after{color:var(--atc)!important}
-.fld.falta>label::after,.it.falta>span:not(.sn)::after{background:var(--atc)!important;color:#111!important;clip-path:none!important;border-radius:3px;font-family:Painel,Arquivo,sans-serif!important;font-size:13px!important}
+.faltaBox h2{color:var(--atc);font:700 20px/1.15 Painel,Arquivo,sans-serif;text-transform:uppercase;letter-spacing:.05em}
+.faltaBox .fl button{color:var(--tx1);border-bottom-color:color-mix(in srgb,var(--tx1) 14%,transparent)!important}
+.faltaBox .fl button::after{color:var(--atc)}
+.fld.falta>label::after,.it.falta>span:not(.sn)::after{background:var(--atc);color:#111;clip-path:none;border-radius:3px;font-family:Painel,Arquivo,sans-serif;font-size:13px}
 .fxCola{position:fixed;left:50%;top:38%;width:min(70vw,320px);height:6px;margin-left:min(-35vw,-160px);background:var(--dest);border-radius:1px;pointer-events:none;z-index:9;opacity:0;transform-origin:0 50%}
 @media (prefers-reduced-motion:no-preference){.fxCola.on{animation:fxCola .45s cubic-bezier(.23,1,.32,1)}}
 @keyframes fxCola{0%{opacity:0;transform:scaleX(0)}45%{opacity:1;transform:scaleX(1)}80%{opacity:1}100%{opacity:0}}
