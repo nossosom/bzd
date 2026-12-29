@@ -16,7 +16,7 @@
 .shBil .bil .bilC[role=button]{cursor:pointer}
 .shBil .bil .bilC[role=button] b{text-decoration:underline dotted 2px;text-underline-offset:4px}
 .shBil .bil .shLoc{display:block;-webkit-line-clamp:3}
-.shBil .bil .shLoc .tx{display:inline;padding:2px 0;border-radius:4px}
+.shBil .bil .shLoc .tx{border-radius:4px}
 .shBil .bil .shLoc .tx.tap{text-decoration:underline dotted 1.5px rgba(17,17,17,.45);text-underline-offset:4px}
 .shBil .bil .bilSelos[role=button]{cursor:pointer;border-radius:10px}
 .shBil .bil .tap:active{background:rgba(17,17,17,.08)}
@@ -71,3 +71,11 @@
 #cevSh .rsBot{display:flex;gap:8px;margin-top:14px}
 #cevSh .rsBot>.btn{flex:1;margin:0}
 #cevSh .rsBot>.btn:last-child{flex:2}
+
+/* alvos de toque de 44 px no que se edita tocando */
+.shBil .bil .nm.tap{margin-top:5px;padding:5px 0}
+.shBil .bil .shLoc .tx{display:block;padding:11px 0;margin:-7px 0 -4px}
+.shL .rsTx.tap,.shL .rsBx{padding:11px 0;margin:-11px 0}
+.shL .rsBx+.rsBx,.shL .rsTx.tap+.rsTx{margin-top:1px}
+/* formulário técnico: uma linha da lista, sem moldura tracejada */
+.shL .rsFl{margin-top:8px;padding:8px 0 0;border:0;border-top:1px dashed var(--linha);border-radius:0}
