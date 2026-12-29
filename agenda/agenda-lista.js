@@ -37,6 +37,8 @@ function render(){SHOWS.forEach(normTit);SHOWS.sort((a,b)=>ordKey(a).localeCompa
   const resumo=k=>{const L=SHOWS.filter(x=>x.data.slice(0,7)===k&&conf(x)),f=L.filter(x=>x.data<hoje).length,r=L.length-f;
     return [L.length===1?'1 confirmado':L.length+' confirmados',f?(f===1?'1 feito':f+' feitos'):'',f&&r?(r===1?'falta 1':'faltam '+r):''].filter(Boolean).join(' · ')};
   const FUT=juntar(SHOWS.filter(s=>s.data>=hoje)),VI=viagens(FUT),px=FUT.find(x=>ehShow(x.s));
+  /* agenda pessoal de quem está usando (agenda-pessoal.js): só no futuro, depois dos shows do mesmo dia, sem selos (29/12) */
+  const PS=window.pesDias?pesDias(hoje):[],FUTP=PS.length?FUT.concat(PS).sort((a,b)=>a.s.data.localeCompare(b.s.data)||(a.s._p?1:0)-(b.s._p?1:0)):FUT;
   const rotulo=x=>{if(x.s.data===hoje&&ehShow(x.s))return 'Hoje';if(x!==px)return '';const n=entre(hoje,x.s.data);return 'Próximo show · '+(n===1?'amanhã':'em '+n+' dias')};
   const blocos=(L,pre,passou)=>{let o='',k='';for(let i=0;i<L.length;){const d=L[i].s.data,k2=d.slice(0,7),dia=[];while(i<L.length&&L[i].s.data===d)dia.push(L[i++]);
       if(k2!==k){if(k)o+='</details>';k=k2;
@@ -44,13 +46,13 @@ function render(){SHOWS.forEach(normTit);SHOWS.sort((a,b)=>ordKey(a).localeCompa
       const v=passou?null:VI.V.get(d),dt=diaDe(d);
       if(v)o+=`<div class="tlV"><span></span><span class="tlR" aria-hidden="true"></span><p>${AVIAO}<span>Viagem · ${esc(v.rota)} <small>· ${esc(v.quando)}</small></span></p></div>`;
       o+=`<div class="tlDia${!passou&&VI.em.has(d)?' via':''}${passou?' passou':''}"><span class="tlD" aria-hidden="true"><b>${String(dt.getDate()).padStart(2,'0')}</b><i>${esc(DS[dt.getDay()].slice(0,3).toLowerCase())}</i></span>`+
-        `<span class="tlR" aria-hidden="true"><span class="tlN"><span class="st ${esc(dia[0].s.status)}"></span></span></span><div class="tlI">${dia.map(x=>cardShow(x.s,passou,x.s.data===hoje,{ate:x.ate,rot:passou?'':rotulo(x)})).join('')}</div></div>`}
+        `<span class="tlR" aria-hidden="true"><span class="tlN"><span class="st ${(sh0=>sh0?esc(sh0.s.status):'pes')(dia.find(x=>!x.s._p))}"></span></span></span><div class="tlI">${dia.map(x=>x.s._p?cardPes(x.s._p):cardShow(x.s,passou,x.s.data===hoje,{ate:x.ate,rot:passou?'':rotulo(x)})).join('')}</div></div>`}
     return k?o+'</details>':''};
-  const h=blocos(FUT,'',false);
+  const h=blocos(FUTP,'',false);
   /* shows que já passaram: uma linha só, "Shows anteriores", no fim da lista; dentro, do mês mais recente para o mais antigo,
      cada mês também abre e fecha (23/12: "Troca", no lugar de um mês por linha no topo) */
   const hp=PAS.length?`<details class="mesP" id="agPas"><summary class="mes"><span>Shows anteriores</span><span class="mq">${PAS.length===1?'1 show':PAS.length+' shows'}</span></summary>${blocos(PAS.slice().reverse().map(s=>({s,ate:s.data})),'p:',true)}</details>`:'';
-  $('t-agenda').innerHTML=`<div id="agHoje"></div>`+(h||'<div class="sub bz-vazio">Nenhum show futuro. Toque em IA para colar a mensagem do contratante.</div>')+hp+'<div id="agAvisos"></div><div class="tlFim"></div>';
+  $('t-agenda').innerHTML=`<div id="agHoje"></div>`+(h||'<div class="sub bz-vazio">Nenhum show futuro. Toque em IA para colar a mensagem do contratante.</div>')+hp+'<div id="agAvisos"></div>'+(window.pesRodape?pesRodape():'')+'<div class="tlFim"></div>';
   /* faixa de ações suas (avisos.js): fica depois dos próximos shows, não no topo (23/12) */
   if(window.bzAvisosAg)bzAvisosAg();
   if(!$('t-agenda').classList.contains('hide')&&!window._agPos){window._agPos=1;irHoje()}}

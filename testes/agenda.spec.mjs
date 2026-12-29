@@ -1,7 +1,7 @@
 // Ordem da tela Agenda (23/12): "tira as ações lá de cima, bota lá para baixo" e os shows que já passaram numa linha só,
 // "Shows anteriores", no fim da lista (ele disse "Troca"). Ordem: próximos shows, Shows anteriores, faixa de ações.
 import { test, expect } from '@playwright/test';
-import { abrirParada } from './falso.mjs';
+import { abrirParada, PESSOAL } from './falso.mjs';
 
 test('Agenda: próximos shows no topo, depois Shows anteriores (uma linha) e a faixa de ações', async ({ page }) => {
   const erros = [];
@@ -91,4 +91,42 @@ test('Agenda em linha do tempo: dia, viagem, recesso numa linha e sem selos fora
   await expect(page.locator('#c-v1 .b3i')).toHaveCount(3);
   await expect(page.locator('#c-show-teste-1 .tlP')).toHaveText(/^Próximo show · (amanhã|em \d+ dias)$/);
   expect(erros, erros.join('\n')).toEqual([]);
+});
+
+// Agenda pessoal (29/12): cada pessoa liga a própria agenda do Google e vê os compromissos no meio dos shows, só ela
+test('Agenda pessoal: conectar, aparece na linha do tempo sem selos, desligar some', async ({ page }) => {
+  const erros = [];
+  page.on('pageerror', (e) => erros.push(String(e && e.stack || e).split('\n')[0]));
+  PESSOAL.clear();
+  try {
+    await abrirParada(page, { perfil: 'banda', url: 'agenda/agenda.html' });
+    const linha = page.locator('#t-agenda .pesL');
+    await expect(linha).toContainText('Conectar minha agenda do Google');
+    await expect(page.locator('#t-agenda .tlPes')).toHaveCount(0);
+    await linha.click();
+    await page.fill('#pesUrl', 'https://outro.site.invalid/x.ics');
+    await page.click('#pesBox .btn:not(.sec)');
+    await expect(page.locator('#pesMsg')).toContainText('não serve');
+    await page.fill('#pesUrl', 'https://calendar.google.com/calendar/ical/pessoa%40exemplo.invalid/private-inventado/basic.ics');
+    await page.click('#pesBox .btn:not(.sec)');
+    await expect(page.locator('#t-agenda .tlPes')).toHaveCount(2);
+    await expect(page.locator('#t-agenda .tlPes').first()).toContainText('14h–15h');
+    await expect(page.locator('#t-agenda .tlPes').first()).toContainText('Dentista inventado');
+    // no mesmo dia do show, o compromisso vem depois do show e o ponto do dia continua o do show
+    const dia = page.locator('.tlDia', { has: page.locator('.tlPes', { hasText: 'Dentista inventado' }) });
+    await expect(dia.locator('.card.sh')).toHaveCount(1);
+    await expect(dia.locator('.tlN .st.pes')).toHaveCount(0);
+    await expect(page.locator('.tlDia', { has: page.locator('.tlPes', { hasText: 'Aniversário' }) }).locator('.tlN .st.pes')).toHaveCount(1);
+    await expect(linha).toContainText('Sua agenda pessoal');
+    // a cópia do aparelho é de quem ligou: outra pessoa entrando no mesmo aparelho não vê
+    const outro = await page.evaluate(() => { const x = JSON.parse(localStorage.getItem('bzd_pes')); EU = { ...EU, id: 999 }; render(); return x.dono; });
+    expect(outro).toBe(2);
+    await expect(page.locator('#t-agenda .tlPes')).toHaveCount(0);
+    await page.evaluate(() => { EU = { ...EU, id: 2 }; render(); });
+    await linha.click();
+    await page.click('#pesBox button:has-text("Desligar")');
+    await expect(page.locator('#t-agenda .tlPes')).toHaveCount(0);
+    await expect(linha).toContainText('Conectar minha agenda do Google');
+    expect(erros, erros.join('\n')).toEqual([]);
+  } finally { PESSOAL.clear(); }
 });

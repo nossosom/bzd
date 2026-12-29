@@ -9,6 +9,7 @@ import { areaIAFundo } from "./area-ia-fundo.ts";
 import { areaLancar } from "./area-lancar.ts";
 import { areaMidia } from "./area-midia.ts";
 import { areaPasta } from "./area-pasta.ts";
+import { areaPessoal } from "./area-pessoal.ts";
 import { areaRider } from "./area-rider.ts";
 import { areaShows } from "./area-shows.ts";
 import { areaSistema } from "./area-sistema.ts";
@@ -18,7 +19,7 @@ import { icsFeed } from "./ics.ts";
 import { FORM_AUTOR, FORM_AUTORES, faltaForm, textoForm, tokForm } from "./show.ts";
 
 // Ordem não importa: cada ação está em uma área só.
-const AREAS = [areaShows, areaIA, areaIAFundo, areaLancar, areaPasta, areaVoos, areaContatos, areaRider, areaMidia, areaEquipe, areaChecklist, areaSistema];
+const AREAS = [areaShows, areaIA, areaIAFundo, areaLancar, areaPasta, areaVoos, areaContatos, areaRider, areaMidia, areaEquipe, areaChecklist, areaSistema, areaPessoal];
 
 
 Deno.serve(async (req) => {
@@ -92,6 +93,8 @@ Deno.serve(async (req) => {
     Object.assign(NEC, { pasta_listar: ["agenda", 1], pasta_upload_url: ["agenda", 2], pasta_salvar: ["agenda", 2], pasta_link: ["agenda", 2], pasta_excluir: ["agenda", 2], show_hist: ["agenda", 1], voos_ler: ["agenda", 2], voos_salvar: ["agenda", 2], voo_excluir: ["agenda", 2], cartoes_todos: ["agenda", 1] });
     // cada pessoa manda o próprio cartão de embarque: basta ver a agenda (grava sempre em quem está logado)
     NEC.cartao_meu = ["agenda", 1];
+    // agenda pessoal (Google etc.): cada um só a própria, quem vê a agenda pode ligar a sua
+    Object.assign(NEC, { minha_agenda: ["agenda", 1], minha_agenda_conectar: ["agenda", 1], minha_agenda_desconectar: ["agenda", 1] });
     // Gravação no show vinda de cópia antiga do app (o celular abre a página guardada e só pega a nova por trás):
     // a cópia antiga pode ter um erro já corrigido (18/12/2026: Montagem caía no início do show). Com bzd_config app_min
     // posto, cópia sem "ver" ou mais antiga que ele não grava e a tela recarrega; a cópia nova manda BZD.VER (nucleo.js).

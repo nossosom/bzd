@@ -11,6 +11,7 @@
     "npm:@supabase/realtime-js@2.120.1": "2.120.1",
     "npm:@supabase/storage-js@2.120.1": "2.120.1",
     "npm:@supabase/supabase-js@2": "2.120.1",
+    "npm:ical.js@2.1.0": "2.1.0",
     "npm:jose@5": "5.10.0",
     "npm:pdf-lib@1.17.1": "1.17.1"
   },
@@ -95,6 +96,9 @@
         "@supabase/realtime-js",
         "@supabase/storage-js"
       ]
+    },
+    "ical.js@2.1.0": {
+      "integrity": "sha512-BOVfrH55xQ6kpS3muGvIXIg2l7p+eoe12/oS7R5yrO3TL/j/bLsR0PR+tYQESFbyTbvGgPHn9zQ6tI4FWyuSaQ=="
     },
     "iceberg-js@0.8.1": {
       "integrity": "sha512-1dhVQZXhcHje7798IVM+xoo/1ZdVfzOMIc8/rgVSijRK38EDqOJoGula9N/8ZI5RD8QTxNQtK/Gozpr+qUqRRA=="

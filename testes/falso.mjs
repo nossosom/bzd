@@ -53,6 +53,9 @@ export const IA_LEITURA = { voltas: 0, n: 0, pedido: null, falhas: 0, falha: fal
 // a IA lê a mensagem e devolve só o que muda (dados inventados; o servidor real chama o Gemini)
 const leitura = (corpo, admin) => ({ itens: [{ show_id: corpo.show_id || SHOWS[0].id, data_show: SHOWS[0].data, motivo: 'Mesma data e casa.', confianca: 'alta', nome_evento: '', casa: 'Casa Inventada', endereco: 'Rua Inventada, 10 – Brasília/DF', inicio: '21:00', fim: '23:00', horarios: { passagem: '17:00' }, hotel: '', transporte: 'Van sai às 18h', equip: { 'Mesa de som': 'Yamaha CL5', 'Mesa de luz': 'grandMA3', 'Monitores': 'SIM' }, equip_antes: {}, contatos: [{ papel: 'tecnico', nome: 'Pessoa Técnica Inventada', telefone: '(61) 90000-0001', contato_id: null }], alertas: [{ nivel: 'aviso', texto: 'Acesso ao palco só por escada' }], ficha: { pa: 'Line array inventado', chave: 'casa inventada', nome: 'Casa Inventada' }, acao: { texto: 'Confirmar o gerador', setor: 'Produção', responsavel: '', responsavel_id: null, prazo_data: '' }, registro: 'Palco 6 x 4 m', remover: [], atual: { inicio: '', fim: '', local: '', titulo: SHOWS[0].titulo, horarios: {} } }], opcoes: SHOWS.map((s) => ({ id: s.id, data: s.data, titulo: s.titulo })), entrada_id: 77, edita: admin || (p.perm.agenda || 0) >= 2, cria_acao: admin, cria_contato: admin });
 export const IA_APLICADO = []; // o que a tela IA mandou gravar depois da conferência (o teste confere)
+// agenda pessoal (minha_agenda): quem ligou a própria agenda neste teste (id da pessoa); o teste limpa no fim
+export const PESSOAL = new Set();
+const EV_PES = [{ d: dia(2), h: '14:00', f: '15:00', t: 'Dentista inventado', l: 'Asa Sul' }, { d: dia(4), t: 'Aniversário inventado' }];
 let RIDER = null; // o primeiro acesso de quem edita grava a versão inicial, como no app de verdade
 export function responder(funcao, corpo, desconhecidas) {
   const a = String(corpo.acao || '');
@@ -93,6 +96,11 @@ export function responder(funcao, corpo, desconhecidas) {
       if (conflito.length) return [200, { conflito, show: s, aviso: 'Pessoa Banda mudou o fim enquanto você editava. A tela foi atualizada: confira e salve de novo.' }];
       return [200, { ok: true, mudou: Object.keys(corpo.mudou || {}), show: { ...s, ...corpo.mudou } }];
     }
+    case 'minha_agenda': return [200, PESSOAL.has(p.eu.id) ? { conectada: true, quando: hoje.toISOString(), eventos: EV_PES } : { conectada: false }];
+    case 'minha_agenda_conectar':
+      if (!/^https:\/\/calendar\.google\.com\//.test(String(corpo.url || ''))) return [200, { aviso: 'Esse endereço não serve.' }];
+      PESSOAL.add(p.eu.id); return [200, { conectada: true, quando: hoje.toISOString(), eventos: EV_PES }];
+    case 'minha_agenda_desconectar': PESSOAL.delete(p.eu.id); return [200, { conectada: false }];
     case 'shows': return [200, { shows: SHOWS.filter((s) => corpo.todos || s.data >= dia(-3)), eqNomes: EQN, ck: {}, voos: VIAGEM.voos, fichas: {} }];
     case 'pasta_listar': return [200, { itens: [{ id: 1, show_id: corpo.show_id, nome: 'Rider da casa inventado.pdf', tipo: 'application/pdf', tamanho: 120000, link: null, restrito: false, autor: 'Pessoa Admin', criado_em: hoje.toISOString(), url: 'https://exemplo.invalid/rider.pdf', apaga: admin }] }];
     case 'ia_historico': return [200, { itens: [{ id: 1, criado_em: hoje.toISOString(), autor: 'Pessoa Admin', texto: 'Recado inventado do antigo mural', aplicado: true }] }];

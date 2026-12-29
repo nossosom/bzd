@@ -1,0 +1,24 @@
+/* Agenda pessoal na linha do tempo (29/12/2026, agenda-pessoal.js): compromissos de quem está usando, só dele.
+   Discreta de propósito: cinza, sem selos, anel vazio no trilho (os status dos shows são pontos cheios e coloridos;
+   o azul já é da Participação). Uma linha por compromisso: hora · título · local. */
+.tlN .st.pes::before{background:none;box-shadow:inset 0 0 0 2px var(--tx2)}
+.tlPes{position:relative;margin:0;padding-left:16px;font:500 15px/1.4 var(--fCorpo);color:var(--tx2);overflow-wrap:anywhere}
+.tlPes::before{content:'';position:absolute;left:0;top:.42em;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--tx2)}
+.tlPh{font-weight:600;color:var(--tx1);font-variant-numeric:tabular-nums}
+.tlI>.tlPes+.tlPes{margin-top:-10px}
+.pesR{margin-top:22px;border-top:1px solid var(--linha)}
+.pesL{display:flex;flex-direction:column;gap:3px;width:100%;min-height:64px;margin:0;padding:14px 36px 14px 0;border:0;background:none;color:var(--tx1);text-align:left;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pesL::after{content:'›';position:absolute;right:6px;top:50%;transform:translateY(-50%);font:400 24px/1 var(--fCorpo);color:var(--tx2)}
+.pesL[aria-expanded=true]::after{transform:translateY(-50%) rotate(90deg)}
+.pesL b{font:700 17px/1.25 var(--fCorpo)}
+.pesL span{font:500 14px/1.4 var(--fCorpo);color:var(--tx2)}
+.pesL.at span{color:var(--atc)}
+.pesL:focus-visible{outline:2px solid var(--destL);outline-offset:2px;border-radius:6px}
+#pesBox{padding:0 0 18px}
+#pesBox .sub{margin:10px 0 0}
+.pesPassos{margin:0 0 6px;padding-left:22px;font:500 15px/1.5 var(--fCorpo);color:var(--tx1)}
+.pesPassos li{margin:0 0 10px}
+.pesPassos a{color:var(--destL);text-underline-offset:3px}
+#pesUrl{font-size:16px}
+.pesBt{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.pesBt .btn{flex:1 1 150px;min-height:44px;margin:0}
