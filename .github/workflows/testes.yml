@@ -39,7 +39,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Telas com perfis de teste
         working-directory: testes
-        run: npx playwright test sonda.spec.mjs --repeat-each=2 --retries=0 --reporter=list
+        run: npx playwright test sonda.spec.mjs telas.spec.mjs -g "sonda normal|show aberto por link" --repeat-each=4 --retries=0 --reporter=list
       - name: Guardar o relatório se falhar
         if: failure()
         uses: actions/upload-artifact@v4

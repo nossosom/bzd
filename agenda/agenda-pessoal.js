@@ -14,10 +14,15 @@
     if (indo || !COD || !EU || como()) return;
     if (!forca && Date.now() - ult < 10 * 60e3) return;
     indo = true; ult = Date.now();
-    try { const r = await api('minha_agenda'); if (r.como) return; P = Object.assign({ dono: EU.id }, r); ls(K, JSON.stringify(P)); render(); }
+    try { const r = await api('minha_agenda'); if (r.como) return; P = Object.assign({ dono: EU.id }, r); ls(K, JSON.stringify(P)); desenha(); }
     catch (e) { /* sem sinal: fica a cópia do aparelho */ }
     finally { indo = false; }
   }
+  /* só redesenha a Agenda com ela na tela: com o show aberto, redesenhar a lista por trás travava a página (teste do
+     voltar com show aberto por link, 29/12). Chegou com a Agenda escondida: desenha quando ela voltar; no meio da troca de tela, espera ela acabar. */
+  let sujo = false;
+  function desenha() { if (document.documentElement.dataset.vt) { setTimeout(desenha, 150); return; } const t = $('t-agenda'); if (t && !t.classList.contains('hide')) { sujo = false; render(); } else sujo = true; }
+  new MutationObserver(() => { const t = $('t-agenda'); if (sujo && t && !t.classList.contains('hide')) desenha(); }).observe($('t-agenda'), { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) buscar(false); });
   setInterval(() => { if (!document.hidden) buscar(false); }, 10 * 60e3);
 
