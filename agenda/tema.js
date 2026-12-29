@@ -61,29 +61,6 @@
   }
   function esc(s){return BZD.esc(s)}
   function partir(t){var p=String(t||'').split(/\s+[–-]\s+/);var c=p.length>1?p.pop():'';return{nome:p.join(' – ')||t,cid:c};}
-  /* próximo show: desenhado só dos campos que index-proximo-show.js põe no card (data-*), sem ler o texto de volta */
-  function prox(){
-    var el=document.getElementById('proxShow');if(!el||el.querySelector(':scope>.prox'))return;
-    var d=el.dataset;if(!d.nome||!/^\d{4}-\d{2}-\d{2}$/.test(d.data||''))return;
-    var meses=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],dias=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-    var pd=d.data.split('-'),dt=new Date(+pd[0],+pd[1]-1,+pd[2]),ds=dias[dt.getDay()],mes=meses[dt.getMonth()];
-    var hb=BZD.textoShow.hm(d.ini),hh=hb?('0'+hb.h).slice(-2)+':'+('0'+hb.m).slice(-2):'';
-    var cr=d.aln==='critico',al=d.alt?'<span class="al '+(cr?'crit':'avi')+'" role="note" aria-label="'+esc((cr?'Alerta crítico: ':'Alerta: ')+d.alt)+'"><span aria-hidden="true">'+(cr?'🚨':'⚠️')+'</span><span class="alx">'+esc(d.alt)+'</span>'+(+d.alm>0?'<span class="alm">+'+(+d.alm)+'</span>':'')+(d.alv?'<span class="alv">você</span>':'')+'</span>':'';
-    var falta=[d.cf].filter(Boolean).map(function(x){return '<span class="ef">⚠ '+esc(x)+'</span>';}).join(' · ');
-    var rot='Próximo show · '+ds.toLowerCase()+', '+pd[2]+' de '+mes+(hh?' · '+BZD.textoShow.hora(d.ini):'');
-    var cabP='<div class="pe-cab"><span><small aria-hidden="true">'+ds+'</small><span class="fl flz">'+flz(pd[2]+' '+mes.toUpperCase(),BZD.dataLer(d.data))+'</span></span>'+
-      (hh?'<span><small aria-hidden="true">Hora</small><span class="fl flz am">'+flz(hh,'às '+BZD.textoShow.hora(d.ini))+'</span></span>':'')+'</div>';
-    var cid=[d.cid,d.mad].filter(Boolean).join(' · ');
-    el.innerHTML='<div class="prox">'+cabP+
-      '<div class="tx"><span class="rot">Próximo show</span><span class="nm">'+esc(d.nome)+'</span>'+(cid?'<span class="ct">'+esc(cid)+'</span>':'')+
-      '<span class="eq"><span class="st '+esc(String(d.st||'').toUpperCase())+'">'+esc(d.st||'')+'</span>'+(falta?' · '+falta:'')+'</span>'+(d.eq3?BZD_CAT.basicosHtml(JSON.parse(d.eq3),esc):'')+al+
-      (d.loc?'<span class="lc">'+esc(d.loc)+'</span><span class="pxWz" role="link" tabindex="0" data-q="'+esc(d.loc)+'" aria-label="Abrir '+esc(d.loc)+' no Waze">Abrir no Waze</span>':'<span class="lc">Endereço a confirmar</span>')+'</div></div>';
-    el.dataset.tm=el.innerHTML.length+'';el.setAttribute('aria-label',rot+' · '+d.nome+(cid?' · '+cid:''));
-    roda(el.querySelector('.prox'));
-  }
-  /* Waze do card do próximo show: o card inteiro é link para o show, então o botão abre o Waze sem seguir o card */
-  function pxWz(e){var w=e.target.closest&&e.target.closest('.pxWz');if(!w||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();e.stopPropagation();window.open('https://waze.com/ul?q='+encodeURIComponent(w.dataset.q||'')+'&navigate=yes','_blank','noopener');}
-  document.addEventListener('click',pxWz,true);document.addEventListener('keydown',pxWz,true);
   function topo(){
     var t=document.querySelector('.shd .shTop:not(.bz)');if(!t)return;
     var h=t.querySelector('h2'),d=t.querySelector('.shDt');if(!h||!d)return;
@@ -96,7 +73,7 @@
   }
   function logo(){document.querySelectorAll('header img.lg, .brand img').forEach(function(i){if(!i.dataset.tm){i.src='logo.png';i.dataset.tm=1;}});}
   function inst(){var b=document.getElementById('instHome');if(b&&!b.dataset.tm){b.textContent='Instalar o app no celular';b.dataset.tm=1;}}
-  function tudo(){try{icones();logo();topo();prox();inst();plaquinhas();}catch(e){}}
+  function tudo(){try{icones();logo();topo();inst();plaquinhas();}catch(e){}}
   var ag=0;new MutationObserver(function(){if(ag)return;ag=1;requestAnimationFrame(function(){ag=0;tudo();});}).observe(document.documentElement,{childList:true,subtree:true});
   function ini(){tudo();try{navPerm()}catch(e){}}
   if(document.readyState!=='loading')ini();else document.addEventListener('DOMContentLoaded',ini);
@@ -197,7 +174,7 @@ window.bzCkHtml=function(t){
   function tick(){
     var el=document.getElementById('proxShow');
     var box=document.getElementById('bzCd');
-    if(!el||el.style.display==='none'||!el.dataset.data){if(box)box.hidden=true;return;}
+    if(!el||el.hidden||el.style.display==='none'||!el.dataset.data){if(box)box.hidden=true;return;}
     var a=alvo(el);if(!a)return;
     if(!box){box=document.createElement('div');box.id='bzCd';el.insertAdjacentElement('afterend',box);monta(box);}
     if(!segs)monta(box);
