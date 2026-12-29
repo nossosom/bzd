@@ -63,3 +63,6 @@
 #chips.hscroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-14px;padding-right:14px}
 #chips.hscroll::-webkit-scrollbar{display:none}
 #chips button{min-height:44px}
+.mxl>.mxr.mxFixo>b{grid-row:1/span 2}
+#lc details.uf>summary::after{content:"›" / "";font-size:24px;color:var(--tx2);transition:transform .2s}
+#lc details.uf[open]>summary::after{content:"›" / "";transform:rotate(90deg)}
