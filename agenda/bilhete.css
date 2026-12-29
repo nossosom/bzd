@@ -1,0 +1,50 @@
+/* BZD — bilhete de embarque (29/12/2026), o mesmo no Início (#proxShow) e no topo do show aberto (.shBil).
+   HTML de BZD.bilhete (bilhete.js). Amarelo e preto nos dois modos: o .bil fica com as cores da noite no tema.css. */
+.bil{--z:7px;display:flex;flex-direction:column;gap:0;padding:14px 16px calc(14px + var(--z));border-radius:18px 18px 0 0;background:var(--dest);color:var(--destTx);
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--z)) 100%;
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--z)) 100%}
+/* status e viagem */
+.bil .bilL1{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px}
+.bil .bilL1 .st{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 10px;border-radius:999px;border:0;background:var(--destTx);font:700 13px/1 var(--fCorpo);letter-spacing:0;text-transform:none;white-space:nowrap}
+.bil .bilVg{font:600 13px/1.2 var(--fCorpo);color:rgba(17,17,17,.78);text-align:right;min-width:0}
+/* nome e rota */
+.bil .nm{display:block;margin-top:10px;font:700 34px/1 var(--fCond);letter-spacing:-.01em;color:var(--destTx);overflow-wrap:anywhere;text-wrap:balance}
+.bil .bilRota{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin-top:12px}
+.bil .bilRota.so{grid-template-columns:minmax(0,1fr)}
+.bil .bilCid{min-width:0;font:700 26px/1 var(--fCond);overflow-wrap:anywhere}
+.bil .bilCid small{display:block;margin-top:3px;font:600 13px/1.3 var(--fCorpo);color:rgba(17,17,17,.78);font-variant-numeric:tabular-nums}
+.bil .bilCid.dir{text-align:right}
+.bil .bilTr{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:40px}
+.bil .bilTrL{position:relative;display:flex;justify-content:space-between;align-items:center;width:100%;height:12px}
+.bil .bilTrL::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed rgba(17,17,17,.55)}
+.bil .bilTrL i{position:relative;width:12px;height:12px;border-radius:50%;border:2px solid var(--destTx);background:var(--dest)}
+.bil .bilTrL i.on{background:var(--destTx)}
+.bil .bilTr small{font:600 13px/1 var(--fCorpo);color:rgba(17,17,17,.78);white-space:nowrap}
+/* campos do bilhete */
+.bil .bilCs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(17,17,17,.22)}
+.bil .bilC{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:44px;min-width:0;border-radius:8px}
+.bil .bilC small{font:600 13px/1.2 var(--fCorpo);color:rgba(17,17,17,.72)}
+.bil .bilC b{font:700 19px/1.15 var(--fCond);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bil .bilC.falta b{text-decoration:underline dotted 2px;text-underline-offset:4px}
+.bil .bilC.pxWz{cursor:pointer}
+.bil .bilC.pxWz b{text-decoration:underline 2px;text-underline-offset:4px}
+.bil .bilC.pxWz:focus-visible{outline:3px solid var(--destTx);outline-offset:2px}
+.bil .lc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;font:500 14px/1.35 var(--fCorpo);color:rgba(17,17,17,.82)}
+.bil .bilO,.bil .ef{margin-top:4px;font:600 13px/1.35 var(--fCorpo);color:rgba(17,17,17,.82)}
+/* alerta do show, escuro sobre o amarelo */
+.bil .al{display:flex;align-items:center;gap:7px;margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--destTx);color:var(--tx1);font:600 14px/1.3 var(--fCorpo)}
+.bil .al.crit{box-shadow:inset 0 0 0 2px var(--erc)}
+.bil .al .alx{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bil .al .alm{font:700 13px var(--fCorpo);color:var(--tx2)}
+.bil .al .alv{padding:2px 6px;border-radius:6px;background:var(--dest);color:var(--destTx);font:700 13px var(--fCorpo)}
+/* selos: os três de sempre (✓ tem, ✕ não tem) e o que a casa tem a mais */
+.bil .bilSelos{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.bil .b3,.bil .bilX{display:contents}
+.bil .b3i,.bil .bilX>span{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:4px 10px;border-radius:8px;border:0;font:700 13px/1.2 var(--fCorpo);letter-spacing:0;text-transform:none;white-space:normal}
+.bil .b3i{background:transparent;color:rgba(17,17,17,.7);box-shadow:inset 0 0 0 1.5px rgba(17,17,17,.4)}
+.bil .b3i.sim{background:var(--destTx);color:var(--tx1);box-shadow:none}
+.bil .b3i i{font-style:normal;font-weight:800}
+.bil .b3i.sim i{color:var(--okc)}
+.bil .b3i small{font:500 13px/1.2 var(--fCorpo);color:#c9c9c2}
+.bil .bilX>span{color:var(--destTx);box-shadow:inset 0 0 0 1.5px rgba(17,17,17,.6)}
+.bil .bilX svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}

@@ -4,8 +4,6 @@
 button.rsK{background:none;border:0;padding:0;min-height:36px;margin:-6px 0 2px;cursor:pointer;color:var(--tx2);touch-action:manipulation}
 .rsK .pl{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:var(--dest);color:var(--destTx);font-size:15px;letter-spacing:0}
 .rsBx{padding:6px 8px;margin:-6px -8px}
-.shTop h2.tap{display:inline-block;padding:0 6px;margin-left:-6px;border-bottom:1px dashed color-mix(in srgb,var(--tx1) 25%,transparent);border-radius:6px 6px 0 0}
-.rsTopo .rsCn{font:800 21px/1.2 Arquivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em}
 .rsMu{color:var(--tx2);font-size:13.5px;line-height:1.45}
 .rsHs{display:flex;flex-wrap:wrap;gap:8px}
 .rsHp{display:flex;flex-direction:column;min-width:84px;padding:8px 12px 9px;border:1px solid var(--linha);border-radius:10px;background:color-mix(in srgb,var(--tx1) 3%,transparent)}
@@ -16,10 +14,6 @@ button.rsK{background:none;border:0;padding:0;min-height:36px;margin:-6px 0 2px;
 .rsCf{color:var(--destL)}
 #cevSh .rsHg{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;margin-top:4px}
 .rsHs+.rsHl{margin-top:8px}.rsBx .rsHl{border-top:0;padding:3px 0}
-.rsAd{display:flex;align-items:center;gap:10px}
-.rsAd .tx{flex:1;min-width:0;font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;padding:8px;margin:-8px}
-.rsWz{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;background:#33ccff;color:#05222e;font:800 14px/1 Arquivo,system-ui,sans-serif;text-decoration:none;letter-spacing:.02em}
-.rsWz svg{width:20px;height:20px}
 .rsLk{display:inline-flex;align-items:center;min-height:36px;background:none;border:0;padding:4px 0 0;color:var(--tx2);font:600 13px Arquivo,system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
 .rsEq{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px;margin:-6px -8px}
 .rsTx{font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}.rsTx>div+div{margin-top:2px}
@@ -32,18 +26,9 @@ button.rsK{background:none;border:0;padding:0;min-height:36px;margin:-6px 0 2px;
 .rsFl b{font-size:15px}.rsFl span{font-size:13px;color:var(--tx2)}
 .fmL .rsP .fmEnv{width:auto;margin:0;padding:0 16px;min-height:44px;flex-shrink:0}
 .rsAcs{display:flex;flex-direction:column;gap:8px;margin-top:16px}
-/* casa de show junto do evento (quando o nome do evento não diz o lugar) */
-.shCasa{font:600 14px/1.2 Arquivo,system-ui,sans-serif;color:var(--tx2);margin:0 0 3px;overflow-wrap:anywhere}
-html body .shd .shTop.bz>.shCasa{grid-column:2;font:700 15px/1.15 var(--fCond);letter-spacing:.03em;text-transform:uppercase;margin:0}
-html body .shd .shTop.bz:has(>.shCasa)>.fita{grid-row:2/span 4}
 .tt .ttCasa{display:block;font:500 13px/1.25 Arquivo,system-ui,sans-serif;color:var(--tx2);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Topo do show (17/12, revisão de telas): status com cor, endereço e Waze no cabeçalho do Resumo (toque no endereço edita),
    alertas numa linha só que abre ao tocar; nas abas Técnica e Mural só o aviso "N alertas no Resumo" */
-html body .shd .shTop.bz .shDt .chip{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 6px!important;padding:0!important;border:0!important;background:none!important;font:700 14px var(--fCond)!important;letter-spacing:.08em;vertical-align:baseline;color:var(--tx2)}
-html body .shd .shTop.bz .shDt .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-.shLoc{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:4px 0 0}
-.shLoc .tx{flex:1;min-width:0;font:600 14px/1.3 var(--fCorpo);color:var(--tx1);overflow-wrap:anywhere}
-.shLoc .rsWz{min-height:36px;padding:0 12px;font-size:13px}.shLoc .rsWz svg{width:18px;height:18px}
 .alDt{margin:0 0 12px;border-radius:12px}
 .alDt>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border-radius:12px;list-style:none;cursor:pointer;font:600 15px/1.3 var(--fCorpo);color:var(--tx1)}
 .alDt>summary::-webkit-details-marker{display:none}

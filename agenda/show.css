@@ -1,0 +1,73 @@
+/* BZD — show aberto em bilhete + lista (29/12/2026, pedido do Artur: levar o Início para o resto do app).
+   Topo: o mesmo bilhete amarelo do Início (bilhete.css). Embaixo uma lista só, de cima para baixo, com linhas
+   separadas por um fio, sem caixa dentro de caixa. Carregado por último na agenda.html. */
+
+/* topo */
+.shd .shTop.shBil{margin:0 0 18px;padding:0;background:none;border:0}
+.shd .shTop.shBil .bk{display:inline-flex;align-items:center;min-height:44px;margin:0 0 4px;padding:0;background:none;border:0;cursor:pointer}
+.shBil .bil{border-radius:18px 18px 0 0}
+.shBil .bil .nm.tap{border-radius:6px;text-decoration:underline dotted 2px rgba(17,17,17,.35);text-underline-offset:7px}
+.shBil .bil .bilCasa{display:block;margin-top:6px;font:600 16px/1.25 var(--fCorpo);color:rgba(17,17,17,.82);overflow-wrap:anywhere}
+.shBil .bil .bilL1 .st[data-id]{cursor:pointer}
+.shBil .bil .bilOr{display:inline-flex;align-items:center;min-height:26px;padding:0 8px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(17,17,17,.45);font:600 13px/1 var(--fCorpo);color:var(--destTx);white-space:nowrap}
+.shBil .bil .bilL1{flex-wrap:wrap;justify-content:flex-start}
+.shBil .bil .bilVg{margin-left:auto}
+.shBil .bil a.bilC{color:var(--destTx);text-decoration:none}
+.shBil .bil .bilC[role=button]{cursor:pointer}
+.shBil .bil .bilC[role=button] b{text-decoration:underline dotted 2px;text-underline-offset:4px}
+.shBil .bil .shLoc{display:block;-webkit-line-clamp:3}
+.shBil .bil .shLoc .tx{display:inline;padding:2px 0;border-radius:4px}
+.shBil .bil .shLoc .tx.tap{text-decoration:underline dotted 1.5px rgba(17,17,17,.45);text-underline-offset:4px}
+.shBil .bil .bilSelos[role=button]{cursor:pointer;border-radius:10px}
+.shBil .bil .tap:active{background:rgba(17,17,17,.08)}
+.shBil .bil .tap:focus-visible,.shBil .bil [role=button]:focus-visible{outline:3px solid var(--destTx);outline-offset:2px}
+
+/* a lista */
+.shL{margin:4px 0 0;border-top:2px solid var(--tx1)}
+.shL>.rsR{padding:14px 0;border-top:0;border-bottom:1px solid var(--linha)}
+.shL .rsK{margin:0 0 8px;font:700 14px/1.2 var(--fCond);letter-spacing:.07em;text-transform:uppercase;color:var(--tx2)}
+.shL button.rsK{min-height:44px;margin:-10px 0 0}
+.shL .rsTx{font:500 16px/1.45 var(--fCorpo);color:var(--tx1)}
+.shL .rsTx+.rsTx,.shL .rsMu+.rsTx,.shL .rsDe+.rsTx{margin-top:12px}
+.shL .rsSm{display:block;margin-bottom:2px;font:700 13px/1.3 var(--fCond);letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
+.shL .rsMu{font-size:14px}
+.shL .rsDe{color:var(--destL);margin-bottom:8px}
+.shL .rsLk{min-height:44px;padding:0}
+
+/* horários: rótulo e hora lado a lado, sem caixinha em volta de cada um */
+.shL .rsHs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px 16px}
+.shL .rsHp{min-width:0;padding:0;border:0;border-radius:6px;background:none}
+.shL .rsHp small{font:700 13px/1.2 var(--fCond);letter-spacing:.06em}
+.shL .rsHp b{font:700 26px/1.1 var(--fCond);margin-top:2px}
+.shL .rsHl{font-size:15px}
+.shL .rsHs+.rsHl{margin-top:12px}
+
+/* trajetos */
+.shL #locBox .rsK{margin-top:12px}
+.shL #shTraj .chips{flex-wrap:wrap;margin-top:0}
+
+/* contatos do evento: pessoas separadas por fio fino */
+.shL .rsP{padding:8px 0}
+.shL .rsBt{min-height:44px}
+
+/* viagem, checklist e arquivos entram como linhas da lista */
+.shL .rsViaV{margin-top:2px}
+.shL .shCkE .ckEtH{padding:0 0 8px}
+.shL .shCkE a.ckEt{padding-left:0}
+.shL a.shCk{padding-right:40px}
+.shL .arqH summary{min-height:44px}
+.shL .arqH:not([open])>summary{margin:-8px 0}
+
+/* ações do fim */
+.shd .rsAcs{margin-top:20px}
+.shd .shDel{margin-top:18px;color:var(--atc);border-color:var(--atc)}
+
+/* folhas de editar um item (tocar no item do show) */
+#cevSh .rsDuo{display:flex;gap:8px}
+#cevSh .rsDuo>div{flex:1;min-width:0}
+#cevSh .rsDica{font-size:13px;margin-top:6px}
+#cevSh .rsXl{min-height:220px}
+#cevSh .rsSubT{margin-bottom:4px}
+#cevSh .rsBot{display:flex;gap:8px;margin-top:14px}
+#cevSh .rsBot>.btn{flex:1;margin:0}
+#cevSh .rsBot>.btn:last-child{flex:2}

@@ -97,24 +97,6 @@ test('Cards de show: Bateria, Multicabo e Mesa de som sempre, sem informação =
   expect(erros, erros.join('\n')).toEqual([]);
 });
 
-test('Show no celular: topo compacto, tela única que rola inteira, equipamentos à vista', async ({ page }) => {
-  const erros = await preparar(page, 'admin');
-  await page.goto('agenda/agenda.html');
-  await calma(page);
-  await page.evaluate(() => window.abrirShow('show-teste-1'));
-  await calma(page);
-  const topo = await page.evaluate(() => { const t = document.querySelector('#t-show .shTop').getBoundingClientRect(); return t.height; });
-  expect(topo, 'topo do show (nome, data e endereço) cabe em pouco espaço').toBeLessThanOrEqual(200);
-  expect(await page.locator('#t-show .shBar, #t-show .shTabs').count(), 'sem abas').toBe(0);
-  // equipamentos confirmados aparecem logo, sem tocar em nada
-  await expect(page.locator('#shInfo')).toContainText('Informações técnicas');
-  await page.evaluate(() => scrollTo(0, 600));
-  await page.waitForTimeout(200);
-  const sumiu = await page.evaluate(() => document.querySelector('#t-show .shTop').getBoundingClientRect().bottom <= document.querySelector('header').getBoundingClientRect().bottom + 1);
-  expect(sumiu, 'nome, data e endereço rolam junto com a página').toBe(true);
-  expect(erros, erros.join('\n')).toEqual([]);
-});
-
 test('Mídia (videomaker): abre sem erro', async ({ page }) => {
   const erros = await preparar(page, 'videomaker');
   await page.goto('agenda/midia.html');
@@ -364,7 +346,7 @@ test('Card sem erro: um horário por show, Waze só com endereço e aviso quando
   await calma(page);
   const loc = page.locator('#t-show .shLoc');
   await expect(loc).toContainText('Endereço a confirmar · Goiânia/GO');
-  await expect(loc.locator('.rsWz')).toHaveCount(0);
+  await expect(page.locator('#t-show .shBil .pxWz')).toHaveCount(0);
   const hor = page.locator('#t-show .rsHs');
   await expect(hor).toContainText('Montagem');
   await expect(hor).toContainText('18h');

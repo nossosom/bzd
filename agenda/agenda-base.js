@@ -22,10 +22,10 @@ function ckSit(id){if(!CK||!CK.total||!CK.por)return null;const o=CK.por[id];if(
 function ckLinha(id){const t=ckSit(id);let sub='Conferir o equipamento na ida e na volta';if(t)sub=window.bzCkHtml?window.bzCkHtml(t):(t.fim?'Tudo conferido, ida e volta':(t.done===0&&t.lbl===CKETL['ida-origem']?`Ainda não começou · ${t.total} itens`:`Faltam <b>${t.falta}</b> de ${t.total} · ${t.lbl}`));return `<b>Checklist deste show</b><span class="ckBox">${sub}</span>`}
 /* checklist é usado só em voos: só aparece em show com voo (pedido do Artur, dez/2026) */
 window.bzTemVoo=function(id){try{return (JSON.parse(localStorage.getItem('bzd_voos')||'[]')||[]).some(function(v){return String(v.show_id)===String(id)&&v.meio!=='onibus'&&v.meio!=='van'})}catch(e){return false}};
-function ckCard(id){if(!bzTemVoo(id))return '';const u=e=>`./?show=${encodeURIComponent(id)}${e?'&etapa='+e:''}#checklist`,t=ckSit(id);if(!t)return `<a class="card shCk shCkL" href="${u()}">${ckLinha(id)}</a>`;const m=(CK.por&&CK.por[id])||{},T=CK.total,cur=t.fim?null:CKET.find(e=>CKETL[e]===t.lbl);
+function ckCard(id){if(!bzTemVoo(id))return '';const u=e=>`./?show=${encodeURIComponent(id)}${e?'&etapa='+e:''}#checklist`,t=ckSit(id);if(!t)return `<a class="rsR shCk shCkL" href="${u()}">${ckLinha(id)}</a>`;const m=(CK.por&&CK.por[id])||{},T=CK.total,cur=t.fim?null:CKET.find(e=>CKETL[e]===t.lbl);
   const res=t.fim?'<span class="ok">Tudo conferido, ida e volta ✓</span>':(t.done===0&&cur==='ida-origem'?`Ainda não começou · ${T} itens`:`Agora: ${t.lbl} · faltam <b>${t.falta}</b>`);
   const rows=CKET.map(e=>{const d=Math.min(m[e]||0,T),ok=d>=T,at=e===cur,p=Math.round(d/T*100);return `<a class="ckEt${ok?' ok':''}${at?' at':''}" href="${u(e)}"${at?' aria-current="step"':''} aria-label="${CKETL[e]}: ${ok?'tudo conferido':d+' de '+T+' conferidos'}"><span class="ckEtN">${CKETL[e]}</span><span class="ckBar${ok?' ok':''}" aria-hidden="true"><i style="width:${p}%"></i></span><span class="ckEtC">${ok?'✓':d+'/'+T}</span></a>`}).join('');
-  return `<div class="card shCkE shCkL"><div class="ckEtH"><b>Checklist deste show</b><span>${res}</span></div>${rows}</div>`}
+  return `<div class="rsR shCkE shCkL"><div class="ckEtH"><b>Checklist deste show</b><span>${res}</span></div>${rows}</div>`}
 function temMais(){return ['mais','equipe','checklist','rider','acoes','contatos','midia'].some(k=>pode(k))}
 /* quem entrou e o que pode: toda troca de EU passa por aqui e avisa as partes da tela com o evento bz-eu (sem relógio conferindo) */
 function aplicaPerm(){const b=document.body;PAREAS.forEach(([k,,nv])=>{for(let n=1;n<nv.length;n++)b.classList.toggle('sem-'+k+n,!pode(k,n))});document.dispatchEvent(new Event('bz-eu'))}
@@ -54,7 +54,7 @@ function idDoShow(data,titulo){return data+'-'+String(titulo||'').toLowerCase().
 function statusInicial(data){return data<new Date().toISOString().slice(0,10)?'REALIZADO':(pode('agenda',3)?'CONFIRMADO':'')}
 async function novoNaAgenda(o){const id=idDoShow(o.data,o.titulo);const r=await criarShow({id,data:o.data,titulo:o.titulo,local:o.local||o.titulo,status:o.status===undefined?statusInicial(o.data):o.status});return {id,r}}
 /* Grava, recarrega a agenda e reabre o show (Salvar, Usar último show e Desfazer do mural usam este). */
-async function gravarEAbrir(id,novo,base,colar){await gravarShow(id,novo,base);await carregar();abrirShow(id);if(colar)setTimeout(()=>window.bzFita&&bzFita(document.querySelector('.shTop h2'),'cola'),60)}
+async function gravarEAbrir(id,novo,base,colar){await gravarShow(id,novo,base);await carregar();abrirShow(id);if(colar)setTimeout(()=>window.bzFita&&bzFita(document.querySelector('.shTop .nm'),'cola'),60)}
 function aviso(el,t,c){$(el).innerHTML=t?`<div class="msg ${c}">${esc(t)}</div>`:''}
 
 async function entrar(c){COD=c||$('cod').value.trim();try{EU=await api('login');ls('bzd_cod',COD);ls('bzd_eu',JSON.stringify(EU));if(EU.perm)ls('bzd_perm',JSON.stringify(EU.perm));if(!c&&!location.search&&!location.hash){location.href='./';return}iniciar()}catch(e){if(c&&e instanceof TypeError){try{EU=JSON.parse(ls('bzd_eu')||'null')}catch(x){}EU=EU&&EU.nome!==undefined?EU:{nome:'',papel:''};iniciar();return}ls('bzd_cod',null);$('login').classList.remove('hide');$('app').classList.add('hide');if(!c)aviso('lmsg',e.message,'er')}}

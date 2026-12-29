@@ -42,7 +42,7 @@
   /* o cartão da aba: a entrada para a IA, os arquivos e o que já passou pela IA */
   /* no show (tela única): uma linha "Arquivos · N" que abre a lista; some quando o show não tem arquivo */
   window.arqCard = function (id) {
-    return '<details class="card arqH hide" id="arqBox"><summary>Arquivos <span id="arqN" class="arqN"></span></summary>' +
+    return '<details class="rsR arqH hide" id="arqBox"><summary>Arquivos <span id="arqN" class="arqN"></span></summary>' +
       '<div id="arqLista" role="list"></div>' +
       '<button type="button" class="rsLk arqHb" onclick="arqHist(\'' + E(id) + '\')">o que já chegou pela IA <span aria-hidden="true">›</span></button><div id="arqHistL"></div></details>';
   };

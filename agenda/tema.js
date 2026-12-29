@@ -47,33 +47,10 @@
     document.querySelectorAll('.fl:not(.flz),.bz-pl-dt b:not(.flz),.bz-pl-dt i:not(.flz)').forEach(function(e){
       if(e.children.length)return;e.classList.add('fl','flz');e.innerHTML=flz(e.textContent.trim());});
   }
-  /* as plaquinhas "rodam" antes de parar (uma vez por quadro; respeita reduzir movimento) */
-  var mqR=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
-  var AZ='0123456789ABCDEFGHIJKLMNOPRSTUVZ';
-  function roda(box){
-    if(!box||box.dataset.rodou||mqR.matches)return;box.dataset.rodou=1;
-    var cs=[].slice.call(box.querySelectorAll('.fl .fc:not(.sp)'));if(!cs.length)return;
-    var fim=cs.map(function(c){return c.textContent;}),n=0;
-    cs.forEach(function(c){c.classList.add('rd');});
-    var t=setInterval(function(){n++;var vivo=0;
-      cs.forEach(function(c,i){if(n>=3+i){if(c.classList.contains('rd')){c.textContent=fim[i];c.classList.remove('rd');}}else{vivo=1;c.textContent=AZ.charAt(Math.random()*AZ.length|0);}});
-      if(!vivo)clearInterval(t);},55);
-  }
   function esc(s){return BZD.esc(s)}
-  function partir(t){var p=String(t||'').split(/\s+[–-]\s+/);var c=p.length>1?p.pop():'';return{nome:p.join(' – ')||t,cid:c};}
-  function topo(){
-    var t=document.querySelector('.shd .shTop:not(.bz)');if(!t)return;
-    var h=t.querySelector('h2'),d=t.querySelector('.shDt');if(!h||!d)return;
-    var ch=d.querySelector('.chip'),tx=d.textContent;if(ch)tx=tx.replace(ch.textContent,'').trim();var m=tx.match(/^(\S{3})\S*,\s*(\d{1,2})\s+de\s+([^·]+?)\s*(·.*)?$/i);if(!m)return;
-    var f=document.createElement('span');f.className='fita grande';f.innerHTML='<b class="fl flz">'+flz(m[2],'')+'</b><i class="fl flz">'+flz(m[1],'')+'</i>';f.setAttribute('aria-hidden','true');
-    var p=partir(h.textContent);h.textContent=p.nome;
-    if(p.cid){var c=document.createElement('div');c.className='ct';c.textContent=p.cid;h.after(c);}
-    d.innerHTML='<span class="sr">'+esc(tx)+'</span><span aria-hidden="true">'+esc(m[3].charAt(0).toUpperCase()+m[3].slice(1)+(m[4]?' '+m[4]:''))+'</span>';if(ch){d.appendChild(document.createTextNode(' '));d.appendChild(ch);}/* status com a cor dele, e quem edita ainda toca para trocar */
-    t.insertBefore(f,h);t.classList.add('bz');roda(t);
-  }
   function logo(){document.querySelectorAll('header img.lg, .brand img').forEach(function(i){if(!i.dataset.tm){i.src='logo.png';i.dataset.tm=1;}});}
   function inst(){var b=document.getElementById('instHome');if(b&&!b.dataset.tm){b.textContent='Instalar o app no celular';b.dataset.tm=1;}}
-  function tudo(){try{icones();logo();topo();inst();plaquinhas();}catch(e){}}
+  function tudo(){try{icones();logo();inst();plaquinhas();}catch(e){}}
   var ag=0;new MutationObserver(function(){if(ag)return;ag=1;requestAnimationFrame(function(){ag=0;tudo();});}).observe(document.documentElement,{childList:true,subtree:true});
   function ini(){tudo();try{navPerm()}catch(e){}}
   if(document.readyState!=='loading')ini();else document.addEventListener('DOMContentLoaded',ini);
@@ -104,7 +81,7 @@
     window.abrirShow=function(id){var a=arguments,s=this;ultimo=id;
       vt('fwd',function(){var c=cartao(id);if(c){nomear((c.closest('.tlDia')||c).querySelector('.tlD,.fita'),'bz-fita');nomear(c.querySelector('.nm'),'bz-tt');}},
         function(){abrir0.apply(s,a);},
-        function(){nomear(document.querySelector('.shTop .fita'),'bz-fita');nomear(document.querySelector('.shTop h2'),'bz-tt');});
+        function(){nomear(document.querySelector('.shTop .bil'),'bz-fita');nomear(document.querySelector('.shTop .nm'),'bz-tt');});
     };
   }
   if(typeof window.aba==='function'){
@@ -114,7 +91,7 @@
       if(atual===t&&!cur){aba0.apply(s,a);return;}
       var volta=atual==='show'&&t==='agenda';
       vt(t==='show'?'fwd':(volta?'back':'tab'),
-        function(){if(volta){nomear(document.querySelector('.shTop .fita'),'bz-fita');nomear(document.querySelector('.shTop h2'),'bz-tt');}},
+        function(){if(volta){nomear(document.querySelector('.shTop .bil'),'bz-fita');nomear(document.querySelector('.shTop .nm'),'bz-tt');}},
         function(){aba0.apply(s,a);},
         function(){if(volta&&ultimo){var c=cartao(ultimo);if(c){nomear((c.closest('.tlDia')||c).querySelector('.tlD,.fita'),'bz-fita');nomear(c.querySelector('.nm'),'bz-tt');}}});
     };

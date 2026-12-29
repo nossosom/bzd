@@ -37,9 +37,8 @@ a{color:var(--destL)}.wa{float:right;text-decoration:none;font-size:13px}
 .row .tt{flex:1;min-width:0}.row .ar{flex:none}.row .chip{flex:none}
 body.editando nav{display:none}body.editando .svbar{bottom:env(safe-area-inset-bottom)}
 /* editando o show: o formulário ocupa o bloco da casa; o título "Casa de show" sairia enganando */
-body.editando .shCasaT{display:none}
 .svbar .btn.sec{margin-top:0}
-@media(max-width:600px){.shd .shTop h2{font-size:23px;line-height:1.05;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.shDt{font-size:14px}.shd .shTop .bk{font-size:14px}.shd .shTop{padding:6px 14px 8px}body.adm .chip[data-id]{padding:3px 7px;font-size:13px}.dt{min-width:50px;font-size:17px}}.chips button{flex:none;background:var(--sup);color:var(--tx1);border:1px solid var(--linha);border-radius:99px;padding:7px 12px;font:600 13px Arquivo,system-ui}.chips button.on{background:var(--dest);color:var(--destTx);border-color:var(--destL)}
+@media(max-width:600px){body.adm .chip[data-id]{padding:3px 7px;font-size:13px}.dt{min-width:50px;font-size:17px}}.chips button{flex:none;background:var(--sup);color:var(--tx1);border:1px solid var(--linha);border-radius:99px;padding:7px 12px;font:600 13px Arquivo,system-ui}.chips button.on{background:var(--dest);color:var(--destTx);border-color:var(--destL)}
 .rsHor .rsH1{display:flex;align-items:baseline;gap:10px;font-size:17px;margin-bottom:4px}.rsHor .rsH1 span{font:700 13px Arquivo;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);min-width:44px}.rsHor .rsH1 b{font-variant-numeric:tabular-nums}
 .rsEst span{color:var(--tx2);font-size:13px}
 .rsHl{padding:6px 0;border-top:1px dashed var(--linha);font-size:14.5px;line-height:1.4;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
@@ -62,9 +61,8 @@ details.ci{border-top:1px solid var(--linha)}details.ci summary{list-style:none;
 .txi{white-space:pre-wrap;font-size:14px}
 #mapa{height:340px;border-radius:14px;border:1px solid var(--linha);margin:8px 0 12px;background:var(--sup)}.leaflet-container{font:13px Arquivo,system-ui}#mapa .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}.pin{background:var(--dest);color:var(--destTx);border-radius:50%;width:24px;height:24px;line-height:24px;text-align:center;font:800 13px Arquivo;border:2px solid var(--destTx)}.pin.b{background:#6ea8fe}
 .leg{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-top:1px solid var(--linha)}.leg:first-child{border-top:0}.leg .nn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--dest);color:var(--destTx);font:800 13px/24px Arquivo;text-align:center}.leg .km{color:var(--tx2);font-size:13px;margin-top:2px}
-.shd .shTop .edTop{position:absolute;top:4px;right:10px;z-index:2;background:none;border:1px solid var(--linha);border-radius:999px;color:var(--tx1);font:600 13px/1.2 Arquivo,system-ui,sans-serif;padding:3px 10px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.shd .shTop .edTop::after{content:'';position:absolute;inset:-11px -6px}.shd .shTop .edTop:active{transform:scale(.96)}.shd .shTop .edTop:focus-visible{outline:2px solid var(--destL);outline-offset:2px}
 /* topo do show rola junto (show numa tela só, sem abas) */
-.shd .shTop{position:relative;background:var(--fundo);margin:-12px -14px 0;padding:8px 14px 6px}.shd .shTop h2{margin:0 0 2px}.shd .shTop .bk{margin-bottom:2px}.shDt{color:var(--destL);font-family:'Arquivo';font-weight:700;font-size:18px;letter-spacing:.03em;text-transform:uppercase}
+.shd .shTop{position:relative}
 body.adm .chip[data-id]{cursor:pointer;padding:4px 10px;font-weight:700}body.adm .chip[data-id]::after{content:" ▾";opacity:.7}
 #stMenu{position:fixed;z-index:500;background:var(--sup);border:1px solid var(--linha);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.7);min-width:170px}#stMenu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx1);font:600 14px Arquivo,system-ui;padding:10px 12px;border-radius:8px}#stMenu button.on{background:var(--sup2);color:var(--destL)}#stMenu button.cf{background:var(--fundo);color:#9fe3bb;margin-bottom:4px}
 .sem-agenda2 [onclick^="editar("],.sem-agenda2 [onclick^="usarUltimo("],.sem-agenda2 [onclick^="iaForm("]{display:none!important}

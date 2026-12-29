@@ -16,7 +16,7 @@
   color-scheme:dark;
 }
 /* efeitos do tema antigo que ainda aparecem nas regras (neutros no painel); declarados de novo nas partes pretas do modo dia */
-:root,:is(header,#appNav,nav:not(#nav),#proxShow,#bzCd,.shTop.bz,.fl.flz,.fita,.bz-pl-dt,#bzNota,#bzAbre){
+:root,:is(header,#appNav,nav:not(#nav),#proxShow,#bzCd,.bil,.fl.flz,.fita,.bz-pl-dt,#bzNota,#bzAbre){
   --botaoSombra:inset 0 0 0 1px var(--linha); --rasgo:inset(0); --rasgoL:inset(0); --risco:#b3201a;
 }
 /* ---------- Modo dia (15/12/2026): segue o celular; Mais > Aparência troca à mão (html[data-modo=dia|noite]).
@@ -24,8 +24,8 @@
    Contraste no branco: texto 2 7,3:1; amarelo escuro de texto 6,3:1; verde 6:1; laranja 6:1; vermelho 5,9:1. ---------- */
 @media (prefers-color-scheme:light){html:not([data-modo=noite]){--fundo:#efeee9;--sup:#ffffff;--sup2:#e6e5df;--linha:#cfcec7;--tx1:#141414;--tx2:#57574f;--destL:#7a5c00;--okc:#0f6e39;--atc:#8f5000;--erc:#c0281f;--azul:#2456c9;--campo:#ffffff;--botaoSombra:inset 0 0 0 1px var(--linha);color-scheme:light}}
 html[data-modo=dia]{--fundo:#efeee9;--sup:#ffffff;--sup2:#e6e5df;--linha:#cfcec7;--tx1:#141414;--tx2:#57574f;--destL:#7a5c00;--okc:#0f6e39;--atc:#8f5000;--erc:#c0281f;--azul:#2456c9;--campo:#ffffff;--botaoSombra:inset 0 0 0 1px var(--linha);color-scheme:light}
-@media (prefers-color-scheme:light){html:not([data-modo=noite]) :is(header,#appNav,nav:not(#nav),#proxShow,#bzCd,.shTop.bz,.fl.flz,.fita,.bz-pl-dt,#bzNota,#bzAbre){--fundo:#0b0b0c;--sup:#161618;--sup2:#232327;--linha:#2d2d32;--tx1:#f3f3ef;--tx2:#a8a8a3;--destL:#ffd60a;--okc:#3fdc86;--atc:#ffb020;--erc:#ff6b62;--azul:#8fb6ff;--campo:#0f0f11;color-scheme:dark}}
-html[data-modo=dia] :is(header,#appNav,nav:not(#nav),#proxShow,#bzCd,.shTop.bz,.fl.flz,.fita,.bz-pl-dt,#bzNota,#bzAbre){--fundo:#0b0b0c;--sup:#161618;--sup2:#232327;--linha:#2d2d32;--tx1:#f3f3ef;--tx2:#a8a8a3;--destL:#ffd60a;--okc:#3fdc86;--atc:#ffb020;--erc:#ff6b62;--azul:#8fb6ff;--campo:#0f0f11;color-scheme:dark}
+@media (prefers-color-scheme:light){html:not([data-modo=noite]) :is(header,#appNav,nav:not(#nav),#proxShow,#bzCd,.bil,.fl.flz,.fita,.bz-pl-dt,#bzNota,#bzAbre){--fundo:#0b0b0c;--sup:#161618;--sup2:#232327;--linha:#2d2d32;--tx1:#f3f3ef;--tx2:#a8a8a3;--destL:#ffd60a;--okc:#3fdc86;--atc:#ffb020;--erc:#ff6b62;--azul:#8fb6ff;--campo:#0f0f11;color-scheme:dark}}
+html[data-modo=dia] :is(header,#appNav,nav:not(#nav),#proxShow,#bzCd,.bil,.fl.flz,.fita,.bz-pl-dt,#bzNota,#bzAbre){--fundo:#0b0b0c;--sup:#161618;--sup2:#232327;--linha:#2d2d32;--tx1:#f3f3ef;--tx2:#a8a8a3;--destL:#ffd60a;--okc:#3fdc86;--atc:#ffb020;--erc:#ff6b62;--azul:#8fb6ff;--campo:#0f0f11;color-scheme:dark}
 
 html,html body{background:var(--fundo)!important;color:var(--tx1)}
 html body{font-family:var(--fCorpo)}
@@ -103,7 +103,6 @@ html body .kv .muted{text-transform:none!important;letter-spacing:0!important;fo
 html body textarea,html body input,html body select{background:var(--sup);border-color:var(--linha)}
 
 /* detalhe do show */
-html body .shd .shTop h2{font:800 28px/1.02 Arquivo,sans-serif!important;text-transform:none!important;letter-spacing:0!important}
 html body .eqbox{background:var(--sup);border-color:var(--linha)}
 html body .eqbox>.tt{font:800 20px Arquivo,sans-serif!important;text-transform:none!important;color:var(--tx1)!important;letter-spacing:0!important}
 html body .eqv span{border-radius:6px}
@@ -132,12 +131,6 @@ html body .banner.info{background:rgba(127,178,255,.08)!important;color:var(--az
 html body .banner.warn{background:rgba(255,176,32,.1)!important;color:var(--atc)!important}
 
 /* ---------- Tela do show ---------- */
-html body .shd .shTop.bz{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;border-bottom:1px solid var(--linha)!important;box-shadow:none!important}
-html body .shd .shTop.bz .bk{grid-column:1/-1;justify-self:start;background:none;border:0;padding:0 0 2px;color:var(--tx2);font:600 14px Arquivo,system-ui,sans-serif}
-html body .shd .shTop.bz>.fita{grid-row:2/span 3}
-html body .shd .shTop.bz h2{font:800 30px/1 Arquivo,sans-serif!important;margin:0!important;overflow-wrap:anywhere;min-width:0}
-html body .shd .shTop.bz .ct{font:500 14px Arquivo,system-ui,sans-serif;color:var(--tx2)}
-html body .shd .shTop.bz .shDt{font:500 13px Arquivo,system-ui,sans-serif!important;color:var(--tx2)!important;text-transform:none!important;letter-spacing:0!important}
 html body .shd .sec{font:800 22px/1 Arquivo,sans-serif!important;text-transform:none!important;letter-spacing:0!important;color:var(--tx1)!important;margin:22px 2px 8px!important}
 html body .shd .kv{background:var(--sup);border:1px solid var(--linha);border-radius:12px;padding:10px 12px}
 html body .shd .acts a{border-radius:10px!important;background:var(--sup2)!important;border:1px solid var(--linha)!important;color:var(--tx1)!important;padding:11px 8px!important}
@@ -146,9 +139,8 @@ html body .shd .eqv .s{color:var(--okc);border-color:rgba(63,220,134,.45)}
 
 /* um único momento: a fita "cola" no próximo show */
 @keyframes colar{0%{transform:rotate(-12deg) scale(1.25);opacity:0}60%{transform:rotate(1deg) scale(.96);opacity:1}100%{transform:rotate(-2deg) scale(1)}}
-.shd .shTop.bz>.fita{animation:colar .55s cubic-bezier(.2,.9,.3,1.2) both .1s;box-shadow:0 6px 18px -6px rgba(255,214,10,.45)}
 
-@media (prefers-reduced-motion:reduce){.fita{transform:none}.shd .shTop.bz>.fita{animation:none}html body #v-home .tile:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.fita{transform:none}html body #v-home .tile:active{transform:none}}
 
 /* ---------- Cores de status iguais às da Mídia Sonora ---------- */
 html body .st.CONFIRMADO,html body .chip.CONFIRMADO{color:#bae5a7!important;border-color:#bae5a7!important}html body .st.CONFIRMADO::before{background:#bae5a7}
@@ -539,7 +531,7 @@ html body.is-home header{padding-left:16px!important;padding-right:16px!importan
 .ckDep{font:500 13px/1.35 Arquivo,system-ui,sans-serif;color:var(--tx2)}
 @media (prefers-reduced-motion:no-preference){.ckBar i{transition:width .4s cubic-bezier(.23,1,.32,1)}}
 /* Checklist do show: uma linha tocável por etapa (abre o checklist direto nela) */
-.shCkE{padding:0!important;overflow:hidden}
+.shCkE{overflow:hidden}
 .ckEtH{display:flex;flex-direction:column;gap:2px;padding:14px 16px 10px}
 .ckEtH b{font:700 18px/1.2 Arquivo,sans-serif;color:var(--tx1)}
 .ckEtH span{font:500 13px/1.35 Arquivo,system-ui,sans-serif;color:var(--tx2);font-variant-numeric:tabular-nums}
@@ -573,7 +565,6 @@ html body button,html body input,html body select,html body textarea{font-family
 .fl .fc::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.75)}
 .fl .fc.sp{background:none;box-shadow:none;min-width:.45em}.fl .fc.sp::after{display:none}
 .fl.am .fc{color:var(--destL)}
-.fl .fc.rd{color:var(--tx2)}
 
 /* Títulos: condensada maiúscula */
 html body header b#hTit,html body .brand h1,html body header>h1{font:700 24px/1 var(--fCond)!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:var(--tx1)!important}
@@ -589,7 +580,6 @@ html body main h3{font:700 20px/1.1 var(--fCond)!important;letter-spacing:.04em!
 .fita i{font:700 13px/1 var(--fMono)!important;font-style:normal!important;letter-spacing:0!important;text-transform:uppercase!important}
 .fita i .fc{color:var(--destL);min-width:1.1em}
 .fita.grande{width:auto;align-items:flex-start}.fita.grande b{font-size:30px!important}.fita.grande i{font-size:13px!important}
-.shTop.bz>.fita.grande b{font-size:22px!important}.shTop.bz>.fita.grande i{font-size:13px!important}
 .fita.passou{opacity:.55}.fita.passou i .fc{color:var(--tx2)}
 
 /* Rótulos de seção e de grupo */
@@ -680,11 +670,7 @@ nav button.on i,nav button.on svg,nav a.on svg{animation:none}
 .navN{background:var(--erc)!important;color:#111!important;box-shadow:0 0 0 2px #000!important;font-family:var(--fMono)!important}
 
 /* Topo do show: quadro escuro com a data em plaquinha */
-html body .shd .shTop.bz{background:#111113!important;border:1px solid var(--linha)!important;border-radius:var(--r)!important;margin:8px 10px 0!important;padding:10px 12px!important;row-gap:2px}
-html body .shd .shTop.bz h2{font:700 22px/1.05 var(--fCond)!important;letter-spacing:.01em!important;text-transform:uppercase!important;color:var(--tx1)!important;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-html body .shd .shTop.bz .ct{font:700 16px/1.1 var(--fCond)!important;letter-spacing:.04em;text-transform:uppercase;color:var(--tx2)!important}
-html body .shd .shTop.bz .shDt,.shDt{font:600 13px var(--fCond)!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:var(--tx2)!important}
-html body .shd .shTop.bz .bk,html body .shd .shTop .bk{color:var(--destL)!important;font:700 13px var(--fCond)!important;letter-spacing:.06em;text-transform:uppercase}
+html body .shd .shTop .bk{color:var(--destL)!important;font:700 13px var(--fCond)!important;letter-spacing:.06em;text-transform:uppercase}
 html body .shd .sec{font:700 21px/1.1 var(--fCond)!important;letter-spacing:.05em!important;text-transform:uppercase!important;color:var(--tx1)!important;border-top:0!important;border-bottom:2px solid var(--tx1)!important;padding-bottom:7px!important}
 html body .shd .kv .muted,html body .kv .muted{font:600 13px var(--fCond)!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:var(--tx2)!important}
 html body .shd .kv{border-radius:var(--r)!important;background:var(--sup)!important;border-color:var(--linha)!important}
