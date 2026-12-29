@@ -91,6 +91,14 @@ create table if not exists public.acoes (
   codigo text
 );
 
+create table if not exists public.agenda_pessoal (
+  equipe_id integer not null,
+  url text not null,
+  criado_em timestamp with time zone default now() not null,
+  lido_em timestamp with time zone,
+  erro text
+);
+
 create table if not exists public.backups (
   id bigint default nextval('backups_id_seq'::regclass) not null,
   quando timestamp with time zone default now(),
@@ -458,6 +466,8 @@ alter table public.acao_mensagens add constraint acao_mensagens_pkey PRIMARY KEY
 
 alter table public.acoes add constraint acoes_pkey PRIMARY KEY (id);
 
+alter table public.agenda_pessoal add constraint agenda_pessoal_pkey PRIMARY KEY (equipe_id);
+
 alter table public.backups add constraint backups_pkey PRIMARY KEY (id);
 
 alter table public.bzd_config add constraint bzd_config_pkey PRIMARY KEY (chave);
@@ -546,6 +556,8 @@ alter table public.acao_mensagens add constraint acao_mensagens_autor_id_fkey FO
 
 alter table public.acoes add constraint acoes_responsavel_id_fkey FOREIGN KEY (responsavel_id) REFERENCES equipe(id);
 
+alter table public.agenda_pessoal add constraint agenda_pessoal_equipe_id_fkey FOREIGN KEY (equipe_id) REFERENCES equipe(id) ON DELETE CASCADE;
+
 alter table public.cartoes add constraint cartoes_voo_id_fkey FOREIGN KEY (voo_id) REFERENCES voos(id) ON DELETE SET NULL;
 
 alter table public.entradas add constraint entradas_show_id_fkey FOREIGN KEY (show_id) REFERENCES shows(id) ON DELETE SET NULL;
@@ -613,6 +625,8 @@ alter table public.acao_evolucao enable row level security;
 alter table public.acao_mensagens enable row level security;
 
 alter table public.acoes enable row level security;
+
+alter table public.agenda_pessoal enable row level security;
 
 alter table public.backups enable row level security;
 
@@ -726,7 +740,7 @@ begin
              from information_schema.tables
             where table_type = 'BASE TABLE'
               and (table_schema in ('mercado', 'financas')
-                   or (table_schema = 'public' and table_name not in ('backups','login_falhas','erros'))) loop
+                   or (table_schema = 'public' and table_name not in ('backups','login_falhas','erros','agenda_pessoal'))) loop
     execute format('select coalesce(jsonb_agg(to_jsonb(x)), ''[]''::jsonb) from %I.%I x', t.s, t.n) into j;
     d := d || jsonb_build_object(t.chave, j);
   end loop;
