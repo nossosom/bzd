@@ -1,14 +1,14 @@
 import { test } from '@playwright/test';
 import { preparar } from './preparar.mjs';
-test('sonda', async ({ page }) => {
-  const n = {}; let nav = 0;
-  page.on('request', (r) => { let a = r.url().replace(/\?.*/, '').split('/').pop(); try { const b = JSON.parse(r.postData() || '{}'); if (b.acao) a += ':' + b.acao; } catch (e) {} n[a] = (n[a] || 0) + 1; });
-  page.on('framenavigated', () => nav++);
-  page.on('console', (m) => { if (/SONDA/.test(m.text())) console.log(m.text()); });
+for (const v of ['normal', 'sem-js', 'sem-resposta', 'sem-render']) test('sonda ' + v, async ({ page }) => {
+  let vivo = 'ok';
   await preparar(page, 'admin');
+  if (v === 'sem-js') await page.route('**/agenda-pessoal.js*', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+  if (v === 'sem-resposta') await page.route('**/functions/v1/bzd*', async (r) => { const b = JSON.parse(r.request().postData() || '{}'); if (b.acao === 'minha_agenda') return r.abort(); return r.fallback(); });
+  if (v === 'sem-render') await page.addInitScript(() => { const iv = setInterval(() => { if (window.pesDias) { const f = window.pesDias; window.pesDias = (h) => []; clearInterval(iv); } }, 1); });
+  page.on('crash', () => { vivo = 'CRASH'; });
   await page.goto('agenda/agenda.html?show=show-teste-1');
-  await page.waitForTimeout(6000);
-  console.log('NAV', nav, 'URL', page.url());
-  console.log('REQ', JSON.stringify(Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 12)));
-  console.log('HIST', await page.evaluate(() => history.length + ' ' + JSON.stringify(history.state)).catch((e) => 'erro ' + e));
+  await page.waitForTimeout(5000);
+  const r = await Promise.race([page.evaluate(() => 'eval ok ' + history.length).catch((e) => 'erro'), new Promise((s) => setTimeout(() => s('TRAVOU'), 4000))]);
+  console.log('SONDA', v, vivo, r);
 });
