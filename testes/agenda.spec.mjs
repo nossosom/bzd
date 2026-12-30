@@ -1,7 +1,7 @@
 // Ordem da tela Agenda (23/12): "tira as ações lá de cima, bota lá para baixo" e os shows que já passaram numa linha só,
 // "Shows anteriores", no fim da lista (ele disse "Troca"). Ordem: próximos shows, Shows anteriores, faixa de ações.
 import { test, expect } from '@playwright/test';
-import { abrirParada, PESSOAL } from './falso.mjs';
+import { abrirParada, PESSOAL, VIAGEM, VOO_TESTE } from './falso.mjs';
 
 test('Agenda: próximos shows no topo, depois Shows anteriores (uma linha) e a faixa de ações', async ({ page }) => {
   const erros = [];
@@ -98,6 +98,8 @@ test('Agenda pessoal: conectar, aparece no próprio trilho sem selos, desligar s
   const erros = [];
   page.on('pageerror', (e) => erros.push(String(e && e.stack || e).split('\n')[0]));
   PESSOAL.clear();
+  // o voo G31234 já está em Voos do app: o mesmo voo na agenda pessoal some (30/12, "Esconde")
+  VIAGEM.voos = [VOO_TESTE];
   try {
     await abrirParada(page, { perfil: 'banda', url: 'agenda/agenda.html' });
     const linha = page.locator('#t-agenda .pesL');
@@ -110,6 +112,7 @@ test('Agenda pessoal: conectar, aparece no próprio trilho sem selos, desligar s
     await page.fill('#pesUrl', 'https://calendar.google.com/calendar/ical/pessoa%40exemplo.invalid/private-inventado/basic.ics');
     await page.click('#pesBox .btn:not(.sec)');
     await expect(page.locator('#t-agenda .tlPes')).toHaveCount(2);
+    await expect(page.locator('#t-agenda')).not.toContainText('G3 1234');
     await expect(page.locator('#t-agenda .tlPes').first()).toContainText('14h–15h');
     await expect(page.locator('#t-agenda .tlPes').first()).toContainText('Dentista inventado');
     // no mesmo dia do show, o compromisso vem depois do show e o ponto do dia continua o do show
@@ -133,5 +136,5 @@ test('Agenda pessoal: conectar, aparece no próprio trilho sem selos, desligar s
     await expect(page.locator('html')).not.toHaveClass(/com-pes/);
     await expect(page.locator('.tlR2').first()).toBeHidden();
     expect(erros, erros.join('\n')).toEqual([]);
-  } finally { PESSOAL.clear(); }
+  } finally { PESSOAL.clear(); VIAGEM.voos = []; }
 });

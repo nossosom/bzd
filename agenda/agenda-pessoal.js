@@ -33,8 +33,18 @@
     const m = meu(), lig = !!(m && m.conectada && Array.isArray(m.eventos));
     document.documentElement.classList.toggle('com-pes', lig);
     if (!lig) return [];
-    return m.eventos.filter(e => (e.a || e.d) >= hoje).map(e => ({ s: { data: e.d < hoje ? hoje : e.d, _p: e }, ate: e.d }));
+    return m.eventos.filter(e => (e.a || e.d) >= hoje && !vooRepetido(e)).map(e => ({ s: { data: e.d < hoje ? hoje : e.d, _p: e }, ate: e.d }));
   };
+  /* voo da agenda pessoal que já está em Voos do app (30/12, "Esconde"): some daqui, porque a viagem já mostra.
+     Vale para título de voo ("Flight to Fortaleza (LA 3024)", "Voo para Salvador (G3 1995)") com o mesmo número de voo
+     de um voo de avião cadastrado no app, com até 1 dia de diferença (fuso). Sem o voo no app, continua aparecendo. */
+  const codVoo = t => { const x = String(t || '').toUpperCase().replace(/\s+/g, '').match(/^([A-Z0-9]{2})0*(\d{1,4})$/); return x ? x[1] + x[2] : ''; };
+  const noTitulo = t => { if (!/\b(flight|voo|vôo)\b/i.test(t)) return ''; const x = String(t).match(/\b([A-Z][A-Z0-9]|[0-9][A-Z])\s?(\d{1,4})\b/); return x ? codVoo(x[1] + x[2]) : ''; };
+  function vooRepetido(e) {
+    const c = noTitulo(e.t); if (!c) return false;
+    let V = []; try { V = JSON.parse(ls('bzd_voos') || '[]') || []; } catch (x) { V = []; }
+    return V.some(v => v && v.meio !== 'onibus' && v.meio !== 'van' && codVoo(v.numero) === c && v.data && Math.abs(Date.parse(v.data + 'T12:00:00Z') - Date.parse(e.d + 'T12:00:00Z')) <= 864e5);
+  }
   window.cardPes = function (e) {
     const t = T(), hora = e.h ? (e.f ? t.hora(e.h) + '–' + t.hora(e.f) : t.hora(e.h)) : (e.a ? 'até ' + rDt(e.a) : 'dia todo');
     return `<p class="tlPes"><span class="tlPh">${esc(hora)}</span> <span class="tlPt">${esc(e.t)}</span>${e.l ? `<span class="tlPl"> · ${esc(e.l)}</span>` : ''}</p>`;

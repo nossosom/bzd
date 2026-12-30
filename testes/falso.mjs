@@ -55,7 +55,7 @@ const leitura = (corpo, admin) => ({ itens: [{ show_id: corpo.show_id || SHOWS[0
 export const IA_APLICADO = []; // o que a tela IA mandou gravar depois da conferência (o teste confere)
 // agenda pessoal (minha_agenda): quem ligou a própria agenda neste teste (id da pessoa); o teste limpa no fim
 export const PESSOAL = new Set();
-const EV_PES = [{ d: dia(2), h: '14:00', f: '15:00', t: 'Dentista inventado', l: 'Asa Sul' }, { d: dia(4), t: 'Aniversário inventado' }];
+const EV_PES = [{ d: dia(2), h: '14:00', f: '15:00', t: 'Dentista inventado', l: 'Asa Sul' }, { d: dia(4), t: 'Aniversário inventado' }, { d: dia(8), h: '10:00', f: '11:00', t: 'Flight to Goiânia (G3 1234)', l: 'Brasília BSB' }];
 let RIDER = null; // o primeiro acesso de quem edita grava a versão inicial, como no app de verdade
 export function responder(funcao, corpo, desconhecidas) {
   const a = String(corpo.acao || '');
