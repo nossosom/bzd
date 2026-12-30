@@ -1,0 +1,2852 @@
+{
+ "telas": [
+  [
+   "inicio-noite",
+   1000
+  ],
+  [
+   "inicio-noite-largo",
+   1000
+  ],
+  [
+   "checklist-noite",
+   1000
+  ],
+  [
+   "checklist-noite-largo",
+   1000
+  ],
+  [
+   "rider-noite",
+   1000
+  ],
+  [
+   "rider-noite-largo",
+   1000
+  ],
+  [
+   "input-noite",
+   1000
+  ],
+  [
+   "output-noite",
+   1000
+  ],
+  [
+   "bandejas-noite",
+   1000
+  ],
+  [
+   "agenda-noite",
+   1130
+  ],
+  [
+   "agenda-noite-largo",
+   1130
+  ],
+  [
+   "show-noite",
+   1130
+  ],
+  [
+   "show-noite-largo",
+   1130
+  ],
+  [
+   "editar-noite",
+   1130
+  ],
+  [
+   "editar-noite-largo",
+   1130
+  ],
+  [
+   "horarios-noite",
+   1130
+  ],
+  [
+   "alerta-noite",
+   1130
+  ],
+  [
+   "contatos-ev-noite",
+   1130
+  ],
+  [
+   "status-noite",
+   1130
+  ],
+  [
+   "ia-noite",
+   1130
+  ],
+  [
+   "contatos-noite",
+   1130
+  ],
+  [
+   "contatos-noite-largo",
+   1130
+  ],
+  [
+   "casas-noite",
+   1130
+  ],
+  [
+   "mais-noite",
+   1130
+  ],
+  [
+   "mais-noite-largo",
+   1130
+  ],
+  [
+   "mais-shows-noite",
+   1130
+  ],
+  [
+   "mais-adm-noite",
+   1130
+  ],
+  [
+   "acoes-noite",
+   783
+  ],
+  [
+   "acoes-noite-largo",
+   783
+  ],
+  [
+   "midia-noite",
+   624
+  ],
+  [
+   "midia-noite-largo",
+   624
+  ],
+  [
+   "banda-inicio-noite",
+   1000
+  ],
+  [
+   "banda-agenda-noite",
+   1130
+  ],
+  [
+   "banda-viagem-noite",
+   1130
+  ],
+  [
+   "banda-mais-noite",
+   1130
+  ],
+  [
+   "confirmar-noite",
+   135
+  ],
+  [
+   "confirmar-noite-largo",
+   135
+  ],
+  [
+   "inicio-dia",
+   1000
+  ],
+  [
+   "checklist-dia",
+   1000
+  ],
+  [
+   "rider-dia",
+   1000
+  ],
+  [
+   "input-dia",
+   1000
+  ],
+  [
+   "output-dia",
+   1000
+  ],
+  [
+   "bandejas-dia",
+   1000
+  ],
+  [
+   "agenda-dia",
+   1130
+  ],
+  [
+   "show-dia",
+   1130
+  ],
+  [
+   "editar-dia",
+   1130
+  ],
+  [
+   "horarios-dia",
+   1130
+  ],
+  [
+   "alerta-dia",
+   1130
+  ],
+  [
+   "contatos-ev-dia",
+   1130
+  ],
+  [
+   "status-dia",
+   1130
+  ],
+  [
+   "ia-dia",
+   1130
+  ],
+  [
+   "contatos-dia",
+   1130
+  ],
+  [
+   "casas-dia",
+   1130
+  ],
+  [
+   "mais-dia",
+   1130
+  ],
+  [
+   "mais-shows-dia",
+   1130
+  ],
+  [
+   "mais-adm-dia",
+   1130
+  ],
+  [
+   "acoes-dia",
+   783
+  ],
+  [
+   "midia-dia",
+   624
+  ],
+  [
+   "banda-inicio-dia",
+   1000
+  ],
+  [
+   "banda-agenda-dia",
+   1130
+  ],
+  [
+   "banda-viagem-dia",
+   1130
+  ],
+  [
+   "banda-mais-dia",
+   1130
+  ],
+  [
+   "confirmar-dia",
+   135
+  ]
+ ],
+ "total": 320,
+ "sai": [],
+ "fica": [
+  {
+   "chave": "tema.css#22#1",
+   "fixo": true,
+   "sel": "html body #v-home .tile:active",
+   "cond": "",
+   "prop": "border-color",
+   "por": "pseudo"
+  },
+  {
+   "chave": "tema.css#35#0",
+   "fixo": true,
+   "sel": "html body .card.sh:not(.tl):active",
+   "cond": "",
+   "prop": "background",
+   "por": "pseudo"
+  },
+  {
+   "chave": "tema.css#57#1",
+   "fixo": false,
+   "sel": "html body .prog",
+   "cond": "",
+   "prop": "height",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#67#4",
+   "fixo": false,
+   "sel": "html body .shd .sec",
+   "cond": "",
+   "prop": "margin",
+   "por": [
+    "editar-noite",
+    "editar-noite-largo",
+    "editar-dia"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#142#0",
+   "fixo": false,
+   "sel": "input:not([type=checkbox]):not([type=radio]),select,textarea",
+   "cond": "@media (pointer:coarse)",
+   "prop": "font-size",
+   "por": [
+    "agenda-noite",
+    "agenda-noite-largo",
+    "show-noite",
+    "show-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#151#0",
+   "fixo": false,
+   "sel": "#t-show .chip,#t-show .st",
+   "cond": "",
+   "prop": "font-size",
+   "por": [
+    "show-noite",
+    "show-noite-largo",
+    "editar-noite",
+    "editar-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#275#0",
+   "fixo": false,
+   "sel": "html body #ckFix .seg4 i,html body #ckFix #ckShow,html body #ckVol .vtit,html body #ckVol .vf,html body .item .who,html body .tag,html body .date i",
+   "cond": "",
+   "prop": "font-size",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#380#0",
+   "fixo": false,
+   "sel": "html body main h2",
+   "cond": "",
+   "prop": "font",
+   "por": [
+    "midia-noite",
+    "midia-noite-largo",
+    "banda-inicio-noite",
+    "midia-dia"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#380#1",
+   "fixo": false,
+   "sel": "html body main h2",
+   "cond": "",
+   "prop": "letter-spacing",
+   "por": [
+    "midia-noite",
+    "midia-noite-largo",
+    "midia-dia"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#380#3",
+   "fixo": false,
+   "sel": "html body main h2",
+   "cond": "",
+   "prop": "color",
+   "por": [
+    "midia-noite",
+    "midia-noite-largo",
+    "banda-inicio-noite",
+    "midia-dia"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#392#0",
+   "fixo": false,
+   "sel": "html body .card:not(.tl),.hmList,.hmLin,.sheet .box,#cevSh .bx,#printSheet,.hist,[role=dialog]:not(.bzR),dialog",
+   "cond": "",
+   "prop": "background",
+   "por": [
+    "acoes-noite",
+    "acoes-noite-largo",
+    "acoes-dia"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#392#1",
+   "fixo": false,
+   "sel": "html body .card:not(.tl),.hmList,.hmLin,.sheet .box,#cevSh .bx,#printSheet,.hist,[role=dialog]:not(.bzR),dialog",
+   "cond": "",
+   "prop": "border",
+   "por": [
+    "acoes-noite",
+    "acoes-noite-largo",
+    "acoes-dia"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#392#2",
+   "fixo": false,
+   "sel": "html body .card:not(.tl),.hmList,.hmLin,.sheet .box,#cevSh .bx,#printSheet,.hist,[role=dialog]:not(.bzR),dialog",
+   "cond": "",
+   "prop": "border-radius",
+   "por": [
+    "acoes-noite",
+    "acoes-noite-largo",
+    "acoes-dia"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#394#0",
+   "fixo": true,
+   "sel": "html body .card.sh:not(.tl):active",
+   "cond": "",
+   "prop": "background",
+   "por": "pseudo"
+  },
+  {
+   "chave": "tema.css#395#0",
+   "fixo": false,
+   "sel": ".hmRow",
+   "cond": "",
+   "prop": "border-top",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#396#0",
+   "fixo": false,
+   "sel": ".hmRow::after,.mxr::after,.hmLin::after",
+   "cond": "",
+   "prop": "color",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#398#0",
+   "fixo": true,
+   "sel": ".hmRow:active,.hmLin:active,.hmCk:active",
+   "cond": "",
+   "prop": "background",
+   "por": "pseudo"
+  },
+  {
+   "chave": "tema.css#403#4",
+   "fixo": false,
+   "sel": "html body .btn.sec,html.pg-agenda body .btn.sec,html body .btn.kbtn,html body button.mini,html body .shd .acts a,html body .chips button",
+   "cond": "",
+   "prop": "border-radius",
+   "por": [
+    "acoes-noite",
+    "acoes-noite-largo",
+    "acoes-dia"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#413#0",
+   "fixo": false,
+   "sel": "html body textarea,html body input:not([type=checkbox]):not([type=radio]),html body select",
+   "cond": "",
+   "prop": "background",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#413#1",
+   "fixo": false,
+   "sel": "html body textarea,html body input:not([type=checkbox]):not([type=radio]),html body select",
+   "cond": "",
+   "prop": "border",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#413#2",
+   "fixo": false,
+   "sel": "html body textarea,html body input:not([type=checkbox]):not([type=radio]),html body select",
+   "cond": "",
+   "prop": "border-radius",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#414#0",
+   "fixo": true,
+   "sel": "html body textarea:focus,html body input:focus,html body select:focus",
+   "cond": "",
+   "prop": "outline",
+   "por": "pseudo"
+  },
+  {
+   "chave": "tema.css#430#0",
+   "fixo": false,
+   "sel": "html body .shd .kv .muted,html body .kv .muted",
+   "cond": "",
+   "prop": "font",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#430#1",
+   "fixo": false,
+   "sel": "html body .shd .kv .muted,html body .kv .muted",
+   "cond": "",
+   "prop": "letter-spacing",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#432#0",
+   "fixo": false,
+   "sel": "html body .eqv span,html body .chip",
+   "cond": "",
+   "prop": "border-radius",
+   "por": [
+    "agenda-noite",
+    "agenda-noite-largo",
+    "show-noite",
+    "show-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#433#0",
+   "fixo": false,
+   "sel": ".st",
+   "cond": "",
+   "prop": "font",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#433#1",
+   "fixo": false,
+   "sel": ".st",
+   "cond": "",
+   "prop": "letter-spacing",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#433#2",
+   "fixo": false,
+   "sel": ".st",
+   "cond": "",
+   "prop": "text-transform",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#446#0",
+   "fixo": true,
+   "sel": ":focus-visible",
+   "cond": "",
+   "prop": "outline",
+   "por": "pseudo"
+  },
+  {
+   "chave": "tema.css#467#0",
+   "fixo": false,
+   "sel": ".bz-aviso,.bz-painel",
+   "cond": "",
+   "prop": "border-radius",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#471#0",
+   "fixo": false,
+   "sel": "#hmPend .hmList",
+   "cond": "",
+   "prop": "background",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#471#1",
+   "fixo": false,
+   "sel": "#hmPend .hmList",
+   "cond": "",
+   "prop": "border",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#471#2",
+   "fixo": false,
+   "sel": "#hmPend .hmList",
+   "cond": "",
+   "prop": "border-top",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#471#4",
+   "fixo": false,
+   "sel": "#hmPend .hmList",
+   "cond": "",
+   "prop": "border-radius",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#472#0",
+   "fixo": false,
+   "sel": "#hmPend .hmList>.hmRow,#hmPend .hmList>details>summary.hmRow",
+   "cond": "",
+   "prop": "border-top",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#484#0",
+   "fixo": true,
+   "sel": "#hmPend .hmRow:active",
+   "cond": "",
+   "prop": "background",
+   "por": "pseudo"
+  },
+  {
+   "chave": "tema.css#486#0",
+   "fixo": false,
+   "sel": ".acL .card.acC",
+   "cond": "",
+   "prop": "background",
+   "por": [
+    "acoes-noite",
+    "acoes-noite-largo",
+    "acoes-dia"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#486#1",
+   "fixo": false,
+   "sel": ".acL .card.acC",
+   "cond": "",
+   "prop": "border",
+   "por": [
+    "acoes-noite",
+    "acoes-noite-largo",
+    "acoes-dia"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#486#2",
+   "fixo": false,
+   "sel": ".acL .card.acC",
+   "cond": "",
+   "prop": "border-bottom",
+   "por": [
+    "acoes-noite",
+    "acoes-noite-largo",
+    "acoes-dia"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#486#3",
+   "fixo": false,
+   "sel": ".acL .card.acC",
+   "cond": "",
+   "prop": "border-radius",
+   "por": [
+    "acoes-noite",
+    "acoes-noite-largo",
+    "acoes-dia"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "tema.css#487#0",
+   "fixo": false,
+   "sel": ".acL .ln",
+   "cond": "",
+   "prop": "font",
+   "por": [
+    "acoes-noite",
+    "acoes-noite-largo",
+    "acoes-dia"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "index-telas.css#54#0",
+   "fixo": false,
+   "sel": "#riderBody .kv>*",
+   "cond": "",
+   "prop": "text-align",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "index-telas.css#90#0",
+   "fixo": false,
+   "sel": ".card",
+   "cond": "",
+   "prop": "padding",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "index-telas.css#91#0",
+   "fixo": false,
+   "sel": "#riderBody .card",
+   "cond": "",
+   "prop": "padding",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "index-telas.css#99#0",
+   "fixo": false,
+   "sel": "h2",
+   "cond": "",
+   "prop": "margin",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "index-telas.css#104#0",
+   "fixo": false,
+   "sel": ".show",
+   "cond": "",
+   "prop": "padding",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "index-telas.css#170#0",
+   "fixo": false,
+   "sel": "html body #ckFix .ckEtB .seg button",
+   "cond": "",
+   "prop": "min-height",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "index-telas.css#174#1",
+   "fixo": false,
+   "sel": "html body #ckFix .ckTb",
+   "cond": "",
+   "prop": "margin",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "index-telas.css#175#3",
+   "fixo": false,
+   "sel": "html body #ckFix .ckTb .btn",
+   "cond": "",
+   "prop": "font",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "index-telas.css#175#4",
+   "fixo": false,
+   "sel": "html body #ckFix .ckTb .btn",
+   "cond": "",
+   "prop": "padding",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "index-telas.css#175#5",
+   "fixo": false,
+   "sel": "html body #ckFix .ckTb .btn",
+   "cond": "",
+   "prop": "min-height",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "index-telas.css#178#0",
+   "fixo": true,
+   "sel": "html body #ckFix .ckTb .btn:hover",
+   "cond": "@media (hover:hover) and (pointer:fine)",
+   "prop": "color",
+   "por": "pseudo"
+  },
+  {
+   "chave": "index-telas.css#181#0",
+   "fixo": false,
+   "sel": "html body #ckList .cat>summary .c",
+   "cond": "",
+   "prop": "font",
+   "por": [
+    "inicio-noite",
+    "inicio-noite-largo",
+    "checklist-noite",
+    "checklist-noite-largo"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "index-telas.css#198#4",
+   "fixo": false,
+   "sel": "html body .showpick .shPk select",
+   "cond": "",
+   "prop": "min-height",
+   "por": [
+    "checklist-noite",
+    "checklist-noite-largo",
+    "checklist-dia"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "index-telas.css#198#6",
+   "fixo": false,
+   "sel": "html body .showpick .shPk select",
+   "cond": "",
+   "prop": "font-size",
+   "por": [
+    "checklist-noite",
+    "checklist-noite-largo",
+    "checklist-dia"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "agenda.css#47#0",
+   "fixo": false,
+   "sel": ".hide",
+   "cond": "",
+   "prop": "display",
+   "por": [
+    "banda-agenda-noite",
+    "banda-viagem-noite",
+    "banda-mais-noite",
+    "banda-agenda-dia"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "agenda.css#162#0",
+   "fixo": false,
+   "sel": ".sem-mais1 #mxRel,.sem-mais1 #lcNovo,.sem-acoes1 .mx-ac,.sem-contatos1 nav .navCt,.sem-equipe1 #mxEq,.sem-checklist1 .mx-ck,.sem-rider1 .mx-rd,.sem-midia1 .mx-md,.sem-contatos1 .mx-ct,.sem-agenda1 .mx-cal,.sem-agenda2 .mx-fm,.sem-agenda1 .mx-pn,.sem-agenda1 .mx-rt,.sem-agenda1 #icsBox",
+   "cond": "",
+   "prop": "display",
+   "por": [
+    "banda-agenda-noite",
+    "banda-viagem-noite",
+    "banda-mais-noite",
+    "banda-agenda-dia"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "midia.css#90#4",
+   "fixo": false,
+   "sel": ".mdSh .box",
+   "cond": "",
+   "prop": "border-radius",
+   "por": [
+    "midia-noite",
+    "midia-noite-largo",
+    "midia-dia"
+   ],
+   "inline": false
+  },
+  {
+   "chave": "confirmar.css#130#1",
+   "fixo": false,
+   "sel": ".faltaBox .fl button",
+   "cond": "",
+   "prop": "border-bottom-color",
+   "por": [
+    "confirmar-noite",
+    "confirmar-noite-largo",
+    "confirmar-dia"
+   ],
+   "inline": false
+  }
+ ],
+ "semTela": [
+  {
+   "chave": "tema.css#19#0",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "min-height"
+  },
+  {
+   "chave": "tema.css#19#1",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "flex-direction"
+  },
+  {
+   "chave": "tema.css#19#2",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "align-items"
+  },
+  {
+   "chave": "tema.css#19#3",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "justify-content"
+  },
+  {
+   "chave": "tema.css#19#4",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "gap"
+  },
+  {
+   "chave": "tema.css#19#5",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "padding"
+  },
+  {
+   "chave": "tema.css#19#6",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "border-radius"
+  },
+  {
+   "chave": "tema.css#19#7",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#19#8",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "border"
+  },
+  {
+   "chave": "tema.css#19#9",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "box-shadow"
+  },
+  {
+   "chave": "tema.css#19#10",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "font"
+  },
+  {
+   "chave": "tema.css#19#11",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "text-transform"
+  },
+  {
+   "chave": "tema.css#19#12",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "letter-spacing"
+  },
+  {
+   "chave": "tema.css#19#13",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#20#0",
+   "fixo": false,
+   "sel": "html body #v-home .tile svg",
+   "cond": "",
+   "prop": "width"
+  },
+  {
+   "chave": "tema.css#20#1",
+   "fixo": false,
+   "sel": "html body #v-home .tile svg",
+   "cond": "",
+   "prop": "height"
+  },
+  {
+   "chave": "tema.css#20#2",
+   "fixo": false,
+   "sel": "html body #v-home .tile svg",
+   "cond": "",
+   "prop": "stroke"
+  },
+  {
+   "chave": "tema.css#20#3",
+   "fixo": false,
+   "sel": "html body #v-home .tile svg",
+   "cond": "",
+   "prop": "stroke-width"
+  },
+  {
+   "chave": "tema.css#23#1",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #tileMais:not(#x)",
+   "cond": "",
+   "prop": "min-height"
+  },
+  {
+   "chave": "tema.css#23#2",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #tileMais:not(#x)",
+   "cond": "",
+   "prop": "flex-direction"
+  },
+  {
+   "chave": "tema.css#23#3",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #tileMais:not(#x)",
+   "cond": "",
+   "prop": "align-items"
+  },
+  {
+   "chave": "tema.css#23#4",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #tileMais:not(#x)",
+   "cond": "",
+   "prop": "justify-content"
+  },
+  {
+   "chave": "tema.css#24#2",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #instHome:not(#x)",
+   "cond": "",
+   "prop": "min-height"
+  },
+  {
+   "chave": "tema.css#24#3",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #instHome:not(#x)",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#24#4",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #instHome:not(#x)",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#24#5",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #instHome:not(#x)",
+   "cond": "",
+   "prop": "border"
+  },
+  {
+   "chave": "tema.css#24#6",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #instHome:not(#x)",
+   "cond": "",
+   "prop": "font"
+  },
+  {
+   "chave": "tema.css#24#7",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #instHome:not(#x)",
+   "cond": "",
+   "prop": "flex-direction"
+  },
+  {
+   "chave": "tema.css#24#8",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #instHome:not(#x)",
+   "cond": "",
+   "prop": "align-items"
+  },
+  {
+   "chave": "tema.css#24#9",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #instHome:not(#x)",
+   "cond": "",
+   "prop": "justify-content"
+  },
+  {
+   "chave": "tema.css#34#0",
+   "fixo": false,
+   "sel": "html body .card.sh:not(.tl)",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#34#1",
+   "fixo": false,
+   "sel": "html body .card.sh:not(.tl)",
+   "cond": "",
+   "prop": "border"
+  },
+  {
+   "chave": "tema.css#34#2",
+   "fixo": false,
+   "sel": "html body .card.sh:not(.tl)",
+   "cond": "",
+   "prop": "border-bottom"
+  },
+  {
+   "chave": "tema.css#34#3",
+   "fixo": false,
+   "sel": "html body .card.sh:not(.tl)",
+   "cond": "",
+   "prop": "border-radius"
+  },
+  {
+   "chave": "tema.css#34#4",
+   "fixo": false,
+   "sel": "html body .card.sh:not(.tl)",
+   "cond": "",
+   "prop": "padding"
+  },
+  {
+   "chave": "tema.css#34#5",
+   "fixo": false,
+   "sel": "html body .card.sh:not(.tl)",
+   "cond": "",
+   "prop": "margin"
+  },
+  {
+   "chave": "tema.css#36#0",
+   "fixo": false,
+   "sel": "html body .card.sh[style*=\"opacity\"]",
+   "cond": "",
+   "prop": "opacity"
+  },
+  {
+   "chave": "tema.css#37#0",
+   "fixo": false,
+   "sel": ".eqs .w",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#39#0",
+   "fixo": false,
+   "sel": ".eqs .no",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#62#0",
+   "fixo": false,
+   "sel": "html body .item.ck .box",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#62#1",
+   "fixo": false,
+   "sel": "html body .item.ck .box",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#63#0",
+   "fixo": false,
+   "sel": "html body .item.ck .box::after",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#66#0",
+   "fixo": false,
+   "sel": "html body .banner.warn",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#66#1",
+   "fixo": false,
+   "sel": "html body .banner.warn",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#69#0",
+   "fixo": false,
+   "sel": "html body .shd .acts a",
+   "cond": "",
+   "prop": "border-radius"
+  },
+  {
+   "chave": "tema.css#69#1",
+   "fixo": false,
+   "sel": "html body .shd .acts a",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#69#2",
+   "fixo": false,
+   "sel": "html body .shd .acts a",
+   "cond": "",
+   "prop": "border"
+  },
+  {
+   "chave": "tema.css#69#3",
+   "fixo": false,
+   "sel": "html body .shd .acts a",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#69#4",
+   "fixo": false,
+   "sel": "html body .shd .acts a",
+   "cond": "",
+   "prop": "padding"
+  },
+  {
+   "chave": "tema.css#76#0",
+   "fixo": false,
+   "sel": "html body .st.ON,html body .chip.ON",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#76#1",
+   "fixo": false,
+   "sel": "html body .st.ON,html body .chip.ON",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#77#0",
+   "fixo": false,
+   "sel": "html body .st.ON::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#78#0",
+   "fixo": false,
+   "sel": "html body .st.NEGOCIANDO,html body .chip.NEGOCIANDO",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#78#1",
+   "fixo": false,
+   "sel": "html body .st.NEGOCIANDO,html body .chip.NEGOCIANDO",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#79#0",
+   "fixo": false,
+   "sel": "html body .st.NEGOCIANDO::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#80#0",
+   "fixo": false,
+   "sel": "html body .st.RESERVADO,html body .chip.RESERVADO",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#80#1",
+   "fixo": false,
+   "sel": "html body .st.RESERVADO,html body .chip.RESERVADO",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#81#0",
+   "fixo": false,
+   "sel": "html body .st.RESERVADO::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#82#0",
+   "fixo": false,
+   "sel": "html body .st.PARTICIPAÇÃO,html body .chip.PARTICIPAÇÃO",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#82#1",
+   "fixo": false,
+   "sel": "html body .st.PARTICIPAÇÃO,html body .chip.PARTICIPAÇÃO",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#83#0",
+   "fixo": false,
+   "sel": "html body .st.PARTICIPAÇÃO::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#84#0",
+   "fixo": false,
+   "sel": "html body .st.ENSAIO,html body .chip.ENSAIO",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#84#1",
+   "fixo": false,
+   "sel": "html body .st.ENSAIO,html body .chip.ENSAIO",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#85#0",
+   "fixo": false,
+   "sel": "html body .st.ENSAIO::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#86#0",
+   "fixo": false,
+   "sel": "html body .st.GRAVAÇÃO,html body .chip.GRAVAÇÃO",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#86#1",
+   "fixo": false,
+   "sel": "html body .st.GRAVAÇÃO,html body .chip.GRAVAÇÃO",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#87#0",
+   "fixo": false,
+   "sel": "html body .st.GRAVAÇÃO::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#88#0",
+   "fixo": false,
+   "sel": "html body .st.LANÇAMENTOS,html body .chip.LANÇAMENTOS",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#88#1",
+   "fixo": false,
+   "sel": "html body .st.LANÇAMENTOS,html body .chip.LANÇAMENTOS",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#89#0",
+   "fixo": false,
+   "sel": "html body .st.LANÇAMENTOS::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#90#0",
+   "fixo": false,
+   "sel": "html body .st.MEDIA.DAY,html body .chip.MEDIA.DAY",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#90#1",
+   "fixo": false,
+   "sel": "html body .st.MEDIA.DAY,html body .chip.MEDIA.DAY",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#91#0",
+   "fixo": false,
+   "sel": "html body .st.MEDIA.DAY::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#92#0",
+   "fixo": false,
+   "sel": "html body .st.OUTROS,html body .chip.OUTROS",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#92#1",
+   "fixo": false,
+   "sel": "html body .st.OUTROS,html body .chip.OUTROS",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#93#0",
+   "fixo": false,
+   "sel": "html body .st.OUTROS::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#94#0",
+   "fixo": false,
+   "sel": "html body .st.RÁDIO\\/TV,html body .chip.RÁDIO\\/TV",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#94#1",
+   "fixo": false,
+   "sel": "html body .st.RÁDIO\\/TV,html body .chip.RÁDIO\\/TV",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#95#0",
+   "fixo": false,
+   "sel": "html body .st.RÁDIO\\/TV::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#96#0",
+   "fixo": false,
+   "sel": "html body .st.LEMBRETES,html body .chip.LEMBRETES",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#96#1",
+   "fixo": false,
+   "sel": "html body .st.LEMBRETES,html body .chip.LEMBRETES",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#97#0",
+   "fixo": false,
+   "sel": "html body .st.LEMBRETES::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#100#0",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.ON,.chip.ON):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#100#1",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.ON,.chip.ON):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#101#0",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.ON,.chip.ON):not(:is(#proxShow,.shTop,header) *)::before",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#102#0",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.NEGOCIANDO,.chip.NEGOCIANDO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#102#1",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.NEGOCIANDO,.chip.NEGOCIANDO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#103#0",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.NEGOCIANDO,.chip.NEGOCIANDO):not(:is(#proxShow,.shTop,header) *)::before",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#104#0",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.RESERVADO,.chip.RESERVADO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#104#1",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.RESERVADO,.chip.RESERVADO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#105#0",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.RESERVADO,.chip.RESERVADO):not(:is(#proxShow,.shTop,header) *)::before",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#106#0",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.PARTICIPAÇÃO,.chip.PARTICIPAÇÃO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#106#1",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.PARTICIPAÇÃO,.chip.PARTICIPAÇÃO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#107#0",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.PARTICIPAÇÃO,.chip.PARTICIPAÇÃO):not(:is(#proxShow,.shTop,header) *)::before",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#108#0",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.ENSAIO,.chip.ENSAIO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#108#1",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.ENSAIO,.chip.ENSAIO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#109#0",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.ENSAIO,.chip.ENSAIO):not(:is(#proxShow,.shTop,header) *)::before",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#110#0",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.GRAVAÇÃO,.chip.GRAVAÇÃO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#110#1",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.GRAVAÇÃO,.chip.GRAVAÇÃO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#111#0",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.GRAVAÇÃO,.chip.GRAVAÇÃO):not(:is(#proxShow,.shTop,header) *)::before",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#112#0",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.LANÇAMENTOS,.chip.LANÇAMENTOS):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#112#1",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.LANÇAMENTOS,.chip.LANÇAMENTOS):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#113#0",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.LANÇAMENTOS,.chip.LANÇAMENTOS):not(:is(#proxShow,.shTop,header) *)::before",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#114#0",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.OUTROS,.chip.OUTROS):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#114#1",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.OUTROS,.chip.OUTROS):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#115#0",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.OUTROS,.chip.OUTROS):not(:is(#proxShow,.shTop,header) *)::before",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#116#0",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.LEMBRETES,.chip.LEMBRETES):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#116#1",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.LEMBRETES,.chip.LEMBRETES):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#117#0",
+   "fixo": false,
+   "sel": "html:not([data-modo=noite]) body :is(.st.LEMBRETES,.chip.LEMBRETES):not(:is(#proxShow,.shTop,header) *)::before",
+   "cond": "@media (prefers-color-scheme:light)",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#120#0",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.ON,.chip.ON):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#120#1",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.ON,.chip.ON):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#121#0",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.ON,.chip.ON):not(:is(#proxShow,.shTop,header) *)::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#122#0",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.NEGOCIANDO,.chip.NEGOCIANDO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#122#1",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.NEGOCIANDO,.chip.NEGOCIANDO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#123#0",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.NEGOCIANDO,.chip.NEGOCIANDO):not(:is(#proxShow,.shTop,header) *)::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#124#0",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.RESERVADO,.chip.RESERVADO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#124#1",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.RESERVADO,.chip.RESERVADO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#125#0",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.RESERVADO,.chip.RESERVADO):not(:is(#proxShow,.shTop,header) *)::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#126#0",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.PARTICIPAÇÃO,.chip.PARTICIPAÇÃO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#126#1",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.PARTICIPAÇÃO,.chip.PARTICIPAÇÃO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#127#0",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.PARTICIPAÇÃO,.chip.PARTICIPAÇÃO):not(:is(#proxShow,.shTop,header) *)::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#128#0",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.ENSAIO,.chip.ENSAIO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#128#1",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.ENSAIO,.chip.ENSAIO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#129#0",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.ENSAIO,.chip.ENSAIO):not(:is(#proxShow,.shTop,header) *)::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#130#0",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.GRAVAÇÃO,.chip.GRAVAÇÃO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#130#1",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.GRAVAÇÃO,.chip.GRAVAÇÃO):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#131#0",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.GRAVAÇÃO,.chip.GRAVAÇÃO):not(:is(#proxShow,.shTop,header) *)::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#132#0",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.LANÇAMENTOS,.chip.LANÇAMENTOS):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#132#1",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.LANÇAMENTOS,.chip.LANÇAMENTOS):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#133#0",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.LANÇAMENTOS,.chip.LANÇAMENTOS):not(:is(#proxShow,.shTop,header) *)::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#134#0",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.OUTROS,.chip.OUTROS):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#134#1",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.OUTROS,.chip.OUTROS):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#135#0",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.OUTROS,.chip.OUTROS):not(:is(#proxShow,.shTop,header) *)::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#136#0",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.LEMBRETES,.chip.LEMBRETES):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#136#1",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.LEMBRETES,.chip.LEMBRETES):not(:is(#proxShow,.shTop,header) *)",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#137#0",
+   "fixo": false,
+   "sel": "html[data-modo=dia] body :is(.st.LEMBRETES,.chip.LEMBRETES):not(:is(#proxShow,.shTop,header) *)::before",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#143#0",
+   "fixo": false,
+   "sel": ".view:not(#v-home) input:not([type=checkbox]):not([type=radio]),.view:not(#v-home) select,.view:not(#v-home) textarea",
+   "cond": "@media (pointer:coarse)",
+   "prop": "font-size"
+  },
+  {
+   "chave": "tema.css#145#0",
+   "fixo": false,
+   "sel": "html body .st.RÁDIO\\/TV,html body .chip.RÁDIO\\/TV",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#147#0",
+   "fixo": false,
+   "sel": "*,*::before,*::after",
+   "cond": "@media (prefers-reduced-motion:reduce)",
+   "prop": "animation-duration"
+  },
+  {
+   "chave": "tema.css#147#1",
+   "fixo": false,
+   "sel": "*,*::before,*::after",
+   "cond": "@media (prefers-reduced-motion:reduce)",
+   "prop": "animation-iteration-count"
+  },
+  {
+   "chave": "tema.css#147#2",
+   "fixo": false,
+   "sel": "*,*::before,*::after",
+   "cond": "@media (prefers-reduced-motion:reduce)",
+   "prop": "transition-duration"
+  },
+  {
+   "chave": "tema.css#147#3",
+   "fixo": false,
+   "sel": "*,*::before,*::after",
+   "cond": "@media (prefers-reduced-motion:reduce)",
+   "prop": "scroll-behavior"
+  },
+  {
+   "chave": "tema.css#257#0",
+   "fixo": false,
+   "sel": ".bz-painel.bz-sem-anim,.bz-painel.bz-sem-anim *",
+   "cond": "",
+   "prop": "animation"
+  },
+  {
+   "chave": "tema.css#259#3",
+   "fixo": false,
+   "sel": ".bz-pn-mais summary",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#259#4",
+   "fixo": false,
+   "sel": ".bz-pn-mais summary",
+   "cond": "",
+   "prop": "font-weight"
+  },
+  {
+   "chave": "tema.css#261#0",
+   "fixo": false,
+   "sel": ".bz-pn-mais[open] summary",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#265#0",
+   "fixo": false,
+   "sel": "html body #t-show .kv .chip",
+   "cond": "",
+   "prop": "border"
+  },
+  {
+   "chave": "tema.css#265#1",
+   "fixo": false,
+   "sel": "html body #t-show .kv .chip",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#265#2",
+   "fixo": false,
+   "sel": "html body #t-show .kv .chip",
+   "cond": "",
+   "prop": "padding"
+  },
+  {
+   "chave": "tema.css#265#7",
+   "fixo": false,
+   "sel": "html body #t-show .kv .chip",
+   "cond": "",
+   "prop": "font"
+  },
+  {
+   "chave": "tema.css#301#4",
+   "fixo": false,
+   "sel": "a.shCk",
+   "cond": "",
+   "prop": "padding-right"
+  },
+  {
+   "chave": "tema.css#308#0",
+   "fixo": false,
+   "sel": "#hmPend[hidden]",
+   "cond": "",
+   "prop": "display"
+  },
+  {
+   "chave": "tema.css#309#0",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #proxShow:not(#x):has(+#hmCk), html body #v-home .tiles #proxShow:not(#x):has(+#bzCd[hidden]+#hmCk)",
+   "cond": "",
+   "prop": "border-bottom-left-radius"
+  },
+  {
+   "chave": "tema.css#309#1",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #proxShow:not(#x):has(+#hmCk), html body #v-home .tiles #proxShow:not(#x):has(+#bzCd[hidden]+#hmCk)",
+   "cond": "",
+   "prop": "border-bottom-right-radius"
+  },
+  {
+   "chave": "tema.css#309#2",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #proxShow:not(#x):has(+#hmCk), html body #v-home .tiles #proxShow:not(#x):has(+#bzCd[hidden]+#hmCk)",
+   "cond": "",
+   "prop": "border-bottom-color"
+  },
+  {
+   "chave": "tema.css#382#0",
+   "fixo": false,
+   "sel": ".fita",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#382#1",
+   "fixo": false,
+   "sel": ".fita",
+   "cond": "",
+   "prop": "clip-path"
+  },
+  {
+   "chave": "tema.css#382#2",
+   "fixo": false,
+   "sel": ".fita",
+   "cond": "",
+   "prop": "box-shadow"
+  },
+  {
+   "chave": "tema.css#382#3",
+   "fixo": false,
+   "sel": ".fita",
+   "cond": "",
+   "prop": "transform"
+  },
+  {
+   "chave": "tema.css#382#4",
+   "fixo": false,
+   "sel": ".fita",
+   "cond": "",
+   "prop": "padding"
+  },
+  {
+   "chave": "tema.css#382#5",
+   "fixo": false,
+   "sel": ".fita",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#382#6",
+   "fixo": false,
+   "sel": ".fita",
+   "cond": "",
+   "prop": "animation"
+  },
+  {
+   "chave": "tema.css#383#0",
+   "fixo": false,
+   "sel": ".fita b",
+   "cond": "",
+   "prop": "font"
+  },
+  {
+   "chave": "tema.css#384#0",
+   "fixo": false,
+   "sel": ".fita i",
+   "cond": "",
+   "prop": "font"
+  },
+  {
+   "chave": "tema.css#384#1",
+   "fixo": false,
+   "sel": ".fita i",
+   "cond": "",
+   "prop": "font-style"
+  },
+  {
+   "chave": "tema.css#384#2",
+   "fixo": false,
+   "sel": ".fita i",
+   "cond": "",
+   "prop": "letter-spacing"
+  },
+  {
+   "chave": "tema.css#384#3",
+   "fixo": false,
+   "sel": ".fita i",
+   "cond": "",
+   "prop": "text-transform"
+  },
+  {
+   "chave": "tema.css#387#0",
+   "fixo": false,
+   "sel": ".fita.grande b",
+   "cond": "",
+   "prop": "font-size"
+  },
+  {
+   "chave": "tema.css#388#0",
+   "fixo": false,
+   "sel": ".fita.grande i",
+   "cond": "",
+   "prop": "font-size"
+  },
+  {
+   "chave": "tema.css#393#0",
+   "fixo": false,
+   "sel": "html body .card.sh:not(.tl)",
+   "cond": "",
+   "prop": "box-shadow"
+  },
+  {
+   "chave": "tema.css#393#1",
+   "fixo": false,
+   "sel": "html body .card.sh:not(.tl)",
+   "cond": "",
+   "prop": "border"
+  },
+  {
+   "chave": "tema.css#393#2",
+   "fixo": false,
+   "sel": "html body .card.sh:not(.tl)",
+   "cond": "",
+   "prop": "border-bottom"
+  },
+  {
+   "chave": "tema.css#393#3",
+   "fixo": false,
+   "sel": "html body .card.sh:not(.tl)",
+   "cond": "",
+   "prop": "border-radius"
+  },
+  {
+   "chave": "tema.css#393#4",
+   "fixo": false,
+   "sel": "html body .card.sh:not(.tl)",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#393#5",
+   "fixo": false,
+   "sel": "html body .card.sh:not(.tl)",
+   "cond": "",
+   "prop": "padding"
+  },
+  {
+   "chave": "tema.css#399#0",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#399#1",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "border"
+  },
+  {
+   "chave": "tema.css#399#2",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "border-radius"
+  },
+  {
+   "chave": "tema.css#399#3",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "box-shadow"
+  },
+  {
+   "chave": "tema.css#399#4",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "font"
+  },
+  {
+   "chave": "tema.css#399#5",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "letter-spacing"
+  },
+  {
+   "chave": "tema.css#399#6",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "text-transform"
+  },
+  {
+   "chave": "tema.css#399#7",
+   "fixo": false,
+   "sel": "html body #v-home .tiles .tile:not(#x)",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#400#0",
+   "fixo": false,
+   "sel": "html body #v-home .tile svg",
+   "cond": "",
+   "prop": "stroke"
+  },
+  {
+   "chave": "tema.css#401#0",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #instHome:not(#x)",
+   "cond": "",
+   "prop": "border"
+  },
+  {
+   "chave": "tema.css#401#1",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #instHome:not(#x)",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#401#2",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #instHome:not(#x)",
+   "cond": "",
+   "prop": "font"
+  },
+  {
+   "chave": "tema.css#401#3",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #instHome:not(#x)",
+   "cond": "",
+   "prop": "letter-spacing"
+  },
+  {
+   "chave": "tema.css#401#4",
+   "fixo": false,
+   "sel": "html body #v-home .tiles #instHome:not(#x)",
+   "cond": "",
+   "prop": "text-transform"
+  },
+  {
+   "chave": "tema.css#431#0",
+   "fixo": false,
+   "sel": "html body .shd .kv",
+   "cond": "",
+   "prop": "border-radius"
+  },
+  {
+   "chave": "tema.css#431#1",
+   "fixo": false,
+   "sel": "html body .shd .kv",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#431#2",
+   "fixo": false,
+   "sel": "html body .shd .kv",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#440#0",
+   "fixo": false,
+   "sel": "html body .item.ck .box",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#440#1",
+   "fixo": false,
+   "sel": "html body .item.ck .box",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#441#0",
+   "fixo": false,
+   "sel": "html body .item.ck .box::after",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#445#0",
+   "fixo": false,
+   "sel": "html body .banner.warn",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#445#1",
+   "fixo": false,
+   "sel": "html body .banner.warn",
+   "cond": "",
+   "prop": "border"
+  },
+  {
+   "chave": "tema.css#445#2",
+   "fixo": false,
+   "sel": "html body .banner.warn",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#456#0",
+   "fixo": false,
+   "sel": "::view-transition-new(root),:root[data-vt=fwd]::view-transition-new(root),:root[data-vt=back]::view-transition-new(root)",
+   "cond": "@media (prefers-reduced-motion:no-preference)",
+   "prop": "-webkit-mask"
+  },
+  {
+   "chave": "tema.css#456#1",
+   "fixo": false,
+   "sel": "::view-transition-new(root),:root[data-vt=fwd]::view-transition-new(root),:root[data-vt=back]::view-transition-new(root)",
+   "cond": "@media (prefers-reduced-motion:no-preference)",
+   "prop": "mask"
+  },
+  {
+   "chave": "tema.css#456#2",
+   "fixo": false,
+   "sel": "::view-transition-new(root),:root[data-vt=fwd]::view-transition-new(root),:root[data-vt=back]::view-transition-new(root)",
+   "cond": "@media (prefers-reduced-motion:no-preference)",
+   "prop": "animation"
+  },
+  {
+   "chave": "tema.css#457#0",
+   "fixo": false,
+   "sel": "::view-transition-old(root),:root[data-vt=fwd]::view-transition-old(root),:root[data-vt=back]::view-transition-old(root)",
+   "cond": "@media (prefers-reduced-motion:no-preference)",
+   "prop": "animation"
+  },
+  {
+   "chave": "tema.css#458#0",
+   "fixo": false,
+   "sel": "::view-transition-new(bz-fita)",
+   "cond": "@media (prefers-reduced-motion:no-preference)",
+   "prop": "animation"
+  },
+  {
+   "chave": "tema.css#463#0",
+   "fixo": false,
+   "sel": ".bz-pn-h b",
+   "cond": "",
+   "prop": "font"
+  },
+  {
+   "chave": "tema.css#463#3",
+   "fixo": false,
+   "sel": ".bz-pn-h b",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#469#0",
+   "fixo": false,
+   "sel": ".bz-push .bz-av-ic",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#470#0",
+   "fixo": false,
+   "sel": ".bz-ps-on",
+   "cond": "",
+   "prop": "border-radius"
+  },
+  {
+   "chave": "tema.css#470#1",
+   "fixo": false,
+   "sel": ".bz-ps-on",
+   "cond": "",
+   "prop": "font"
+  },
+  {
+   "chave": "tema.css#473#0",
+   "fixo": false,
+   "sel": "#hmPend .hmList>.hmRow:nth-child(even),#hmPend .hmList>details:nth-child(even)>summary.hmRow",
+   "cond": "",
+   "prop": "transform"
+  },
+  {
+   "chave": "tema.css#477#0",
+   "fixo": false,
+   "sel": "#hmPend .hmRs b,#hmPend .ckTx b",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#481#0",
+   "fixo": false,
+   "sel": "#hmPend .ckBar",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#482#0",
+   "fixo": false,
+   "sel": "#hmPend .ckBar i",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#483#0",
+   "fixo": false,
+   "sel": "#hmPend .ckTx.ok,#hmPend .hmRow.ok .hmRs",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#488#0",
+   "fixo": false,
+   "sel": "html body .acNova",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#488#1",
+   "fixo": false,
+   "sel": "html body .acNova",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#488#2",
+   "fixo": false,
+   "sel": "html body .acNova",
+   "cond": "",
+   "prop": "border-color"
+  },
+  {
+   "chave": "tema.css#488#3",
+   "fixo": false,
+   "sel": "html body .acNova",
+   "cond": "",
+   "prop": "box-shadow"
+  },
+  {
+   "chave": "tema.css#488#4",
+   "fixo": false,
+   "sel": "html body .acNova",
+   "cond": "",
+   "prop": "border-radius"
+  },
+  {
+   "chave": "tema.css#488#5",
+   "fixo": false,
+   "sel": "html body .acNova",
+   "cond": "",
+   "prop": "font-family"
+  },
+  {
+   "chave": "tema.css#490#0",
+   "fixo": false,
+   "sel": "html body .bz-conf-novo",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#490#1",
+   "fixo": false,
+   "sel": "html body .bz-conf-novo",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#490#2",
+   "fixo": false,
+   "sel": "html body .bz-conf-novo",
+   "cond": "",
+   "prop": "border"
+  },
+  {
+   "chave": "tema.css#490#3",
+   "fixo": false,
+   "sel": "html body .bz-conf-novo",
+   "cond": "",
+   "prop": "border-radius"
+  },
+  {
+   "chave": "tema.css#490#4",
+   "fixo": false,
+   "sel": "html body .bz-conf-novo",
+   "cond": "",
+   "prop": "clip-path"
+  },
+  {
+   "chave": "tema.css#490#5",
+   "fixo": false,
+   "sel": "html body .bz-conf-novo",
+   "cond": "",
+   "prop": "padding"
+  },
+  {
+   "chave": "tema.css#494#0",
+   "fixo": false,
+   "sel": "html body .bz-conf-x",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "tema.css#497#0",
+   "fixo": false,
+   "sel": ".bz-vazio,div.vazio",
+   "cond": "",
+   "prop": "border"
+  },
+  {
+   "chave": "tema.css#497#1",
+   "fixo": false,
+   "sel": ".bz-vazio,div.vazio",
+   "cond": "",
+   "prop": "border-radius"
+  },
+  {
+   "chave": "tema.css#497#2",
+   "fixo": false,
+   "sel": ".bz-vazio,div.vazio",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "tema.css#497#3",
+   "fixo": false,
+   "sel": ".bz-vazio,div.vazio",
+   "cond": "",
+   "prop": "padding"
+  },
+  {
+   "chave": "tema.css#497#5",
+   "fixo": false,
+   "sel": ".bz-vazio,div.vazio",
+   "cond": "",
+   "prop": "font"
+  },
+  {
+   "chave": "tema.css#497#8",
+   "fixo": false,
+   "sel": ".bz-vazio,div.vazio",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "index-telas.css#72#0",
+   "fixo": false,
+   "sel": ".item .who",
+   "cond": "",
+   "prop": "font-size"
+  },
+  {
+   "chave": "index-telas.css#80#0",
+   "fixo": false,
+   "sel": ".itin .r",
+   "cond": "",
+   "prop": "font-size"
+  },
+  {
+   "chave": "index-telas.css#81#0",
+   "fixo": false,
+   "sel": ".itin .d",
+   "cond": "",
+   "prop": "font-size"
+  },
+  {
+   "chave": "index-telas.css#117#0",
+   "fixo": false,
+   "sel": "#backHome span",
+   "cond": "",
+   "prop": "font-size"
+  },
+  {
+   "chave": "index-telas.css#125#0",
+   "fixo": false,
+   "sel": ".tile",
+   "cond": "",
+   "prop": "flex-direction"
+  },
+  {
+   "chave": "index-telas.css#125#1",
+   "fixo": false,
+   "sel": ".tile",
+   "cond": "",
+   "prop": "gap"
+  },
+  {
+   "chave": "index-telas.css#125#2",
+   "fixo": false,
+   "sel": ".tile",
+   "cond": "",
+   "prop": "font-size"
+  },
+  {
+   "chave": "index-telas.css#126#0",
+   "fixo": false,
+   "sel": ".tile:not(#proxShow):not(#instHome)",
+   "cond": "",
+   "prop": "justify-content"
+  },
+  {
+   "chave": "index-telas.css#126#1",
+   "fixo": false,
+   "sel": ".tile:not(#proxShow):not(#instHome)",
+   "cond": "",
+   "prop": "padding-left"
+  },
+  {
+   "chave": "index-telas.css#131#0",
+   "fixo": false,
+   "sel": ".volD",
+   "cond": "",
+   "prop": "padding"
+  },
+  {
+   "chave": "index-telas.css#145#6",
+   "fixo": false,
+   "sel": ".volOk",
+   "cond": "",
+   "prop": "padding"
+  },
+  {
+   "chave": "index-telas.css#189#2",
+   "fixo": false,
+   "sel": "html body #ckList .item .who",
+   "cond": "",
+   "prop": "font-size"
+  },
+  {
+   "chave": "index-telas.css#207#0",
+   "fixo": false,
+   "sel": "html body #ckList .cDoneG .cat",
+   "cond": "",
+   "prop": "border"
+  },
+  {
+   "chave": "index-telas.css#207#1",
+   "fixo": false,
+   "sel": "html body #ckList .cDoneG .cat",
+   "cond": "",
+   "prop": "border-top"
+  },
+  {
+   "chave": "index-telas.css#207#2",
+   "fixo": false,
+   "sel": "html body #ckList .cDoneG .cat",
+   "cond": "",
+   "prop": "border-radius"
+  },
+  {
+   "chave": "index-telas.css#207#3",
+   "fixo": false,
+   "sel": "html body #ckList .cDoneG .cat",
+   "cond": "",
+   "prop": "margin"
+  },
+  {
+   "chave": "index-telas.css#207#4",
+   "fixo": false,
+   "sel": "html body #ckList .cDoneG .cat",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "index-telas.css#221#3",
+   "fixo": false,
+   "sel": "html body #ckList .ckNxB",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "index-telas.css#221#4",
+   "fixo": false,
+   "sel": "html body #ckList .ckNxB",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "index-telas.css#221#5",
+   "fixo": false,
+   "sel": "html body #ckList .ckNxB",
+   "cond": "",
+   "prop": "border"
+  },
+  {
+   "chave": "index-telas.css#221#6",
+   "fixo": false,
+   "sel": "html body #ckList .ckNxB",
+   "cond": "",
+   "prop": "font"
+  },
+  {
+   "chave": "index-telas.css#243#1",
+   "fixo": false,
+   "sel": ".pres",
+   "cond": "",
+   "prop": "font-size"
+  },
+  {
+   "chave": "index-telas.css#243#2",
+   "fixo": false,
+   "sel": ".pres",
+   "cond": "",
+   "prop": "min-height"
+  },
+  {
+   "chave": "agenda.css#159#0",
+   "fixo": false,
+   "sel": ".sem-agenda2 [onclick^=\"editar(\"],.sem-agenda2 [onclick^=\"usarUltimo(\"],.sem-agenda2 [onclick^=\"iaForm(\"]",
+   "cond": "",
+   "prop": "display"
+  },
+  {
+   "chave": "agenda.css#160#0",
+   "fixo": false,
+   "sel": ".sem-checklist1 .shCkL",
+   "cond": "",
+   "prop": "display"
+  },
+  {
+   "chave": "agenda.css#245#0",
+   "fixo": false,
+   "sel": "html body .btn.eqWaG",
+   "cond": "",
+   "prop": "background"
+  },
+  {
+   "chave": "agenda.css#245#1",
+   "fixo": false,
+   "sel": "html body .btn.eqWaG",
+   "cond": "",
+   "prop": "color"
+  },
+  {
+   "chave": "agenda.css#245#2",
+   "fixo": false,
+   "sel": "html body .btn.eqWaG",
+   "cond": "",
+   "prop": "border"
+  },
+  {
+   "chave": "confirmar.css#128#0",
+   "fixo": false,
+   "sel": ".faltaBox .resp",
+   "cond": "",
+   "prop": "color"
+  }
+ ]
+}
