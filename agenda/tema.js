@@ -74,6 +74,9 @@
     try{t=document.startViewTransition(async function(){limpar();noCb=true;try{fn();}finally{noCb=false;}await quadro();try{depois&&depois();}catch(e){}});}
     catch(e){limpar();fn();return;}
     cur=t;
+    /* Transição pulada (outra começou, teclado mudou o tamanho da tela, navegação do sistema) rejeita o t.ready com
+       AbortError/InvalidStateError: é normal e não é erro do app. Sem este catch ia para a lista de erros (30/12). */
+    t.ready.catch(function(e){if(!(e&&/AbortError|InvalidStateError/.test(e.name||'')))throw e;});
     t.finished.catch(function(){}).then(function(){if(cur===t)cur=null;limpar();delete document.documentElement.dataset.vt;});
   }
   if(typeof window.abrirShow==='function'){

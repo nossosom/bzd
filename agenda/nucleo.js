@@ -92,7 +92,7 @@
     try {
       if ((VER === 'dev' && !window.BZD_RELATAR) || !cod() || NREL >= 5) return;
       msg = String(msg || '').replace(/\s+/g, ' ').slice(0, 400);
-      if (!msg || RELATADOS[msg] || /Script error|ResizeObserver|extension:\/\/|Failed to fetch|NetworkError|Load failed|AbortError|Sinal fraco|Código inválido|versão antiga/i.test(msg + ' ' + (onde || ''))) return;
+      if (!msg || RELATADOS[msg] || /Script error|ResizeObserver|extension:\/\/|Failed to fetch|NetworkError|Load failed|AbortError|Transition was (aborted|skipped)|skipTransition|Sinal fraco|Código inválido|versão antiga/i.test(msg + ' ' + (onde || ''))) return;
       RELATADOS[msg] = 1; NREL++;
       var so = String(navigator.userAgent || '').match(/Android [\d.]+|iPhone OS [\d_]+|iPad; CPU OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/);
       chamar('bzd', 'erro_tela', { tela: (location.pathname.split('/').pop() || 'index.html') + location.hash, msg: msg + (onde ? ' @ ' + onde : '') + ' · v' + VER + (so ? ' · ' + so[0] : '') }, { semRecarregar: true }).catch(function () {});

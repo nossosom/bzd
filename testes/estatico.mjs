@@ -186,9 +186,8 @@ for (const sw of ['sw.js', 'agenda/sw.js']) {
   const LIMITE = 40000; // bytes: arquivo novo maior que isso vira partes, como agenda-*.js e area-*.ts
   // arquivos que já eram grandes: podem diminuir, não crescer. Ao dividir um deles, baixe ou tire o teto daqui.
   const TETO = {
-    'agenda/tema.css': 87000,
+    'agenda/tema.css': 68000,
     'agenda/acoes.js': 55000,
-    'supabase/functions/bzd-acoes/index.ts': 41000,
   };
   const lista = [];
   const varre = (d) => { for (const n of fs.readdirSync(path.join(RAIZ, d), { withFileTypes: true })) { const p = d + '/' + n.name; if (n.isDirectory()) { if (!/^(node_modules|fontes|esquema|migrations|\.)/.test(n.name)) varre(p); } else if (/\.(js|mjs|css|html|ts)$/.test(n.name)) lista.push(p.replace(/^\.\//, '')); } };

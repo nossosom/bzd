@@ -5,7 +5,7 @@
 // Resultado em testes/revisao/ (fotos + relatorio.json + RESUMO.md), que o workflow guarda no ramo revisao-telas.
 import { test } from '@playwright/test';
 import fs from 'node:fs';
-import { abrirParada } from './falso.mjs';
+import { abrirParada, PESSOAL } from './falso.mjs';
 
 test.skip(!process.env.REVISAO, 'só na revisão semanal');
 
@@ -27,6 +27,8 @@ const TELAS = [
   ['banda-inicio', 'banda', 'agenda/index.html'],
   ['banda-agenda', 'banda', 'agenda/agenda.html'],
   ['banda-viagem', 'banda', 'agenda/agenda.html', show('show-teste-2')],
+  // agenda pessoal ligada (duas linhas no tempo): a Pessoa Banda (id 2) conectou a dela; recarrega para a Agenda já vir com ela
+  ['banda-agenda-pessoal', 'banda', 'agenda/agenda.html', async (p) => { PESSOAL.add(2); await p.reload(); await p.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {}); }],
   ['banda-mais', 'banda', 'agenda/agenda.html#mais'],
   ['midia', 'videomaker', 'agenda/midia.html'],
   ['confirmar', null, 'agenda/confirmar.html?s=show-teste-1&t=teste'],
@@ -67,6 +69,7 @@ for (const [nome, perfil, url, extra] of TELAS) {
       };
     });
     R.push({ tela: nome, perfil, ...m, console: consoleMsgs });
+    PESSOAL.clear();
     await page.evaluate(() => scrollTo(0, 0));
     await page.screenshot({ path: `revisao/${nome}.png`, fullPage: false });
     await page.screenshot({ path: `revisao/${nome}-inteira.png`, fullPage: true });
