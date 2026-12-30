@@ -15,7 +15,7 @@
     if (indo || !COD || !EU || como()) return;
     if (!forca && Date.now() - ult < 10 * 60e3) return;
     indo = true; ult = Date.now();
-    try { const r = await api('minha_agenda'); if (r.como) return; P = Object.assign({ dono: EU.id }, r); ls(K, JSON.stringify(P)); desenha(); }
+    try { const r = await api('minha_agenda'); if (r.como) return; const novo = Object.assign({ dono: EU.id }, r); delete novo.quando; const igual = JSON.stringify(novo) === JSON.stringify(Object.assign({}, P, { quando: undefined })); P = Object.assign(novo, { quando: r.quando }); ls(K, JSON.stringify(P)); if (!igual || aberto) desenha(); /* nada mudou: não redesenha a Agenda a cada 10 min */ }
     catch (e) { /* sem sinal: fica a cópia do aparelho */ }
     finally { indo = false; }
   }
@@ -53,7 +53,7 @@
   /* linha no fim da Agenda: ligar, ver o estado ou desligar */
   window.pesRodape = function () {
     if (!EU || como() || (meu() && meu().indisponivel)) return '';
-    const m = meu(), lig = m && m.conectada, n = lig && Array.isArray(m.eventos) ? m.eventos.length : 0;
+    const m = meu(), lig = m && m.conectada, n = lig && Array.isArray(m.eventos) ? m.eventos.filter(e => !vooRepetido(e)).length : 0; /* voo escondido não conta */
     const sub = !lig ? 'Seus compromissos aparecem no meio dos shows. Só você vê.'
       : m.aviso ? m.aviso : (n === 1 ? '1 compromisso' : n + ' compromissos') + ' nos próximos 4 meses · só você vê';
     return `<div class="pesR"><button type="button" class="pesL${lig && m.aviso ? ' at' : ''}" aria-expanded="${aberto}" aria-controls="pesBox" onclick="pesAbrir()"><b>${lig ? 'Sua agenda pessoal' : 'Conectar minha agenda do Google'}</b><span>${esc(sub)}</span></button><div id="pesBox"${aberto ? '' : ' hidden'}>${aberto ? caixa() : ''}</div></div>`;
