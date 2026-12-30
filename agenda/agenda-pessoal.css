@@ -1,11 +1,17 @@
 /* Agenda pessoal na linha do tempo (29/12/2026, agenda-pessoal.js): compromissos de quem está usando, só dele.
-   Discreta de propósito: cinza, sem selos, anel vazio no trilho (os status dos shows são pontos cheios e coloridos;
-   o azul já é da Participação). Uma linha por compromisso: hora · título · local. */
-.tlN .st.pes::before{background:none;box-shadow:inset 0 0 0 2px var(--tx2)}
-.tlPes{position:relative;margin:0;padding-left:16px;font:500 15px/1.4 var(--fCorpo);color:var(--tx2);overflow-wrap:anywhere}
-.tlPes::before{content:'';position:absolute;left:0;top:.42em;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--tx2)}
+   Duas linhas no tempo (30/12, escolha do Artur: "A"): com a agenda ligada (html.com-pes), cada dia ganha um segundo
+   trilho, pontilhado e cinza, ao lado do trilho da banda. Os compromissos ficam nele, com anel vazio, cinza e sem selos;
+   os shows continuam no trilho de sempre, com o ponto cheio do status. Dia só pessoal: o trilho da banda fica sem ponto.
+   Sem a agenda ligada nada muda: o segundo trilho nem aparece. Uma linha por compromisso: hora · título · local. */
+.tlR2{display:none}
+html.com-pes .tlDia,html.com-pes .tlV{grid-template-columns:44px 22px 16px minmax(0,1fr);column-gap:8px}
+html.com-pes .tlR2{position:relative;display:block}
+html.com-pes .tlR2::before{content:'';position:absolute;top:0;bottom:0;left:50%;margin-left:-1px;border-left:2px dotted var(--tx2);opacity:.55}
+.tlPs{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tlPes{position:relative;margin:0;font:500 15px/1.4 var(--fCorpo);color:var(--tx2);overflow-wrap:anywhere}
+/* anel no centro do segundo trilho: coluna de 16 px + 8 px de espaço à esquerda do texto (centro a 16 px, anel de 10 px) */
+.tlPes::before{content:'';position:absolute;left:-21px;top:.4em;width:10px;height:10px;border-radius:50%;background:var(--fundo);box-shadow:inset 0 0 0 2px var(--tx2)}
 .tlPh{font-weight:600;color:var(--tx1);font-variant-numeric:tabular-nums}
-.tlI>.tlPes+.tlPes{margin-top:-10px}
 .pesR{margin-top:22px;border-top:1px solid var(--linha)}
 .pesL{display:flex;flex-direction:column;gap:3px;width:100%;min-height:64px;margin:0;padding:14px 36px 14px 0;border:0;background:none;color:var(--tx1);text-align:left;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .pesL::after{content:'›';position:absolute;right:6px;top:50%;transform:translateY(-50%);font:400 24px/1 var(--fCorpo);color:var(--tx2)}

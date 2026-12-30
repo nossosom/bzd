@@ -2,7 +2,8 @@
 // Parte da tela agenda.html (etapa 6: telas em módulos). Script comum: usa api, ls, esc, EU, COD e render das partes de antes.
 // Cada pessoa liga a sua colando uma vez o endereço secreto iCal; o servidor guarda só esse endereço, cifrado, e busca
 // os compromissos na hora. Só a própria pessoa vê, só neste aparelho (cópia em bzd_pes, apagada ao sair). No modo
-// "ver como" nada aparece. Atualiza ao abrir, ao voltar para a tela e a cada 10 minutos.
+// "ver como" nada aparece. Atualiza ao abrir, ao voltar para a tela e a cada 10 minutos. Com a agenda ligada, a página
+// ganha a classe com-pes e a linha do tempo, um segundo trilho (pontilhado) só para os compromissos (30/12).
 (function () {
   const K = 'bzd_pes', GCAL = 'https://calendar.google.com/calendar/r/settings';
   let P = null, ult = 0, indo = false, aberto = false, rasc = '';
@@ -29,7 +30,9 @@
   /* para a linha do tempo: um item por compromisso, no dia em que começa (o que já começou fica em hoje) */
   window.pesDias = function (hoje) {
     setTimeout(() => buscar(false), 0);
-    const m = meu(); if (!m || !m.conectada || !Array.isArray(m.eventos)) return [];
+    const m = meu(), lig = !!(m && m.conectada && Array.isArray(m.eventos));
+    document.documentElement.classList.toggle('com-pes', lig);
+    if (!lig) return [];
     return m.eventos.filter(e => (e.a || e.d) >= hoje).map(e => ({ s: { data: e.d < hoje ? hoje : e.d, _p: e }, ate: e.d }));
   };
   window.cardPes = function (e) {

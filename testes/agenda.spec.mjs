@@ -94,7 +94,7 @@ test('Agenda em linha do tempo: dia, viagem, recesso numa linha e sem selos fora
 });
 
 // Agenda pessoal (29/12): cada pessoa liga a própria agenda do Google e vê os compromissos no meio dos shows, só ela
-test('Agenda pessoal: conectar, aparece na linha do tempo sem selos, desligar some', async ({ page }) => {
+test('Agenda pessoal: conectar, aparece no próprio trilho sem selos, desligar some', async ({ page }) => {
   const erros = [];
   page.on('pageerror', (e) => erros.push(String(e && e.stack || e).split('\n')[0]));
   PESSOAL.clear();
@@ -115,8 +115,11 @@ test('Agenda pessoal: conectar, aparece na linha do tempo sem selos, desligar so
     // no mesmo dia do show, o compromisso vem depois do show e o ponto do dia continua o do show
     const dia = page.locator('.tlDia', { has: page.locator('.tlPes', { hasText: 'Dentista inventado' }) });
     await expect(dia.locator('.card.sh')).toHaveCount(1);
-    await expect(dia.locator('.tlN .st.pes')).toHaveCount(0);
-    await expect(page.locator('.tlDia', { has: page.locator('.tlPes', { hasText: 'Aniversário' }) }).locator('.tlN .st.pes')).toHaveCount(1);
+    await expect(dia.locator('.tlN')).toHaveCount(1);
+    // duas linhas no tempo (30/12): com a agenda ligada, cada dia tem o segundo trilho, e o dia só pessoal fica sem ponto da banda
+    await expect(page.locator('html')).toHaveClass(/com-pes/);
+    await expect(dia.locator('.tlR2')).toBeVisible();
+    await expect(page.locator('.tlDia', { has: page.locator('.tlPes', { hasText: 'Aniversário' }) }).locator('.tlN')).toHaveCount(0);
     await expect(linha).toContainText('Sua agenda pessoal');
     // a cópia do aparelho é de quem ligou: outra pessoa entrando no mesmo aparelho não vê
     const outro = await page.evaluate(() => { const x = JSON.parse(localStorage.getItem('bzd_pes')); EU = { ...EU, id: 999 }; render(); return x.dono; });
@@ -127,6 +130,8 @@ test('Agenda pessoal: conectar, aparece na linha do tempo sem selos, desligar so
     await page.click('#pesBox button:has-text("Desligar")');
     await expect(page.locator('#t-agenda .tlPes')).toHaveCount(0);
     await expect(linha).toContainText('Conectar minha agenda do Google');
+    await expect(page.locator('html')).not.toHaveClass(/com-pes/);
+    await expect(page.locator('.tlR2').first()).toBeHidden();
     expect(erros, erros.join('\n')).toEqual([]);
   } finally { PESSOAL.clear(); }
 });

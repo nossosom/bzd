@@ -37,16 +37,18 @@ function render(){SHOWS.forEach(normTit);SHOWS.sort((a,b)=>ordKey(a).localeCompa
   const resumo=k=>{const L=SHOWS.filter(x=>x.data.slice(0,7)===k&&conf(x)),f=L.filter(x=>x.data<hoje).length,r=L.length-f;
     return [L.length===1?'1 confirmado':L.length+' confirmados',f?(f===1?'1 feito':f+' feitos'):'',f&&r?(r===1?'falta 1':'faltam '+r):''].filter(Boolean).join(' · ')};
   const FUT=juntar(SHOWS.filter(s=>s.data>=hoje)),VI=viagens(FUT),px=FUT.find(x=>ehShow(x.s));
-  /* agenda pessoal de quem está usando (agenda-pessoal.js): só no futuro, depois dos shows do mesmo dia, sem selos (29/12) */
+  /* agenda pessoal de quem está usando (agenda-pessoal.js): só no futuro, depois dos shows do mesmo dia, sem selos (29/12),
+     no próprio trilho pontilhado ao lado do trilho da banda (30/12, escolha do Artur: "A", duas linhas no tempo) */
   const PS=window.pesDias?pesDias(hoje):[],FUTP=PS.length?FUT.concat(PS).sort((a,b)=>a.s.data.localeCompare(b.s.data)||(a.s._p?1:0)-(b.s._p?1:0)):FUT;
   const rotulo=x=>{if(x.s.data===hoje&&ehShow(x.s))return 'Hoje';if(x!==px)return '';const n=entre(hoje,x.s.data);return 'Próximo show · '+(n===1?'amanhã':'em '+n+' dias')};
   const blocos=(L,pre,passou)=>{let o='',k='';for(let i=0;i<L.length;){const d=L[i].s.data,k2=d.slice(0,7),dia=[];while(i<L.length&&L[i].s.data===d)dia.push(L[i++]);
       if(k2!==k){if(k)o+='</details>';k=k2;
         o+=`<details class="mesF${passou?' mesFp':''}" data-k="${pre+k}"${FECH.includes(pre+k)?'':' open'}><summary class="mes"><span>${mesDe(dia[0].s)}</span><span class="mq">${resumo(k)}</span></summary>`}
-      const v=passou?null:VI.V.get(d),dt=diaDe(d);
-      if(v)o+=`<div class="tlV"><span></span><span class="tlR" aria-hidden="true"></span><p>${AVIAO}<span>Viagem · ${esc(v.rota)} <small>· ${esc(v.quando)}</small></span></p></div>`;
+      const v=passou?null:VI.V.get(d),dt=diaDe(d),SH=dia.filter(x=>!x.s._p),PE=dia.filter(x=>x.s._p),sh0=SH[0];
+      if(v)o+=`<div class="tlV"><span></span><span class="tlR" aria-hidden="true"></span><span class="tlR2" aria-hidden="true"></span><p>${AVIAO}<span>Viagem · ${esc(v.rota)} <small>· ${esc(v.quando)}</small></span></p></div>`;
       o+=`<div class="tlDia${!passou&&VI.em.has(d)?' via':''}${passou?' passou':''}"><span class="tlD" aria-hidden="true"><b>${String(dt.getDate()).padStart(2,'0')}</b><i>${esc(DS[dt.getDay()].slice(0,3).toLowerCase())}</i></span>`+
-        `<span class="tlR" aria-hidden="true"><span class="tlN"><span class="st ${(sh0=>sh0?esc(sh0.s.status):'pes')(dia.find(x=>!x.s._p))}"></span></span></span><div class="tlI">${dia.map(x=>x.s._p?cardPes(x.s._p):cardShow(x.s,passou,x.s.data===hoje,{ate:x.ate,rot:passou?'':rotulo(x)})).join('')}</div></div>`}
+        `<span class="tlR" aria-hidden="true">${sh0?`<span class="tlN"><span class="st ${esc(sh0.s.status)}"></span></span>`:''}</span><span class="tlR2" aria-hidden="true"></span>`+
+        `<div class="tlI">${SH.map(x=>cardShow(x.s,passou,x.s.data===hoje,{ate:x.ate,rot:passou?'':rotulo(x)})).join('')}${PE.length?`<div class="tlPs">${PE.map(x=>cardPes(x.s._p)).join('')}</div>`:''}</div></div>`}
     return k?o+'</details>':''};
   const h=blocos(FUTP,'',false);
   /* shows que já passaram: uma linha só, "Shows anteriores", no fim da lista; dentro, do mês mais recente para o mais antigo,
