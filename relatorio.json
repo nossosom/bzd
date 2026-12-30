@@ -1,0 +1,361 @@
+[
+ {
+  "tela": "acoes",
+  "perfil": "admin",
+  "kb": 384,
+  "pedidos": 24,
+  "longas": "0",
+  "toques": [],
+  "vaza": [
+   "step",
+   "sd",
+   "st"
+  ],
+  "semNome": [],
+  "estilos": 23,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "agenda",
+  "perfil": "admin",
+  "kb": 768,
+  "pedidos": 66,
+  "longas": "0",
+  "toques": [
+   "sexta, 1 de janeiro, Show de Teste Um 298x23",
+   "sexta, 8 de janeiro, Show de Teste Dois 298x23",
+   "terça, 29 de dezembro, Show que Passou 298x23"
+  ],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 42,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "banda-agenda",
+  "perfil": "banda",
+  "kb": 768,
+  "pedidos": 64,
+  "longas": "0",
+  "toques": [
+   "sexta, 1 de janeiro, Show de Teste Um 298x23",
+   "sexta, 8 de janeiro, Show de Teste Dois 298x23",
+   "terça, 29 de dezembro, Show que Passou 298x23"
+  ],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 9,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "banda-inicio",
+  "perfil": "banda",
+  "kb": 609,
+  "pedidos": 61,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 55,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright",
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "banda-mais",
+  "perfil": "banda",
+  "kb": 767,
+  "pedidos": 64,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 9,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "banda-viagem",
+  "perfil": "banda",
+  "kb": 768,
+  "pedidos": 68,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 9,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright",
+   "error: Failed to load resource: net::ERR_FAILED",
+   "error: Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ {
+  "tela": "bandejas",
+  "perfil": "admin",
+  "kb": 607,
+  "pedidos": 61,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 55,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright",
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "checklist",
+  "perfil": "admin",
+  "kb": 632,
+  "pedidos": 63,
+  "longas": "0",
+  "toques": [
+   "Só pendentes 107x38",
+   "Compartilhar resumo 129x38",
+   "👤 Pessoa Admin 125x38",
+   "✓ Marcar todos os 3 383x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38",
+   "✓ Marcar todos os 9 383x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38",
+   "Registrar problema 38x38"
+  ],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 55,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright",
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "confirmar",
+  "perfil": null,
+  "kb": 177,
+  "pedidos": 11,
+  "longas": "0",
+  "toques": [
+   "Já combinado (1) 350x28"
+  ],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 2,
+  "larguraPagina": 412,
+  "console": []
+ },
+ {
+  "tela": "contatos",
+  "perfil": "admin",
+  "kb": 768,
+  "pedidos": 67,
+  "longas": "1 (70 ms)",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 42,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "editar",
+  "perfil": "admin",
+  "kb": 768,
+  "pedidos": 68,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 42,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "ia",
+  "perfil": "admin",
+  "kb": 768,
+  "pedidos": 66,
+  "longas": "0",
+  "toques": [
+   "Lançar viagem: avião, ônibus ou van › 213x36",
+   "Criar show em branco 354x32"
+  ],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 42,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "inicio",
+  "perfil": "admin",
+  "kb": 609,
+  "pedidos": 64,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 55,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright",
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "input",
+  "perfil": "admin",
+  "kb": 609,
+  "pedidos": 62,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 55,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright",
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "mais",
+  "perfil": "admin",
+  "kb": 767,
+  "pedidos": 66,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 42,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "mais-adm",
+  "perfil": "admin",
+  "kb": 768,
+  "pedidos": 66,
+  "longas": "0",
+  "toques": [
+   "+ Adicionar pessoa 382x23"
+  ],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 42,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "mais-shows",
+  "perfil": "admin",
+  "kb": 745,
+  "pedidos": 65,
+  "longas": "0",
+  "toques": [],
+  "vaza": [
+   "btn"
+  ],
+  "semNome": [],
+  "estilos": 42,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "midia",
+  "perfil": "videomaker",
+  "kb": 374,
+  "pedidos": 25,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 6,
+  "larguraPagina": 412,
+  "console": []
+ },
+ {
+  "tela": "output",
+  "perfil": "admin",
+  "kb": 609,
+  "pedidos": 62,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 55,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright",
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "rider",
+  "perfil": "admin",
+  "kb": 632,
+  "pedidos": 63,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 55,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright",
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ },
+ {
+  "tela": "show",
+  "perfil": "admin",
+  "kb": 768,
+  "pedidos": 68,
+  "longas": "0",
+  "toques": [],
+  "vaza": [],
+  "semNome": [],
+  "estilos": 42,
+  "larguraPagina": 412,
+  "console": [
+   "warning: Service Worker registration blocked by Playwright"
+  ]
+ }
+]
