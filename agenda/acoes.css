@@ -7,20 +7,12 @@ header h1{font-family:"Arquivo";font-weight:800;font-size:26px;letter-spacing:.0
 .quem{font-size:13px;color:var(--tx2);text-align:right;line-height:1.2}
 .quem b{display:block;color:var(--tx1);font-size:13px}
 main{max-width:1100px;margin:0 auto;padding:16px 14px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:24px}
-.glass{background:linear-gradient(180deg,color-mix(in srgb,var(--tx1) 6%,transparent),color-mix(in srgb,var(--tx1) 2%,transparent));border:1px solid color-mix(in srgb,var(--tx1) 8%,transparent);border-radius:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.hero{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;padding:18px}
-@media (max-width:520px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}}
-.eyebrow{color:var(--destL);font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:700}
 .tit{font-family:"Arquivo";font-weight:800;font-size:32px;line-height:1.05;margin:4px 0 6px}
 .lead{color:var(--tx2);margin:0 0 12px;font-size:14px}
-.pills{display:flex;flex-wrap:wrap;gap:8px}
-@media (max-width:520px){.pills{justify-content:center}}
 .pill{display:flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;background:var(--sup2);border:1px solid var(--linha);font-size:13px}
 .pill b{font-size:17px}
-.ring{width:140px;height:140px}.ring svg{width:100%;height:100%;display:block}
 .h2{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--tx2);margin:0 0 12px;font-weight:700}
 .h2:before{content:"";width:18px;height:3px;background:var(--dest);border-radius:2px}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
 .chip{border:1px solid var(--linha);background:var(--sup2);color:var(--tx1);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;cursor:pointer;display:flex;gap:7px;align-items:center}
 .chip i{width:9px;height:9px;border-radius:50%}
@@ -112,10 +104,8 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .exp{display:flex;align-items:center;gap:8px}
 .foot{font-size:13px;color:var(--tx2);text-align:center}
 .carr{color:var(--tx2);text-align:center;padding:40px 0}
-.evEd{margin-left:auto;background:none;border:1px solid var(--linha);color:var(--destL);border-radius:8px;padding:3px 8px;font:600 13px Arquivo,system-ui;cursor:pointer}
 .evm{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .evf{display:flex;flex-direction:column;gap:6px;margin-top:6px}.evf textarea,.evf select{width:100%;box-sizing:border-box;background:var(--fundo);color:var(--tx1);border:1px solid var(--linha);border-radius:10px;padding:8px;font:15px Arquivo,system-ui}
-.evb{display:flex;gap:8px}.evb .btn{flex:1}.evmsg{color:#ff7a7a;font-size:13px}
 /* fotos das ações */
 .cfoto{position:relative;display:block;width:100%;height:160px;margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid color-mix(in srgb,var(--tx1) 12%,transparent);padding:0;background:var(--sup2);cursor:zoom-in;touch-action:manipulation;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .cfoto::before{content:"";position:absolute;inset:auto 0 0 0;height:46px;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none}
@@ -173,7 +163,6 @@ html body .acL .card.acC{background:transparent;border:0;border-top:1px solid va
 .acC:focus-visible{outline:2px solid var(--destL);outline-offset:2px;border-radius:8px}
 .acB{flex:1;min-width:0}
 .acC .ct{font-size:15.5px;font-weight:500;line-height:1.35}
-.acCod{display:inline-block;margin-right:7px;padding:1px 6px 0;border-radius:3px;background:var(--dest);color:var(--destTx);font:400 13px/1.35 Marcador,Arquivo,sans-serif;letter-spacing:.03em;transform:none;vertical-align:1px;white-space:nowrap}
 .acM{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px;font-size:13px;color:var(--tx2)}
 .acSt{font-weight:700}.acPz{color:var(--destL);font-weight:600}
 .acTm{display:inline-flex;align-items:center;gap:5px}.acTm i{width:7px;height:7px;border-radius:50%;flex-shrink:0}

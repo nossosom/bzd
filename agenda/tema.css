@@ -104,7 +104,6 @@ html body textarea,html body input,html body select{background:var(--sup);border
 
 /* detalhe do show */
 html body .eqbox>.tt{font:800 20px Arquivo,sans-serif;text-transform:none;color:var(--tx1);letter-spacing:0}
-html body .eqv span{border-radius:6px}
 html body .eqg{text-transform:none;letter-spacing:0;font:700 13px Arquivo,system-ui,sans-serif;color:var(--tx2)}
 
 /* ---------- Títulos das telas do index (checklist, rider…) ---------- */
@@ -133,7 +132,6 @@ html body .shd .sec{font:800 22px/1 Arquivo,sans-serif;text-transform:none;lette
 html body .shd .kv{background:var(--sup);border:1px solid var(--linha);border-radius:12px;padding:10px 12px}
 html body .shd .acts a{border-radius:10px!important;background:var(--sup2)!important;border:1px solid var(--linha)!important;color:var(--tx1)!important;padding:11px 8px!important}
 html body .mini{border-color:var(--linha);border-radius:8px;background:var(--sup2)}
-html body .shd .eqv .s{color:var(--okc);border-color:rgba(63,220,134,.45)}
 
 /* um único momento: a fita "cola" no próximo show */
 @keyframes colar{0%{transform:rotate(-12deg) scale(1.25);opacity:0}60%{transform:rotate(1deg) scale(.96);opacity:1}100%{transform:rotate(-2deg) scale(1)}}
@@ -259,7 +257,7 @@ nav{view-transition-name:bz-nav}
   #stMenu{transform-origin:top left}
   /* 5. Detalhe do show: blocos aparecem conforme você rola */
   @supports (animation-timeline:view()){
-    #t-show .card,#t-show .sec,#t-show .eqv{animation:bzReveal linear both;animation-timeline:view();animation-range:entry 0% entry 35%}
+    #t-show .card,#t-show .sec{animation:bzReveal linear both;animation-timeline:view();animation-range:entry 0% entry 35%}
     @keyframes bzReveal{from{opacity:0;transform:translateY(18px)}}
   }
   /* 6. Cabeçalho ganha profundidade quando a página rola */
@@ -672,7 +670,7 @@ html body .shd .shTop .bk{color:var(--destL);font:700 13px var(--fCond);letter-s
 html body .shd .sec{font:700 21px/1.1 var(--fCond);letter-spacing:.05em;text-transform:uppercase;color:var(--tx1);border-top:0;border-bottom:2px solid var(--tx1);padding-bottom:7px}
 html body .shd .kv .muted,html body .kv .muted{font:600 13px var(--fCond)!important;letter-spacing:.08em!important;text-transform:uppercase;color:var(--tx2)}
 html body .shd .kv{border-radius:var(--r)!important;background:var(--sup)!important;border-color:var(--linha)!important}
-html body .eqv span,html body .chip{border-radius:4px!important}
+html body .chip{border-radius:4px!important}
 
 /* Status: ponto + texto condensado maiúsculo */
 .st{font:700 13.5px/1.2 var(--fCond)!important;letter-spacing:.07em!important;text-transform:uppercase!important}
