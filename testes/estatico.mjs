@@ -238,8 +238,25 @@ for (const sw of ['sw.js', 'agenda/sw.js']) {
   }
 }
 
+// CSS morto (30/12/2026): classe de CSS que nenhum .js, .html ou função do servidor cita é resto de tela que saiu
+// (na rodada de 30/12 eram 45: mural, resumo antigo do show, tela antiga de ações). Classe montada por pedaços no código
+// ('sem-'+área+nível, 'bzFx-'+tipo) ou de biblioteca de fora vai em DINAMICAS.
+{
+  const DINAMICAS = /^(sem-[a-z]+\d|bzFx-[a-z]+|leaflet-[a-z-]+|am)$/;
+  const ag = path.join(RAIZ, 'agenda');
+  const lerTudo = (d, re) => fs.readdirSync(d, { withFileTypes: true }).flatMap((n) => n.isDirectory() ? lerTudo(path.join(d, n.name), re) : re.test(n.name) ? [fs.readFileSync(path.join(d, n.name), 'utf8')] : []);
+  const codigo = [...lerTudo(ag, /\.(js|html)$/), ...fs.readdirSync(RAIZ).filter((n) => n.endsWith('.html')).map((n) => fs.readFileSync(path.join(RAIZ, n), 'utf8')), ...lerTudo(path.join(RAIZ, 'supabase/functions'), /\.ts$/)].join('\n');
+  const usadas = new Set(codigo.match(/[A-Za-z_][\w-]*/g));
+  for (const f of fs.readdirSync(ag).filter((x) => x.endsWith('.css'))) {
+    const css = fs.readFileSync(path.join(ag, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const mortas = new Set();
+    for (const m of css.matchAll(/([^{}@;]+)\{/g)) for (const c of m[1].matchAll(/\.([A-Za-z_][\w-]*)/g)) if (!/^\d/.test(c[1]) && !usadas.has(c[1]) && !DINAMICAS.test(c[1])) mortas.add(c[1]);
+    if (mortas.size) erros.push(`agenda/${f}: classe que nenhuma tela usa (CSS morto): ${[...mortas].join(', ')}; tire a regra ou, se a classe é montada por pedaços no código, ponha em DINAMICAS`);
+  }
+}
+
 if (erros.length) {
   console.error('\n✗ ' + erros.length + ' problema(s):\n' + erros.map((e) => '  - ' + e).join('\n') + '\n');
   process.exit(1);
 }
-console.log('✓ testes estáticos: scripts compilam, arquivos existem, sem id nem função repetidos, catálogo único, núcleo comum, tema num lugar só, tamanhos, texto de 13 px ou mais e banco em ordem');
+console.log('✓ testes estáticos: scripts compilam, arquivos existem, sem id nem função repetidos, catálogo único, núcleo comum, tema num lugar só, tamanhos, texto de 13 px ou mais, sem CSS morto e banco em ordem');
