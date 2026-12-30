@@ -1,0 +1,4 @@
+LISTA.txt
+visual-checklist-dia--celular__checklist-dia-actual.png
+visual-checklist-dia--celular__checklist-dia-diff.png
+visual-checklist-dia--celular__checklist-dia-expected.png
